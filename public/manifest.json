@@ -1,0 +1,21 @@
+{
+  "name": "Shafi Shifa Medical Gazette",
+  "short_name": "ShafiShifa",
+  "description": "The Complete Healthcare Ecosystem for Gujranwala Division featuring PMDC-registered doctors, ShifaPharm online pharmacy, and AI triage.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#010612",
+  "theme_color": "#010612",
+  "icons": [
+    {
+      "src": "/logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

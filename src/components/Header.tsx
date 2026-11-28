@@ -1,0 +1,222 @@
+import React, { useState } from 'react';
+import {
+  Home,
+  Stethoscope,
+  BriefcaseMedical,
+  MapPin,
+  Pill,
+  Info,
+  ShoppingBag,
+  Globe,
+  HeartPulse,
+  UserCheck,
+  LogOut,
+  Menu,
+  X,
+} from 'lucide-react';
+import type { User } from 'firebase/auth';
+
+interface SidebarProps {
+  lang: 'en' | 'ur';
+  onToggleLang: () => void;
+  cartCount: number;
+  onOpenCart: () => void;
+  onOpenMyHealth: () => void;
+  user: User | null;
+  onSignIn: () => void;
+  onSignOut: () => void;
+  activeSection: string;
+  onSelectSection: (section: string) => void;
+  onNavigate: (route: string) => void;
+}
+
+export const Header: React.FC<SidebarProps> = ({
+  lang,
+  onToggleLang,
+  cartCount,
+  onOpenCart,
+  onOpenMyHealth,
+  user,
+  onSignIn,
+  onSignOut,
+  activeSection,
+  onSelectSection,
+  onNavigate,
+}) => {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const navItems = [
+    { id: 'home', label: lang === 'ur' ? 'ہوم' : 'Home', icon: Home, targetId: 'hero-corridor' },
+    { id: 'doctors', label: lang === 'ur' ? 'ڈاکٹرز' : 'Doctors', icon: Stethoscope, targetId: 'departments' },
+    { id: 'services', label: lang === 'ur' ? 'سروسز' : 'Services', icon: BriefcaseMedical, targetId: 'gateways' },
+    { id: 'map', label: lang === 'ur' ? 'نقشہ' : 'Map', icon: MapPin, targetId: 'nodes' },
+    { id: 'pharmacy', label: lang === 'ur' ? 'فارمیسی' : 'Pharmacy', icon: Pill, targetId: 'pharmacy-anchor' },
+    { id: 'info', label: lang === 'ur' ? 'معلومات' : 'Info', icon: Info, targetId: 'info-gazette' },
+  ];
+
+  const handleNavClick = (item: (typeof navItems)[number]) => {
+    onNavigate('/');
+    onSelectSection(item.id);
+    setMobileOpen(false);
+    if (item.id === 'pharmacy') {
+      setTimeout(() => {
+        document.getElementById('gateways')?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+      return;
+    }
+    setTimeout(() => {
+      document.getElementById(item.targetId)?.scrollIntoView({ behavior: 'smooth' });
+    }, 60);
+  };
+
+  const sidebarContent = (
+    <div className="flex flex-col justify-between h-full py-5 px-4 bg-[#FAF7F0] border-r border-stone-300/80 text-stone-900">
+      <div className="space-y-6">
+        {/* Brand Block */}
+        <button
+          onClick={() => handleNavClick(navItems[0])}
+          className="w-full flex items-center gap-3 text-left pb-4 border-b border-stone-200"
+        >
+          <img
+            src="/logo-192.png"
+            alt="Shafi Shifa Medical Gazette Crest"
+            referrerPolicy="no-referrer"
+            className="w-10 h-10 rounded-xl border border-amber-700/30 object-cover shrink-0 bg-white"
+          />
+          <div className="min-w-0">
+            <div className="font-gazette font-bold text-lg text-stone-900 leading-tight truncate">
+              Shafi Shifa
+            </div>
+            <div className="font-urdu text-xs text-emerald-900" dir="rtl">
+              شافی شفا میڈیکل گزٹ
+            </div>
+          </div>
+        </button>
+
+        {/* Primary Vertical Navigation */}
+        <nav aria-label="Primary Sidebar Navigation" className="space-y-1">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeSection === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => handleNavClick(item)}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                  isActive
+                    ? 'bg-emerald-900 text-white shadow-sm'
+                    : 'text-stone-700 hover:bg-stone-200/70 hover:text-stone-950'
+                }`}
+              >
+                <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-amber-300' : 'text-stone-500'}`} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      {/* Sidebar Utilities */}
+      <div className="space-y-2.5 pt-4 border-t border-stone-200">
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            onClick={onToggleLang}
+            className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800 hover:bg-stone-100 transition-colors"
+            title="Switch English / Urdu"
+          >
+            <Globe className="w-3.5 h-3.5 text-emerald-800" />
+            <span>{lang === 'en' ? 'اردو' : 'English'}</span>
+          </button>
+
+          <button
+            onClick={onOpenCart}
+            className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg border border-amber-700/30 bg-amber-50 text-xs font-semibold text-amber-950 hover:bg-amber-100 transition-colors tabular-nums"
+          >
+            <ShoppingBag className="w-3.5 h-3.5 text-amber-800" />
+            <span>Cart ({cartCount})</span>
+          </button>
+        </div>
+
+        <button
+          onClick={onOpenMyHealth}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-emerald-800/30 bg-emerald-50 text-xs font-semibold text-emerald-950 hover:bg-emerald-100 transition-colors"
+        >
+          <HeartPulse className="w-4 h-4 text-emerald-800" />
+          <span>{lang === 'ur' ? 'میری صحت ڈیش بورڈ' : 'My Health Wallet'}</span>
+        </button>
+
+        {user ? (
+          <button
+            onClick={onSignOut}
+            className="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-stone-300 bg-white text-xs text-stone-700 hover:bg-stone-100 transition-colors"
+          >
+            <span className="flex items-center gap-2 truncate">
+              <UserCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+              <span className="truncate">{user.displayName?.split(' ')[0] || 'Account'}</span>
+            </span>
+            <LogOut className="w-3.5 h-3.5 text-stone-500 shrink-0" />
+          </button>
+        ) : (
+          <button
+            onClick={onSignIn}
+            className="w-full py-2.5 rounded-lg bg-stone-900 text-white font-semibold text-xs hover:bg-stone-800 transition-colors"
+          >
+            {lang === 'ur' ? 'گوگل سائن ان' : 'Sign In'}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Fixed Left Vertical Sidebar (Desktop lg+) */}
+      <aside className="hidden lg:block fixed left-0 top-10 bottom-0 w-64 z-40">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile Header Bar (<lg) */}
+      <div className="lg:hidden sticky top-10 z-40 bg-[#FAF7F0]/95 backdrop-blur-md border-b border-stone-300 px-4 h-12 flex items-center justify-between">
+        <button
+          onClick={() => handleNavClick(navItems[0])}
+          className="flex items-center gap-2 font-gazette font-bold text-base text-stone-900"
+        >
+          <img
+            src="/logo-192.png"
+            alt="Shafi Shifa"
+            referrerPolicy="no-referrer"
+            className="w-7 h-7 rounded-lg border border-stone-300 object-cover"
+          />
+          <span>Shafi Shifa</span>
+        </button>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onOpenCart}
+            className="px-2.5 py-1 rounded border border-stone-300 bg-white text-xs font-semibold text-stone-800 tabular-nums"
+          >
+            Cart ({cartCount})
+          </button>
+          <button
+            onClick={() => setMobileOpen((v) => !v)}
+            className="p-1.5 rounded border border-stone-300 bg-white text-stone-800"
+            aria-label="Toggle Menu"
+          >
+            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Slide-Over Sidebar */}
+      {mobileOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div className="w-64 h-full shadow-xl">{sidebarContent}</div>
+          <div
+            className="flex-1 bg-stone-950/35"
+            onClick={() => setMobileOpen(false)}
+          />
+        </div>
+      )}
+    </>
+  );
+};

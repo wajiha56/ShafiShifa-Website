@@ -55,9 +55,9 @@ export default defineConfig(() => {
       },
     },
     server: {
-      host: true, // Listen on 0.0.0.0 for containerized environments
-      port: 5173,
-      strictPort: true,
+      host: '0.0.0.0', // Listen on 0.0.0.0 for containerized environments
+      port: 3000,
+      allowedHosts: true,
       hmr: process.env.DISABLE_HMR === 'true' ? false : {
         protocol: 'wss',
         clientPort: 443,

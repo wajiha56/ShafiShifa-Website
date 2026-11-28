@@ -1,0 +1,334 @@
+import React, { useState, useMemo } from 'react';
+import {
+  Search,
+  Stethoscope,
+  Scissors,
+  Building2,
+  Clock,
+  BadgeCheck,
+  X,
+  CalendarCheck,
+} from 'lucide-react';
+import { ALL_DEPARTMENTS, type ClinicalDepartment, type DoctorProfile } from '../data/departments';
+
+interface HubProps {
+  lang: 'en' | 'ur';
+  onBookDoctor: (doctor: DoctorProfile, dept: ClinicalDepartment) => void;
+}
+
+export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({ lang, onBookDoctor }) => {
+  const [filter, setFilter] = useState<'all' | 'medicine' | 'surgery'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedDeptId, setSelectedDeptId] = useState<number>(1);
+  const [spotlightDoctor, setSpotlightDoctor] = useState<{
+    doctor: DoctorProfile;
+    dept: ClinicalDepartment;
+  } | null>(null);
+
+  const filteredDepartments = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return ALL_DEPARTMENTS.filter((dept) => {
+      if (filter !== 'all' && dept.category !== filter) return false;
+      if (!q) return true;
+      return (
+        dept.nameEn.toLowerCase().includes(q) ||
+        dept.nameUr.includes(q) ||
+        dept.scope.toLowerCase().includes(q) ||
+        dept.symptoms.some((s) => s.toLowerCase().includes(q)) ||
+        dept.doctors.some((doc) => doc.name.toLowerCase().includes(q))
+      );
+    });
+  }, [filter, searchQuery]);
+
+  const activeDept = useMemo(() => {
+    return (
+      filteredDepartments.find((d) => d.id === selectedDeptId) ||
+      filteredDepartments[0] ||
+      ALL_DEPARTMENTS[0]
+    );
+  }, [filteredDepartments, selectedDeptId]);
+
+  const featuredRecommended = useMemo(
+    () => [
+      { doctor: ALL_DEPARTMENTS[0].doctors[0], dept: ALL_DEPARTMENTS[0] },
+      { doctor: ALL_DEPARTMENTS[4].doctors[1], dept: ALL_DEPARTMENTS[4] },
+      { doctor: ALL_DEPARTMENTS[20].doctors[1], dept: ALL_DEPARTMENTS[20] },
+    ],
+    []
+  );
+
+  return (
+    <section id="departments" className="max-w-[1280px] mx-auto px-4 sm:px-8 space-y-8">
+      {/* Section Header */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b border-stone-300 pb-5">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-emerald-800">
+            <BadgeCheck className="w-4 h-4" />
+            <span>PMDC Registry · 40 Clinical Departments · 240 Consultants</span>
+          </div>
+          <h2 className="font-gazette text-2xl sm:text-4xl font-bold text-stone-900 text-balance">
+            {lang === 'ur' ? (
+              <span className="font-urdu text-stone-900" dir="rtl">
+                شافی شفا کے تجویز کردہ مستند اور تصدیق شدہ ڈاکٹرز
+              </span>
+            ) : (
+              'Shafi Shifa Recommended Trusted and Verified Doctors'
+            )}
+          </h2>
+          <p className="text-sm text-stone-600 max-w-2xl">
+            {lang === 'ur'
+              ? 'گوجرانوالہ کے مستند سرکاری و نجی ہسپتالوں سے وابستہ تصدیق شدہ ماہرین سے براہِ راست اپائنٹمنٹ بک کریں۔'
+              : 'Consult verified specialists affiliated with Gujranwala hospitals across 20 Medicine & Allied and 20 Surgery & Allied departments.'}
+          </p>
+        </div>
+
+        {/* Category Filter Tabs */}
+        <div className="flex items-center gap-1 p-1 bg-stone-200/70 rounded-lg shrink-0">
+          <button
+            onClick={() => setFilter('all')}
+            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+              filter === 'all'
+                ? 'bg-white text-stone-950 shadow-sm'
+                : 'text-stone-600 hover:text-stone-900'
+            }`}
+          >
+            All 40 Departments
+          </button>
+          <button
+            onClick={() => setFilter('medicine')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+              filter === 'medicine'
+                ? 'bg-white text-emerald-900 shadow-sm'
+                : 'text-stone-600 hover:text-stone-900'
+            }`}
+          >
+            <Stethoscope className="w-3.5 h-3.5" />
+            <span>Medicine (20)</span>
+          </button>
+          <button
+            onClick={() => setFilter('surgery')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+              filter === 'surgery'
+                ? 'bg-white text-amber-900 shadow-sm'
+                : 'text-stone-600 hover:text-stone-900'
+            }`}
+          >
+            <Scissors className="w-3.5 h-3.5" />
+            <span>Surgery (20)</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Featured Recommended Doctors Strip */}
+      <div className="grid gap-5 md:grid-cols-3">
+        {featuredRecommended.map(({ doctor, dept }) => (
+          <div
+            key={doctor.id}
+            className="rounded-xl border border-stone-300 bg-white p-5 flex flex-col justify-between space-y-4 shadow-sm"
+          >
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs text-stone-500">
+                <span className="font-courier text-emerald-900 font-semibold">{doctor.pmdcNumber}</span>
+                <span>{doctor.onCall247 ? '24/7 On-Call · Sample' : 'Verified · Sample'}</span>
+              </div>
+              <h3 className="font-gazette text-lg font-bold text-stone-900">{doctor.name}</h3>
+              <p className="text-xs font-medium text-emerald-800">
+                {dept.nameEn} · {doctor.qualifications}
+              </p>
+              <div className="text-xs text-stone-600 flex items-center gap-1.5">
+                <Building2 className="w-3.5 h-3.5 text-amber-800 shrink-0" />
+                <span>{doctor.hospital}</span>
+              </div>
+              <div className="text-xs text-stone-500 flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 shrink-0" />
+                <span>{doctor.timings}</span>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-stone-200 flex items-center justify-between gap-3">
+              <span className="font-courier font-bold text-sm text-stone-900 tabular-nums">
+                PKR {doctor.feePkr.toLocaleString()}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setSpotlightDoctor({ doctor, dept })}
+                  className="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-100 transition-colors"
+                >
+                  Dossier
+                </button>
+                <button
+                  onClick={() => onBookDoctor(doctor, dept)}
+                  className="px-3.5 py-1.5 rounded-lg bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800 transition-colors"
+                >
+                  Book Pass
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Search & Department Jump Bar */}
+      <div className="grid gap-3 md:grid-cols-12 items-center bg-[#FAF7F0] border border-stone-300 rounded-xl p-4">
+        <div className="md:col-span-6 relative">
+          <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={
+              lang === 'ur'
+                ? 'شعبہ، ڈاکٹر یا علامت تلاش کریں...'
+                : 'Search department, doctor name, or symptom...'
+            }
+            className="w-full pl-10 pr-4 py-2 rounded-lg bg-white border border-stone-300 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-emerald-800"
+          />
+        </div>
+
+        <div className="md:col-span-6">
+          <select
+            value={activeDept.id}
+            onChange={(e) => setSelectedDeptId(Number(e.target.value))}
+            className="w-full px-3.5 py-2 rounded-lg bg-white border border-stone-300 text-sm text-stone-900 focus:outline-none focus:border-emerald-800"
+          >
+            {filteredDepartments.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.id}. {d.nameEn} ({d.nameUr})
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Active Department Broadsheet Roster */}
+      <div className="rounded-2xl border border-stone-300 bg-white p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-stone-200 pb-5">
+          <div className="space-y-1">
+            <div className="text-xs text-stone-500">
+              <span>{activeDept.category === 'medicine' ? 'Medicine & Allied' : 'Surgery & Allied'}</span>
+              <span aria-hidden="true"> · </span>
+              <span className="tabular-nums">Department {activeDept.id} of 40</span>
+            </div>
+            <h3 className="font-gazette text-2xl font-bold text-stone-900">{activeDept.nameEn}</h3>
+            <div className="font-urdu text-base text-emerald-900" dir="rtl">
+              {activeDept.nameUr}
+            </div>
+            <p className="text-sm text-stone-600 max-w-2xl">{activeDept.scope}</p>
+          </div>
+
+          <div className="text-xs text-stone-600 md:text-right space-y-1">
+            <div className="font-semibold text-stone-800">Common Conditions</div>
+            <div>{activeDept.symptoms.join(' · ')}</div>
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {activeDept.doctors.map((doc) => (
+            <div
+              key={doc.id}
+              className="rounded-xl border border-stone-200 bg-[#FAF7F0]/70 p-4 flex flex-col justify-between space-y-3 hover:border-emerald-800/50 transition-colors"
+            >
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs text-stone-500">
+                  <span className="font-courier text-emerald-900 font-semibold">{doc.pmdcNumber}</span>
+                  <span>{doc.onCall247 ? '24/7 On-Call · Sample' : 'Sample'}</span>
+                </div>
+                <div className="font-semibold text-base text-stone-900">{doc.name}</div>
+                <div className="text-xs text-stone-600">{doc.qualifications} · {doc.experienceYears} yrs exp</div>
+                <div className="text-xs text-stone-600 flex items-center gap-1.5">
+                  <Building2 className="w-3.5 h-3.5 text-amber-800 shrink-0" />
+                  <span className="truncate">{doc.hospital}</span>
+                </div>
+                <div className="text-xs text-stone-500">{doc.zone} · {doc.timings}</div>
+              </div>
+
+              <div className="pt-2.5 border-t border-stone-200 flex items-center justify-between">
+                <span className="font-courier font-bold text-sm text-stone-900 tabular-nums">
+                  Rs. {doc.feePkr.toLocaleString()}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setSpotlightDoctor({ doctor: doc, dept: activeDept })}
+                    className="px-2.5 py-1 rounded border border-stone-300 bg-white text-xs font-medium text-stone-700 hover:bg-stone-100"
+                  >
+                    Dossier
+                  </button>
+                  <button
+                    onClick={() => onBookDoctor(doc, activeDept)}
+                    className="px-3 py-1 rounded bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800"
+                  >
+                    Book
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Doctor Dossier Modal */}
+      {spotlightDoctor && (
+        <div className="fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="max-w-lg w-full rounded-2xl border border-stone-300 bg-white p-6 space-y-5 shadow-xl text-stone-900">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <div className="text-xs font-courier text-emerald-900 font-semibold">
+                  {spotlightDoctor.doctor.pmdcNumber}
+                  {spotlightDoctor.doctor.isSample ? ' · Sample' : ''}
+                  {spotlightDoctor.doctor.onCall247 ? ' · 24/7 On-Call' : ''}
+                </div>
+                <h3 className="font-gazette text-xl font-bold text-stone-900 mt-1">
+                  {spotlightDoctor.doctor.name}
+                </h3>
+                <p className="text-xs text-stone-600">
+                  {spotlightDoctor.doctor.qualifications} · {spotlightDoctor.dept.nameEn}
+                </p>
+              </div>
+              <button
+                onClick={() => setSpotlightDoctor(null)}
+                className="p-1.5 rounded-lg border border-stone-200 text-stone-500 hover:text-stone-900"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="p-3 rounded-xl bg-[#FAF7F0] border border-stone-200">
+                <div className="text-stone-500">Hospital Chamber</div>
+                <div className="text-stone-900 font-semibold mt-0.5">{spotlightDoctor.doctor.hospital}</div>
+              </div>
+              <div className="p-3 rounded-xl bg-[#FAF7F0] border border-stone-200">
+                <div className="text-stone-500">Consultation Fee &amp; Hours</div>
+                <div className="text-emerald-900 font-bold mt-0.5 tabular-nums">
+                  PKR {spotlightDoctor.doctor.feePkr.toLocaleString()}
+                </div>
+                <div className="text-stone-600 mt-0.5">{spotlightDoctor.doctor.timings}</div>
+              </div>
+            </div>
+
+            <div className="border-y border-stone-200 py-4 space-y-2">
+              <p className="text-sm italic text-stone-700 font-gazette">
+                “{spotlightDoctor.doctor.quoteEn}”
+              </p>
+              <p className="text-sm font-urdu text-emerald-900" dir="rtl">
+                {spotlightDoctor.doctor.quoteUr}
+              </p>
+            </div>
+
+            <button
+              onClick={() => {
+                const { doctor, dept } = spotlightDoctor;
+                setSpotlightDoctor(null);
+                onBookDoctor(doctor, dept);
+              }}
+              className="w-full py-3 rounded-xl bg-emerald-900 text-white font-bold text-sm hover:bg-emerald-800 inline-flex items-center justify-center gap-2 transition-colors"
+            >
+              <CalendarCheck className="w-4 h-4" />
+              <span>Book Priority Pass</span>
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
