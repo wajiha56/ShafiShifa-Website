@@ -1,0 +1,6 @@
+{
+  "name": "ShafiShifa",
+  "description": "The Complete Healthcare Ecosystem for Gujranwala Division featuring PMDC-registered doctors, ShifaPharm online pharmacy with flat Rs. 100 delivery, AI prescription verification, and ShafiGrow clinic management.",
+  "requestFramePermissions": ["microphone", "geolocation", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

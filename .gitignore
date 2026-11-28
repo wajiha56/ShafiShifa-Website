@@ -1,0 +1,9 @@
+node_modules/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+!dist/
+!build/
+doctor_private_backup_*.json

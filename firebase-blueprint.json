@@ -1,0 +1,196 @@
+{
+  "entities": {
+    "cases": {
+      "title": "Clinical Triage Cases",
+      "description": "Lifecycle cases for AI Triage, Junior Doctor review, Senior Consultant escalation, Treatment Plan, and Follow-ups",
+      "type": "object",
+      "properties": {
+        "caseId": { "type": "string" },
+        "patientId": { "type": "string" },
+        "patientName": { "type": "string" },
+        "patientPhone": { "type": "string" },
+        "symptomsInput": { "type": "string" },
+        "inputMode": { "type": "string", "enum": ["voice", "typed"] },
+        "age": { "type": "number" },
+        "sex": { "type": "string" },
+        "duration": { "type": "string" },
+        "severity": { "type": "string" },
+        "hasRedFlag": { "type": "boolean" },
+        "redFlagReason": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["new", "junior_review", "escalated", "senior_consult", "treatment_plan", "recovery", "closed"]
+        },
+        "juniorDoctorId": { "type": "string" },
+        "juniorDoctorName": { "type": "string" },
+        "seniorDoctorId": { "type": "string" },
+        "seniorDoctorName": { "type": "string" },
+        "diagnosis": { "type": "string" },
+        "treatmentPlan": { "type": "string" },
+        "prescribedTests": { "type": "string" },
+        "historyNotes": { "type": "string" },
+        "logs": { "type": "array" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["caseId", "patientName", "status", "hasRedFlag"]
+    },
+    "triage": {
+      "title": "AI Triage Assessments",
+      "description": "Gemini structured symptom analysis and red-flag screening records",
+      "type": "object",
+      "properties": {
+        "triageId": { "type": "string" },
+        "caseId": { "type": "string" },
+        "structuredData": { "type": "object" },
+        "redFlagsDetected": { "type": "array" },
+        "recommendedSpecialty": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["triageId", "caseId"]
+    },
+    "consultations": {
+      "title": "Senior Consultations",
+      "description": "Senior doctor diagnosis, treatment plans, and clinical prescriptions",
+      "type": "object",
+      "properties": {
+        "consultationId": { "type": "string" },
+        "caseId": { "type": "string" },
+        "seniorDoctorId": { "type": "string" },
+        "diagnosis": { "type": "string" },
+        "prescription": { "type": "string" },
+        "labTests": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["consultationId", "caseId", "seniorDoctorId"]
+    },
+    "followups": {
+      "title": "Follow-up Reminders & Recovery Check-ins",
+      "description": "Scheduled reminders for Day 3, 7, and 14 with recovery check-in forms",
+      "type": "object",
+      "properties": {
+        "followupId": { "type": "string" },
+        "caseId": { "type": "string" },
+        "patientPhone": { "type": "string" },
+        "scheduledDay": { "type": "number", "enum": [3, 7, 14] },
+        "status": { "type": "string", "enum": ["pending", "sent", "completed"] },
+        "recoveryStatus": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["followupId", "caseId", "scheduledDay"]
+    },
+    "applications": {
+      "title": "Node Onboarding Applications",
+      "description": "Clinician applications for vacant slots in Module 5 regional nodes",
+      "type": "object",
+      "properties": {
+        "applicationId": { "type": "string" },
+        "applicantName": { "type": "string" },
+        "pmdcNumber": { "type": "string" },
+        "phone": { "type": "string" },
+        "nodeId": { "type": "string" },
+        "nodeName": { "type": "string" },
+        "role": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["applicationId", "applicantName", "pmdcNumber", "phone", "nodeId", "role"]
+    },
+    "uc_doctors": {
+      "title": "166 UC Doctors",
+      "description": "Verified UC doctors with availability toggle and live geolocation",
+      "type": "object",
+      "properties": {
+        "ucDoctorId": { "type": "string" },
+        "ucId": { "type": "string" },
+        "slotNumber": { "type": "number" },
+        "gender": { "type": "string", "enum": ["male", "female"] },
+        "doctorName": { "type": "string" },
+        "pmdcNumber": { "type": "string" },
+        "isAvailable": { "type": "boolean" },
+        "location": { "type": "object" },
+        "phone": { "type": "string" },
+        "status": { "type": "string", "enum": ["occupied", "vacant"] },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["ucDoctorId", "ucId", "slotNumber", "gender"]
+    },
+    "clinical_pathways": {
+      "title": "Clinical Pathways",
+      "description": "Patient intake pathway data through the 6-step clinical process",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "step": { "type": "number" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["userId", "step", "status"]
+    },
+    "doctors": {
+      "title": "Doctors",
+      "description": "Doctor profile registrations, CNIC, PMDC credentials, fee payments, and clinic GPS coordinates",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "name": { "type": "string" },
+        "slug": { "type": "string" },
+        "isPmdcVerified": { "type": "boolean" },
+        "pmdcNumber": { "type": "string" },
+        "specialty": { "type": "string" },
+        "district": { "type": "string" },
+        "status": { "type": "string" },
+        "verificationStatus": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["fullName", "pmdcNumber", "specialty"]
+    },
+    "patients": {
+      "title": "Patients",
+      "description": "Patient account registrations across Gujranwala Division",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "whatsappPhone": { "type": "string" },
+        "district": { "type": "string" }
+      },
+      "required": ["patientId", "fullName", "whatsappPhone", "district"]
+    }
+  },
+  "firestore": {
+    "/cases/{caseId}": {
+      "schema": "cases",
+      "description": "Triage cases and clinical lifecycle"
+    },
+    "/triage/{triageId}": {
+      "schema": "triage",
+      "description": "AI structured triage results"
+    },
+    "/consultations/{consultationId}": {
+      "schema": "consultations",
+      "description": "Senior doctor consultations and treatment plans"
+    },
+    "/followups/{followupId}": {
+      "schema": "followups",
+      "description": "Day 3, 7, and 14 recovery follow-up reminders"
+    },
+    "/applications/{applicationId}": {
+      "schema": "applications",
+      "description": "Node vacant slot clinician applications"
+    },
+    "/uc_doctors/{ucDoctorId}": {
+      "schema": "uc_doctors",
+      "description": "166 UC doctors with live geolocation"
+    },
+    "/doctors/{doctorId}": {
+      "schema": "doctors",
+      "description": "Registered doctors collection"
+    },
+    "/patients/{patientId}": {
+      "schema": "patients",
+      "description": "Registered patients collection"
+    }
+  }
+}
