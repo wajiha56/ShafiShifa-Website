@@ -220,7 +220,7 @@ export function App() {
           </main>
         ) : (
           <main className="space-y-16 sm:space-y-20">
-            {/* Hero: Gujranwala Divisional Healthcare Corridor & Medical Heritage + 9 Pillars of Health Wheel + Gate of Gujranwala VIP Gateway Bar */}
+            {/* Hero: Gujranwala Divisional Healthcare Corridor & Medical Heritage + 9 Dimensions of Health Honeycomb + Gate of Gujranwala VIP Gateway Bar */}
             <GatewayTicket
               lang={lang}
               onSelectGateway={(gwId) => setActiveGateway(gwId)}
