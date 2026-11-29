@@ -26,6 +26,7 @@ import { findUcBySlug, renderUcStaticPage } from './server/ucPages.ts';
 import { generateSitemapXml } from './server/scripts/generateSitemap.ts';
 import { runPublicDirectoryBackup } from './server/scripts/backupPublicDirectory.ts';
 import { registerRewardRoutes } from './server/rewards.ts';
+import { registerHoneybeeRoutes } from './server/honeybeeLock.ts';
 import { initializeApp as initAdminApp, getApps as getAdminApps, getApp as getAdminApp } from 'firebase-admin/app';
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import { getFirestore as getAdminFirestore } from 'firebase-admin/firestore';
@@ -273,6 +274,9 @@ async function startServer() {
   app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', service: 'ShafiShifa Health Ecosystem' });
   });
+
+  // Honeybee Lock: signed launch manifest + doctor profile certificates from Honeybee Code Studio
+  registerHoneybeeRoutes(app);
 
   // =========================================================================
   // Meta WhatsApp Cloud API Onboarding Webhooks (Active if WHATSAPP_BOT_ENABLED=true)

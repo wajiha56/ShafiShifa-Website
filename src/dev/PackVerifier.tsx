@@ -29,6 +29,7 @@ const RAW_LOADERS: Record<string, () => Promise<unknown>> = {
   ...import.meta.glob('/server/**/*.ts', { query: '?raw', import: 'default' }),
   ...import.meta.glob('/scripts/**/*.{js,mjs,ts}', { query: '?raw', import: 'default' }),
   ...import.meta.glob('/docs/**/*.md', { query: '?raw', import: 'default' }),
+  ...import.meta.glob('/honeybee/**/*.{json,md,pem}', { query: '?raw', import: 'default' }),
 };
 
 const MANIFESTS_RAW = import.meta.glob('/src/dev/packs/*.json', {
