@@ -1,0 +1,14 @@
+{
+  "packId": "PACK-06",
+  "title": "Prism of Shifa: light from the Source, the body-prism, 7 neon rays = 9 Dimensions",
+  "baseCommit": "f4c8df0",
+  "targetCommit": "eaa09f5",
+  "createdAt": "2026-11-29T21:26:05+00:00",
+  "files": [
+    {"path":"src/components/NineDimensionsHoneycomb.tsx","action":"modify","baseSha256":"6c4d07c261abf9e67523c89e52d7f20b226fb0f02048f6ec83dff41d72e09dc8","targetSha256":"46cd9767c7c552f7d7af7a54279157fb6206aef6dbd1f16c467b07b8ff18214c","targetLines":180,"chunkHashes":["85ccaf2df2","3c006b6482","6e7473e348","72104badc2","8dc8aa9465","29905f05ff","11308a89ab","5955fe0f7a"]},
+    {"path":"src/components/PrismOfShifa.tsx","action":"create","baseSha256":null,"targetSha256":"a2acf97b10d5a40356a67ff129a60086bf14b83c2860a48d610a9ab7de615d58","targetLines":160,"chunkHashes":["f58eeefe2c","0a7de8ebb9","9e35d1e3ac","215dc05d0b","9953349d43","c2b9ccd0fb","e6ea4a4374"]},
+    {"path":"src/data/nineDimensions.ts","action":"modify","baseSha256":"25430b5eea8e9556d2961a794f0c2d8b346d4e6a821e419cbd2e7d90a048c175","targetSha256":"cfe352d24d676f9c3cb1b2405478200740800c28394b59fe3489c440a2dacfe3","targetLines":79,"chunkHashes":["2ea4f3bd50","4f59f84327","d63bf5a611","ed8cf8f656"]},
+    {"path":"src/theme/neon.css","action":"modify","baseSha256":"f62a5b64dce52982984eae31d2f0245d3d03542096caf39f1198fc636fad64ef","targetSha256":"298adbe636cf0d66fc9e32771452a08bee7d17175a320e6d3b027203c793dee5","targetLines":180,"chunkHashes":["bff865ed38","a8fae2c369","4754ad024d","c58d17f5c4","35ac93b65d","13e8bc2bd5","b9d3ef642b","764991240e"]},
+    {"path":"docs/aistudio-packs/PACK-06.md","action":"create","baseSha256":null,"targetSha256":"89284116915f0997bcc234996201462c4695764c04fea76600318b661e90b1ef","targetLines":13,"chunkHashes":["f87ba3a46b"]}
+  ]
+}
