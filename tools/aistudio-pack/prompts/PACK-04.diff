@@ -1,0 +1,708 @@
+diff --git a/.github/workflows/honeybee-lock.yml b/.github/workflows/honeybee-lock.yml
+new file mode 100644
+index 0000000..cf40fd9
+--- /dev/null
++++ b/.github/workflows/honeybee-lock.yml
+@@ -0,0 +1,21 @@
++name: Honeybee Lock
++
++# Every change to honeybee/ must carry valid Honeybee Code Studio signatures.
++# Make this a required status check on main (Settings → Branches) to lock launches behind Honeybee.
++on:
++  pull_request:
++    paths: ['honeybee/**']
++  push:
++    paths: ['honeybee/**']
++  workflow_dispatch:
++
++jobs:
++  verify-signatures:
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v4
++      - uses: actions/setup-node@v4
++        with:
++          node-version: 22
++      - name: Verify Honeybee signatures
++        run: node tools/honeybee-lock/verify.mjs . | tee -a "$GITHUB_STEP_SUMMARY"
+diff --git a/honeybee/README.md b/honeybee/README.md
+new file mode 100644
+index 0000000..cb8b67d
+--- /dev/null
++++ b/honeybee/README.md
+@@ -0,0 +1,12 @@
++# honeybee/ (Honeybee Lock documents)
++
++This folder is controlled by **Honeybee Code Studio**. ShafiShifa reads it and never writes it.
++
++| File | Who writes it | Effect |
++|---|---|---|
++| `honeybee-public-key.pem` | Honeybee (once) | Lets ShafiShifa check Honeybee signatures. Public: safe to commit. |
++| `launch-manifest.json` | Honeybee (signed) | Launch mode `locked` / `soft-launch` / `live` and feature switches. |
++| `certificates/<profileId>.json` | Honeybee (signed) | One credentialed doctor profile. It "lands" in the roster automatically. |
++
++No key, no manifest, an edited file, or an expired file means the site stays **LOCKED**: sample doctors only, no booking.
++The private key never comes to this repository. Specification: `tools/honeybee-lock/SPEC.md`.
+diff --git a/server.ts b/server.ts
+index e1ebfb8..c11fc69 100644
+--- a/server.ts
++++ b/server.ts
+@@ -26,6 +26,7 @@ import { findUcBySlug, renderUcStaticPage } from './server/ucPages.ts';
+ import { generateSitemapXml } from './server/scripts/generateSitemap.ts';
+ import { runPublicDirectoryBackup } from './server/scripts/backupPublicDirectory.ts';
+ import { registerRewardRoutes } from './server/rewards.ts';
++import { registerHoneybeeRoutes } from './server/honeybeeLock.ts';
+ import { initializeApp as initAdminApp, getApps as getAdminApps, getApp as getAdminApp } from 'firebase-admin/app';
+ import { getAuth as getAdminAuth } from 'firebase-admin/auth';
+ import { getFirestore as getAdminFirestore } from 'firebase-admin/firestore';
+@@ -274,6 +275,9 @@ async function startServer() {
+     res.json({ status: 'ok', service: 'ShafiShifa Health Ecosystem' });
+   });
+ 
++  // Honeybee Lock: signed launch manifest + doctor profile certificates from Honeybee Code Studio
++  registerHoneybeeRoutes(app);
++
+   // =========================================================================
+   // Meta WhatsApp Cloud API Onboarding Webhooks (Active if WHATSAPP_BOT_ENABLED=true)
+   // =========================================================================
+diff --git a/server/honeybeeLock.ts b/server/honeybeeLock.ts
+new file mode 100644
+index 0000000..2e785d6
+--- /dev/null
++++ b/server/honeybeeLock.ts
+@@ -0,0 +1,154 @@
++import fs from 'fs';
++import path from 'path';
++import crypto from 'crypto';
++import type { Express } from 'express';
++import {
++  HONEYBEE_PROTOCOL,
++  HONEYBEE_ISSUER,
++  LOCKED_FEATURES,
++  signingPayload,
++  type LaunchManifest,
++  type ProfileCertificate,
++  type HoneybeeStatus,
++} from '../src/honeybee/protocol.ts';
++
++/**
++ * Honeybee Lock: server side. Verifies Ed25519 signatures from Honeybee Code Studio.
++ * Public key source (first found wins):
++ *   1. env HONEYBEE_PUBLIC_KEY  (PEM text, or base64 of the PEM)
++ *   2. honeybee/honeybee-public-key.pem in the repo
++ * No key, no manifest, bad signature, expired → LOCKED.
++ */
++
++// Folder holding the signed documents. Override with HONEYBEE_DIR (e.g. a mounted secret volume).
++const honeybeeDir = () => process.env.HONEYBEE_DIR || path.join(process.cwd(), 'honeybee');
++const CACHE_MS = 60_000;
++
++let cache: { at: number; status: HoneybeeStatus; certs: ProfileCertificate[] } | null = null;
++
++function loadPublicKey(): crypto.KeyObject | null {
++  try {
++    let pem = process.env.HONEYBEE_PUBLIC_KEY?.trim() || '';
++    if (pem && !pem.includes('BEGIN')) pem = Buffer.from(pem, 'base64').toString('utf8');
++    if (!pem) {
++      const file = path.join(honeybeeDir(), 'honeybee-public-key.pem');
++      if (fs.existsSync(file)) pem = fs.readFileSync(file, 'utf8');
++    }
++    if (!pem) return null;
++    const key = crypto.createPublicKey(pem);
++    return key.asymmetricKeyType === 'ed25519' ? key : null;
++  } catch {
++    return null;
++  }
++}
++
++function verifyDoc(doc: { signature?: { alg: string; value: string } }, key: crypto.KeyObject): boolean {
++  try {
++    if (!doc.signature || doc.signature.alg !== 'Ed25519') return false;
++    return crypto.verify(null, Buffer.from(signingPayload(doc), 'utf8'), key, Buffer.from(doc.signature.value, 'base64'));
++  } catch {
++    return false;
++  }
++}
++
++function inDate(issuedAt: string, expiresAt: string, now: number): boolean {
++  const a = Date.parse(issuedAt);
++  const b = Date.parse(expiresAt);
++  return Number.isFinite(a) && Number.isFinite(b) && a <= now + 5 * 60_000 && now < b;
++}
++
++function readJson<T>(file: string): T | null {
++  try {
++    return JSON.parse(fs.readFileSync(file, 'utf8')) as T;
++  } catch {
++    return null;
++  }
++}
++
++function locked(reason: string, keyConfigured: boolean, now: number): HoneybeeStatus {
++  return {
++    protocol: HONEYBEE_PROTOCOL,
++    mode: 'locked',
++    features: LOCKED_FEATURES,
++    keyConfigured,
++    manifestValid: false,
++    reason,
++    issuedAt: null,
++    expiresAt: null,
++    certifiedCount: 0,
++    checkedAt: new Date(now).toISOString(),
++  };
++}
++
++export function evaluateHoneybeeLock(now = Date.now()): { status: HoneybeeStatus; certs: ProfileCertificate[] } {
++  const key = loadPublicKey();
++  if (!key) return { status: locked('No Honeybee public key configured yet (pre-launch).', false, now), certs: [] };
++
++  const manifest = readJson<LaunchManifest>(path.join(honeybeeDir(), 'launch-manifest.json'));
++  if (!manifest) return { status: locked('No signed launch manifest from Honeybee yet.', true, now), certs: [] };
++  if (manifest.protocol !== HONEYBEE_PROTOCOL || manifest.issuer !== HONEYBEE_ISSUER || manifest.site !== 'shafishifa.com')
++    return { status: locked('Launch manifest has the wrong protocol, issuer or site.', true, now), certs: [] };
++  if (!verifyDoc(manifest, key))
++    return { status: locked('Launch manifest signature is invalid (file edited without Honeybee key).', true, now), certs: [] };
++  if (!inDate(manifest.issuedAt, manifest.expiresAt, now))
++    return { status: locked('Launch manifest is expired or not yet valid.', true, now), certs: [] };
++
++  const revoked = new Set(manifest.revokedProfileIds || []);
++  const certs: ProfileCertificate[] = [];
++  const certDir = path.join(honeybeeDir(), 'certificates');
++  if (manifest.features.doctorProfiles && fs.existsSync(certDir)) {
++    for (const f of fs.readdirSync(certDir)) {
++      if (!f.endsWith('.json')) continue;
++      const c = readJson<ProfileCertificate>(path.join(certDir, f));
++      if (!c || c.protocol !== HONEYBEE_PROTOCOL || c.issuer !== HONEYBEE_ISSUER || c.type !== 'doctor-profile') continue;
++      if (revoked.has(c.profileId) || !inDate(c.issuedAt, c.expiresAt, now) || !verifyDoc(c, key)) continue;
++      certs.push(c);
++    }
++  }
++
++  return {
++    status: {
++      protocol: HONEYBEE_PROTOCOL,
++      mode: manifest.mode,
++      features: manifest.features,
++      keyConfigured: true,
++      manifestValid: true,
++      reason: `Signed by Honeybee Code Studio (${manifest.signature?.keyId ?? 'key'}).`,
++      issuedAt: manifest.issuedAt,
++      expiresAt: manifest.expiresAt,
++      certifiedCount: certs.length,
++      checkedAt: new Date(now).toISOString(),
++    },
++    certs,
++  };
++}
++
++function current() {
++  const now = Date.now();
++  if (!cache || now - cache.at > CACHE_MS) cache = { at: now, ...evaluateHoneybeeLock(now) };
++  return cache;
++}
++
++export function registerHoneybeeRoutes(app: Express) {
++  app.get('/api/honeybee/status', (_req, res) => {
++    res.set('Cache-Control', 'no-store');
++    res.json(current().status);
++  });
++
++  app.get('/api/honeybee/profiles', (_req, res) => {
++    const { status, certs } = current();
++    res.set('Cache-Control', 'no-store');
++    if (!status.features.doctorProfiles) return res.json({ mode: status.mode, profiles: [] });
++    res.json({
++      mode: status.mode,
++      profiles: certs.map((c) => ({
++        profileId: c.profileId,
++        departmentSlug: c.departmentSlug,
++        pmdcVerifiedAt: c.pmdcVerifiedAt,
++        expiresAt: c.expiresAt,
++        ...c.profile,
++        photoUrl: c.profile.photoConsent ? c.profile.photoUrl : undefined,
++      })),
++    });
++  });
++}
+diff --git a/src/App.tsx b/src/App.tsx
+index 5d849d0..ac3ad8e 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -18,6 +18,8 @@ import {
+   type CartItem,
+ } from './components/EcosystemModals';
+ import type { ClinicalDepartment, DoctorProfile, PharmacyProduct } from './data/departments';
++import { useHoneybee } from './honeybee/useHoneybee';
++import { HoneybeeLaunchBanner } from './components/HoneybeeLaunchBanner';
+ 
+ export function App() {
+   const [lang, setLang] = useState<'en' | 'ur'>('en');
+@@ -35,6 +37,14 @@ export function App() {
+   const [showCivilianModal, setShowCivilianModal] = useState(false);
+   const [showDoctorModal, setShowDoctorModal] = useState(false);
+   const [showMyHealthModal, setShowMyHealthModal] = useState(false);
++  const [prelaunchDoctor, setPrelaunchDoctor] = useState<DoctorProfile | null>(null);
++
++  // Honeybee Lock: booking and profile landing are controlled by signed Honeybee documents.
++  const honeybee = useHoneybee();
++  const requestBooking = (doctor: DoctorProfile, dept: ClinicalDepartment) => {
++    if (honeybee.canBook(doctor)) setBookingTarget({ doctor, dept });
++    else setPrelaunchDoctor(doctor);
++  };
+ 
+   const [delName, setDelName] = useState('');
+   const [delIdentifier, setDelIdentifier] = useState('');
+@@ -231,7 +241,10 @@ export function App() {
+             {/* Shafi Shifa Recommended Trusted and Verified Doctors + 40 Departments */}
+             <TopVerifiedSpecialistsRadialHub
+               lang={lang}
+-              onBookDoctor={(doctor, dept) => setBookingTarget({ doctor, dept })}
++              onBookDoctor={requestBooking}
++              certifiedProfiles={honeybee.profiles}
++              showSamples={honeybee.status.features.sampleProfiles}
++              banner={<HoneybeeLaunchBanner status={honeybee.status} lang={lang} />}
+             />
+ 
+             {/* Medical Services, ShafiPharm Express, Allied Health, 6-Stage Flow, AI Matchmaker */}
+@@ -241,7 +254,7 @@ export function App() {
+               onSelectGateway={setActiveGateway}
+               onAddToCart={handleAddToCart}
+               onOpenPrescriptionModal={() => setShowCartModal(true)}
+-              onBookDoctor={(doctor, dept) => setBookingTarget({ doctor, dept })}
++              onBookDoctor={requestBooking}
+             />
+ 
+             {/* Gujranwala 36 City Nodes Interactive Map */}
+@@ -258,6 +271,41 @@ export function App() {
+         )}
+       </div>
+ 
++      {prelaunchDoctor && (
++        <div
++          className="fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-sm flex items-center justify-center p-4"
++          role="dialog"
++          aria-modal="true"
++          aria-label="Booking not open yet"
++          onClick={() => setPrelaunchDoctor(null)}
++        >
++          <div
++            className="w-full max-w-md rounded-2xl border border-amber-700/35 bg-[#FAF7F0] p-6 space-y-3 shadow-xl"
++            onClick={(e) => e.stopPropagation()}
++          >
++            <div className="text-[11px] font-courier uppercase tracking-wider font-bold text-amber-900">
++              Honeybee Lock · {honeybee.status.mode.replace('-', ' ')}
++            </div>
++            <h3 className="font-gazette text-xl font-bold text-stone-900">
++              {lang === 'ur' ? 'بکنگ ابھی دستیاب نہیں' : 'Booking opens at the official launch'}
++            </h3>
++            <p className="text-sm text-stone-700 leading-relaxed">
++              {prelaunchDoctor.isSample
++                ? `${prelaunchDoctor.name} is a sample profile. Real doctors become bookable after credentialing on Honeybee Code Studio.`
++                : `${prelaunchDoctor.name} is credentialed. Booking switches on when Honeybee Code Studio signs the launch.`}
++            </p>
++            <p className="text-xs text-stone-500">For emergencies call Rescue 1122.</p>
++            <button
++              type="button"
++              onClick={() => setPrelaunchDoctor(null)}
++              className="w-full py-2.5 rounded-lg bg-stone-900 text-white text-sm font-semibold"
++            >
++              {lang === 'ur' ? 'ٹھیک ہے' : 'OK'}
++            </button>
++          </div>
++        </div>
++      )}
++
+       {bookingTarget && (
+         <DoctorBookingModal
+           doctor={bookingTarget.doctor}
+diff --git a/src/components/HoneybeeLaunchBanner.tsx b/src/components/HoneybeeLaunchBanner.tsx
+new file mode 100644
+index 0000000..a8f3c51
+--- /dev/null
++++ b/src/components/HoneybeeLaunchBanner.tsx
+@@ -0,0 +1,53 @@
++import React from 'react';
++import { Lock, ShieldCheck, Sparkles } from 'lucide-react';
++import type { HoneybeeStatus } from '../honeybee/protocol';
++import { honeybeeOnboardingUrl } from '../config';
++
++const COPY = {
++  locked: {
++    en: 'Pre-launch edition. Doctor profiles land here only after secure credentialing on Honeybee Code Studio. Doctors shown below are samples.',
++    ur: 'پری لانچ ایڈیشن۔ ڈاکٹرز کے پروفائل صرف ہنی بی کوڈ اسٹوڈیو پر محفوظ تصدیق کے بعد یہاں شائع ہوں گے۔ نیچے دکھائے گئے ڈاکٹرز نمونہ ہیں۔',
++  },
++  'soft-launch': {
++    en: 'Soft launch. Profiles marked "Honeybee Verified" are credentialed; sample profiles remain labelled.',
++    ur: 'سافٹ لانچ۔ "ہنی بی تصدیق شدہ" پروفائل مستند ہیں؛ نمونہ پروفائل واضح طور پر نشان زدہ ہیں۔',
++  },
++  live: {
++    en: 'Official launch. Every bookable doctor has been credentialed by Honeybee Code Studio.',
++    ur: 'باضابطہ آغاز۔ ہر قابلِ بکنگ ڈاکٹر کی تصدیق ہنی بی کوڈ اسٹوڈیو نے کی ہے۔',
++  },
++} as const;
++
++export const HoneybeeLaunchBanner: React.FC<{ status: HoneybeeStatus; lang: 'en' | 'ur' }> = ({ status, lang }) => {
++  const Icon = status.mode === 'locked' ? Lock : status.mode === 'live' ? ShieldCheck : Sparkles;
++  const onboarding = honeybeeOnboardingUrl();
++  return (
++    <div
++      role="status"
++      className="rounded-xl border border-amber-700/35 bg-[#FFFDF7] px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3"
++    >
++      <div className="flex items-start gap-3 min-w-0 flex-1">
++        <Icon className="w-5 h-5 text-amber-800 shrink-0 mt-0.5" aria-hidden="true" />
++        <div className="min-w-0 space-y-1">
++          <div className="text-[11px] font-courier uppercase tracking-wider font-bold text-amber-900">
++            Honeybee Lock · {status.mode.replace('-', ' ')}
++            {status.certifiedCount > 0 ? ` · ${status.certifiedCount} certified` : ''}
++          </div>
++          <p className={`text-stone-700 ${lang === 'ur' ? 'font-urdu text-sm' : 'text-xs leading-relaxed'}`} dir={lang === 'ur' ? 'rtl' : 'ltr'}>
++            {COPY[status.mode][lang]}
++          </p>
++        </div>
++      </div>
++      {onboarding && status.mode !== 'live' && (
++        <a
++          href={onboarding}
++          target="_blank"
++          rel="noopener"
++          className="shrink-0 px-3.5 py-2 rounded-lg bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 text-center"
++        >
++          {lang === 'ur' ? 'ڈاکٹر آن بورڈنگ' : 'Doctor onboarding →'}
++        </a>
++      )}
++    </div>
++  );
++};
+diff --git a/src/components/TopVerifiedSpecialistsRadialHub.tsx b/src/components/TopVerifiedSpecialistsRadialHub.tsx
+index f498092..131d438 100644
+--- a/src/components/TopVerifiedSpecialistsRadialHub.tsx
++++ b/src/components/TopVerifiedSpecialistsRadialHub.tsx
+@@ -9,14 +9,44 @@ import {
+   X,
+   CalendarCheck,
+ } from 'lucide-react';
+-import { ALL_DEPARTMENTS, type ClinicalDepartment, type DoctorProfile } from '../data/departments';
++import { ALL_DEPARTMENTS as STATIC_DEPARTMENTS, type ClinicalDepartment, type DoctorProfile } from '../data/departments';
++import type { CertifiedProfile } from '../honeybee/useHoneybee';
+ 
+ interface HubProps {
+   lang: 'en' | 'ur';
+   onBookDoctor: (doctor: DoctorProfile, dept: ClinicalDepartment) => void;
++  /** Profiles that landed through Honeybee Code Studio (signed certificates). */
++  certifiedProfiles?: CertifiedProfile[];
++  /** Keep sample (demo) doctors visible. Controlled by the signed Honeybee manifest. */
++  showSamples?: boolean;
++  /** Rendered under the section header (Honeybee Lock banner). */
++  banner?: React.ReactNode;
+ }
+ 
+-export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({ lang, onBookDoctor }) => {
++/** Badge text that never calls a sample doctor "verified". */
++function profileBadge(doc: DoctorProfile): string {
++  if ((doc as Partial<CertifiedProfile>).honeybeeCertified) return 'Honeybee Verified';
++  return doc.onCall247 ? '24/7 On-Call · Sample' : 'Sample';
++}
++
++export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
++  lang,
++  onBookDoctor,
++  certifiedProfiles = [],
++  showSamples = true,
++  banner,
++}) => {
++  // Certified doctors are placed first in their department; samples follow (or are hidden).
++  const ALL_DEPARTMENTS = useMemo<ClinicalDepartment[]>(
++    () =>
++      STATIC_DEPARTMENTS.map((dept) => {
++        const certified = certifiedProfiles.filter((p) => p.departmentSlug === dept.slug);
++        const samples = showSamples ? dept.doctors : [];
++        return { ...dept, doctors: [...certified, ...samples] };
++      }),
++    [certifiedProfiles, showSamples]
++  );
++
+   const [filter, setFilter] = useState<'all' | 'medicine' | 'surgery'>('all');
+   const [searchQuery, setSearchQuery] = useState('');
+   const [selectedDeptId, setSelectedDeptId] = useState<number>(1);
+@@ -38,7 +68,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({ lang, onBo
+         dept.doctors.some((doc) => doc.name.toLowerCase().includes(q))
+       );
+     });
+-  }, [filter, searchQuery]);
++  }, [filter, searchQuery, ALL_DEPARTMENTS]);
+ 
+   const activeDept = useMemo(() => {
+     return (
+@@ -46,16 +76,23 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({ lang, onBo
+       filteredDepartments[0] ||
+       ALL_DEPARTMENTS[0]
+     );
+-  }, [filteredDepartments, selectedDeptId]);
++  }, [filteredDepartments, selectedDeptId, ALL_DEPARTMENTS]);
+ 
+-  const featuredRecommended = useMemo(
+-    () => [
+-      { doctor: ALL_DEPARTMENTS[0].doctors[0], dept: ALL_DEPARTMENTS[0] },
+-      { doctor: ALL_DEPARTMENTS[4].doctors[1], dept: ALL_DEPARTMENTS[4] },
+-      { doctor: ALL_DEPARTMENTS[20].doctors[1], dept: ALL_DEPARTMENTS[20] },
+-    ],
+-    []
+-  );
++  const featuredRecommended = useMemo(() => {
++    // Certified profiles take the featured slots first; samples fill the rest (when allowed).
++    const picks: { doctor: DoctorProfile; dept: ClinicalDepartment }[] = [];
++    for (const p of certifiedProfiles) {
++      const dept = ALL_DEPARTMENTS.find((d) => d.slug === p.departmentSlug);
++      if (dept && picks.length < 3) picks.push({ doctor: p, dept });
++    }
++    const fallback: [number, number][] = [[0, 0], [4, 1], [20, 1]];
++    for (const [di, ci] of fallback) {
++      const dept = ALL_DEPARTMENTS[di];
++      const doctor = dept?.doctors[ci] ?? dept?.doctors[0];
++      if (picks.length < 3 && doctor && !picks.some((x) => x.doctor.id === doctor.id)) picks.push({ doctor, dept });
++    }
++    return picks;
++  }, [ALL_DEPARTMENTS, certifiedProfiles]);
+ 
+   return (
+     <section id="departments" className="max-w-[1280px] mx-auto px-4 sm:px-8 space-y-8">
+@@ -119,6 +156,8 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({ lang, onBo
+         </div>
+       </div>
+ 
++      {banner}
++
+       {/* Featured Recommended Doctors Strip */}
+       <div className="grid gap-5 md:grid-cols-3">
+         {featuredRecommended.map(({ doctor, dept }) => (
+@@ -129,7 +168,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({ lang, onBo
+             <div className="space-y-2">
+               <div className="flex items-center justify-between text-xs text-stone-500">
+                 <span className="font-courier text-emerald-900 font-semibold">{doctor.pmdcNumber}</span>
+-                <span>{doctor.onCall247 ? '24/7 On-Call · Sample' : 'Verified · Sample'}</span>
++                <span>{profileBadge(doctor)}</span>
+               </div>
+               <h3 className="font-gazette text-lg font-bold text-stone-900">{doctor.name}</h3>
+               <p className="text-xs font-medium text-emerald-800">
+@@ -231,7 +270,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({ lang, onBo
+               <div className="space-y-1.5">
+                 <div className="flex items-center justify-between text-xs text-stone-500">
+                   <span className="font-courier text-emerald-900 font-semibold">{doc.pmdcNumber}</span>
+-                  <span>{doc.onCall247 ? '24/7 On-Call · Sample' : 'Sample'}</span>
++                  <span>{profileBadge(doc)}</span>
+                 </div>
+                 <div className="font-semibold text-base text-stone-900">{doc.name}</div>
+                 <div className="text-xs text-stone-600">{doc.qualifications} · {doc.experienceYears} yrs exp</div>
+diff --git a/src/dev/PackVerifier.tsx b/src/dev/PackVerifier.tsx
+index 2de9faf..73cd42a 100644
+--- a/src/dev/PackVerifier.tsx
++++ b/src/dev/PackVerifier.tsx
+@@ -29,6 +29,7 @@ const RAW_LOADERS: Record<string, () => Promise<unknown>> = {
+   ...import.meta.glob('/server/**/*.ts', { query: '?raw', import: 'default' }),
+   ...import.meta.glob('/scripts/**/*.{js,mjs,ts}', { query: '?raw', import: 'default' }),
+   ...import.meta.glob('/docs/**/*.md', { query: '?raw', import: 'default' }),
++  ...import.meta.glob('/honeybee/**/*.{json,md,pem}', { query: '?raw', import: 'default' }),
+ };
+ 
+ const MANIFESTS_RAW = import.meta.glob('/src/dev/packs/*.json', {
+diff --git a/src/honeybee/protocol.ts b/src/honeybee/protocol.ts
+new file mode 100644
+index 0000000..cb23432
+--- /dev/null
++++ b/src/honeybee/protocol.ts
+@@ -0,0 +1,103 @@
++/**
++ * Honeybee Lock protocol v1: shared by server/honeybeeLock.ts, the browser and tools/honeybee-lock/*.
++ *
++ * ShafiShifa never decides on its own to go live or to show a doctor as verified.
++ * Honeybee Code Studio signs two kinds of documents with its Ed25519 private key:
++ *   1. honeybee/launch-manifest.json      : launch mode + feature switches + revocations
++ *   2. honeybee/certificates/<id>.json    : one per credentialed doctor profile ("profile landing")
++ * ShafiShifa only holds the PUBLIC key, so it can check signatures but can never forge them.
++ * Anything missing, unsigned, expired or tampered with → LOCKED (fail closed).
++ */
++
++export const HONEYBEE_PROTOCOL = 'honeybee-lock/1';
++export const HONEYBEE_ISSUER = 'honeybee-code-studio';
++
++export type LaunchMode = 'locked' | 'soft-launch' | 'live';
++
++export interface HoneybeeSignature {
++  alg: 'Ed25519';
++  keyId: string;
++  value: string; // base64 signature over canonicalJson(document without "signature")
++}
++
++export interface LaunchManifest {
++  protocol: typeof HONEYBEE_PROTOCOL;
++  issuer: typeof HONEYBEE_ISSUER;
++  site: 'shafishifa.com';
++  mode: LaunchMode;
++  features: {
++    doctorProfiles: boolean; // show Honeybee-certified doctors in the roster
++    booking: boolean;        // allow booking of certified doctors
++    sampleProfiles: boolean; // keep showing sample (demo) doctors, clearly labelled
++  };
++  revokedProfileIds: string[];
++  issuedAt: string;  // ISO
++  expiresAt: string; // ISO; after this the site falls back to LOCKED
++  signature?: HoneybeeSignature;
++}
++
++export interface ProfileCertificate {
++  protocol: typeof HONEYBEE_PROTOCOL;
++  issuer: typeof HONEYBEE_ISSUER;
++  type: 'doctor-profile';
++  profileId: string;
++  departmentSlug: string;
++  profile: {
++    name: string;
++    gender: 'male' | 'female';
++    pmdcNumber: string;
++    qualifications: string;
++    hospital: string;
++    zone: string;
++    feePkr: number;
++    timings: string;
++    experienceYears: number;
++    photoUrl?: string;      // only with photo consent
++    photoConsent: boolean;
++  };
++  pmdcVerifiedAt: string;
++  issuedAt: string;
++  expiresAt: string;
++  signature?: HoneybeeSignature;
++}
++
++/** Public status that the server returns to the browser. */
++export interface HoneybeeStatus {
++  protocol: typeof HONEYBEE_PROTOCOL;
++  mode: LaunchMode;
++  features: LaunchManifest['features'];
++  keyConfigured: boolean;
++  manifestValid: boolean;
++  reason: string;          // why it is in this mode (human readable)
++  issuedAt: string | null;
++  expiresAt: string | null;
++  certifiedCount: number;
++  checkedAt: string;
++}
++
++export const LOCKED_FEATURES: LaunchManifest['features'] = {
++  doctorProfiles: false,
++  booking: false,
++  sampleProfiles: true,
++};
++
++/** Deterministic JSON: object keys sorted at every level, no whitespace. Signatures cover this exact string. */
++export function canonicalJson(value: unknown): string {
++  if (value === null || typeof value !== 'object') return JSON.stringify(value);
++  if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']';
++  const obj = value as Record<string, unknown>;
++  return (
++    '{' +
++    Object.keys(obj)
++      .filter((k) => obj[k] !== undefined)
++      .sort()
++      .map((k) => JSON.stringify(k) + ':' + canonicalJson(obj[k]))
++      .join(',') +
++    '}'
++  );
++}
++
++export function signingPayload(doc: { signature?: unknown }): string {
++  const { signature: _ignored, ...rest } = doc as Record<string, unknown>;
++  return canonicalJson(rest);
++}
+diff --git a/src/honeybee/useHoneybee.ts b/src/honeybee/useHoneybee.ts
+new file mode 100644
+index 0000000..52f70b6
+--- /dev/null
++++ b/src/honeybee/useHoneybee.ts
+@@ -0,0 +1,84 @@
++import { useEffect, useState } from 'react';
++import { HONEYBEE_PROTOCOL, LOCKED_FEATURES, type HoneybeeStatus } from './protocol';
++import type { DoctorProfile } from '../data/departments';
++
++export interface CertifiedProfile extends DoctorProfile {
++  departmentSlug: string;
++  pmdcVerifiedAt: string;
++  photoUrl?: string;
++  honeybeeCertified: true;
++}
++
++const FAIL_CLOSED: HoneybeeStatus = {
++  protocol: HONEYBEE_PROTOCOL,
++  mode: 'locked',
++  features: LOCKED_FEATURES,
++  keyConfigured: false,
++  manifestValid: false,
++  reason: 'Honeybee status could not be loaded, so the site stays locked.',
++  issuedAt: null,
++  expiresAt: null,
++  certifiedCount: 0,
++  checkedAt: new Date(0).toISOString(),
++};
++
++/** Reads the server-verified Honeybee Lock status. Any error → LOCKED (fail closed). */
++export function useHoneybee() {
++  const [status, setStatus] = useState<HoneybeeStatus>(FAIL_CLOSED);
++  const [profiles, setProfiles] = useState<CertifiedProfile[]>([]);
++  const [loaded, setLoaded] = useState(false);
++
++  useEffect(() => {
++    let alive = true;
++    (async () => {
++      try {
++        const s = (await (await fetch('/api/honeybee/status', { cache: 'no-store' })).json()) as HoneybeeStatus;
++        if (!alive || s?.protocol !== HONEYBEE_PROTOCOL) return;
++        setStatus(s);
++        if (s.features.doctorProfiles) {
++          const p = await (await fetch('/api/honeybee/profiles', { cache: 'no-store' })).json();
++          if (!alive) return;
++          setProfiles(
++            (p.profiles || []).map(
++              (c: any): CertifiedProfile => ({
++                id: `hb-${c.profileId}`,
++                name: c.name,
++                gender: c.gender,
++                pmdcNumber: c.pmdcNumber,
++                qualifications: c.qualifications,
++                hospital: c.hospital,
++                zone: c.zone,
++                feePkr: c.feePkr,
++                timings: c.timings,
++                onCall247: false,
++                experienceYears: c.experienceYears,
++                empathyScore: 0,
++                precisionScore: 0,
++                quoteEn: '',
++                quoteUr: '',
++                isSample: false,
++                departmentSlug: c.departmentSlug,
++                pmdcVerifiedAt: c.pmdcVerifiedAt,
++                photoUrl: c.photoUrl,
++                honeybeeCertified: true,
++              })
++            )
++          );
++        }
++      } catch {
++        /* stay locked */
++      } finally {
++        if (alive) setLoaded(true);
++      }
++    })();
++    return () => {
++      alive = false;
++    };
++  }, []);
++
++  /** A doctor may be booked only if Honeybee certified them AND the signed manifest allows booking. */
++  const canBook = (doctor: DoctorProfile) =>
++    status.features.booking && (doctor as Partial<CertifiedProfile>).honeybeeCertified === true;
++
++  return { status, profiles, loaded, canBook };
++}
