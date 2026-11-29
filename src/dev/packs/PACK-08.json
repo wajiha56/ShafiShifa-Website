@@ -1,0 +1,11 @@
+{
+  "packId": "PACK-08",
+  "title": "Neon theme: remaining border colours",
+  "baseCommit": "eab9696",
+  "targetCommit": "37cdf36",
+  "createdAt": "2026-11-29T21:26:05+00:00",
+  "files": [
+    {"path":"src/theme/neon.css","action":"modify","baseSha256":"298adbe636cf0d66fc9e32771452a08bee7d17175a320e6d3b027203c793dee5","targetSha256":"ed0792d6da3fc041fbc36b98f1d860a7016e0c4d0ca38490ae826ef334d19a0b","targetLines":185,"chunkHashes":["bff865ed38","a8fae2c369","4754ad024d","c58d17f5c4","9840f88a23","aa2789407b","d2cef49c0c","decf2c6cf8"]},
+    {"path":"docs/aistudio-packs/PACK-08.md","action":"create","baseSha256":null,"targetSha256":"1616d7a40427d4a91702287429245f8546e53dcf4b21c7da687bc92bc91aefe8","targetLines":10,"chunkHashes":["ef618ea8f6"]}
+  ]
+}
