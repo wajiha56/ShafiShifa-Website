@@ -1,0 +1,14 @@
+{
+  "packId": "PACK-03",
+  "title": "ShafiPharm Express links to shafipharm.com + Honeybee Code Studio onboarding gateway",
+  "baseCommit": "b851a49",
+  "targetCommit": "4a0cf7a",
+  "createdAt": "2026-11-29T21:26:04+00:00",
+  "files": [
+    {"path":"src/components/EcosystemModals.tsx","action":"modify","baseSha256":"3b8b0e6357f1be119e45ea49c4927b7362b0579c1f3e9909b408c8b6a20404f4","targetSha256":"9aeb55cf4c6e6d3b27b4fc077f6977a9f77f9f0c2940e2cb9d5313427115a65d","targetLines":730,"chunkHashes":["ece516e6e5","2ff497147f","bd77179eb2","5b0a5379cd","2df062cc0b","b779a7a9c6","23bcc6bd57","351499ef5a","d57798f271","745fc49cb7","190f273f81","191915ccf5","abdb2f5765","b92b59e785","6f7c82e226","e8adedb3f2","990ea80768","011b3a86f2","b45cfaa203","b6643baf5a","dde5dc1a25","dca9446a6c","1f471b7f6e","e766124f84","324dd9e054","ae3dcf4e4a","c663963849","3b0791259a","a3cce64903","8c845395af"]},
+    {"path":"src/components/RegistrationPassesSection.tsx","action":"modify","baseSha256":"781dc9ae8e895d1ee29169a5fccad824f00db0e5429887010aa397a79b01154b","targetSha256":"079b4e67b3f75772dcd22d1679927ad046adebc36b3e45557122d0f82f22da83","targetLines":183,"chunkHashes":["90c36022d9","d4c3925119","5e82b6527a","98f7f70633","46b46f5cc7","5b21bf88bf","fd5432a271","5ebe6d9c5c"]},
+    {"path":"src/components/SparkPremiumGatewayConsole.tsx","action":"modify","baseSha256":"ad0f9c18799d923ced7b590b00470bacda69c7891d24b7a8863b2f0d45b4780d","targetSha256":"4d01e2666a9417bf4db570eea8551ba1c9f18c7f20f60327bdd22a2772eb0062","targetLines":493,"chunkHashes":["5ba9a0014a","78642593a3","9aca7239c8","acd6168296","8a82ed10c6","3e29741ef2","3ed8f9d995","317851cdf9","fbe759cf0c","12d3cf583e","920b4d24fd","4086c32470","b345969ab3","12ace8844e","1d958e6a60","d5fac7aab3","98b458b693","d01647939e","88aed9ecae","d84e2bd40e"]},
+    {"path":"src/config.ts","action":"create","baseSha256":null,"targetSha256":"a75171f37b14ac081d9c0dda4f893f79278dce0ec5b11d3893de576bfb253160","targetLines":34,"chunkHashes":["e9bee548e3","1dfdbe8aa1"]},
+    {"path":"docs/aistudio-packs/PACK-03.md","action":"create","baseSha256":null,"targetSha256":"4a9a4b8b30283d2fce457f3788a7134032ef0e87a3751c108d4b3b11f880c92f","targetLines":13,"chunkHashes":["945c9e37cc"]}
+  ]
+}
