@@ -1,0 +1,170 @@
+/*
+ * NEON THEME: 7 neon rays on black.  Activated by <html data-theme="neon">.
+ * Strategy: components keep their Gazette (light) classes; this file remaps those classes in one place.
+ * These rules are unlayered, so they win over Tailwind's @layer utilities without !important.
+ * Spectrum (red → violet) matches NEON_SPECTRUM in src/theme/useTheme.ts and the Prism of Shifa.
+ */
+
+:root {
+  --crest-field: #FAF7F0;
+  --crest-gold: #C5A059;
+  --crest-ink: #14532D;
+}
+
+[data-theme='neon'] {
+  --neon-red: #FF2D55;
+  --neon-orange: #FF9F0A;
+  --neon-yellow: #FFE600;
+  --neon-green: #39FF14;
+  --neon-cyan: #00F0FF;
+  --neon-blue: #3D7BFF;
+  --neon-violet: #BF5AF2;
+
+  --n-bg: #000000;
+  --n-surface: #0A0A12;
+  --n-surface-2: #11111C;
+  --n-line: #26263A;
+  --n-text: #EDEDF5;
+  --n-text-2: #C3C3D6;
+  --n-muted: #8C8CA6;
+
+  --crest-field: #05050A;
+  --crest-gold: var(--neon-yellow);
+  --crest-ink: var(--neon-green);
+
+  color-scheme: dark;
+}
+
+[data-theme='neon'] body {
+  background-color: var(--n-bg);
+  background-image: radial-gradient(1200px 600px at 50% -10%, rgba(191, 90, 242, 0.12), transparent 60%),
+    radial-gradient(900px 500px at 100% 100%, rgba(0, 240, 255, 0.07), transparent 60%);
+  background-attachment: fixed;
+  color: var(--n-text);
+}
+
+/* ---------- surfaces ---------- */
+[data-theme='neon'] .bg-\[\#F6F1E7\] { background-color: var(--n-bg); }
+[data-theme='neon'] .bg-white,
+[data-theme='neon'] .bg-\[\#FFFDF7\] { background-color: var(--n-surface); }
+[data-theme='neon'] .bg-\[\#FAF7F0\] { background-color: var(--n-surface-2); }
+[data-theme='neon'] .bg-\[\#FAF7F0\]\/95 { background-color: rgba(17, 17, 28, 0.95); }
+[data-theme='neon'] .bg-\[\#FAF7F0\]\/80 { background-color: rgba(17, 17, 28, 0.8); }
+[data-theme='neon'] .bg-\[\#FAF7F0\]\/70 { background-color: rgba(17, 17, 28, 0.7); }
+[data-theme='neon'] .from-\[\#FFFDF7\] { --tw-gradient-from: var(--n-surface); }
+[data-theme='neon'] .via-\[\#FAF3E3\] { --tw-gradient-via: var(--n-surface-2); }
+[data-theme='neon'] .to-\[\#FFFDF7\] { --tw-gradient-to: var(--n-surface); }
+[data-theme='neon'] .bg-stone-100,
+[data-theme='neon'] .bg-stone-200 { background-color: #181826; }
+[data-theme='neon'] .bg-emerald-50,
+[data-theme='neon'] .bg-emerald-100 { background-color: rgba(57, 255, 20, 0.08); }
+[data-theme='neon'] .bg-amber-50,
+[data-theme='neon'] .bg-amber-100 { background-color: rgba(255, 230, 0, 0.08); }
+
+/* primary buttons / active nav: glowing outlines instead of solid dark fills */
+[data-theme='neon'] .bg-emerald-900,
+[data-theme='neon'] .bg-emerald-800 {
+  background-color: rgba(57, 255, 20, 0.12);
+  box-shadow: inset 0 0 0 1px var(--neon-green), 0 0 14px rgba(57, 255, 20, 0.35);
+}
+[data-theme='neon'] .bg-amber-800,
+[data-theme='neon'] .bg-amber-900 {
+  background-color: rgba(255, 159, 10, 0.14);
+  box-shadow: inset 0 0 0 1px var(--neon-orange), 0 0 14px rgba(255, 159, 10, 0.35);
+}
+[data-theme='neon'] .bg-stone-800,
+[data-theme='neon'] .bg-stone-900,
+[data-theme='neon'] .bg-stone-950 {
+  background-color: rgba(191, 90, 242, 0.14);
+  box-shadow: inset 0 0 0 1px var(--neon-violet), 0 0 14px rgba(191, 90, 242, 0.35);
+}
+[data-theme='neon'] .bg-\[\#B91C1C\],
+[data-theme='neon'] .bg-red-700,
+[data-theme='neon'] .bg-red-800 {
+  background-color: #2A0010;
+  box-shadow: inset 0 -1px 0 var(--neon-red), 0 0 18px rgba(255, 45, 85, 0.45);
+}
+/* modal scrims */
+[data-theme='neon'] .bg-stone-950\/50,
+[data-theme='neon'] .bg-stone-950\/35 { background-color: rgba(0, 0, 0, 0.72); box-shadow: none; }
+
+/* ---------- text ---------- */
+[data-theme='neon'] .text-stone-950,
+[data-theme='neon'] .text-stone-900,
+[data-theme='neon'] .text-stone-800 { color: var(--n-text); }
+[data-theme='neon'] .text-stone-700,
+[data-theme='neon'] .text-stone-600 { color: var(--n-text-2); }
+[data-theme='neon'] .text-stone-500,
+[data-theme='neon'] .text-stone-400 { color: var(--n-muted); }
+[data-theme='neon'] .text-emerald-700,
+[data-theme='neon'] .text-emerald-800,
+[data-theme='neon'] .text-emerald-900,
+[data-theme='neon'] .text-emerald-950 { color: var(--neon-green); }
+[data-theme='neon'] .text-amber-700,
+[data-theme='neon'] .text-amber-800 { color: var(--neon-orange); }
+[data-theme='neon'] .text-amber-900,
+[data-theme='neon'] .text-amber-950 { color: var(--neon-yellow); }
+[data-theme='neon'] .text-red-700,
+[data-theme='neon'] .text-red-800 { color: var(--neon-red); }
+[data-theme='neon'] .text-white { color: #FFFFFF; }
+
+/* ---------- borders ---------- */
+[data-theme='neon'] .border-stone-200,
+[data-theme='neon'] .border-stone-300,
+[data-theme='neon'] .border-stone-300\/80 { border-color: var(--n-line); }
+[data-theme='neon'] .border-amber-700\/30,
+[data-theme='neon'] .border-amber-700\/35,
+[data-theme='neon'] .border-amber-800,
+[data-theme='neon'] .border-\[\#C5A059\] { border-color: rgba(255, 230, 0, 0.45); }
+[data-theme='neon'] .border-emerald-300,
+[data-theme='neon'] .border-emerald-800,
+[data-theme='neon'] .border-emerald-800\/30,
+[data-theme='neon'] .border-emerald-900 { border-color: rgba(57, 255, 20, 0.45); }
+[data-theme='neon'] .border-red-200,
+[data-theme='neon'] .border-red-900\/30 { border-color: rgba(255, 45, 85, 0.5); }
+
+/* ---------- hovers ---------- */
+[data-theme='neon'] .hover\:bg-stone-100:hover,
+[data-theme='neon'] .hover\:bg-stone-200\/70:hover { background-color: #1D1D2E; }
+[data-theme='neon'] .hover\:bg-amber-50:hover,
+[data-theme='neon'] .hover\:bg-amber-100:hover { background-color: rgba(255, 230, 0, 0.14); }
+[data-theme='neon'] .hover\:bg-emerald-100:hover { background-color: rgba(57, 255, 20, 0.14); }
+[data-theme='neon'] .hover\:bg-emerald-800:hover { background-color: rgba(57, 255, 20, 0.22); }
+[data-theme='neon'] .hover\:bg-stone-800:hover { background-color: rgba(191, 90, 242, 0.24); }
+[data-theme='neon'] .hover\:text-stone-950:hover { color: #FFFFFF; }
+
+/* ---------- forms ---------- */
+[data-theme='neon'] input,
+[data-theme='neon'] select,
+[data-theme='neon'] textarea { color: var(--n-text); }
+[data-theme='neon'] input::placeholder,
+[data-theme='neon'] textarea::placeholder { color: var(--n-muted); }
+
+/* ---------- gazette pieces ---------- */
+[data-theme='neon'] .gold-card {
+  background-color: var(--n-surface);
+  border-color: rgba(255, 230, 0, 0.35);
+  box-shadow: inset 0 0 0 3px var(--n-surface), inset 0 0 0 4px rgba(0, 240, 255, 0.35), 0 0 22px rgba(0, 240, 255, 0.08);
+}
+[data-theme='neon'] .rule-double { border-top-color: var(--neon-yellow); }
+[data-theme='neon'] .hairline { border-color: var(--n-line); }
+[data-theme='neon'] .font-gazette { text-shadow: 0 0 18px rgba(0, 240, 255, 0.18); }
+[data-theme='neon'] .shadow-sm,
+[data-theme='neon'] .shadow-md,
+[data-theme='neon'] .shadow-xl { --tw-shadow-color: rgba(0, 240, 255, 0.12); }
+
+/* inline SVG presentation colours used by charts and the honeycomb */
+[data-theme='neon'] svg [fill='#FAF7F0'] { fill: var(--n-surface-2); }
+[data-theme='neon'] svg [fill='#292524'],
+[data-theme='neon'] svg [fill='#1C1917'] { fill: var(--n-text); }
+[data-theme='neon'] svg [fill='#14532D'] { fill: var(--neon-green); }
+[data-theme='neon'] svg [stroke='#C5A059'] { stroke: var(--neon-yellow); }
+[data-theme='neon'] svg [stroke='#E7E0D2'] { stroke: var(--n-line); }
+
+/* ---------- motion & accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='neon'] * { transition-duration: 0.01ms !important; }
+}
+@media (forced-colors: active) {
+  [data-theme='neon'] * { box-shadow: none !important; text-shadow: none !important; }
+}

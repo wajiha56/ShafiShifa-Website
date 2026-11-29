@@ -20,6 +20,7 @@ import {
 import type { ClinicalDepartment, DoctorProfile, PharmacyProduct } from './data/departments';
 import { useHoneybee } from './honeybee/useHoneybee';
 import { HoneybeeLaunchBanner } from './components/HoneybeeLaunchBanner';
+import { useTheme } from './theme/useTheme';
 
 export function App() {
   const [lang, setLang] = useState<'en' | 'ur'>('en');
@@ -41,6 +42,7 @@ export function App() {
 
   // Honeybee Lock: booking and profile landing are controlled by signed Honeybee documents.
   const honeybee = useHoneybee();
+  const { theme, toggle: toggleTheme } = useTheme();
   const requestBooking = (doctor: DoctorProfile, dept: ClinicalDepartment) => {
     if (honeybee.canBook(doctor)) setBookingTarget({ doctor, dept });
     else setPrelaunchDoctor(doctor);
@@ -135,6 +137,8 @@ export function App() {
           }
         }}
         onNavigate={navigate}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
 
       {/* Main Content Offset for Fixed Left Sidebar */}

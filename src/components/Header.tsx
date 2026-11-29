@@ -15,6 +15,9 @@ import {
   X,
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
+import { ShafiShifaCrest } from './ShafiShifaCrest';
+import { ThemeToggle } from './ThemeToggle';
+import type { ThemeName } from '../theme/useTheme';
 
 interface SidebarProps {
   lang: 'en' | 'ur';
@@ -28,6 +31,8 @@ interface SidebarProps {
   activeSection: string;
   onSelectSection: (section: string) => void;
   onNavigate: (route: string) => void;
+  theme: ThemeName;
+  onToggleTheme: () => void;
 }
 
 export const Header: React.FC<SidebarProps> = ({
@@ -42,6 +47,8 @@ export const Header: React.FC<SidebarProps> = ({
   activeSection,
   onSelectSection,
   onNavigate,
+  theme,
+  onToggleTheme,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -71,18 +78,16 @@ export const Header: React.FC<SidebarProps> = ({
 
   const sidebarContent = (
     <div className="flex flex-col justify-between h-full py-5 px-4 bg-[#FAF7F0] border-r border-stone-300/80 text-stone-900">
-      <div className="space-y-6">
+      <div className="space-y-5">
+        {/* Theme toggle sits above the crest: Gazette ⇄ Neon */}
+        <ThemeToggle theme={theme} onToggle={onToggleTheme} lang={lang} />
+
         {/* Brand Block */}
         <button
           onClick={() => handleNavClick(navItems[0])}
           className="w-full flex items-center gap-3 text-left pb-4 border-b border-stone-200"
         >
-          <img
-            src="/logo-192.png"
-            alt="Shafi Shifa Medical Gazette Crest"
-            referrerPolicy="no-referrer"
-            className="w-10 h-10 rounded-xl border border-amber-700/30 object-cover shrink-0 bg-white"
-          />
+          <ShafiShifaCrest size={44} title="Shafi Shifa Medical Gazette crest" />
           <div className="min-w-0">
             <div className="font-gazette font-bold text-lg text-stone-900 leading-tight truncate">
               Shafi Shifa
@@ -181,16 +186,12 @@ export const Header: React.FC<SidebarProps> = ({
           onClick={() => handleNavClick(navItems[0])}
           className="flex items-center gap-2 font-gazette font-bold text-base text-stone-900"
         >
-          <img
-            src="/logo-192.png"
-            alt="Shafi Shifa"
-            referrerPolicy="no-referrer"
-            className="w-7 h-7 rounded-lg border border-stone-300 object-cover"
-          />
+          <ShafiShifaCrest size={30} title="Shafi Shifa" />
           <span>Shafi Shifa</span>
         </button>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} lang={lang} compact />
           <button
             onClick={onOpenCart}
             className="px-2.5 py-1 rounded border border-stone-300 bg-white text-xs font-semibold text-stone-800 tabular-nums"
