@@ -1,0 +1,10 @@
+{
+  "protocol": "honeybee-lock/1",
+  "issuer": "honeybee-code-studio",
+  "site": "shafishifa.com",
+  "mode": "soft-launch",
+  "features": { "doctorProfiles": true, "booking": false, "sampleProfiles": true },
+  "revokedProfileIds": [],
+  "issuedAt": "2026-12-01T00:00:00Z",
+  "expiresAt": "2027-06-01T00:00:00Z"
+}
