@@ -26,7 +26,19 @@ Templates are in `tools/honeybee-lock/templates/`.
 
 Revoke a doctor by adding the id to `revokedProfileIds` (re-sign the manifest). Expiry is enforced automatically.
 
-## Honeybee-side workflow (to build later in Honeybee Code Studio)
+## Instant publishing (live push), added in PACK-09
+Honeybee's review console sends signed documents straight to ShafiShifa. No redeploy is needed, and the documents are visible on the next request:
+
+| Endpoint | Body | Effect |
+|---|---|---|
+| `POST /api/honeybee/certificates` | signed doctor certificate | doctor appears (website + Play Store app + App Store app) |
+| `POST /api/honeybee/revocations` | signed revocation `{type:"revocation", profileId, issuedAt}` | doctor disappears everywhere; a newer certificate re-enables them |
+| `POST /api/honeybee/manifest` | signed launch manifest | one-click go signal, mode change or emergency re-lock (newest valid manifest wins) |
+
+The signature is the authentication: unsigned or forged bodies get 401, and wrong shapes get 400. Stored in Firestore `honeybee_documents` as the exact signed JSON and re-verified on every read, so editing the database cannot forge a doctor. Manual push: `node tools/honeybee-lock/publish.mjs signed.json https://shafishifa.com`.
+The three apps stay in sync because the Play Store app is a TWA of shafishifa.com, and the App Store app must be built the same way (wrapping the site), never with its own copy of the data.
+
+## Honeybee-side workflow
 1. `node tools/honeybee-lock/keygen.mjs ./secure` (once). Commit only the public PEM to `honeybee/`, or set it as env `HONEYBEE_PUBLIC_KEY`.
 2. After credentialing a doctor in the Honeybee portal (`/onboarding`), produce a certificate JSON and sign it: `node tools/honeybee-lock/sign.mjs cert.json ./secure/honeybee-private-key.pem honeybee/certificates/<id>.json`.
 3. Commit it to the ShafiShifa repo (manually, or later automatically via the GitHub API from Honeybee's backend). The profile lands within about 60 seconds of deploy.

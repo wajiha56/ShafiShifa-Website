@@ -61,6 +61,17 @@ export interface ProfileCertificate {
   signature?: HoneybeeSignature;
 }
 
+/** Signed revocation: removes a doctor everywhere at once (a newer certificate re-enables them). */
+export interface RevocationNotice {
+  protocol: typeof HONEYBEE_PROTOCOL;
+  issuer: typeof HONEYBEE_ISSUER;
+  type: 'revocation';
+  profileId: string;
+  reason?: string;
+  issuedAt: string;
+  signature?: HoneybeeSignature;
+}
+
 /** Public status that the server returns to the browser. */
 export interface HoneybeeStatus {
   protocol: typeof HONEYBEE_PROTOCOL;
@@ -73,6 +84,7 @@ export interface HoneybeeStatus {
   expiresAt: string | null;
   certifiedCount: number;
   checkedAt: string;
+  source?: 'repo' | 'live';   // where the active launch manifest came from
 }
 
 export const LOCKED_FEATURES: LaunchManifest['features'] = {
