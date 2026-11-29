@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Home,
   Stethoscope,
@@ -52,6 +52,19 @@ export const Header: React.FC<SidebarProps> = ({
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // Mobile drawer: Esc closes it, and the page behind it does not scroll.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMobileOpen(false);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [mobileOpen]);
+
   const navItems = [
     { id: 'home', label: lang === 'ur' ? 'ہوم' : 'Home', icon: Home, targetId: 'hero-corridor' },
     { id: 'doctors', label: lang === 'ur' ? 'ڈاکٹرز' : 'Doctors', icon: Stethoscope, targetId: 'departments' },
@@ -77,7 +90,7 @@ export const Header: React.FC<SidebarProps> = ({
   };
 
   const sidebarContent = (
-    <div className="flex flex-col justify-between h-full py-5 px-4 bg-[#FAF7F0] border-r border-stone-300/80 text-stone-900">
+    <div className="flex flex-col justify-between gap-6 h-full overflow-y-auto overscroll-contain py-5 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-[#FAF7F0] border-r border-stone-300/80 text-stone-900">
       <div className="space-y-5">
         {/* Theme toggle sits above the crest: Gazette ⇄ Neon */}
         <ThemeToggle theme={theme} onToggle={onToggleTheme} lang={lang} />
@@ -176,12 +189,12 @@ export const Header: React.FC<SidebarProps> = ({
   return (
     <>
       {/* Fixed Left Vertical Sidebar (Desktop lg+) */}
-      <aside className="hidden lg:block fixed left-0 top-10 bottom-0 w-64 z-40">
+      <aside className="hidden lg:block fixed left-0 top-[var(--banner-h,2.5rem)] bottom-0 lg:w-56 xl:w-64 z-40">
         {sidebarContent}
       </aside>
 
       {/* Mobile Header Bar (<lg) */}
-      <div className="lg:hidden sticky top-10 z-40 bg-[#FAF7F0]/95 backdrop-blur-md border-b border-stone-300 px-4 h-12 flex items-center justify-between">
+      <div className="lg:hidden sticky top-[var(--banner-h,2.5rem)] z-40 bg-[#FAF7F0]/95 backdrop-blur-md border-b border-stone-300 px-4 h-12 flex items-center justify-between">
         <button
           onClick={() => handleNavClick(navItems[0])}
           className="flex items-center gap-2 font-gazette font-bold text-base text-stone-900"
@@ -210,8 +223,8 @@ export const Header: React.FC<SidebarProps> = ({
 
       {/* Mobile Slide-Over Sidebar */}
       {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div className="w-64 h-full shadow-xl">{sidebarContent}</div>
+        <div className="lg:hidden fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="Menu">
+          <div className="w-[min(18rem,85vw)] h-full shadow-xl">{sidebarContent}</div>
           <div
             className="flex-1 bg-stone-950/35"
             onClick={() => setMobileOpen(false)}

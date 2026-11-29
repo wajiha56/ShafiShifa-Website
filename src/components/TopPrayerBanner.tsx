@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { PhoneCall, AlertTriangle, X } from 'lucide-react';
 
 const DISMISS_KEY = 'ss_emergency_banner_dismissed';
@@ -14,6 +14,11 @@ function wasDismissed(): boolean {
 /** Rescue 1122 emergency notice. Dismissal lasts for this browser session only. */
 export const EmergencyBanner: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => {
   const [hidden, setHidden] = useState<boolean>(wasDismissed);
+
+  // The sidebar and mobile bar sit below the banner; tell them its height (0 when dismissed).
+  useEffect(() => {
+    document.documentElement.style.setProperty('--banner-h', hidden ? '0px' : '2.5rem');
+  }, [hidden]);
 
   if (hidden) return null;
 

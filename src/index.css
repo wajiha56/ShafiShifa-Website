@@ -25,6 +25,22 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    --banner-h: 2.5rem;
+  }
+
+  /* data in Courier lines up in columns */
+  .font-courier {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* comfortable tap targets on touch screens (phones, Chromebook tablets) */
+  @media (pointer: coarse) {
+    button,
+    a[role='button'] {
+      min-height: 2.25rem;
+    }
   }
 
   body {
@@ -37,11 +53,27 @@
   }
 }
 
-/* Existing helpers: kept unchanged for backwards compatibility */
+/* Existing helpers: kept for backwards compatibility */
 .font-urdu {
   font-family: 'Noto Nastaliq Urdu', serif;
   line-height: 2.1;
+  word-spacing: 0.04em;
 }
+
+/* Nastaliq needs more size than Latin text to stay readable on phones */
+.font-urdu.text-xs { font-size: 0.875rem; }
+.font-urdu.text-\[11px\],
+.font-urdu.text-\[10px\] { font-size: 0.8125rem; }
+/* tall Nastaliq letters get clipped inside truncate / overflow-hidden boxes */
+.font-urdu.truncate { padding-block: 0.2em; }
+
+/* Quranic Arabic (Uthmani script) */
+.font-quran {
+  font-family: 'Amiri Quran', 'Amiri', serif;
+  line-height: 2;
+}
+
+:lang(ur) body { text-rendering: optimizeLegibility; }
 
 .font-gazette {
   font-family: 'Playfair Display', 'Newsreader', Georgia, serif;

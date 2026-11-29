@@ -71,9 +71,9 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
 
       {/* Main Hero: Corridor & Heritage + 9 Dimensions of Health honeycomb */}
       <div className="rounded-2xl border border-stone-300 bg-white p-6 sm:p-10 shadow-sm">
-        <div className="grid gap-10 lg:grid-cols-12 items-center">
+        <div className="grid gap-10 xl:grid-cols-12 items-center">
           {/* Left Editorial Column */}
-          <div className="lg:col-span-7 space-y-5">
+          <div className="xl:col-span-7 space-y-5">
             <p className="text-xs font-semibold uppercase tracking-widest text-emerald-800">
               Regional Medical Heritage &amp; Clinical Directory
             </p>
@@ -135,7 +135,7 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
           </div>
 
           {/* Right Column: 9 Dimensions of Health honeycomb (classic 9 Pillars kept behind a toggle) */}
-          <div className="lg:col-span-5">
+          <div className="xl:col-span-5 flex justify-center">
             <NineDimensionsHoneycomb
               lang={lang}
               onExplore={(target) => {

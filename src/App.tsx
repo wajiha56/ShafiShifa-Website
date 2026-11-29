@@ -23,7 +23,24 @@ import { HoneybeeLaunchBanner } from './components/HoneybeeLaunchBanner';
 import { useTheme } from './theme/useTheme';
 
 export function App() {
-  const [lang, setLang] = useState<'en' | 'ur'>('en');
+  const [lang, setLang] = useState<'en' | 'ur'>(() => {
+    try {
+      return localStorage.getItem('ss_lang') === 'ur' ? 'ur' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
+
+  // Remember the language and tell the browser / screen readers which language the page is in.
+  // Layout stays left-to-right until every string is translated; Urdu blocks set dir="rtl" themselves.
+  useEffect(() => {
+    document.documentElement.lang = lang === 'ur' ? 'ur' : 'en';
+    try {
+      localStorage.setItem('ss_lang', lang);
+    } catch {
+      /* ignore */
+    }
+  }, [lang]);
   const [user, setUser] = useState<User | null>(null);
   const [activeSection, setActiveSection] = useState('home');
   const [activeGateway, setActiveGateway] = useState('shafipharm');
@@ -142,7 +159,7 @@ export function App() {
       />
 
       {/* Main Content Offset for Fixed Left Sidebar */}
-      <div className="lg:pl-64">
+      <div className="lg:pl-56 xl:pl-64">
         {isLegalPage ? (
           <main className="max-w-3xl mx-auto px-4 sm:px-8 py-14 space-y-6">
             <button
