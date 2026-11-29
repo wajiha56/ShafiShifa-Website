@@ -20,6 +20,7 @@ import {
   type DoctorProfile,
 } from '../data/departments';
 import { auth } from '../lib/firebase';
+import { shafipharmProductUrl } from '../config';
 
 interface ConsoleProps {
   lang: 'en' | 'ur';
@@ -202,21 +203,35 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                 >
                   <div className="space-y-2">
                     <div className="text-xs font-medium text-emerald-800">{item.badge}</div>
-                    <h4 className="font-semibold text-stone-900 text-base">{item.nameEn}</h4>
+                    <a
+                      href={shafipharmProductUrl(item.id)}
+                      target="_blank"
+                      rel="noopener"
+                      className="block font-semibold text-stone-900 text-base hover:text-emerald-900 hover:underline"
+                      title="Open on shafipharm.com"
+                    >
+                      {item.nameEn}
+                    </a>
                     <div className="font-urdu text-sm text-amber-900" dir="rtl">
                       {item.nameUr}
                     </div>
                     <p className="text-xs text-stone-600 leading-relaxed">{item.description}</p>
                   </div>
                   <div className="flex items-center justify-between pt-3 border-t border-stone-200">
-                    <div>
+                    <a
+                      href={shafipharmProductUrl(item.id)}
+                      target="_blank"
+                      rel="noopener"
+                      className="hover:underline"
+                      title="Buy on shafipharm.com"
+                    >
                       <span className="text-xs line-through text-stone-400 mr-2 tabular-nums">
                         Rs. {item.originalPricePkr.toLocaleString()}
                       </span>
                       <span className="font-courier font-bold text-emerald-900 text-base tabular-nums">
                         Rs. {item.subsidizedPricePkr.toLocaleString()}
                       </span>
-                    </div>
+                    </a>
                     <button
                       onClick={() => onAddToCart(item)}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-900 text-white font-semibold text-xs hover:bg-stone-800 transition-colors"

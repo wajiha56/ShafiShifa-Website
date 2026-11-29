@@ -3,6 +3,7 @@ import { X, CheckCircle2, Trash2, Tag, Upload } from 'lucide-react';
 import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { collection, addDoc } from 'firebase/firestore';
 import type { ClinicalDepartment, DoctorProfile, PharmacyProduct } from '../data/departments';
+import { honeybeeOnboardingUrl } from '../config';
 
 export interface CartItem {
   product: PharmacyProduct;
@@ -589,6 +590,30 @@ export const DoctorRegistrationModal: React.FC<{
           {loading ? 'Submitting...' : 'Submit for PMDC Verification'}
         </button>
       </form>
+
+      {/* Gateway to Honeybee Code Studio for secure institutional credentialing */}
+      <div className="mt-5 rounded-xl border border-amber-700/35 bg-[#FFFDF7] p-4 space-y-2">
+        <div className="text-[11px] font-courier uppercase tracking-wider text-amber-900 font-bold">
+          Gateway · Secure Institutional Credentialing
+        </div>
+        <p className="text-xs text-stone-700 leading-relaxed">
+          Full PMDC document verification and clinic credentialing are handled on the Honeybee Code Studio portal.
+        </p>
+        {honeybeeOnboardingUrl(promoCode) ? (
+          <a
+            href={honeybeeOnboardingUrl(promoCode)!}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800"
+          >
+            Continue on Honeybee Code Studio →
+          </a>
+        ) : (
+          <p className="text-[11px] text-stone-500 italic">
+            Portal link not configured yet (set VITE_HONEYBEE_ONBOARDING_URL).
+          </p>
+        )}
+      </div>
     </ModalWrapper>
   );
 };
