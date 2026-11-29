@@ -223,7 +223,7 @@ export const SHAFIPHARM_CATALOG: PharmacyProduct[] = [
     category: 'medicine',
     originalPricePkr: 900,
     subsidizedPricePkr: 450,
-    badge: 'DRAP Verified • Flat Rs. 100 Delivery',
+    badge: 'DRAP Verified • Free Delivery: Model Town first',
     description: 'Oral rehydration salts, paracetamol tabs, and digital fever thermometer.',
   },
 ];

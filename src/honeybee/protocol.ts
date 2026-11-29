@@ -1,11 +1,11 @@
 /**
  * Honeybee Lock protocol v1: shared by server/honeybeeLock.ts, the browser and tools/honeybee-lock/*.
  *
- * ShafiShifa never decides on its own to go live or to show a doctor as verified.
+ * Shafi Shifa never decides on its own to go live or to show a doctor as verified.
  * Honeybee Code Studio signs two kinds of documents with its Ed25519 private key:
  *   1. honeybee/launch-manifest.json      : launch mode + feature switches + revocations
  *   2. honeybee/certificates/<id>.json    : one per credentialed doctor profile ("profile landing")
- * ShafiShifa only holds the PUBLIC key, so it can check signatures but can never forge them.
+ * Shafi Shifa only holds the PUBLIC key, so it can check signatures but can never forge them.
  * Anything missing, unsigned, expired or tampered with → LOCKED (fail closed).
  */
 

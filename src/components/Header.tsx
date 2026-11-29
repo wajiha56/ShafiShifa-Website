@@ -7,6 +7,7 @@ import {
   Pill,
   Info,
   ShoppingBag,
+  ShoppingBag,
   Globe,
   HeartPulse,
   UserCheck,
@@ -71,6 +72,7 @@ export const Header: React.FC<SidebarProps> = ({
     { id: 'services', label: lang === 'ur' ? 'سروسز' : 'Services', icon: BriefcaseMedical, targetId: 'gateways' },
     { id: 'map', label: lang === 'ur' ? 'نقشہ' : 'Map', icon: MapPin, targetId: 'nodes' },
     { id: 'pharmacy', label: lang === 'ur' ? 'فارمیسی' : 'Pharmacy', icon: Pill, targetId: 'pharmacy-anchor' },
+    { id: 'shafi-farm', label: lang === 'ur' ? 'شافی فارم شوکیس' : 'Shafi Farm', icon: ShoppingBag, targetId: 'shafi-farm' },
     { id: 'info', label: lang === 'ur' ? 'معلومات' : 'Info', icon: Info, targetId: 'info-gazette' },
   ];
 

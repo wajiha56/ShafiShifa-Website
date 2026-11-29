@@ -21,6 +21,7 @@ import type { ClinicalDepartment, DoctorProfile, PharmacyProduct } from './data/
 import { useHoneybee } from './honeybee/useHoneybee';
 import { HoneybeeLaunchBanner } from './components/HoneybeeLaunchBanner';
 import { useTheme } from './theme/useTheme';
+import { ShafiFarmShowcase } from './components/ShafiFarmShowcase';
 
 export function App() {
   const [lang, setLang] = useState<'en' | 'ur'>(() => {
@@ -277,6 +278,9 @@ export function App() {
               onOpenPrescriptionModal={() => setShowCartModal(true)}
               onBookDoctor={requestBooking}
             />
+
+            {/* Shafi Farm: home-care kits & gadgets showcase (orders on ShafiPharm) */}
+            <ShafiFarmShowcase lang={lang} />
 
             {/* Gujranwala 36 City Nodes Interactive Map */}
             <RegionalPresenceNodesSection lang={lang} />

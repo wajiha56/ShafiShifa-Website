@@ -189,7 +189,7 @@ export const RegionalPresenceNodesSection: React.FC<{ lang: 'en' | 'ur' }> = ({ 
               <span>Dispatch &amp; Coverage</span>
             </div>
             <p>
-              Connected to ShafiPharm Express (Flat Rs. 100 doorstep delivery) and Rescue 1122
+              Connected to ShafiPharm Express (free doorstep delivery, starting in Model Town) and Rescue 1122
               emergency corridor.
             </p>
           </div>

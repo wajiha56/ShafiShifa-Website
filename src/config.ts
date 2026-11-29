@@ -4,6 +4,13 @@
  *   VITE_SHAFIPHARM_BASE_URL       default https://shafipharm.com
  *   VITE_HONEYBEE_ONBOARDING_URL   no default: the owner must supply the Honeybee Code Studio onboarding URL
  */
+/**
+ * ShafiPharm (shafipharm.com + app) is where all sales and purchases happen.
+ * The domain was not live on 2026-11-30, so links stay off until VITE_SHAFIPHARM_LIVE=1;
+ * until then buttons say "ShafiPharm opening soon" instead of sending people to a dead site.
+ */
+export const SHAFIPHARM_LIVE: boolean = (import.meta.env.VITE_SHAFIPHARM_LIVE as string | undefined) === '1';
+
 export const SHAFIPHARM_BASE_URL: string =
   (import.meta.env.VITE_SHAFIPHARM_BASE_URL as string | undefined)?.replace(/\/$/, '') || 'https://shafipharm.com';
 
@@ -23,6 +30,11 @@ export function shafipharmProductUrl(productId: string): string {
     item: productId,
   });
   return `${SHAFIPHARM_BASE_URL}/?${params.toString()}`;
+}
+
+/** Product link on ShafiPharm, or null while ShafiPharm is not live. */
+export function shafipharmLink(productId: string): string | null {
+  return SHAFIPHARM_LIVE ? shafipharmProductUrl(productId) : null;
 }
 
 export function honeybeeOnboardingUrl(promo?: string): string | null {

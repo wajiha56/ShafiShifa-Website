@@ -236,7 +236,7 @@ export function registerHoneybeeRoutes(app: Express, store: LiveStore = memoryHo
     (kind: 'certificate' | 'revocation' | 'manifest') =>
     async (req: any, res: any) => {
       const key = loadPublicKey();
-      if (!key) return res.status(503).json({ ok: false, error: 'No Honeybee public key configured on ShafiShifa.' });
+      if (!key) return res.status(503).json({ ok: false, error: 'No Honeybee public key configured on Shafi Shifa.' });
       const doc = req.body;
       const shapeOk = kind === 'certificate' ? isCert(doc) : kind === 'revocation' ? isRevocation(doc) : isManifest(doc);
       if (!shapeOk) return res.status(400).json({ ok: false, error: `Not a valid Honeybee ${kind} document.` });

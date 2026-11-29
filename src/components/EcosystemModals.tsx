@@ -236,7 +236,7 @@ export const PharmacyDispatchModal: React.FC<{
         }
         onClearCart();
       }
-      setStatusMsg('ShafiPharm Express dispatch scheduled! Flat Rs. 100 Gujranwala rider assigned.');
+      setStatusMsg('ShafiPharm Express request received. Free doorstep delivery starts in Model Town and is being added union council by union council across Gujranwala.');
     } catch {
       setStatusMsg('Order saved locally. Sign in with Google for cloud dispatch tracking.');
     } finally {

@@ -20,7 +20,8 @@ import {
   type DoctorProfile,
 } from '../data/departments';
 import { auth } from '../lib/firebase';
-import { shafipharmProductUrl } from '../config';
+import { ShafiPharmLink } from './ShafiPharmLink';
+import { ShafiPharmForPharmacies } from './ShafiPharmForPharmacies';
 
 interface ConsoleProps {
   lang: 'en' | 'ur';
@@ -53,7 +54,7 @@ export const SIX_STAGES: HospitalStage[] = [
   { stage: '02', title: 'PMDC Specialist Consultation', titleUr: 'پی ایم ڈی سی ماہر مشاورت', detail: 'Verified junior review & senior consultant escalation.' },
   { stage: '03', title: 'Allied Diagnostics & IPD/OPD Clinical Care', titleUr: 'تشخیص اور او پی ڈی / آئی پی ڈی نگہداشت', detail: 'Lab sampling, imaging, and hospital ward coordination.' },
   { stage: '04', title: 'In-Lounge Observation & Rehabilitation', titleUr: 'مشاہدہ و بحالی', detail: 'DPT physiotherapy, nutrition, and vitals telemetry.' },
-  { stage: '05', title: 'Discharge & Doorstep Express Delivery', titleUr: 'ڈسچارج و گھر تک ترسیل', detail: 'Digital summary + ShafiPharm Express flat Rs. 100 doorstep delivery.' },
+  { stage: '05', title: 'Discharge & Doorstep Express Delivery', titleUr: 'ڈسچارج و گھر تک ترسیل', detail: 'Digital summary + free ShafiPharm Express doorstep delivery (Model Town first, then every UC).' },
   { stage: '06', title: 'Follow-up & Recovery Check-in', titleUr: 'فالو اپ و صحت یابی چیک اِن', detail: 'Automated check-ins on Day 3, Day 7 and Day 14 after discharge.', checkpoints: [3, 7, 14] },
 ];
 
@@ -184,7 +185,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                   ShafiPharm Express — 50% Subsidized Clinical Hardware &amp; Medicines
                 </h3>
                 <p className="text-sm text-stone-600 mt-0.5">
-                  Flat Rs. 100 doorstep delivery across all 166 Union Councils of Gujranwala Division.
+                  Free doorstep delivery of medicines: starting in Model Town with a partner pharmacy, then every Union Council of Gujranwala. Orders are placed on ShafiPharm.
                 </p>
               </div>
               <button
@@ -195,6 +196,8 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
               </button>
             </div>
 
+            <ShafiPharmForPharmacies lang={lang} />
+
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {SHAFIPHARM_CATALOG.map((item) => (
                 <div
@@ -203,35 +206,26 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                 >
                   <div className="space-y-2">
                     <div className="text-xs font-medium text-emerald-800">{item.badge}</div>
-                    <a
-                      href={shafipharmProductUrl(item.id)}
-                      target="_blank"
-                      rel="noopener"
+                    <ShafiPharmLink
+                      productId={item.id}
                       className="block font-semibold text-stone-900 text-base hover:text-emerald-900 hover:underline"
-                      title="Open on shafipharm.com"
                     >
                       {item.nameEn}
-                    </a>
+                    </ShafiPharmLink>
                     <div className="font-urdu text-sm text-amber-900" dir="rtl">
                       {item.nameUr}
                     </div>
                     <p className="text-xs text-stone-600 leading-relaxed">{item.description}</p>
                   </div>
                   <div className="flex items-center justify-between pt-3 border-t border-stone-200">
-                    <a
-                      href={shafipharmProductUrl(item.id)}
-                      target="_blank"
-                      rel="noopener"
-                      className="hover:underline"
-                      title="Buy on shafipharm.com"
-                    >
+                    <ShafiPharmLink productId={item.id} className="hover:underline" title="Buy on ShafiPharm">
                       <span className="text-xs line-through text-stone-400 mr-2 tabular-nums">
                         Rs. {item.originalPricePkr.toLocaleString()}
                       </span>
                       <span className="font-courier font-bold text-emerald-900 text-base tabular-nums">
                         Rs. {item.subsidizedPricePkr.toLocaleString()}
                       </span>
-                    </a>
+                    </ShafiPharmLink>
                     <button
                       onClick={() => onAddToCart(item)}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-900 text-white font-semibold text-xs hover:bg-stone-800 transition-colors"

@@ -28,7 +28,7 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
     {
       id: 'shafipharm',
       label: lang === 'ur' ? 'شافی فارم ایکسپریس' : 'ShafiPharm Express',
-      meta: '50% Subsidy · Rs. 100 Delivery',
+      meta: '50% Subsidy · Free Delivery (Model Town first)',
       icon: Pill,
     },
     {
