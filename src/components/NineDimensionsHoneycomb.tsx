@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { NINE_DIMENSIONS, AN_NAHL, TRADITIONAL_WISDOM_NOTE } from '../data/nineDimensions';
 import { NINE_PILLARS } from '../data/ninePillars.legacy';
+import { PrismOfShifa } from './PrismOfShifa';
 
 interface Props {
   lang: 'en' | 'ur';
@@ -30,7 +31,8 @@ const VIEW_W = PAD * 2 + W * 3.5;
 const VIEW_H = PAD * 2 + R * 2 + 1.5 * R * 2;
 
 export const NineDimensionsHoneycomb: React.FC<Props> = ({ lang, onExplore }) => {
-  const [view, setView] = useState<'honeycomb' | 'legacy'>('honeycomb');
+  // Views: Prism of Shifa (default) · Honeycomb · Classic 9 Pillars. None is discarded.
+  const [view, setView] = useState<'prism' | 'honeycomb' | 'legacy'>('prism');
   const [active, setActive] = useState(0);
   const dim = NINE_DIMENSIONS[active];
   const legacy = NINE_PILLARS.find((p) => p.id === dim.legacyPillarId);
@@ -44,15 +46,17 @@ export const NineDimensionsHoneycomb: React.FC<Props> = ({ lang, onExplore }) =>
         <h2 className="font-gazette text-xl font-bold text-stone-900">
           {lang === 'ur' ? 'صحت کی 9 جہتیں' : '9 Dimensions of Health'}
         </h2>
-        <p className="text-lg text-emerald-900" dir="rtl" lang="ar" style={{ fontFamily: "'Amiri Quran', 'Amiri', serif" }}>
-          {AN_NAHL.keyPhrase}
-          <span className="text-xs text-stone-500 font-courier mx-2" dir="ltr">({AN_NAHL.keyPhraseRef})</span>
-        </p>
+        {view !== 'prism' && (
+          <p className="text-lg text-emerald-900" dir="rtl" lang="ar" style={{ fontFamily: "'Amiri Quran', 'Amiri', serif" }}>
+            {AN_NAHL.keyPhrase}
+            <span className="text-xs text-stone-500 font-courier mx-2" dir="ltr">({AN_NAHL.keyPhraseRef})</span>
+          </p>
+        )}
       </div>
 
       {/* View toggle: honeycomb (new) and the classic 9 Pillars wheel (kept, never discarded) */}
       <div className="flex items-center gap-1 p-1 bg-stone-200/70 rounded-lg" role="tablist" aria-label="Framework view">
-        {(['honeycomb', 'legacy'] as const).map((v) => (
+        {(['prism', 'honeycomb', 'legacy'] as const).map((v) => (
           <button
             key={v}
             type="button"
@@ -63,12 +67,22 @@ export const NineDimensionsHoneycomb: React.FC<Props> = ({ lang, onExplore }) =>
               view === v ? 'bg-white text-stone-950 shadow-sm' : 'text-stone-600 hover:text-stone-900'
             }`}
           >
-            {v === 'honeycomb' ? 'Honeycomb' : 'Classic 9 Pillars'}
+            {v === 'prism'
+              ? lang === 'ur' ? 'منشورِ شفا' : 'Prism of Shifa'
+              : v === 'honeycomb'
+                ? lang === 'ur' ? 'شہد کا چھتا' : 'Honeycomb'
+                : lang === 'ur' ? 'کلاسک 9 ستون' : 'Classic 9 Pillars'}
           </button>
         ))}
       </div>
 
-      {view === 'honeycomb' ? (
+      {view === 'prism' ? (
+        <PrismOfShifa
+          lang={lang}
+          activeId={dim.id}
+          onSelect={(id) => setActive(Math.max(0, NINE_DIMENSIONS.findIndex((d) => d.id === id)))}
+        />
+      ) : view === 'honeycomb' ? (
         <svg
           viewBox={`0 0 ${VIEW_W.toFixed(1)} ${VIEW_H.toFixed(1)}`}
           className="w-full max-w-[340px] h-auto select-none"
@@ -103,8 +117,16 @@ export const NineDimensionsHoneycomb: React.FC<Props> = ({ lang, onExplore }) =>
                 <text x={x} y={y - 8} textAnchor="middle" className="font-courier" fontSize="12" fontWeight="700" fill={isActive ? '#FFFFFF' : '#14532D'}>
                   {String(d.id).padStart(2, '0')}
                 </text>
-                <text x={x} y={y + 10} textAnchor="middle" fontSize="9.5" fontWeight="600" fill={isActive ? '#FFFFFF' : '#292524'}>
-                  {d.shortEn}
+                <text
+                  x={x}
+                  y={y + 10}
+                  textAnchor="middle"
+                  fontSize={lang === 'ur' ? 11 : 9.5}
+                  fontWeight="600"
+                  fill={isActive ? '#FFFFFF' : '#292524'}
+                  style={lang === 'ur' ? { fontFamily: "'Noto Nastaliq Urdu', serif" } : undefined}
+                >
+                  {lang === 'ur' ? d.shortUr : d.shortEn}
                 </text>
               </g>
             );

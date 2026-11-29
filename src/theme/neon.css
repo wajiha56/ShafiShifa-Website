@@ -32,6 +32,16 @@
   --crest-gold: var(--neon-yellow);
   --crest-ink: var(--neon-green);
 
+  /* Prism of Shifa */
+  --pos-light: #FFFFFF;
+  --pos-text: #EDEDF5;
+  --pos-text-2: #C3C3D6;
+  --pos-muted: #8C8CA6;
+  --pos-prism: #FFFFFF;
+  --pos-node: #11111C;
+  --pos-glass-hi: 0.16;
+  --pos-glass-lo: 0.02;
+
   color-scheme: dark;
 }
 
