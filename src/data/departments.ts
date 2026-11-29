@@ -165,7 +165,7 @@ export interface PharmacyProduct {
   description: string;
 }
 
-export const SHIFA_PHARM_CATALOG: PharmacyProduct[] = [
+export const SHAFIPHARM_CATALOG: PharmacyProduct[] = [
   {
     id: 'hw-accu-chek',
     nameEn: 'Accu-Chek Active Glucometer Kit',
@@ -227,6 +227,9 @@ export const SHIFA_PHARM_CATALOG: PharmacyProduct[] = [
     description: 'Oral rehydration salts, paracetamol tabs, and digital fever thermometer.',
   },
 ];
+
+/** @deprecated old misspelt name, kept so older imports keep working. Use SHAFIPHARM_CATALOG. */
+export const SHIFA_PHARM_CATALOG = SHAFIPHARM_CATALOG;
 
 export const ALLIED_HEALTH_DISCIPLINES = [
   'Doctor of Physical Therapy (DPT)',

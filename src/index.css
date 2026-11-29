@@ -1,5 +1,26 @@
 @import "tailwindcss";
 
+/* Shafi Shifa Medical Gazette design tokens (Tailwind v4).
+   Use as bg-parchment, text-ink, border-gold, font-gazette, font-courier, etc. */
+@theme {
+  --color-parchment: #F6F1E7;
+  --color-parchment-surface: #FAF7F0;
+  --color-ink: #1C1917;
+  --color-gold: #D4AF37;
+  --color-gold-antique: #C5A059;
+  --color-gold-deep: #996515;
+  --color-hairline: #D6CEBE;
+  --color-rescue: #B91C1C;
+  --color-heritage-maroon: #9C2B1F;
+  --color-heritage-teal: #0F6E6E;
+
+  --font-gazette: "Playfair Display", "Newsreader", Georgia, serif;
+  --font-news: "Newsreader", Georgia, serif;
+  --font-urdu: "Noto Nastaliq Urdu", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-courier: "Courier Prime", ui-monospace, monospace;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -10,9 +31,12 @@
     color: #1C1917;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
+    /* faint newsprint grain */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
   }
 }
 
+/* Existing helpers: kept unchanged for backwards compatibility */
 .font-urdu {
   font-family: 'Noto Nastaliq Urdu', serif;
   line-height: 2.1;
@@ -24,4 +48,26 @@
 
 .font-courier {
   font-family: 'Courier Prime', ui-monospace, monospace;
+}
+
+/* Broadsheet rules and vintage gold-bordered card */
+.hairline {
+  border-color: #D6CEBE;
+}
+
+.rule-double {
+  border-top: 3px double #C5A059;
+}
+
+.gold-card {
+  background-color: #FAF7F0;
+  border: 1px solid rgba(212, 175, 55, 0.6);
+  border-radius: 0.75rem;
+  box-shadow: inset 0 0 0 3px #FAF7F0, inset 0 0 0 4px rgba(212, 175, 55, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

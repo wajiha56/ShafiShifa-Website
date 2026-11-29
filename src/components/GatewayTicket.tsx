@@ -30,7 +30,7 @@ const NINE_PILLARS: HealthPillar[] = [
   { id: 2, titleEn: 'Maternal & Child Health', titleUr: 'زچہ و بچہ اور اطفال', focus: '24/7 female obstetrics, pediatrics, neonatology, and safe delivery.', gatewayTarget: 'directory', color: '#0F766E' },
   { id: 3, titleEn: 'Surgical & Trauma', titleUr: 'سرجری و ایمرجنسی ٹراما', focus: 'Orthopedics, laparoscopic surgery, neurosurgery, and Rescue 1122 corridors.', gatewayTarget: 'flow', color: '#9A3412' },
   { id: 4, titleEn: 'Mental & Behavioral', titleUr: 'ذہنی و نفسیاتی صحت', focus: 'Compassionate psychiatric consultations, sleep care, and counseling.', gatewayTarget: 'matchmaker', color: '#1E3A8A' },
-  { id: 5, titleEn: 'ShafiPharm & Diagnostics', titleUr: 'شفا فارم و لیبارٹریز', focus: '50%-subsidized clinical hardware, DRAP medicines, and flat Rs. 100 delivery.', gatewayTarget: 'shafipharm', color: '#92400E' },
+  { id: 5, titleEn: 'ShafiPharm & Diagnostics', titleUr: 'شافی فارم و لیبارٹریز', focus: '50%-subsidized clinical hardware, DRAP medicines, and flat Rs. 100 delivery.', gatewayTarget: 'shafipharm', color: '#92400E' },
   { id: 6, titleEn: 'Allied Rehabilitation', titleUr: 'فزیوتھراپی و بحالی', focus: '22+ AHPC disciplines including DPT, clinical nutrition, and speech therapy.', gatewayTarget: 'allied', color: '#166534' },
   { id: 7, titleEn: 'Preventive & AQI Shield', titleUr: 'انسدادِ وبا و سموگ تحفظ', focus: 'Dengue fever monitoring, smog AQI respiratory advisories, and immunization.', gatewayTarget: 'matchmaker', color: '#B45309' },
   { id: 8, titleEn: 'Regional UC Network', titleUr: '166 یونین کونسلز نیٹ ورک', focus: '36 Gujranwala city nodes across East, West, North, and neighbor tehsils.', gatewayTarget: 'nodes', color: '#3F6212' },
@@ -49,7 +49,7 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
   const vipGateways = [
     {
       id: 'shafipharm',
-      label: lang === 'ur' ? 'شفا فارم ایکسپریس' : 'ShafiPharm Express',
+      label: lang === 'ur' ? 'شافی فارم ایکسپریس' : 'ShafiPharm Express',
       meta: '50% Subsidy · Rs. 100 Delivery',
       icon: Pill,
     },
@@ -61,8 +61,8 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
     },
     {
       id: 'flow',
-      label: lang === 'ur' ? '5 مراحل ہسپتال فلو' : '5-Stage Hospital Flow',
-      meta: 'Intake to Doorstep Exit',
+      label: lang === 'ur' ? '6 مراحل ہسپتال فلو' : '6-Stage Hospital Flow',
+      meta: 'Intake → Day 14 Recovery',
       icon: GitBranch,
     },
     {
@@ -99,7 +99,7 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
           <span className="tabular-nums">166 Union Councils</span>
         </div>
         <div className="flex items-center gap-3 font-courier text-stone-700">
-          <span>PMDC &amp; PHCC Aligned</span>
+          <span>PMDC &amp; PHC Aligned</span>
           <span aria-hidden="true">·</span>
           <span>Honeybee Code Studio</span>
         </div>

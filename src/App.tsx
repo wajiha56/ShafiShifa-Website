@@ -234,7 +234,7 @@ export function App() {
               onBookDoctor={(doctor, dept) => setBookingTarget({ doctor, dept })}
             />
 
-            {/* Medical Services, ShafiPharm Express, Allied Health, 5-Stage Flow, AI Matchmaker */}
+            {/* Medical Services, ShafiPharm Express, Allied Health, 6-Stage Flow, AI Matchmaker */}
             <SparkPremiumGatewayConsole
               lang={lang}
               activeGateway={activeGateway}

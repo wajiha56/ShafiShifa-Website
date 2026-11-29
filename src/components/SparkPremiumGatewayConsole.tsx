@@ -12,7 +12,7 @@ import {
   Send,
 } from 'lucide-react';
 import {
-  SHIFA_PHARM_CATALOG,
+  SHAFIPHARM_CATALOG,
   ALLIED_HEALTH_DISCIPLINES,
   ALL_DEPARTMENTS,
   type PharmacyProduct,
@@ -30,12 +30,30 @@ interface ConsoleProps {
   onBookDoctor: (doc: DoctorProfile, dept: ClinicalDepartment) => void;
 }
 
-const FIVE_STAGES = [
+/** @deprecated legacy 5-stage journey, kept for reference (owner rule: never discard). Use SIX_STAGES. */
+export const FIVE_STAGES = [
   { stage: '01', title: 'UC-Zonal Intake & AI Triage', detail: 'Voice or text symptom intake matched to your Union Council node.' },
   { stage: '02', title: 'PMDC Specialist Consultation', detail: 'Verified junior review & senior consultant escalation.' },
   { stage: '03', title: 'Allied Diagnostics & IPD/OPD', detail: 'Lab sampling, imaging, and hospital ward coordination.' },
   { stage: '04', title: 'In-Lounge Observation & Rehab', detail: 'DPT physiotherapy, nutrition, and vitals telemetry.' },
   { stage: '05', title: 'Discharge & Doorstep Express', detail: 'Digital summary + ShafiPharm flat Rs. 100 doorstep delivery.' },
+];
+
+export interface HospitalStage {
+  stage: string;
+  title: string;
+  titleUr: string;
+  detail: string;
+  checkpoints?: number[];
+}
+
+export const SIX_STAGES: HospitalStage[] = [
+  { stage: '01', title: 'UC-Zonal Intake & AI Triage', titleUr: 'یونین کونسل انٹیک و اے آئی ٹرائیج', detail: 'Voice or text symptom intake matched to your Union Council node.' },
+  { stage: '02', title: 'PMDC Specialist Consultation', titleUr: 'پی ایم ڈی سی ماہر مشاورت', detail: 'Verified junior review & senior consultant escalation.' },
+  { stage: '03', title: 'Allied Diagnostics & IPD/OPD Clinical Care', titleUr: 'تشخیص اور او پی ڈی / آئی پی ڈی نگہداشت', detail: 'Lab sampling, imaging, and hospital ward coordination.' },
+  { stage: '04', title: 'In-Lounge Observation & Rehabilitation', titleUr: 'مشاہدہ و بحالی', detail: 'DPT physiotherapy, nutrition, and vitals telemetry.' },
+  { stage: '05', title: 'Discharge & Doorstep Express Delivery', titleUr: 'ڈسچارج و گھر تک ترسیل', detail: 'Digital summary + ShafiPharm Express flat Rs. 100 doorstep delivery.' },
+  { stage: '06', title: 'Follow-up & Recovery Check-in', titleUr: 'فالو اپ و صحت یابی چیک اِن', detail: 'Automated check-ins on Day 3, Day 7 and Day 14 after discharge.', checkpoints: [3, 7, 14] },
 ];
 
 export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
@@ -56,7 +74,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
   const gateways = [
     { id: 'shafipharm', num: '01', label: 'ShafiPharm Express', icon: Pill },
     { id: 'allied', num: '02', label: 'Allied Health', icon: Activity },
-    { id: 'flow', num: '03', label: '5-Stage Flow', icon: GitBranch },
+    { id: 'flow', num: '03', label: '6-Stage Flow', icon: GitBranch },
     { id: 'nodes', num: '04', label: '36 City Nodes', icon: MapPin },
     { id: 'directory', num: '05', label: 'Specialist Roster', icon: Users },
     { id: 'matchmaker', num: '06', label: 'AI Matchmaker', icon: Sparkles },
@@ -120,7 +138,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
         <h2 className="font-gazette text-2xl sm:text-4xl font-bold text-stone-900">
           {lang === 'ur' ? (
             <span className="font-urdu text-stone-900" dir="rtl">
-              شافی شفا کی کلینیکل سروسز اور شفا فارم ایکسپریس
+              شافی شفا کی کلینیکل سروسز اور شافی فارم ایکسپریس ایکسپریس
             </span>
           ) : (
             'Medical Services, ShafiPharm & Clinical Gateways'
@@ -177,7 +195,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {SHIFA_PHARM_CATALOG.map((item) => (
+              {SHAFIPHARM_CATALOG.map((item) => (
                 <div
                   key={item.id}
                   className="rounded-xl border border-stone-200 bg-[#FAF7F0]/80 p-5 flex flex-col justify-between space-y-4"
@@ -246,21 +264,34 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
           <div className="space-y-5">
             <div>
               <h3 className="font-gazette text-xl font-bold text-stone-900">
-                5-Stage Hospital Flow &amp; Cross-UC Referral Protocol
+                6-Stage Hospital Flow &amp; Cross-UC Referral Protocol
               </h3>
               <p className="text-sm text-stone-600">
-                Standardized patient pathway from Union Council intake to safe home recovery.
+                Standardized patient pathway from Union Council intake to Day 14 recovery check-in.
               </p>
             </div>
-            <div className="grid gap-4 md:grid-cols-5">
-              {FIVE_STAGES.map((st) => (
+            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+              {SIX_STAGES.map((st) => (
                 <div
                   key={st.stage}
                   className="p-4 rounded-xl border border-stone-200 bg-[#FAF7F0] space-y-2"
                 >
                   <div className="text-xs font-courier font-bold text-amber-800">Stage {st.stage}</div>
                   <div className="font-semibold text-sm text-stone-900">{st.title}</div>
+                  <div className="font-urdu text-xs text-emerald-900" dir="rtl">{st.titleUr}</div>
                   <p className="text-xs text-stone-600 leading-relaxed">{st.detail}</p>
+                  {st.checkpoints && (
+                    <div className="flex items-center gap-2 pt-1" aria-label="Follow-up check-in days">
+                      {st.checkpoints.map((d) => (
+                        <span
+                          key={d}
+                          className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#C5A059] bg-white text-[11px] font-courier font-bold text-emerald-900 tabular-nums"
+                        >
+                          D{d}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
