@@ -1,0 +1,327 @@
+diff --git a/server.ts b/server.ts
+index c11fc69..f304949 100644
+--- a/server.ts
++++ b/server.ts
+@@ -26,7 +26,7 @@ import { findUcBySlug, renderUcStaticPage } from './server/ucPages.ts';
+ import { generateSitemapXml } from './server/scripts/generateSitemap.ts';
+ import { runPublicDirectoryBackup } from './server/scripts/backupPublicDirectory.ts';
+ import { registerRewardRoutes } from './server/rewards.ts';
+-import { registerHoneybeeRoutes } from './server/honeybeeLock.ts';
++import { registerHoneybeeRoutes, firestoreHoneybeeStore } from './server/honeybeeLock.ts';
+ import { initializeApp as initAdminApp, getApps as getAdminApps, getApp as getAdminApp } from 'firebase-admin/app';
+ import { getAuth as getAdminAuth } from 'firebase-admin/auth';
+ import { getFirestore as getAdminFirestore } from 'firebase-admin/firestore';
+@@ -276,7 +276,7 @@ async function startServer() {
+   });
+ 
+   // Honeybee Lock: signed launch manifest + doctor profile certificates from Honeybee Code Studio
+-  registerHoneybeeRoutes(app);
++  registerHoneybeeRoutes(app, firestoreHoneybeeStore(firestoreDb));
+ 
+   // =========================================================================
+   // Meta WhatsApp Cloud API Onboarding Webhooks (Active if WHATSAPP_BOT_ENABLED=true)
+diff --git a/server/honeybeeLock.ts b/server/honeybeeLock.ts
+index 2e785d6..06e1e82 100644
+--- a/server/honeybeeLock.ts
++++ b/server/honeybeeLock.ts
+@@ -9,22 +9,50 @@ import {
+   signingPayload,
+   type LaunchManifest,
+   type ProfileCertificate,
++  type RevocationNotice,
+   type HoneybeeStatus,
+ } from '../src/honeybee/protocol.ts';
+ 
+ /**
+  * Honeybee Lock: server side. Verifies Ed25519 signatures from Honeybee Code Studio.
+- * Public key source (first found wins):
+- *   1. env HONEYBEE_PUBLIC_KEY  (PEM text, or base64 of the PEM)
+- *   2. honeybee/honeybee-public-key.pem in the repo
+- * No key, no manifest, bad signature, expired → LOCKED.
++ *
++ * Two ways documents arrive (both carry Honeybee's signature, both are re-checked on every read):
++ *   1. Repo files in honeybee/ (launch-manifest.json, certificates/*.json): audit trail, GitHub-locked
++ *   2. LIVE push from Honeybee's review console: POST /api/honeybee/{certificates,revocations,manifest}
++ *      stored in a LiveStore (Firestore in production). Instant: website + Play Store app (TWA)
++ *      + App Store app all read /api/honeybee/*, so one approval appears in all three at once.
++ *
++ * Public key: env HONEYBEE_PUBLIC_KEY (PEM or base64 PEM), else honeybee/honeybee-public-key.pem.
++ * No key, no valid manifest, bad signature, expired → LOCKED.
+  */
+ 
+-// Folder holding the signed documents. Override with HONEYBEE_DIR (e.g. a mounted secret volume).
++type AnyDoc = LaunchManifest | ProfileCertificate | RevocationNotice;
++
++export interface LiveStore {
++  list(): Promise<AnyDoc[]>;
++  put(id: string, doc: AnyDoc): Promise<void>;
++}
++
++/** In-memory store (tests / when Firestore is unavailable). */
++export function memoryHoneybeeStore(): LiveStore {
++  const m = new Map<string, AnyDoc>();
++  return { list: async () => [...m.values()], put: async (id, doc) => void m.set(id, doc) };
++}
++
++/** Firestore store: collection honeybee_documents. Documents are stored exactly as signed. */
++// eslint-disable-next-line @typescript-eslint/no-explicit-any
++export function firestoreHoneybeeStore(db: any): LiveStore {
++  const col = () => db.collection('honeybee_documents');
++  return {
++    list: async () => (await col().get()).docs.map((d: any) => JSON.parse((d.data() as { json: string }).json)),
++    // stored as a JSON string so Firestore cannot reorder or retype fields (signature stays valid)
++    put: async (id, doc) => void (await col().doc(id).set({ json: JSON.stringify(doc), receivedAt: new Date().toISOString() })),
++  };
++}
++
+ const honeybeeDir = () => process.env.HONEYBEE_DIR || path.join(process.cwd(), 'honeybee');
+ const CACHE_MS = 60_000;
+-
+-let cache: { at: number; status: HoneybeeStatus; certs: ProfileCertificate[] } | null = null;
++const PROFILE_ID = /^[A-Za-z0-9_-]{1,64}$/;
+ 
+ function loadPublicKey(): crypto.KeyObject | null {
+   try {
+@@ -44,27 +72,46 @@ function loadPublicKey(): crypto.KeyObject | null {
+ 
+ function verifyDoc(doc: { signature?: { alg: string; value: string } }, key: crypto.KeyObject): boolean {
+   try {
+-    if (!doc.signature || doc.signature.alg !== 'Ed25519') return false;
++    if (!doc?.signature || doc.signature.alg !== 'Ed25519') return false;
+     return crypto.verify(null, Buffer.from(signingPayload(doc), 'utf8'), key, Buffer.from(doc.signature.value, 'base64'));
+   } catch {
+     return false;
+   }
+ }
+ 
++const ours = (d: any) => d && d.protocol === HONEYBEE_PROTOCOL && d.issuer === HONEYBEE_ISSUER;
++const isManifest = (d: any): d is LaunchManifest => ours(d) && d.site === 'shafishifa.com' && typeof d.mode === 'string' && !d.type;
++const isCert = (d: any): d is ProfileCertificate => ours(d) && d.type === 'doctor-profile' && PROFILE_ID.test(d.profileId);
++const isRevocation = (d: any): d is RevocationNotice => ours(d) && d.type === 'revocation' && PROFILE_ID.test(d.profileId);
++
+ function inDate(issuedAt: string, expiresAt: string, now: number): boolean {
+   const a = Date.parse(issuedAt);
+   const b = Date.parse(expiresAt);
+   return Number.isFinite(a) && Number.isFinite(b) && a <= now + 5 * 60_000 && now < b;
+ }
+ 
+-function readJson<T>(file: string): T | null {
++function readJson(file: string): any {
+   try {
+-    return JSON.parse(fs.readFileSync(file, 'utf8')) as T;
++    return JSON.parse(fs.readFileSync(file, 'utf8'));
+   } catch {
+     return null;
+   }
+ }
+ 
++function repoDocs(): { doc: AnyDoc; source: 'repo' }[] {
++  const out: { doc: AnyDoc; source: 'repo' }[] = [];
++  const m = readJson(path.join(honeybeeDir(), 'launch-manifest.json'));
++  if (m) out.push({ doc: m, source: 'repo' });
++  const certDir = path.join(honeybeeDir(), 'certificates');
++  if (fs.existsSync(certDir)) {
++    for (const f of fs.readdirSync(certDir)) if (f.endsWith('.json')) {
++      const c = readJson(path.join(certDir, f));
++      if (c) out.push({ doc: c, source: 'repo' });
++    }
++  }
++  return out;
++}
++
+ function locked(reason: string, keyConfigured: boolean, now: number): HoneybeeStatus {
+   return {
+     protocol: HONEYBEE_PROTOCOL,
+@@ -80,31 +127,52 @@ function locked(reason: string, keyConfigured: boolean, now: number): HoneybeeSt
+   };
+ }
+ 
+-export function evaluateHoneybeeLock(now = Date.now()): { status: HoneybeeStatus; certs: ProfileCertificate[] } {
++export function evaluateHoneybeeLock(
++  now = Date.now(),
++  liveDocs: AnyDoc[] = []
++): { status: HoneybeeStatus; certs: ProfileCertificate[] } {
+   const key = loadPublicKey();
+   if (!key) return { status: locked('No Honeybee public key configured yet (pre-launch).', false, now), certs: [] };
+ 
+-  const manifest = readJson<LaunchManifest>(path.join(honeybeeDir(), 'launch-manifest.json'));
+-  if (!manifest) return { status: locked('No signed launch manifest from Honeybee yet.', true, now), certs: [] };
+-  if (manifest.protocol !== HONEYBEE_PROTOCOL || manifest.issuer !== HONEYBEE_ISSUER || manifest.site !== 'shafishifa.com')
+-    return { status: locked('Launch manifest has the wrong protocol, issuer or site.', true, now), certs: [] };
+-  if (!verifyDoc(manifest, key))
+-    return { status: locked('Launch manifest signature is invalid (file edited without Honeybee key).', true, now), certs: [] };
+-  if (!inDate(manifest.issuedAt, manifest.expiresAt, now))
+-    return { status: locked('Launch manifest is expired or not yet valid.', true, now), certs: [] };
+-
+-  const revoked = new Set(manifest.revokedProfileIds || []);
+-  const certs: ProfileCertificate[] = [];
+-  const certDir = path.join(honeybeeDir(), 'certificates');
+-  if (manifest.features.doctorProfiles && fs.existsSync(certDir)) {
+-    for (const f of fs.readdirSync(certDir)) {
+-      if (!f.endsWith('.json')) continue;
+-      const c = readJson<ProfileCertificate>(path.join(certDir, f));
+-      if (!c || c.protocol !== HONEYBEE_PROTOCOL || c.issuer !== HONEYBEE_ISSUER || c.type !== 'doctor-profile') continue;
+-      if (revoked.has(c.profileId) || !inDate(c.issuedAt, c.expiresAt, now) || !verifyDoc(c, key)) continue;
+-      certs.push(c);
++  const all = [...repoDocs(), ...liveDocs.map((doc) => ({ doc, source: 'live' as const }))];
++  const valid = all.filter(({ doc }) => verifyDoc(doc as any, key));
++
++  // Newest valid, in-date manifest wins (repo or live).
++  const manifests = valid
++    .filter(({ doc }) => isManifest(doc) && inDate(doc.issuedAt, doc.expiresAt, now))
++    .sort((a, b) => Date.parse((b.doc as LaunchManifest).issuedAt) - Date.parse((a.doc as LaunchManifest).issuedAt));
++  if (!manifests.length) {
++    const anyManifest = all.some(({ doc }) => isManifest(doc));
++    return {
++      status: locked(
++        anyManifest ? 'Launch manifest is unsigned, edited, expired or not yet valid.' : 'No signed launch manifest from Honeybee yet.',
++        true,
++        now
++      ),
++      certs: [],
++    };
++  }
++  const { doc: manifestDoc, source } = manifests[0];
++  const manifest = manifestDoc as LaunchManifest;
++
++  // Newest certificate per doctor; a revocation newer than (or equal to) it removes the doctor.
++  const latestCert = new Map<string, ProfileCertificate>();
++  const latestRevocation = new Map<string, number>();
++  for (const { doc } of valid) {
++    if (isCert(doc) && inDate(doc.issuedAt, doc.expiresAt, now)) {
++      const prev = latestCert.get(doc.profileId);
++      if (!prev || Date.parse(doc.issuedAt) > Date.parse(prev.issuedAt)) latestCert.set(doc.profileId, doc);
++    } else if (isRevocation(doc)) {
++      const t = Date.parse(doc.issuedAt);
++      if (Number.isFinite(t)) latestRevocation.set(doc.profileId, Math.max(t, latestRevocation.get(doc.profileId) ?? -Infinity));
+     }
+   }
++  const revokedByManifest = new Set(manifest.revokedProfileIds || []);
++  const certs = manifest.features.doctorProfiles
++    ? [...latestCert.values()].filter(
++        (c) => !revokedByManifest.has(c.profileId) && !((latestRevocation.get(c.profileId) ?? -Infinity) >= Date.parse(c.issuedAt))
++      )
++    : [];
+ 
+   return {
+     status: {
+@@ -118,25 +186,36 @@ export function evaluateHoneybeeLock(now = Date.now()): { status: HoneybeeStatus
+       expiresAt: manifest.expiresAt,
+       certifiedCount: certs.length,
+       checkedAt: new Date(now).toISOString(),
++      source,
+     },
+     certs,
+   };
+ }
+ 
+-function current() {
+-  const now = Date.now();
+-  if (!cache || now - cache.at > CACHE_MS) cache = { at: now, ...evaluateHoneybeeLock(now) };
+-  return cache;
+-}
++export function registerHoneybeeRoutes(app: Express, store: LiveStore = memoryHoneybeeStore()) {
++  let cache: { at: number; status: HoneybeeStatus; certs: ProfileCertificate[] } | null = null;
+ 
+-export function registerHoneybeeRoutes(app: Express) {
+-  app.get('/api/honeybee/status', (_req, res) => {
++  const current = async () => {
++    const now = Date.now();
++    if (!cache || now - cache.at > CACHE_MS) {
++      let live: AnyDoc[] = [];
++      try {
++        live = await store.list();
++      } catch (err) {
++        console.error('[honeybee] live store unavailable, using repo documents only', err);
++      }
++      cache = { at: now, ...evaluateHoneybeeLock(now, live) };
++    }
++    return cache;
++  };
++
++  app.get('/api/honeybee/status', async (_req, res) => {
+     res.set('Cache-Control', 'no-store');
+-    res.json(current().status);
++    res.json((await current()).status);
+   });
+ 
+-  app.get('/api/honeybee/profiles', (_req, res) => {
+-    const { status, certs } = current();
++  app.get('/api/honeybee/profiles', async (_req, res) => {
++    const { status, certs } = await current();
+     res.set('Cache-Control', 'no-store');
+     if (!status.features.doctorProfiles) return res.json({ mode: status.mode, profiles: [] });
+     res.json({
+@@ -151,4 +230,42 @@ export function registerHoneybeeRoutes(app: Express) {
+       })),
+     });
+   });
++
++  // ---- LIVE intake from Honeybee Code Studio. The signature IS the authentication. ----
++  const intake =
++    (kind: 'certificate' | 'revocation' | 'manifest') =>
++    async (req: any, res: any) => {
++      const key = loadPublicKey();
++      if (!key) return res.status(503).json({ ok: false, error: 'No Honeybee public key configured on ShafiShifa.' });
++      const doc = req.body;
++      const shapeOk = kind === 'certificate' ? isCert(doc) : kind === 'revocation' ? isRevocation(doc) : isManifest(doc);
++      if (!shapeOk) return res.status(400).json({ ok: false, error: `Not a valid Honeybee ${kind} document.` });
++      if (!verifyDoc(doc, key)) return res.status(401).json({ ok: false, error: 'Signature check failed.' });
++      if (kind !== 'revocation' && !inDate(doc.issuedAt, doc.expiresAt, Date.now()))
++        return res.status(400).json({ ok: false, error: 'Document is expired or not yet valid.' });
++
++      const id =
++        kind === 'manifest'
++          ? `manifest_${Date.parse(doc.issuedAt)}`
++          : `${kind === 'certificate' ? 'cert' : 'rev'}_${doc.profileId}_${Date.parse(doc.issuedAt)}`;
++      try {
++        await store.put(id, doc);
++      } catch (err) {
++        console.error('[honeybee] could not store document', err);
++        return res.status(500).json({ ok: false, error: 'Could not store the document.' });
++      }
++      cache = null; // visible on the next request: website, Play Store app and App Store app
++      const { status, certs } = await current();
++      res.json({
++        ok: true,
++        stored: id,
++        mode: status.mode,
++        live: kind === 'certificate' ? certs.some((c) => c.profileId === doc.profileId) : undefined,
++        certifiedCount: status.certifiedCount,
++      });
++    };
++
++  app.post('/api/honeybee/certificates', intake('certificate'));
++  app.post('/api/honeybee/revocations', intake('revocation'));
++  app.post('/api/honeybee/manifest', intake('manifest'));
+ }
+diff --git a/src/honeybee/protocol.ts b/src/honeybee/protocol.ts
+index cb23432..500cf29 100644
+--- a/src/honeybee/protocol.ts
++++ b/src/honeybee/protocol.ts
+@@ -61,6 +61,17 @@ export interface ProfileCertificate {
+   signature?: HoneybeeSignature;
+ }
+ 
++/** Signed revocation: removes a doctor everywhere at once (a newer certificate re-enables them). */
++export interface RevocationNotice {
++  protocol: typeof HONEYBEE_PROTOCOL;
++  issuer: typeof HONEYBEE_ISSUER;
++  type: 'revocation';
++  profileId: string;
++  reason?: string;
++  issuedAt: string;
++  signature?: HoneybeeSignature;
++}
++
+ /** Public status that the server returns to the browser. */
+ export interface HoneybeeStatus {
+   protocol: typeof HONEYBEE_PROTOCOL;
+@@ -73,6 +84,7 @@ export interface HoneybeeStatus {
+   expiresAt: string | null;
+   certifiedCount: number;
+   checkedAt: string;
++  source?: 'repo' | 'live';   // where the active launch manifest came from
+ }
+ 
+ export const LOCKED_FEATURES: LaunchManifest['features'] = {
