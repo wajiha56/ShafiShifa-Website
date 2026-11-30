@@ -33,7 +33,7 @@ CHUNK_LINES = 25
 EXCLUDE_PREFIXES = ("tools/", "docs/GAZETTE_MIGRATION_MANIFEST.md", "prompts/")
 FULL_IF_TARGET_LINES_AT_MOST = 120   # small files: always send whole file
 FULL_IF_CHANGED_RATIO_ABOVE = 0.35   # heavily edited files: send whole file
-PATCH_CONTEXT = 3
+PATCH_CONTEXT = 3  # overridable with --context
 
 
 def git(*args, check=True):
@@ -92,7 +92,7 @@ def patch_blocks(base, target):
     b = norm(target).split("\n")[:-1]
     sm = difflib.SequenceMatcher(a=a, b=b, autojunk=False)
     blocks = []
-    for group in sm.get_grouped_opcodes(PATCH_CONTEXT):
+    for group in sm.get_grouped_opcodes(PATCH_CONTEXT):  # noqa
         a1, a2 = group[0][1], group[-1][2]
         b1, b2 = group[0][3], group[-1][4]
         # widen until SEARCH is unique in base and non-empty
@@ -135,8 +135,17 @@ def main():
     ap.add_argument("--target", default="HEAD")
     ap.add_argument("--mode", choices=["auto", "full", "patch"], default="auto")
     ap.add_argument("--out", default="prompts")
-    ap.add_argument("--notes", default="", help="markdown file with extra human context for the changelog")
+    ap.add_argument("--notes", default="", help="markdown: WHY THIS PACK (shown in the prompt and the changelog)")
+    ap.add_argument("--repair", default="", help="markdown: conditional, idempotent repair steps the model does BEFORE the files")
+    ap.add_argument("--checks", default="", help="markdown: human acceptance checks to do in the preview after applying")
+    ap.add_argument("--created", default="", help="fix the createdAt timestamp (to cut a FULL-mode twin of an existing pack with the same seal)")
+    ap.add_argument("--manifest-only-out", action="store_true", help="write prompt only; do not rewrite the in-repo manifest/changelog")
+    ap.add_argument("--context", type=int, default=3, help="context lines around PATCH blocks (smaller = more robust to drift)")
     args = ap.parse_args()
+    global PATCH_CONTEXT
+    PATCH_CONTEXT = max(0, args.context)
+    read_md = lambda f: open(f, encoding="utf-8").read().strip() if f else ""
+    repair_md, checks_md = read_md(args.repair), read_md(args.checks)
 
     base_commit = git("rev-parse", "--short", args.base).strip()
     target_commit = git("rev-parse", "--short", args.target).strip()
@@ -186,7 +195,7 @@ def main():
         sys.exit("No changed files between base and target.")
 
     pack = args.pack
-    created = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
+    created = args.created or dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
 
     # ---- in-repo changelog (small on purpose: the model has to type it) ----
     total_plus = sum(p["plus"] for p in payloads)
@@ -234,6 +243,8 @@ def main():
     out = []
     out.append(f"# AI STUDIO CHANGE PACK {pack} — {args.title}\n")
     out.append(f"Manifest seal: **{seal}** · Base commit: `{base_commit}` · Files: {n}\n")
+    if notes:
+        out.append("## WHY THIS PACK (context, read once)\n\n" + notes + "\n")
     out.append("""## YOUR JOB (read fully before acting)
 You are an APPLIER, not a designer. All code is final and already written below.
 1. Write every file in the FILES section, in order, exactly as given. Copy character for character.
@@ -245,6 +256,10 @@ You are an APPLIER, not a designer. All code is final and already written below.
 4. If a SEARCH text is not found, or a file cannot be written: STOP on that file, leave it unchanged, and say so in your report. Do not improvise a substitute.
 5. Your final message must follow the REPORT CONTRACT at the end. You cannot compute hashes, so never claim the pack is "verified", "tested" or "working". The verifier page decides that.
 """)
+    if any(p["entry"]["path"] == "server.ts" or p["entry"]["path"].startswith("server/") for p in payloads):
+        out.append("6. This pack changes SERVER code. After writing the files, restart the preview / dev server so the new API routes load (AI Studio: use the restart or refresh-preview control).\n")
+    if repair_md:
+        out.append("## CONDITIONAL REPAIR (do this first; it is safe to do twice)\n\n" + repair_md + "\nReport each repair step as DONE, ALREADY OK, or COULD NOT in your final message.\n")
     out.append("## NET CHANGES (computed by git, for reference: do not type these diffs anywhere)\n")
     out.append("| # | File | Action | Mode | +/− |\n|---|---|---|---|---|")
     out.append(f"| 1 | {manifest_path} | create | FULL | manifest |")
@@ -276,6 +291,8 @@ You are an APPLIER, not a designer. All code is final and already written below.
             body = norm(f["target"])
             fz = fence_for(body)
             out.append(f"{fz}{lang_of(f['path'])}\n{body}{fz}\n")
+    if checks_md:
+        out.append("## HUMAN CHECKS AFTER APPLYING (for the person, not the model)\n\n" + checks_md + "\n")
     out.append(f"""## REPORT CONTRACT (your final message, exactly this shape)
 ```
 PACK {pack} — APPLIER SELF-REPORT (unverified until the verifier page is pasted below)
@@ -284,6 +301,7 @@ Files NOT written or only partly written: <list with the reason, or NONE>
 PATCH blocks I could not locate: <file + block number, or NONE>
 Edits I made that were NOT in this pack: <must be NONE; if not NONE, list every one>
 Packages installed: <must be NONE>
+Conditional repair steps: <DONE / ALREADY OK / COULD NOT for each, or NONE IN THIS PACK>
 Next step for the human: open the preview URL with ?verify={pack} and paste the VERIFIER REPORT here.
 Expected manifest seal: {seal}
 ```
