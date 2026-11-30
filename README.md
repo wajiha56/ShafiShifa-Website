@@ -1,44 +1,67 @@
-# 🏥 ShafiShifa: The Digital Health Heritage of Gujranwala
-**Powered by Honeybee Code Studio** | **Version:** 2.0 (Three-Act Architecture)
+# ShafiShifa: Gujranwala Medical Gazette
 
-ShafiShifa is a high-end, responsive web application that digitizes and showcases the historical and contemporary medical luminaries of Gujranwala. It integrates cultural heritage with modern health-tech functionalities through a unique UI journey.
+**Powered by Honeybee Code Studio**
 
-## 🎭 The Three-Act Architecture
-The application is strictly divided into three distinct visual and functional layers:
-1. **Act I (The Entry):** Heritage Gateway (`data-theme="heritage"`). Features Truck Art motifs, Wax Seals, and Cultural entry tickets.
-2. **Act II (The Gazette):** Main Menu / Broadsheet (`data-theme="gazette"`). A vintage newspaper layout featuring 47 historical and medical ambassadors as guides. Features tactile desk props and typography-heavy classifieds.
-3. **Act III (Deep Layers):** Action & Telemetry (`data-theme="futuristic"`). A glassmorphic, obsidian-styled UI for actual clinical features like AI Triage, Telehealth, and the Civilian Health Pass.
+ShafiShifa is a healthcare directory and coordination website for Gujranwala Division. It is a single page styled like a vintage medical newspaper, backed by an Express server and Firebase.
 
-## 🛠 Tech Stack
-* **Frontend:** React.js, Tailwind CSS, TypeScript
-* **Routing:** React Router / TabNav Screen Manager
-* **Backend Integration:** Firebase Firestore & WebRTC Telehealth
-* **Deployment:** Docker / Nginx / Node.js
+## What the site does today
 
-## 📁 Key Directories
-* `/src/components/` - Global components (Wrappers, Gateway, Overlays)
-* `/src/components/process/` - Act III Deep Layer Process Edition features (Triage, Telehealth, Pharmacy)
-* `/src/components/common/` - Management Ledger & Review Desk
-* `/src/styles/` - Theme tokens (`broadsheet-theme.css`)
-* `/docs/` - AI Image Generation Briefs and Reachability Audit
+- **Gateway and 9 Pillars of Health** hero, with Urdu and English text (`GatewayTicket`).
+- **Verified doctors directory** across 40 clinical departments, with priority appointment booking (`TopVerifiedSpecialistsRadialHub`, `DoctorBookingModal`).
+- **Doctor feedback and problem reports.** Patients can mark a doctor as helpful and report a problem with a listing. A helpfulness score is shown only after 10 responses (`ProviderFeedbackPanel`).
+- **ShafiPharm Express** subsidised pharmacy cart, prescription upload and order dispatch (`SparkPremiumGatewayConsole`, `PharmacyDispatchModal`).
+- **Allied health, 5-stage hospital flow and AI Matchmaker chat** (Gemini chat, signed-in users only).
+- **36 city nodes map** of Gujranwala (`RegionalPresenceNodesSection`).
+- **Civilian Health Pass and PMDC Doctor Pass** registration, including the `SHAFI50` promo code.
+- **My Health dashboard** with the family health wallet and the user's own referrals and problem reports (`MyHealthDashboardModal`, `MyActivityLists`).
+- **Legal pages** (medical disclaimer, privacy, terms, contact) and an account deletion request form.
 
-## 🚀 Quick Start
+### Switched off or not built yet
+
+- **AI symptom triage** (`/api/gemini/symptom-diagnostic`) is deliberately disabled on the server.
+- **Prescription photo reading** (`/api/prescriptions/extract`) and the **welcome patient notification** return "Not implemented".
+- **Referral creation** has a server endpoint, but there is no clinician screen for it yet. Patients can only see their referrals.
+
+## Tech stack
+
+- **Frontend:** React, TypeScript, Tailwind CSS, Vite (with a PWA service worker)
+- **Backend:** Express (`server.ts`) with Firebase Admin, Helmet and rate limiting
+- **Data and auth:** Firebase Auth (Google sign-in), Cloud Firestore, optional App Check
+- **Integrations:** Gemini (`server/geminiService.ts`), WhatsApp via the Meta API (`server/whatsappOnboardingBot.ts`)
+
+## Folder layout
+
+| Path | What's there |
+| --- | --- |
+| `src/App.tsx` | Page shell, simple path-based routing for the legal pages, modal state |
+| `src/components/` | Page sections and modals |
+| `src/data/` | Departments, doctors, pharmacy catalogue, city zones |
+| `src/lib/` | Firebase client and the signed-in API helper (`api.ts`) |
+| `src/shared/` | Code shared by client and server (doctor public and private field split) |
+| `src/__tests__/` | Vitest tests |
+| `server/` | Server helpers: doctor verification, Gemini, WhatsApp, rewards, backups, sitemap |
+| `firestore.rules` | Firestore security rules |
+| `nginx.conf` | Nginx config for serving the built site |
+
+## Getting started
+
 ```bash
-# Install dependencies
 npm install
-
-# Run development server
-npm run dev
-
-# Build production bundle
-npm run build
+cp .env.example .env    # then fill in the Firebase, Gemini and Meta values
+npm run dev             # starts server.ts with Vite in development mode
 ```
 
-## 🐳 Docker Deployment
+## Checks
+
 ```bash
-# Build Docker image
-docker build -t shafishifa-app .
-
-# Run Docker container on port 80
-docker run -d -p 80:80 shafishifa-app
+npm run lint    # type check (tsc --noEmit)
+npm test        # Vitest tests
+npm run build   # builds the site and bundles the server into dist/server.cjs
+npm start       # runs the production build
 ```
+
+## Further guides
+
+- [STAGING_SETUP_GUIDE.md](STAGING_SETUP_GUIDE.md)
+- [BACKUP_AND_RESTORE_GUIDE.md](BACKUP_AND_RESTORE_GUIDE.md)
+- [SHAFI_SHIFA_SYSTEM_ARCHITECTURE_REPORT.md](SHAFI_SHIFA_SYSTEM_ARCHITECTURE_REPORT.md)
