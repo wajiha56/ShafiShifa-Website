@@ -107,6 +107,29 @@ async function startServer() {
     })
   );
 
+  // The static health dashboard (public/dashboard) uses inline scripts and styles,
+  // so it gets its own CSP. It loads no Firebase code and makes no network calls.
+  if (isProduction) {
+    app.use('/dashboard', (_req, res, next) => {
+      res.setHeader(
+        'Content-Security-Policy',
+        [
+          "default-src 'self'",
+          "script-src 'self' 'unsafe-inline'",
+          "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+          "font-src 'self' https://fonts.gstatic.com data:",
+          "img-src 'self' data:",
+          "connect-src 'none'",
+          "frame-src 'none'",
+          "object-src 'none'",
+          "base-uri 'self'",
+          "form-action 'none'",
+        ].join('; ')
+      );
+      next();
+    });
+  }
+
      // 2. CORS: Allow-list from process.env.APP_URL, http://localhost:3000, http://localhost:5173
    const allowedOrigins = [
      process.env.APP_URL,
