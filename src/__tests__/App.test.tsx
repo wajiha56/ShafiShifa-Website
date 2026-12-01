@@ -38,7 +38,7 @@ describe('App', () => {
   it('links to the Mizan self-check page', () => {
     render(<App />);
     const links = screen.getAllByRole('link', { name: /Mizan Self-Check/i });
-    expect(links[0].getAttribute('href')).toBe('/dashboard/mizan.html');
+    expect(links[0].getAttribute('href')).toBe('/dashboard/mizan-en.html');
   });
 
   it('navigates to the medical disclaimer and back', () => {
