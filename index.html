@@ -5,24 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Shafi Shifa Medical Gazette | Doctors &amp; Healthcare in Gujranwala Division</title>
     <link rel="canonical" href="https://shafishifa.com/" />
-    <meta name="description" content="The Complete Healthcare Ecosystem for Gujranwala Division featuring PMDC-registered doctors, ShifaPharm online pharmacy with flat Rs. 100 delivery, AI prescription verification, and ShafiGrow clinic management." />
+    <meta name="description" content="The Complete Healthcare Ecosystem for Gujranwala Division featuring PMDC-registered doctors, ShafiPharm Express online pharmacy with free doorstep delivery (starting in Model Town), the Shafi Farm home-care showcase, AI prescription verification, and ShafiGrow clinic management." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://shafishifa.com/" />
     <meta property="og:site_name" content="Shafi Shifa" />
     <meta property="og:title" content="Shafi Shifa Medical Gazette" />
-    <meta property="og:description" content="The Complete Healthcare Ecosystem for Gujranwala Division featuring PMDC-registered doctors, ShifaPharm online pharmacy with flat Rs. 100 delivery, AI prescription verification, and ShafiGrow clinic management." />
+    <meta property="og:description" content="The Complete Healthcare Ecosystem for Gujranwala Division featuring PMDC-registered doctors, ShafiPharm Express online pharmacy with free doorstep delivery (starting in Model Town), the Shafi Farm home-care showcase, AI prescription verification, and ShafiGrow clinic management." />
     <meta name="theme-color" content="#F6F1E7" />
+    <script>
+      // Apply the saved theme before first paint (no cream flash for Neon users).
+      (function () {
+        try {
+          var t = localStorage.getItem('ss_theme');
+          if (t !== 'gazette' && t !== 'neon') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'neon' : 'gazette';
+          document.documentElement.dataset.theme = t;
+          if (t === 'neon') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#000000');
+        } catch (e) {}
+      })();
+    </script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Shafi Shifa","alternateName":"Shafi Shifa Medical Gazette","url":"https://shafishifa.com/","logo":"https://shafishifa.com/logo-512.png","areaServed":"Gujranwala Division, Punjab, Pakistan"}</script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Shafi Shifa" />
     <link rel="manifest" href="/manifest.json" />
-    <link rel="icon" type="image/png" href="/logo-192.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/logo-192.png" />
     <link rel="apple-touch-icon" href="/logo-192.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400..800;1,6..72,400..800&family=Noto+Nastaliq+Urdu:wght@400;700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400..800;1,6..72,400..800&family=Noto+Nastaliq+Urdu:wght@400;700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet" />
   </head>
   <body class="min-h-screen">
     <div id="root"></div>

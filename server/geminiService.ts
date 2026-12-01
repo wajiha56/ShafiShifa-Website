@@ -22,7 +22,7 @@ export async function analyzeSymptomsWithGemini(input: {
 
   const response = await ai.models.generateContent({
     model: 'gemini-2.5-flash',
-    contents: `You are a clinical triage assistant for ShafiShifa Gujranwala. Analyze symptoms and recommend one medical specialty and urgency level (emergency, urgent, routine). Age: ${input.age ?? 'unspecified'}, Gender: ${input.gender ?? 'unspecified'}, Symptoms: ${input.symptoms}`,
+    contents: `You are a clinical triage assistant for Shafi Shifa Gujranwala. Analyze symptoms and recommend one medical specialty and urgency level (emergency, urgent, routine). Age: ${input.age ?? 'unspecified'}, Gender: ${input.gender ?? 'unspecified'}, Symptoms: ${input.symptoms}`,
   });
 
   return {
@@ -38,7 +38,7 @@ export async function chatWithGemini(
 ): Promise<string> {
   const ai = getAiClient();
   if (!ai) {
-    return 'ShafiShifa AI clinical assistant is currently in offline guidance mode because GEMINI_API_KEY is not configured. For medical emergencies in Gujranwala, dial Rescue 1122 or visit DHQ Teaching Hospital Civil Lines.';
+    return 'Shafi Shifa AI clinical assistant is currently in offline guidance mode because GEMINI_API_KEY is not configured. For medical emergencies in Gujranwala, dial Rescue 1122 or visit DHQ Teaching Hospital Civil Lines.';
   }
 
   const historyText = messages
@@ -47,7 +47,7 @@ export async function chatWithGemini(
 
   const response = await ai.models.generateContent({
     model: 'gemini-2.5-flash',
-    contents: `System: You are ShafiShifa's clinical navigation assistant for Gujranwala Division (${roleContext || 'patient'}). Provide concise, safe guidance in English or Urdu without diagnosing definitively. Direct red-flag emergencies to Rescue 1122.\n\n${historyText}`,
+    contents: `System: You are Shafi Shifa's clinical navigation assistant for Gujranwala Division (${roleContext || 'patient'}). Provide concise, safe guidance in English or Urdu without diagnosing definitively. Direct red-flag emergencies to Rescue 1122.\n\n${historyText}`,
   });
 
   return response.text || 'Unable to generate a response right now.';

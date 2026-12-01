@@ -1,0 +1,22 @@
+{
+  "protocol": "honeybee-lock/1",
+  "issuer": "honeybee-code-studio",
+  "type": "doctor-profile",
+  "profileId": "doc-0001",
+  "departmentSlug": "internal-medicine-adult-care",
+  "profile": {
+    "name": "Dr. Full Name",
+    "gender": "female",
+    "pmdcNumber": "00000-P",
+    "qualifications": "MBBS, FCPS",
+    "hospital": "Hospital name, Gujranwala",
+    "zone": "Civil Lines",
+    "feePkr": 2000,
+    "timings": "Mon–Sat 5–9 pm",
+    "experienceYears": 10,
+    "photoConsent": false
+  },
+  "pmdcVerifiedAt": "2026-12-01T00:00:00Z",
+  "issuedAt": "2026-12-01T00:00:00Z",
+  "expiresAt": "2027-12-01T00:00:00Z"
+}

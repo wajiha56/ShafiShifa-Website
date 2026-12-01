@@ -12,7 +12,7 @@ import {
   Send,
 } from 'lucide-react';
 import {
-  SHIFA_PHARM_CATALOG,
+  SHAFIPHARM_CATALOG,
   ALLIED_HEALTH_DISCIPLINES,
   ALL_DEPARTMENTS,
   type PharmacyProduct,
@@ -20,6 +20,8 @@ import {
   type DoctorProfile,
 } from '../data/departments';
 import { auth } from '../lib/firebase';
+import { ShafiPharmLink } from './ShafiPharmLink';
+import { ShafiPharmForPharmacies } from './ShafiPharmForPharmacies';
 
 interface ConsoleProps {
   lang: 'en' | 'ur';
@@ -30,12 +32,30 @@ interface ConsoleProps {
   onBookDoctor: (doc: DoctorProfile, dept: ClinicalDepartment) => void;
 }
 
-const FIVE_STAGES = [
+/** @deprecated legacy 5-stage journey, kept for reference (owner rule: never discard). Use SIX_STAGES. */
+export const FIVE_STAGES = [
   { stage: '01', title: 'UC-Zonal Intake & AI Triage', detail: 'Voice or text symptom intake matched to your Union Council node.' },
   { stage: '02', title: 'PMDC Specialist Consultation', detail: 'Verified junior review & senior consultant escalation.' },
   { stage: '03', title: 'Allied Diagnostics & IPD/OPD', detail: 'Lab sampling, imaging, and hospital ward coordination.' },
   { stage: '04', title: 'In-Lounge Observation & Rehab', detail: 'DPT physiotherapy, nutrition, and vitals telemetry.' },
   { stage: '05', title: 'Discharge & Doorstep Express', detail: 'Digital summary + ShafiPharm flat Rs. 100 doorstep delivery.' },
+];
+
+export interface HospitalStage {
+  stage: string;
+  title: string;
+  titleUr: string;
+  detail: string;
+  checkpoints?: number[];
+}
+
+export const SIX_STAGES: HospitalStage[] = [
+  { stage: '01', title: 'UC-Zonal Intake & AI Triage', titleUr: 'یونین کونسل انٹیک و اے آئی ٹرائیج', detail: 'Voice or text symptom intake matched to your Union Council node.' },
+  { stage: '02', title: 'PMDC Specialist Consultation', titleUr: 'پی ایم ڈی سی ماہر مشاورت', detail: 'Verified junior review & senior consultant escalation.' },
+  { stage: '03', title: 'Allied Diagnostics & IPD/OPD Clinical Care', titleUr: 'تشخیص اور او پی ڈی / آئی پی ڈی نگہداشت', detail: 'Lab sampling, imaging, and hospital ward coordination.' },
+  { stage: '04', title: 'In-Lounge Observation & Rehabilitation', titleUr: 'مشاہدہ و بحالی', detail: 'DPT physiotherapy, nutrition, and vitals telemetry.' },
+  { stage: '05', title: 'Discharge & Doorstep Express Delivery', titleUr: 'ڈسچارج و گھر تک ترسیل', detail: 'Digital summary + free ShafiPharm Express doorstep delivery (Model Town first, then every UC).' },
+  { stage: '06', title: 'Follow-up & Recovery Check-in', titleUr: 'فالو اپ و صحت یابی چیک اِن', detail: 'Automated check-ins on Day 3, Day 7 and Day 14 after discharge.', checkpoints: [3, 7, 14] },
 ];
 
 export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
@@ -56,7 +76,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
   const gateways = [
     { id: 'shafipharm', num: '01', label: 'ShafiPharm Express', icon: Pill },
     { id: 'allied', num: '02', label: 'Allied Health', icon: Activity },
-    { id: 'flow', num: '03', label: '5-Stage Flow', icon: GitBranch },
+    { id: 'flow', num: '03', label: '6-Stage Flow', icon: GitBranch },
     { id: 'nodes', num: '04', label: '36 City Nodes', icon: MapPin },
     { id: 'directory', num: '05', label: 'Specialist Roster', icon: Users },
     { id: 'matchmaker', num: '06', label: 'AI Matchmaker', icon: Sparkles },
@@ -120,7 +140,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
         <h2 className="font-gazette text-2xl sm:text-4xl font-bold text-stone-900">
           {lang === 'ur' ? (
             <span className="font-urdu text-stone-900" dir="rtl">
-              شافی شفا کی کلینیکل سروسز اور شفا فارم ایکسپریس
+              شافی شفا کی کلینیکل سروسز اور شافی فارم ایکسپریس ایکسپریس
             </span>
           ) : (
             'Medical Services, ShafiPharm & Clinical Gateways'
@@ -165,7 +185,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                   ShafiPharm Express — 50% Subsidized Clinical Hardware &amp; Medicines
                 </h3>
                 <p className="text-sm text-stone-600 mt-0.5">
-                  Flat Rs. 100 doorstep delivery across all 166 Union Councils of Gujranwala Division.
+                  Free doorstep delivery of medicines: starting in Model Town with a partner pharmacy, then every Union Council of Gujranwala. Orders are placed on ShafiPharm.
                 </p>
               </div>
               <button
@@ -176,29 +196,36 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
               </button>
             </div>
 
+            <ShafiPharmForPharmacies lang={lang} />
+
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {SHIFA_PHARM_CATALOG.map((item) => (
+              {SHAFIPHARM_CATALOG.map((item) => (
                 <div
                   key={item.id}
                   className="rounded-xl border border-stone-200 bg-[#FAF7F0]/80 p-5 flex flex-col justify-between space-y-4"
                 >
                   <div className="space-y-2">
                     <div className="text-xs font-medium text-emerald-800">{item.badge}</div>
-                    <h4 className="font-semibold text-stone-900 text-base">{item.nameEn}</h4>
+                    <ShafiPharmLink
+                      productId={item.id}
+                      className="block font-semibold text-stone-900 text-base hover:text-emerald-900 hover:underline"
+                    >
+                      {item.nameEn}
+                    </ShafiPharmLink>
                     <div className="font-urdu text-sm text-amber-900" dir="rtl">
                       {item.nameUr}
                     </div>
                     <p className="text-xs text-stone-600 leading-relaxed">{item.description}</p>
                   </div>
                   <div className="flex items-center justify-between pt-3 border-t border-stone-200">
-                    <div>
+                    <ShafiPharmLink productId={item.id} className="hover:underline" title="Buy on ShafiPharm">
                       <span className="text-xs line-through text-stone-400 mr-2 tabular-nums">
                         Rs. {item.originalPricePkr.toLocaleString()}
                       </span>
                       <span className="font-courier font-bold text-emerald-900 text-base tabular-nums">
                         Rs. {item.subsidizedPricePkr.toLocaleString()}
                       </span>
-                    </div>
+                    </ShafiPharmLink>
                     <button
                       onClick={() => onAddToCart(item)}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-900 text-white font-semibold text-xs hover:bg-stone-800 transition-colors"
@@ -246,21 +273,34 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
           <div className="space-y-5">
             <div>
               <h3 className="font-gazette text-xl font-bold text-stone-900">
-                5-Stage Hospital Flow &amp; Cross-UC Referral Protocol
+                6-Stage Hospital Flow &amp; Cross-UC Referral Protocol
               </h3>
               <p className="text-sm text-stone-600">
-                Standardized patient pathway from Union Council intake to safe home recovery.
+                Standardized patient pathway from Union Council intake to Day 14 recovery check-in.
               </p>
             </div>
-            <div className="grid gap-4 md:grid-cols-5">
-              {FIVE_STAGES.map((st) => (
+            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+              {SIX_STAGES.map((st) => (
                 <div
                   key={st.stage}
                   className="p-4 rounded-xl border border-stone-200 bg-[#FAF7F0] space-y-2"
                 >
                   <div className="text-xs font-courier font-bold text-amber-800">Stage {st.stage}</div>
                   <div className="font-semibold text-sm text-stone-900">{st.title}</div>
+                  <div className="font-urdu text-xs text-emerald-900" dir="rtl">{st.titleUr}</div>
                   <p className="text-xs text-stone-600 leading-relaxed">{st.detail}</p>
+                  {st.checkpoints && (
+                    <div className="flex items-center gap-2 pt-1" aria-label="Follow-up check-in days">
+                      {st.checkpoints.map((d) => (
+                        <span
+                          key={d}
+                          className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#C5A059] bg-white text-[11px] font-courier font-bold text-emerald-900 tabular-nums"
+                        >
+                          D{d}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   ArrowRight,
   Pill,
@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   UserPlus,
 } from 'lucide-react';
+import { NineDimensionsHoneycomb } from './NineDimensionsHoneycomb';
 
 interface HeroCorridorProps {
   lang: 'en' | 'ur';
@@ -16,41 +17,18 @@ interface HeroCorridorProps {
   onOpenDoctorPass: () => void;
 }
 
-interface HealthPillar {
-  id: number;
-  titleEn: string;
-  titleUr: string;
-  focus: string;
-  gatewayTarget: string;
-  color: string;
-}
-
-const NINE_PILLARS: HealthPillar[] = [
-  { id: 1, titleEn: 'Somatic & Internal Care', titleUr: 'جسمانی و داخلی علاج', focus: 'PMDC adult physicians, cardiology, diabetes, and chronic disease control.', gatewayTarget: 'directory', color: '#14532D' },
-  { id: 2, titleEn: 'Maternal & Child Health', titleUr: 'زچہ و بچہ اور اطفال', focus: '24/7 female obstetrics, pediatrics, neonatology, and safe delivery.', gatewayTarget: 'directory', color: '#0F766E' },
-  { id: 3, titleEn: 'Surgical & Trauma', titleUr: 'سرجری و ایمرجنسی ٹراما', focus: 'Orthopedics, laparoscopic surgery, neurosurgery, and Rescue 1122 corridors.', gatewayTarget: 'flow', color: '#9A3412' },
-  { id: 4, titleEn: 'Mental & Behavioral', titleUr: 'ذہنی و نفسیاتی صحت', focus: 'Compassionate psychiatric consultations, sleep care, and counseling.', gatewayTarget: 'matchmaker', color: '#1E3A8A' },
-  { id: 5, titleEn: 'ShafiPharm & Diagnostics', titleUr: 'شفا فارم و لیبارٹریز', focus: '50%-subsidized clinical hardware, DRAP medicines, and flat Rs. 100 delivery.', gatewayTarget: 'shafipharm', color: '#92400E' },
-  { id: 6, titleEn: 'Allied Rehabilitation', titleUr: 'فزیوتھراپی و بحالی', focus: '22+ AHPC disciplines including DPT, clinical nutrition, and speech therapy.', gatewayTarget: 'allied', color: '#166534' },
-  { id: 7, titleEn: 'Preventive & AQI Shield', titleUr: 'انسدادِ وبا و سموگ تحفظ', focus: 'Dengue fever monitoring, smog AQI respiratory advisories, and immunization.', gatewayTarget: 'matchmaker', color: '#B45309' },
-  { id: 8, titleEn: 'Regional UC Network', titleUr: '166 یونین کونسلز نیٹ ورک', focus: '36 Gujranwala city nodes across East, West, North, and neighbor tehsils.', gatewayTarget: 'nodes', color: '#3F6212' },
-  { id: 9, titleEn: 'Medical Heritage & Ethics', titleUr: 'طبی ورثہ و دیانتداری', focus: 'Zero quackery, strict PMDC verification, and bilingual Nastaliq Urdu dignity.', gatewayTarget: 'flow', color: '#78350F' },
-];
-
 export const GatewayTicket: React.FC<HeroCorridorProps> = ({
   lang,
   onSelectGateway,
   onOpenCivilianPass,
   onOpenDoctorPass,
 }) => {
-  const [activePillarIndex, setActivePillarIndex] = useState(0);
-  const activePillar = NINE_PILLARS[activePillarIndex];
 
   const vipGateways = [
     {
       id: 'shafipharm',
-      label: lang === 'ur' ? 'شفا فارم ایکسپریس' : 'ShafiPharm Express',
-      meta: '50% Subsidy · Rs. 100 Delivery',
+      label: lang === 'ur' ? 'شافی فارم ایکسپریس' : 'ShafiPharm Express',
+      meta: '50% Subsidy · Free Delivery (Model Town first)',
       icon: Pill,
     },
     {
@@ -61,8 +39,8 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
     },
     {
       id: 'flow',
-      label: lang === 'ur' ? '5 مراحل ہسپتال فلو' : '5-Stage Hospital Flow',
-      meta: 'Intake to Doorstep Exit',
+      label: lang === 'ur' ? '6 مراحل ہسپتال فلو' : '6-Stage Hospital Flow',
+      meta: 'Intake → Day 14 Recovery',
       icon: GitBranch,
     },
     {
@@ -72,20 +50,6 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
       icon: Stethoscope,
     },
   ];
-
-  // Geometry for 9-pillar SVG radial wheel
-  const cx = 170;
-  const cy = 170;
-  const rOuter = 148;
-  const rInner = 54;
-
-  const polarToCartesian = (angleDeg: number, radius: number) => {
-    const rad = ((angleDeg - 90) * Math.PI) / 180;
-    return {
-      x: cx + radius * Math.cos(rad),
-      y: cy + radius * Math.sin(rad),
-    };
-  };
 
   return (
     <section id="hero-corridor" className="max-w-[1280px] mx-auto px-4 sm:px-8 pt-6 space-y-6">
@@ -99,17 +63,17 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
           <span className="tabular-nums">166 Union Councils</span>
         </div>
         <div className="flex items-center gap-3 font-courier text-stone-700">
-          <span>PMDC &amp; PHCC Aligned</span>
+          <span>PMDC &amp; PHC Aligned</span>
           <span aria-hidden="true">·</span>
           <span>Honeybee Code Studio</span>
         </div>
       </div>
 
-      {/* Main Hero: Corridor & Heritage + 9 Pillars of Health Wheel */}
+      {/* Main Hero: Corridor & Heritage + 9 Dimensions of Health honeycomb */}
       <div className="rounded-2xl border border-stone-300 bg-white p-6 sm:p-10 shadow-sm">
-        <div className="grid gap-10 lg:grid-cols-12 items-center">
+        <div className="grid gap-10 xl:grid-cols-12 items-center">
           {/* Left Editorial Column */}
-          <div className="lg:col-span-7 space-y-5">
+          <div className="xl:col-span-7 space-y-5">
             <p className="text-xs font-semibold uppercase tracking-widest text-emerald-800">
               Regional Medical Heritage &amp; Clinical Directory
             </p>
@@ -170,118 +134,15 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
             </div>
           </div>
 
-          {/* Right Column: Interactive "9 Pillars of Health" Wheel */}
-          <div className="lg:col-span-5 flex flex-col items-center space-y-4">
-            <div className="text-center">
-              <div className="text-xs font-semibold uppercase tracking-widest text-amber-800">
-                Interactive Holistic Framework
-              </div>
-              <h2 className="font-gazette text-xl font-bold text-stone-900">
-                9 Pillars of Health
-              </h2>
-            </div>
-
-            <div className="relative w-full max-w-[340px]">
-              <svg
-                viewBox="0 0 340 340"
-                className="w-full h-auto select-none"
-                role="img"
-                aria-label="9 Pillars of Health Interactive Wheel"
-              >
-                {NINE_PILLARS.map((pillar, idx) => {
-                  const slice = 360 / NINE_PILLARS.length;
-                  const startAngle = idx * slice;
-                  const endAngle = startAngle + slice - 2;
-                  const midAngle = startAngle + slice / 2;
-
-                  const p1 = polarToCartesian(startAngle, rOuter);
-                  const p2 = polarToCartesian(endAngle, rOuter);
-                  const p3 = polarToCartesian(endAngle, rInner);
-                  const p4 = polarToCartesian(startAngle, rInner);
-                  const labelPos = polarToCartesian(midAngle, (rOuter + rInner) / 2);
-
-                  const isActive = idx === activePillarIndex;
-                  const pathD = [
-                    `M ${p1.x} ${p1.y}`,
-                    `A ${rOuter} ${rOuter} 0 0 1 ${p2.x} ${p2.y}`,
-                    `L ${p3.x} ${p3.y}`,
-                    `A ${rInner} ${rInner} 0 0 0 ${p4.x} ${p4.y}`,
-                    'Z',
-                  ].join(' ');
-
-                  return (
-                    <g
-                      key={pillar.id}
-                      onClick={() => setActivePillarIndex(idx)}
-                      className="cursor-pointer transition-opacity"
-                    >
-                      <path
-                        d={pathD}
-                        fill={isActive ? pillar.color : '#FAF7F0'}
-                        stroke={isActive ? pillar.color : '#D6CEBE'}
-                        strokeWidth={isActive ? 2 : 1.25}
-                      />
-                      <text
-                        x={labelPos.x}
-                        y={labelPos.y}
-                        textAnchor="middle"
-                        dominantBaseline="central"
-                        className="text-[12px] font-bold font-courier"
-                        fill={isActive ? '#FFFFFF' : '#292524'}
-                      >
-                        {String(pillar.id).padStart(2, '0')}
-                      </text>
-                    </g>
-                  );
-                })}
-
-                {/* Center Medallion */}
-                <circle cx={cx} cy={cy} r={rInner - 4} fill="#FFFFFF" stroke="#D6CEBE" strokeWidth="1.5" />
-                <text
-                  x={cx}
-                  y={cy - 8}
-                  textAnchor="middle"
-                  className="text-[11px] font-bold uppercase"
-                  fill="#14532D"
-                >
-                  9 Pillars
-                </text>
-                <text
-                  x={cx}
-                  y={cy + 9}
-                  textAnchor="middle"
-                  className="text-[10px] font-medium"
-                  fill="#57534E"
-                >
-                  of Health
-                </text>
-              </svg>
-            </div>
-
-            {/* Active Pillar Details Box */}
-            <div className="w-full rounded-xl border border-stone-200 bg-[#FAF7F0] p-4 space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-courier font-bold text-emerald-900">
-                  Pillar {String(activePillar.id).padStart(2, '0')} of 09
-                </span>
-                <button
-                  onClick={() => {
-                    onSelectGateway(activePillar.gatewayTarget);
-                    document.getElementById('gateways')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="text-xs font-semibold text-amber-800 hover:underline"
-                >
-                  Explore Service →
-                </button>
-              </div>
-              <div className="font-gazette font-bold text-base text-stone-900">
-                {activePillar.titleEn}
-              </div>
-              <div className="font-urdu text-sm text-emerald-900" dir="rtl">
-                {activePillar.titleUr}
-              </div>
-              <p className="text-xs text-stone-600 leading-relaxed">{activePillar.focus}</p>
-            </div>
+          {/* Right Column: 9 Dimensions of Health honeycomb (classic 9 Pillars kept behind a toggle) */}
+          <div className="xl:col-span-5 flex justify-center">
+            <NineDimensionsHoneycomb
+              lang={lang}
+              onExplore={(target) => {
+                onSelectGateway(target);
+                document.getElementById('gateways')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            />
           </div>
         </div>
       </div>

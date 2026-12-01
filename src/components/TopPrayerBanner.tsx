@@ -1,9 +1,42 @@
-import React from 'react';
-import { PhoneCall, AlertTriangle } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { PhoneCall, AlertTriangle, X } from 'lucide-react';
 
-export const TopPrayerBanner: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => {
+const DISMISS_KEY = 'ss_emergency_banner_dismissed';
+
+function wasDismissed(): boolean {
+  try {
+    return sessionStorage.getItem(DISMISS_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** Rescue 1122 emergency notice. Dismissal lasts for this browser session only. */
+export const EmergencyBanner: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => {
+  const [hidden, setHidden] = useState<boolean>(wasDismissed);
+
+  // The sidebar and mobile bar sit below the banner; tell them its height (0 when dismissed).
+  useEffect(() => {
+    document.documentElement.style.setProperty('--banner-h', hidden ? '0px' : '2.5rem');
+  }, [hidden]);
+
+  if (hidden) return null;
+
+  const dismiss = () => {
+    try {
+      sessionStorage.setItem(DISMISS_KEY, '1');
+    } catch {
+      /* storage unavailable: hide for this render only */
+    }
+    setHidden(true);
+  };
+
   return (
-    <div className="sticky top-0 z-50 bg-[#B91C1C] text-white border-b border-red-900/30">
+    <div
+      role="region"
+      aria-label="Medical Emergency Notice"
+      className="sticky top-0 z-50 bg-[#B91C1C] text-white border-b border-red-900/30"
+    >
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 h-10 flex items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2.5 min-w-0">
           <AlertTriangle className="w-4 h-4 text-amber-200 shrink-0" />
@@ -25,8 +58,20 @@ export const TopPrayerBanner: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => {
             <PhoneCall className="w-3.5 h-3.5" />
             <span>Rescue 1122</span>
           </a>
+          <button
+            type="button"
+            onClick={dismiss}
+            className="p-1 rounded hover:bg-red-800 transition-colors"
+            title={lang === 'ur' ? 'بند کریں' : 'Dismiss emergency notice'}
+            aria-label="Dismiss emergency notice"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
       </div>
     </div>
   );
 };
+
+/** @deprecated old name kept so existing imports keep working. Use EmergencyBanner. */
+export const TopPrayerBanner = EmergencyBanner;

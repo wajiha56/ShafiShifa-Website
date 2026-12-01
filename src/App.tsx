@@ -19,9 +19,30 @@ import {
   type CartItem,
 } from './components/EcosystemModals';
 import type { ClinicalDepartment, DoctorProfile, PharmacyProduct } from './data/departments';
+import { useHoneybee } from './honeybee/useHoneybee';
+import { HoneybeeLaunchBanner } from './components/HoneybeeLaunchBanner';
+import { useTheme } from './theme/useTheme';
+import { ShafiFarmShowcase } from './components/ShafiFarmShowcase';
 
 export function App() {
-  const [lang, setLang] = useState<'en' | 'ur'>('en');
+  const [lang, setLang] = useState<'en' | 'ur'>(() => {
+    try {
+      return localStorage.getItem('ss_lang') === 'ur' ? 'ur' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
+
+  // Remember the language and tell the browser / screen readers which language the page is in.
+  // Layout stays left-to-right until every string is translated; Urdu blocks set dir="rtl" themselves.
+  useEffect(() => {
+    document.documentElement.lang = lang === 'ur' ? 'ur' : 'en';
+    try {
+      localStorage.setItem('ss_lang', lang);
+    } catch {
+      /* ignore */
+    }
+  }, [lang]);
   const [user, setUser] = useState<User | null>(null);
   const [activeSection, setActiveSection] = useState('home');
   const [activeGateway, setActiveGateway] = useState('shafipharm');
@@ -36,6 +57,15 @@ export function App() {
   const [showCivilianModal, setShowCivilianModal] = useState(false);
   const [showDoctorModal, setShowDoctorModal] = useState(false);
   const [showMyHealthModal, setShowMyHealthModal] = useState(false);
+  const [prelaunchDoctor, setPrelaunchDoctor] = useState<DoctorProfile | null>(null);
+
+  // Honeybee Lock: booking and profile landing are controlled by signed Honeybee documents.
+  const honeybee = useHoneybee();
+  const { theme, toggle: toggleTheme } = useTheme();
+  const requestBooking = (doctor: DoctorProfile, dept: ClinicalDepartment) => {
+    if (honeybee.canBook(doctor)) setBookingTarget({ doctor, dept });
+    else setPrelaunchDoctor(doctor);
+  };
 
   const [delName, setDelName] = useState('');
   const [delIdentifier, setDelIdentifier] = useState('');
@@ -126,10 +156,12 @@ export function App() {
           }
         }}
         onNavigate={navigate}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
 
       {/* Main Content Offset for Fixed Left Sidebar */}
-      <div className="lg:pl-64">
+      <div className="lg:pl-56 xl:pl-64">
         {isLegalPage ? (
           <main className="max-w-3xl mx-auto px-4 sm:px-8 py-14 space-y-6">
             <button
@@ -221,7 +253,7 @@ export function App() {
           </main>
         ) : (
           <main className="space-y-16 sm:space-y-20">
-            {/* Hero: Gujranwala Divisional Healthcare Corridor & Medical Heritage + 9 Pillars of Health Wheel + Gate of Gujranwala VIP Gateway Bar */}
+            {/* Hero: Gujranwala Divisional Healthcare Corridor & Medical Heritage + 9 Dimensions of Health Honeycomb + Gate of Gujranwala VIP Gateway Bar */}
             <GatewayTicket
               lang={lang}
               onSelectGateway={(gwId) => setActiveGateway(gwId)}
@@ -232,18 +264,24 @@ export function App() {
             {/* Shafi Shifa Recommended Trusted and Verified Doctors + 40 Departments */}
             <TopVerifiedSpecialistsRadialHub
               lang={lang}
-              onBookDoctor={(doctor, dept) => setBookingTarget({ doctor, dept })}
+              onBookDoctor={requestBooking}
+              certifiedProfiles={honeybee.profiles}
+              showSamples={honeybee.status.features.sampleProfiles}
+              banner={<HoneybeeLaunchBanner status={honeybee.status} lang={lang} />}
             />
 
-            {/* Medical Services, ShafiPharm Express, Allied Health, 5-Stage Flow, AI Matchmaker */}
+            {/* Medical Services, ShafiPharm Express, Allied Health, 6-Stage Flow, AI Matchmaker */}
             <SparkPremiumGatewayConsole
               lang={lang}
               activeGateway={activeGateway}
               onSelectGateway={setActiveGateway}
               onAddToCart={handleAddToCart}
               onOpenPrescriptionModal={() => setShowCartModal(true)}
-              onBookDoctor={(doctor, dept) => setBookingTarget({ doctor, dept })}
+              onBookDoctor={requestBooking}
             />
+
+            {/* Shafi Farm: home-care kits & gadgets showcase (orders on ShafiPharm) */}
+            <ShafiFarmShowcase lang={lang} />
 
             {/* Gujranwala 36 City Nodes Interactive Map */}
             <RegionalPresenceNodesSection lang={lang} />
@@ -261,6 +299,41 @@ export function App() {
           </main>
         )}
       </div>
+
+      {prelaunchDoctor && (
+        <div
+          className="fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Booking not open yet"
+          onClick={() => setPrelaunchDoctor(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-amber-700/35 bg-[#FAF7F0] p-6 space-y-3 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="text-[11px] font-courier uppercase tracking-wider font-bold text-amber-900">
+              Honeybee Lock · {honeybee.status.mode.replace('-', ' ')}
+            </div>
+            <h3 className="font-gazette text-xl font-bold text-stone-900">
+              {lang === 'ur' ? 'بکنگ ابھی دستیاب نہیں' : 'Booking opens at the official launch'}
+            </h3>
+            <p className="text-sm text-stone-700 leading-relaxed">
+              {prelaunchDoctor.isSample
+                ? `${prelaunchDoctor.name} is a sample profile. Real doctors become bookable after credentialing on Honeybee Code Studio.`
+                : `${prelaunchDoctor.name} is credentialed. Booking switches on when Honeybee Code Studio signs the launch.`}
+            </p>
+            <p className="text-xs text-stone-500">For emergencies call Rescue 1122.</p>
+            <button
+              type="button"
+              onClick={() => setPrelaunchDoctor(null)}
+              className="w-full py-2.5 rounded-lg bg-stone-900 text-white text-sm font-semibold"
+            >
+              {lang === 'ur' ? 'ٹھیک ہے' : 'OK'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {bookingTarget && (
         <DoctorBookingModal

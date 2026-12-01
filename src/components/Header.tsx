@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Home,
   Stethoscope,
@@ -7,6 +7,7 @@ import {
   Pill,
   Info,
   ShoppingBag,
+  ShoppingBag,
   Globe,
   HeartPulse,
   UserCheck,
@@ -14,6 +15,9 @@ import {
   Menu,
   X, LayoutDashboard } from 'lucide-react';
 import type { User } from 'firebase/auth';
+import { ShafiShifaCrest } from './ShafiShifaCrest';
+import { ThemeToggle } from './ThemeToggle';
+import type { ThemeName } from '../theme/useTheme';
 
 interface SidebarProps {
   lang: 'en' | 'ur';
@@ -27,6 +31,8 @@ interface SidebarProps {
   activeSection: string;
   onSelectSection: (section: string) => void;
   onNavigate: (route: string) => void;
+  theme: ThemeName;
+  onToggleTheme: () => void;
 }
 
 export const Header: React.FC<SidebarProps> = ({
@@ -41,8 +47,23 @@ export const Header: React.FC<SidebarProps> = ({
   activeSection,
   onSelectSection,
   onNavigate,
+  theme,
+  onToggleTheme,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  // Mobile drawer: Esc closes it, and the page behind it does not scroll.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMobileOpen(false);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [mobileOpen]);
 
   const navItems = [
     { id: 'home', label: lang === 'ur' ? 'ہوم' : 'Home', icon: Home, targetId: 'hero-corridor' },
@@ -50,6 +71,7 @@ export const Header: React.FC<SidebarProps> = ({
     { id: 'services', label: lang === 'ur' ? 'سروسز' : 'Services', icon: BriefcaseMedical, targetId: 'gateways' },
     { id: 'map', label: lang === 'ur' ? 'نقشہ' : 'Map', icon: MapPin, targetId: 'nodes' },
     { id: 'pharmacy', label: lang === 'ur' ? 'فارمیسی' : 'Pharmacy', icon: Pill, targetId: 'pharmacy-anchor' },
+    { id: 'shafi-farm', label: lang === 'ur' ? 'شافی فارم شوکیس' : 'Shafi Farm', icon: ShoppingBag, targetId: 'shafi-farm' },
     { id: 'info', label: lang === 'ur' ? 'معلومات' : 'Info', icon: Info, targetId: 'info-gazette' },
   ];
 
@@ -69,19 +91,17 @@ export const Header: React.FC<SidebarProps> = ({
   };
 
   const sidebarContent = (
-    <div className="flex flex-col justify-between h-full py-5 px-4 bg-[#FAF7F0] border-r border-stone-300/80 text-stone-900">
-      <div className="space-y-6">
+    <div className="flex flex-col justify-between gap-6 h-full overflow-y-auto overscroll-contain py-5 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-[#FAF7F0] border-r border-stone-300/80 text-stone-900">
+      <div className="space-y-5">
+        {/* Theme toggle sits above the crest: Gazette ⇄ Neon */}
+        <ThemeToggle theme={theme} onToggle={onToggleTheme} lang={lang} />
+
         {/* Brand Block */}
         <button
           onClick={() => handleNavClick(navItems[0])}
           className="w-full flex items-center gap-3 text-left pb-4 border-b border-stone-200"
         >
-          <img
-            src="/logo-192.png"
-            alt="Shafi Shifa Medical Gazette Crest"
-            referrerPolicy="no-referrer"
-            className="w-10 h-10 rounded-xl border border-amber-700/30 object-cover shrink-0 bg-white"
-          />
+          <ShafiShifaCrest size={44} title="Shafi Shifa Medical Gazette crest" />
           <div className="min-w-0">
             <div className="font-gazette font-bold text-lg text-stone-900 leading-tight truncate">
               Shafi Shifa
@@ -184,26 +204,22 @@ export const Header: React.FC<SidebarProps> = ({
   return (
     <>
       {/* Fixed Left Vertical Sidebar (Desktop lg+) */}
-      <aside className="hidden lg:block fixed left-0 top-10 bottom-0 w-64 z-40">
+      <aside className="hidden lg:block fixed left-0 top-[var(--banner-h,2.5rem)] bottom-0 lg:w-56 xl:w-64 z-40">
         {sidebarContent}
       </aside>
 
       {/* Mobile Header Bar (<lg) */}
-      <div className="lg:hidden sticky top-10 z-40 bg-[#FAF7F0]/95 backdrop-blur-md border-b border-stone-300 px-4 h-12 flex items-center justify-between">
+      <div className="lg:hidden sticky top-[var(--banner-h,2.5rem)] z-40 bg-[#FAF7F0]/95 backdrop-blur-md border-b border-stone-300 px-4 h-12 flex items-center justify-between">
         <button
           onClick={() => handleNavClick(navItems[0])}
           className="flex items-center gap-2 font-gazette font-bold text-base text-stone-900"
         >
-          <img
-            src="/logo-192.png"
-            alt="Shafi Shifa"
-            referrerPolicy="no-referrer"
-            className="w-7 h-7 rounded-lg border border-stone-300 object-cover"
-          />
+          <ShafiShifaCrest size={30} title="Shafi Shifa" />
           <span>Shafi Shifa</span>
         </button>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} lang={lang} compact />
           <button
             onClick={onOpenCart}
             className="px-2.5 py-1 rounded border border-stone-300 bg-white text-xs font-semibold text-stone-800 tabular-nums"
@@ -222,8 +238,8 @@ export const Header: React.FC<SidebarProps> = ({
 
       {/* Mobile Slide-Over Sidebar */}
       {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div className="w-64 h-full shadow-xl">{sidebarContent}</div>
+        <div className="lg:hidden fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="Menu">
+          <div className="w-[min(18rem,85vw)] h-full shadow-xl">{sidebarContent}</div>
           <div
             className="flex-1 bg-stone-950/35"
             onClick={() => setMobileOpen(false)}

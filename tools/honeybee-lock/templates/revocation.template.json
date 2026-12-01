@@ -1,0 +1,8 @@
+{
+  "protocol": "honeybee-lock/1",
+  "issuer": "honeybee-code-studio",
+  "type": "revocation",
+  "profileId": "doc-0001",
+  "reason": "Licence lapsed",
+  "issuedAt": "2026-12-20T00:00:00Z"
+}

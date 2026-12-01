@@ -26,6 +26,7 @@ import { findUcBySlug, renderUcStaticPage } from './server/ucPages.ts';
 import { generateSitemapXml } from './server/scripts/generateSitemap.ts';
 import { runPublicDirectoryBackup } from './server/scripts/backupPublicDirectory.ts';
 import { registerRewardRoutes } from './server/rewards.ts';
+import { registerHoneybeeRoutes, firestoreHoneybeeStore } from './server/honeybeeLock.ts';
 import { initializeApp as initAdminApp, getApps as getAdminApps, getApp as getAdminApp } from 'firebase-admin/app';
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import { getFirestore as getAdminFirestore } from 'firebase-admin/firestore';
@@ -294,8 +295,11 @@ async function startServer() {
 
    // API Health Check
   app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok', service: 'ShafiShifa Health Ecosystem' });
+    res.json({ status: 'ok', service: 'Shafi Shifa Health Ecosystem' });
   });
+
+  // Honeybee Lock: signed launch manifest + doctor profile certificates from Honeybee Code Studio
+  registerHoneybeeRoutes(app, firestoreHoneybeeStore(firestoreDb));
 
   // =========================================================================
   // Meta WhatsApp Cloud API Onboarding Webhooks (Active if WHATSAPP_BOT_ENABLED=true)
@@ -2338,7 +2342,7 @@ app.post('/api/providers/apply', requireAppCheck, requireFirebaseAuth, imageRout
   app.get('/api/v1/health', (req, res) => {
     res.json({
       status: 'online',
-      platform: 'ShafiShifa (شافی شفا)',
+      platform: 'Shafi Shifa (شافی شفا)',
       studio: 'Honeybee Code Studio',
       lead_architect: 'Dr. Waqas Ashfaq Mughal',
       division: 'Gujranwala Division (166 Union Councils)',
@@ -2450,7 +2454,7 @@ app.post('/api/providers/apply', requireAppCheck, requireFirebaseAuth, imageRout
       role: 'patient',
       passport_token: `PASS-${String(qr_payload || 'DEMO').slice(0, 10).toUpperCase()}`,
       access_level: 'standard',
-      message: 'QR context verified. Welcome to ShafiShifa sovereign portal.'
+      message: 'QR context verified. Welcome to Shafi Shifa sovereign portal.'
     });
   });
 
@@ -2743,7 +2747,7 @@ app.post('/api/providers/apply', requireAppCheck, requireFirebaseAuth, imageRout
   });
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`ShafiShifa Hardened Full-Stack Server running on port ${PORT}`);
+    console.log(`Shafi Shifa Hardened Full-Stack Server running on port ${PORT}`);
   });
 }
 

@@ -9,14 +9,44 @@ import {
   X,
   CalendarCheck,
 } from 'lucide-react';
-import { ALL_DEPARTMENTS, type ClinicalDepartment, type DoctorProfile } from '../data/departments';
+import { ALL_DEPARTMENTS as STATIC_DEPARTMENTS, type ClinicalDepartment, type DoctorProfile } from '../data/departments';
+import type { CertifiedProfile } from '../honeybee/useHoneybee';
 
 interface HubProps {
   lang: 'en' | 'ur';
   onBookDoctor: (doctor: DoctorProfile, dept: ClinicalDepartment) => void;
+  /** Profiles that landed through Honeybee Code Studio (signed certificates). */
+  certifiedProfiles?: CertifiedProfile[];
+  /** Keep sample (demo) doctors visible. Controlled by the signed Honeybee manifest. */
+  showSamples?: boolean;
+  /** Rendered under the section header (Honeybee Lock banner). */
+  banner?: React.ReactNode;
 }
 
-export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({ lang, onBookDoctor }) => {
+/** Badge text that never calls a sample doctor "verified". */
+function profileBadge(doc: DoctorProfile): string {
+  if ((doc as Partial<CertifiedProfile>).honeybeeCertified) return 'Honeybee Verified';
+  return doc.onCall247 ? '24/7 On-Call · Sample' : 'Sample';
+}
+
+export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
+  lang,
+  onBookDoctor,
+  certifiedProfiles = [],
+  showSamples = true,
+  banner,
+}) => {
+  // Certified doctors are placed first in their department; samples follow (or are hidden).
+  const ALL_DEPARTMENTS = useMemo<ClinicalDepartment[]>(
+    () =>
+      STATIC_DEPARTMENTS.map((dept) => {
+        const certified = certifiedProfiles.filter((p) => p.departmentSlug === dept.slug);
+        const samples = showSamples ? dept.doctors : [];
+        return { ...dept, doctors: [...certified, ...samples] };
+      }),
+    [certifiedProfiles, showSamples]
+  );
+
   const [filter, setFilter] = useState<'all' | 'medicine' | 'surgery'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDeptId, setSelectedDeptId] = useState<number>(1);
@@ -38,7 +68,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({ lang, onBo
         dept.doctors.some((doc) => doc.name.toLowerCase().includes(q))
       );
     });
-  }, [filter, searchQuery]);
+  }, [filter, searchQuery, ALL_DEPARTMENTS]);
 
   const activeDept = useMemo(() => {
     return (
@@ -46,16 +76,23 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({ lang, onBo
       filteredDepartments[0] ||
       ALL_DEPARTMENTS[0]
     );
-  }, [filteredDepartments, selectedDeptId]);
+  }, [filteredDepartments, selectedDeptId, ALL_DEPARTMENTS]);
 
-  const featuredRecommended = useMemo(
-    () => [
-      { doctor: ALL_DEPARTMENTS[0].doctors[0], dept: ALL_DEPARTMENTS[0] },
-      { doctor: ALL_DEPARTMENTS[4].doctors[1], dept: ALL_DEPARTMENTS[4] },
-      { doctor: ALL_DEPARTMENTS[20].doctors[1], dept: ALL_DEPARTMENTS[20] },
-    ],
-    []
-  );
+  const featuredRecommended = useMemo(() => {
+    // Certified profiles take the featured slots first; samples fill the rest (when allowed).
+    const picks: { doctor: DoctorProfile; dept: ClinicalDepartment }[] = [];
+    for (const p of certifiedProfiles) {
+      const dept = ALL_DEPARTMENTS.find((d) => d.slug === p.departmentSlug);
+      if (dept && picks.length < 3) picks.push({ doctor: p, dept });
+    }
+    const fallback: [number, number][] = [[0, 0], [4, 1], [20, 1]];
+    for (const [di, ci] of fallback) {
+      const dept = ALL_DEPARTMENTS[di];
+      const doctor = dept?.doctors[ci] ?? dept?.doctors[0];
+      if (picks.length < 3 && doctor && !picks.some((x) => x.doctor.id === doctor.id)) picks.push({ doctor, dept });
+    }
+    return picks;
+  }, [ALL_DEPARTMENTS, certifiedProfiles]);
 
   return (
     <section id="departments" className="max-w-[1280px] mx-auto px-4 sm:px-8 space-y-8">
@@ -119,6 +156,8 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({ lang, onBo
         </div>
       </div>
 
+      {banner}
+
       {/* Featured Recommended Doctors Strip */}
       <div className="grid gap-5 md:grid-cols-3">
         {featuredRecommended.map(({ doctor, dept }) => (
@@ -129,7 +168,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({ lang, onBo
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs text-stone-500">
                 <span className="font-courier text-emerald-900 font-semibold">{doctor.pmdcNumber}</span>
-                <span>{doctor.onCall247 ? '24/7 On-Call · Sample' : 'Verified · Sample'}</span>
+                <span>{profileBadge(doctor)}</span>
               </div>
               <h3 className="font-gazette text-lg font-bold text-stone-900">{doctor.name}</h3>
               <p className="text-xs font-medium text-emerald-800">
@@ -231,7 +270,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({ lang, onBo
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs text-stone-500">
                   <span className="font-courier text-emerald-900 font-semibold">{doc.pmdcNumber}</span>
-                  <span>{doc.onCall247 ? '24/7 On-Call · Sample' : 'Sample'}</span>
+                  <span>{profileBadge(doc)}</span>
                 </div>
                 <div className="font-semibold text-base text-stone-900">{doc.name}</div>
                 <div className="text-xs text-stone-600">{doc.qualifications} · {doc.experienceYears} yrs exp</div>

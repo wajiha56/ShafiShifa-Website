@@ -52,14 +52,14 @@ export async function renderUcStaticPage(
               `<li style="margin-bottom:8px;"><strong>${escapeHtml(p.fullName)}</strong> — ${escapeHtml(p.specialty)} (${escapeHtml(p.feeRange || '')})</li>`
           )
           .join('')
-      : '<li>Verified PMDC specialists available via ShafiShifa Directory.</li>';
+      : '<li>Verified PMDC specialists available via Shafi Shifa Directory.</li>';
 
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>${escapeHtml(ucZone.nameEn)} Healthcare Node | ShafiShifa Gujranwala</title>
+  <title>${escapeHtml(ucZone.nameEn)} Healthcare Node | Shafi Shifa Gujranwala</title>
   <link rel="canonical" href="${escapeHtml(appUrl)}/uc/${escapeHtml(ucZone.slug)}" />
 </head>
 <body style="font-family:system-ui,sans-serif;background:#010612;color:#f8fafc;padding:2rem;max-width:720px;margin:0 auto;">
@@ -67,7 +67,7 @@ export async function renderUcStaticPage(
   <p>Tehsil: ${escapeHtml(ucZone.tehsil)} • Segment: ${escapeHtml(ucZone.segment)} Gujranwala</p>
   <h2>Verified Healthcare Providers</h2>
   <ul>${listHtml}</ul>
-  <p><a href="/" style="color:#00f2ea;">Return to ShafiShifa Medical Gazette</a></p>
+  <p><a href="/" style="color:#00f2ea;">Return to Shafi Shifa Medical Gazette</a></p>
 </body>
 </html>`;
 }

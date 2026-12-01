@@ -1,0 +1,208 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index 641dc6b..ddb0656 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -23,7 +23,24 @@ import { HoneybeeLaunchBanner } from './components/HoneybeeLaunchBanner';
+ import { useTheme } from './theme/useTheme';
+ 
+ export function App() {
+-  const [lang, setLang] = useState<'en' | 'ur'>('en');
++  const [lang, setLang] = useState<'en' | 'ur'>(() => {
++    try {
++      return localStorage.getItem('ss_lang') === 'ur' ? 'ur' : 'en';
++    } catch {
++      return 'en';
++    }
++  });
++
++  // Remember the language and tell the browser / screen readers which language the page is in.
++  // Layout stays left-to-right until every string is translated; Urdu blocks set dir="rtl" themselves.
++  useEffect(() => {
++    document.documentElement.lang = lang === 'ur' ? 'ur' : 'en';
++    try {
++      localStorage.setItem('ss_lang', lang);
++    } catch {
++      /* ignore */
++    }
++  }, [lang]);
+   const [user, setUser] = useState<User | null>(null);
+   const [activeSection, setActiveSection] = useState('home');
+   const [activeGateway, setActiveGateway] = useState('shafipharm');
+@@ -142,7 +159,7 @@ export function App() {
+       />
+ 
+       {/* Main Content Offset for Fixed Left Sidebar */}
+-      <div className="lg:pl-64">
++      <div className="lg:pl-56 xl:pl-64">
+         {isLegalPage ? (
+           <main className="max-w-3xl mx-auto px-4 sm:px-8 py-14 space-y-6">
+             <button
+diff --git a/src/components/GatewayTicket.tsx b/src/components/GatewayTicket.tsx
+index 506953c..405fe32 100644
+--- a/src/components/GatewayTicket.tsx
++++ b/src/components/GatewayTicket.tsx
+@@ -71,9 +71,9 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
+ 
+       {/* Main Hero: Corridor & Heritage + 9 Dimensions of Health honeycomb */}
+       <div className="rounded-2xl border border-stone-300 bg-white p-6 sm:p-10 shadow-sm">
+-        <div className="grid gap-10 lg:grid-cols-12 items-center">
++        <div className="grid gap-10 xl:grid-cols-12 items-center">
+           {/* Left Editorial Column */}
+-          <div className="lg:col-span-7 space-y-5">
++          <div className="xl:col-span-7 space-y-5">
+             <p className="text-xs font-semibold uppercase tracking-widest text-emerald-800">
+               Regional Medical Heritage &amp; Clinical Directory
+             </p>
+@@ -135,7 +135,7 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
+           </div>
+ 
+           {/* Right Column: 9 Dimensions of Health honeycomb (classic 9 Pillars kept behind a toggle) */}
+-          <div className="lg:col-span-5">
++          <div className="xl:col-span-5 flex justify-center">
+             <NineDimensionsHoneycomb
+               lang={lang}
+               onExplore={(target) => {
+diff --git a/src/components/Header.tsx b/src/components/Header.tsx
+index 4f13767..9c97771 100644
+--- a/src/components/Header.tsx
++++ b/src/components/Header.tsx
+@@ -1,4 +1,4 @@
+-import React, { useState } from 'react';
++import React, { useEffect, useState } from 'react';
+ import {
+   Home,
+   Stethoscope,
+@@ -52,6 +52,19 @@ export const Header: React.FC<SidebarProps> = ({
+ }) => {
+   const [mobileOpen, setMobileOpen] = useState(false);
+ 
++  // Mobile drawer: Esc closes it, and the page behind it does not scroll.
++  useEffect(() => {
++    if (!mobileOpen) return;
++    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMobileOpen(false);
++    const prev = document.body.style.overflow;
++    document.body.style.overflow = 'hidden';
++    window.addEventListener('keydown', onKey);
++    return () => {
++      document.body.style.overflow = prev;
++      window.removeEventListener('keydown', onKey);
++    };
++  }, [mobileOpen]);
++
+   const navItems = [
+     { id: 'home', label: lang === 'ur' ? 'ہوم' : 'Home', icon: Home, targetId: 'hero-corridor' },
+     { id: 'doctors', label: lang === 'ur' ? 'ڈاکٹرز' : 'Doctors', icon: Stethoscope, targetId: 'departments' },
+@@ -77,7 +90,7 @@ export const Header: React.FC<SidebarProps> = ({
+   };
+ 
+   const sidebarContent = (
+-    <div className="flex flex-col justify-between h-full py-5 px-4 bg-[#FAF7F0] border-r border-stone-300/80 text-stone-900">
++    <div className="flex flex-col justify-between gap-6 h-full overflow-y-auto overscroll-contain py-5 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-[#FAF7F0] border-r border-stone-300/80 text-stone-900">
+       <div className="space-y-5">
+         {/* Theme toggle sits above the crest: Gazette ⇄ Neon */}
+         <ThemeToggle theme={theme} onToggle={onToggleTheme} lang={lang} />
+@@ -176,12 +189,12 @@ export const Header: React.FC<SidebarProps> = ({
+   return (
+     <>
+       {/* Fixed Left Vertical Sidebar (Desktop lg+) */}
+-      <aside className="hidden lg:block fixed left-0 top-10 bottom-0 w-64 z-40">
++      <aside className="hidden lg:block fixed left-0 top-[var(--banner-h,2.5rem)] bottom-0 lg:w-56 xl:w-64 z-40">
+         {sidebarContent}
+       </aside>
+ 
+       {/* Mobile Header Bar (<lg) */}
+-      <div className="lg:hidden sticky top-10 z-40 bg-[#FAF7F0]/95 backdrop-blur-md border-b border-stone-300 px-4 h-12 flex items-center justify-between">
++      <div className="lg:hidden sticky top-[var(--banner-h,2.5rem)] z-40 bg-[#FAF7F0]/95 backdrop-blur-md border-b border-stone-300 px-4 h-12 flex items-center justify-between">
+         <button
+           onClick={() => handleNavClick(navItems[0])}
+           className="flex items-center gap-2 font-gazette font-bold text-base text-stone-900"
+@@ -210,8 +223,8 @@ export const Header: React.FC<SidebarProps> = ({
+ 
+       {/* Mobile Slide-Over Sidebar */}
+       {mobileOpen && (
+-        <div className="lg:hidden fixed inset-0 z-50 flex">
+-          <div className="w-64 h-full shadow-xl">{sidebarContent}</div>
++        <div className="lg:hidden fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="Menu">
++          <div className="w-[min(18rem,85vw)] h-full shadow-xl">{sidebarContent}</div>
+           <div
+             className="flex-1 bg-stone-950/35"
+             onClick={() => setMobileOpen(false)}
+diff --git a/src/components/TopPrayerBanner.tsx b/src/components/TopPrayerBanner.tsx
+index 2487871..acf971b 100644
+--- a/src/components/TopPrayerBanner.tsx
++++ b/src/components/TopPrayerBanner.tsx
+@@ -1,4 +1,4 @@
+-import React, { useState } from 'react';
++import React, { useEffect, useState } from 'react';
+ import { PhoneCall, AlertTriangle, X } from 'lucide-react';
+ 
+ const DISMISS_KEY = 'ss_emergency_banner_dismissed';
+@@ -15,6 +15,11 @@ function wasDismissed(): boolean {
+ export const EmergencyBanner: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => {
+   const [hidden, setHidden] = useState<boolean>(wasDismissed);
+ 
++  // The sidebar and mobile bar sit below the banner; tell them its height (0 when dismissed).
++  useEffect(() => {
++    document.documentElement.style.setProperty('--banner-h', hidden ? '0px' : '2.5rem');
++  }, [hidden]);
++
+   if (hidden) return null;
+ 
+   const dismiss = () => {
+diff --git a/src/index.css b/src/index.css
+index d8d4e1a..dfce9ad 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -25,6 +25,22 @@
+ @layer base {
+   html {
+     scroll-behavior: smooth;
++    -webkit-text-size-adjust: 100%;
++    text-size-adjust: 100%;
++    --banner-h: 2.5rem;
++  }
++
++  /* data in Courier lines up in columns */
++  .font-courier {
++    font-variant-numeric: tabular-nums;
++  }
++
++  /* comfortable tap targets on touch screens (phones, Chromebook tablets) */
++  @media (pointer: coarse) {
++    button,
++    a[role='button'] {
++      min-height: 2.25rem;
++    }
+   }
+ 
+   body {
+@@ -37,12 +53,28 @@
+   }
+ }
+ 
+-/* Existing helpers: kept unchanged for backwards compatibility */
++/* Existing helpers: kept for backwards compatibility */
+ .font-urdu {
+   font-family: 'Noto Nastaliq Urdu', serif;
+   line-height: 2.1;
++  word-spacing: 0.04em;
+ }
+ 
++/* Nastaliq needs more size than Latin text to stay readable on phones */
++.font-urdu.text-xs { font-size: 0.875rem; }
++.font-urdu.text-\[11px\],
++.font-urdu.text-\[10px\] { font-size: 0.8125rem; }
++/* tall Nastaliq letters get clipped inside truncate / overflow-hidden boxes */
++.font-urdu.truncate { padding-block: 0.2em; }
++
++/* Quranic Arabic (Uthmani script) */
++.font-quran {
++  font-family: 'Amiri Quran', 'Amiri', serif;
++  line-height: 2;
++}
++
++:lang(ur) body { text-rendering: optimizeLegibility; }
++
+ .font-gazette {
+   font-family: 'Playfair Display', 'Newsreader', Georgia, serif;
+ }

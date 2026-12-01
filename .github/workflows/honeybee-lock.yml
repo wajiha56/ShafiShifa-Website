@@ -1,0 +1,21 @@
+name: Honeybee Lock
+
+# Every change to honeybee/ must carry valid Honeybee Code Studio signatures.
+# Make this a required status check on main (Settings → Branches) to lock launches behind Honeybee.
+on:
+  pull_request:
+    paths: ['honeybee/**']
+  push:
+    paths: ['honeybee/**']
+  workflow_dispatch:
+
+jobs:
+  verify-signatures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify Honeybee signatures
+        run: node tools/honeybee-lock/verify.mjs . | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,15 @@
+{
+  "packId": "PACK-07",
+  "title": "Bilingual + Urdu typography + mobile and Chromebook layout fixes",
+  "baseCommit": "3f4849a",
+  "targetCommit": "d6282bb",
+  "createdAt": "2026-11-29T21:26:05+00:00",
+  "files": [
+    {"path":"src/App.tsx","action":"modify","baseSha256":"2922a5dc9c935faf89a864a33c208ad9561ca9ffe00ed851aeed067b30cc6220","targetSha256":"c258a1d945ef37701fdd3321aeac7ebec4dad9a0f5725109e91ae7c859cf09a9","targetLines":373,"chunkHashes":["779f007f8f","4e4cf2217e","ff5ac36753","5cefe3d4ab","bc088218d8","c911b9bd26","9e664ea8f8","b3cbc2d54c","21d7a7428a","a7f8f7db45","aa4146217c","3538376636","eae31168e7","1f94aa99a6","76c89d98ff"]},
+    {"path":"src/components/GatewayTicket.tsx","action":"modify","baseSha256":"eee082a6e236654c439720caa103de39dbd1ac7fcebc4d7bf843051e9581a1cc","targetSha256":"5678ecc936ad5c715cacf6f00f127f4c3aa2384212085edab81df98881b36bdb","targetLines":192,"chunkHashes":["b405271b7f","4b445f0c15","4cae1fa27e","2204ab9a25","08e639c37f","6bb8bb0a36","82435d522e","aefabd9bd2"]},
+    {"path":"src/components/Header.tsx","action":"modify","baseSha256":"5dc37c1a428db7ce9a115b6f66b38c720129a808f9cf3c684226cc096a724517","targetSha256":"5c24f354d54802c9d3e117b6ed4ca81ec6c0dcbb2593955263c4d35475a81303","targetLines":236,"chunkHashes":["802df039ba","8e74ca2181","6bebe062b7","93e4ed819c","8949d415c9","3559b5c4f9","36b2a2ca56","7f6062e252","a2bec10ee5","ee2567302a"]},
+    {"path":"src/components/TopPrayerBanner.tsx","action":"modify","baseSha256":"bda613b75e9e20e87078f9a294ba9d828371d9257e6be2bcf8ea2eb4be6c9c01","targetSha256":"3814c9ef6fbdfdc147a3ae6931e55b156d86f998d712e013bb8f203407df0713","targetLines":77,"chunkHashes":["53a7dbbfee","2ab57eafb6","0165cac630","e584962329"]},
+    {"path":"src/index.css","action":"modify","baseSha256":"db88c01bb3ba3f18ff89f4fbf874e95990aac7e6729f48f9086d8f3cf9ff8d22","targetSha256":"bc3b6fa3bd4a93f7eddca089da62c8bfef923d8af117f52bfae8697b3f97972e","targetLines":106,"chunkHashes":["d539c8bc18","8c428b57c2","5637c0239b","02dee6796b","3f964c278c"]},
+    {"path":"docs/aistudio-packs/PACK-07.md","action":"create","baseSha256":null,"targetSha256":"6b5f85fcfd37067690a183b18d5dd90c7061e93bf0eb6aafd7acdd033b51be93","targetLines":14,"chunkHashes":["9827dacb7f"]}
+  ]
+}
