@@ -35,6 +35,12 @@ describe('App', () => {
     expect(screen.getAllByRole('button', { name: /Issue Civilian Pass/i }).length).toBeGreaterThan(0);
   });
 
+  it('links to the Mizan self-check page', () => {
+    render(<App />);
+    const links = screen.getAllByRole('link', { name: /Mizan Self-Check/i });
+    expect(links[0].getAttribute('href')).toBe('/dashboard/mizan.html');
+  });
+
   it('navigates to the medical disclaimer and back', () => {
     render(<App />);
     fireEvent.click(screen.getAllByRole('button', { name: /Medical Disclaimer/i })[0]);

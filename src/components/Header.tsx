@@ -120,6 +120,13 @@ export const Header: React.FC<SidebarProps> = ({
           <LayoutDashboard className="w-4 h-4 shrink-0 text-stone-500" />
           <span>{lang === 'en' ? 'Health Dashboard' : 'ہیلتھ ڈیش بورڈ'}</span>
         </a>
+        <a
+          href="/dashboard/mizan.html"
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-stone-700 hover:bg-stone-200/70 hover:text-stone-950 transition-colors whitespace-nowrap"
+        >
+          <HeartPulse className="w-4 h-4 shrink-0 text-stone-500" />
+          <span>{lang === 'en' ? 'Mizan Self-Check' : 'میزان صحت جائزہ'}</span>
+        </a>
       </div>
 
       {/* Sidebar Utilities */}
