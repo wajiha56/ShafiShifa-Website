@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mizan Self-Assessment: 10 Dimensions of Health</title>
+<style>
+:root{--bg:#f7f5ef;--card:#fff;--tx:#1f2a24;--mu:#5d6b62;--ac:#1d6b4f;--bd:#dcd8cc;--lo:#c0562f;--mid:#d9a21b;--hi:#1d6b4f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a17;--card:#1d2621;--tx:#e8efe9;--mu:#9fb0a5;--ac:#4cc08f;--bd:#33423a;--lo:#e07a50;--mid:#e6b840;--hi:#4cc08f}}
+:root[data-theme="dark"]{--bg:#141a17;--card:#1d2621;--tx:#e8efe9;--mu:#9fb0a5;--ac:#4cc08f;--bd:#33423a;--lo:#e07a50;--mid:#e6b840;--hi:#4cc08f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Georgia,'Times New Roman',serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:.2em 0}p.sub{color:var(--mu);margin:0 0 12px}
+.legend{font-size:.85rem;color:var(--mu);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px}
+.sec{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:14px 0}
+.sec h2{font-size:1.1rem;margin:0 0 8px;color:var(--ac)}
+.q{padding:10px 0;border-top:1px solid var(--bd)}.q:first-of-type{border-top:0}
+.q p{margin:0 0 8px;font-size:.97rem}
+.opts{display:flex;gap:6px}
+.opts button{flex:1;padding:9px 0;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px;font:inherit;cursor:pointer}
+.opts button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+#prog{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:6px 0;font-size:.85rem;color:var(--mu);z-index:5}
+#go{display:block;width:100%;padding:14px;margin-top:16px;background:var(--ac);color:#fff;border:0;border-radius:10px;font:inherit;font-size:1.05rem;cursor:pointer}
+#go:disabled{opacity:.5;cursor:not-allowed}
+#res{display:none;margin-top:24px}
+.bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:.92rem}
+.bar span.n{width:42%;min-width:110px}.track{flex:1;height:14px;background:var(--bd);border-radius:7px;overflow:hidden}
+.fill{height:100%;border-radius:7px}.bar b{width:34px;text-align:right}
+.tip{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--lo);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:.93rem}
+.note{color:var(--mu);font-size:.82rem;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>Mizan Self-Assessment</h1>
+<p class="sub">Think about the past month and rate how true each statement is for you. Answer honestly; nothing is saved or sent anywhere.</p>
+<div class="legend">1 = Rarely true &nbsp; 2 = Sometimes &nbsp; 3 = About half the time &nbsp; 4 = Usually &nbsp; 5 = Almost always</div>
+<div id="prog">0 of 30 answered</div>
+<div id="qs"></div>
+<button id="go" disabled>See my balance</button>
+<section id="res">
+<h1>Your balance</h1>
+<p class="sub" id="sum"></p>
+<div id="bars"></div>
+<h2 style="font-size:1.1rem">Where to start</h2>
+<div id="tips"></div>
+<button id="re" style="margin-top:12px;padding:10px 16px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;font:inherit;cursor:pointer">Start over</button>
+</section>
+<p class="note"><a href="/" style="color:var(--ac)">← shafishifa.com</a> · <a href="/dashboard/mizan.html" style="color:var(--ac)">اردو</a><br>A reflection tool inspired by the Islamic principle of mizan (balance), not a medical or diagnostic test. If you feel persistently low, unsafe, or unwell, please speak to a doctor, counselor or trusted person. In an emergency, call Rescue 1122. To talk to someone about how you feel, the free 24/7 Umang helpline is 0311-7786264.</p>
+</main>
+<script>
+var D=[
+["Physical","Take a 20-minute walk daily, set a fixed sleep time, and get ongoing symptoms checked.",[
+"I eat in moderation and stop before I am overfull.",
+"I move my body (walking, exercise, physical work) on most days and sleep enough to wake up rested.",
+"I avoid tobacco and other harmful substances, and I see a doctor for ongoing symptoms instead of ignoring them."]],
+["Mental","Set aside 5 minutes daily for dhikr or reflection, and keep phones out of the bedroom.",[
+"Worry or stress rarely takes over my day.",
+"I can focus and think clearly through most of the day.",
+"I control my screen time instead of it controlling me, and I can put my phone away for meals, prayer and sleep."]],
+["Emotional","Name one feeling each day, practise slow breathing (in 4, out 6), and talk to someone you trust.",[
+"I can name what I am feeling instead of pushing it away.",
+"I can calm my breathing and body when I feel stressed or angry.",
+"I reach out to someone or seek professional help when I am struggling."]],
+["Spiritual","Anchor your day to the five prayers and read a little Quran with meaning.",[
+"I keep my daily prayers and set aside time for dhikr or reflection.",
+"I have a clear sense of purpose and renew my intention before important tasks.",
+"My daily actions generally match my values, and I make amends when I fall short."]],
+["Social","Contact one relative or friend this week and mend one strained tie.",[
+"I stay in regular contact with my family and relatives.",
+"I have at least one person I can talk to openly and trust.",
+"I take part in community life (masjid, neighborhood, volunteering) and settle conflicts calmly."]],
+["Maternal & Family","Check the children's EPI vaccination cards, book antenatal visits early, and plan family time each week.",[
+"Everyone in my home feels safe and respected.",
+"Women in my family can get regular antenatal check-ups and give birth with a trained midwife or doctor.",
+"The children in my family get their EPI vaccinations on time and see a doctor when unwell."]],
+["Financial","Make a monthly budget, build a small emergency fund, calculate zakat.",[
+"I know my income and spending and keep within my means.",
+"I avoid interest-based debt and unnecessary borrowing where I can.",
+"I give zakat and sadaqah as I am able, and I have some savings for emergencies."]],
+["Environmental","Cut water and electricity waste; spend time in green space.",[
+"I have access to clean drinking water and fresh air where I live and work.",
+"I avoid wasting water, electricity, food and other resources.",
+"I spend time outdoors or in nature during the week."]],
+["Intellectual","Study 20 minutes daily and verify sources before sharing.",[
+"I spend time learning something useful each week (reading, courses, skills).",
+"I check the source before believing or sharing information.",
+"I stay curious and open to hearing views different from mine."]],
+["Occupational","Protect rest days, take breaks, and keep work hours fixed.",[
+"My work is honest and gives me a sense of purpose or accomplishment.",
+"I keep reasonable work hours and take real rest days and breaks.",
+"My workplace is safe and treats people fairly, including me and those I supervise."]]
+];
+var S=[],qs=document.getElementById('qs'),N=30,prog=document.getElementById('prog'),go=document.getElementById('go');
+D.forEach(function(d,i){
+var sec=document.createElement('div');sec.className='sec';
+sec.innerHTML='<h2>'+(i+1)+'. '+d[0]+'</h2>';
+d[2].forEach(function(t,j){
+var k=i*3+j;S[k]=0;
+var q=document.createElement('div');q.className='q';
+q.innerHTML='<p>'+t+'</p><div class="opts"></div>';
+var o=q.querySelector('.opts');
+for(var v=1;v<=5;v++){(function(v){var b=document.createElement('button');b.textContent=v;b.onclick=function(){
+S[k]=v;[].forEach.call(o.children,function(x){x.classList.remove('on')});b.classList.add('on');
+var n=S.filter(function(x){return x>0}).length;prog.textContent=n+' of '+N+' answered';go.disabled=n<N;};o.appendChild(b);})(v);}
+sec.appendChild(q);});
+qs.appendChild(sec);});
+function col(v){return v<2.5?'var(--lo)':v<3.5?'var(--mid)':'var(--hi)';}
+go.onclick=function(){
+var bars=document.getElementById('bars'),tips=document.getElementById('tips'),A=[];
+bars.innerHTML='';tips.innerHTML='';
+D.forEach(function(d,i){var a=(S[i*3]+S[i*3+1]+S[i*3+2])/3;A.push(a);
+bars.innerHTML+='<div class="bar"><span class="n">'+d[0]+'</span><div class="track"><div class="fill" style="width:'+a*20+'%;background:'+col(a)+'"></div></div><b>'+a.toFixed(1)+'</b></div>';});
+var idx=A.map(function(a,i){return i}).sort(function(x,y){return A[x]-A[y]});
+var low=idx.filter(function(i){return A[i]<3}).slice(0,3);
+if(!low.length)low=idx.slice(0,2);
+low.forEach(function(i){tips.innerHTML+='<div class="tip"><b>'+D[i][0]+' ('+A[i].toFixed(1)+'/5):</b> '+D[i][1]+'</div>';});
+var tot=S.reduce(function(a,b){return a+b},0),avg=(tot/N).toFixed(1),spread=Math.max.apply(null,A)-Math.min.apply(null,A);
+document.getElementById('sum').textContent='Overall average '+avg+' out of 5. Each bar is the average of three statements. '+(spread>=1.5?'Your scores vary widely; the lowest areas are likely pulling on the others, so start there.':'Your dimensions are fairly even. Keep steady and strengthen the lowest one or two.');
+var r=document.getElementById('res');r.style.display='block';r.scrollIntoView({behavior:'smooth'});};
+document.getElementById('re').onclick=function(){location.reload();};
+</script>
+</body>
+</html>

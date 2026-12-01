@@ -19,3 +19,22 @@ describe('Mizan self-check page', () => {
     expect(html).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon/);
   });
 });
+
+const en = readFileSync(resolve(__dirname, '../../public/dashboard/mizan-en.html'), 'utf8');
+
+describe('English Mizan self-check page', () => {
+  it('uses the website 10 dimensions in order', () => {
+    const names = [...en.matchAll(/^\["([^"]+)","/gm)].map((m) => m[1]);
+    expect(names).toEqual([
+      'Physical', 'Mental', 'Emotional', 'Spiritual', 'Social',
+      'Maternal & Family', 'Financial', 'Environmental', 'Intellectual', 'Occupational',
+    ]);
+  });
+
+  it('shows emergency and helpline numbers, links to Urdu, and sends nothing', () => {
+    expect(en).toContain('1122');
+    expect(en).toContain('0311-7786264');
+    expect(en).toContain('/dashboard/mizan.html');
+    expect(en).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon/);
+  });
+});
