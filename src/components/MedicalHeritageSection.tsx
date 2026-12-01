@@ -43,6 +43,35 @@ export const HERITAGE_TIMELINE = [
   },
 ];
 
+/** Gama's life, corrected against Wikipedia (The Great Gama, rev. 25 Nov 2026). */
+export const GAMA_TIMELINE = [
+  {
+    year: '1878',
+    en: 'Born into a Kashmiri family of wrestlers in Amritsar.',
+    ur: 'امرتسر کے ایک کشمیری پہلوان گھرانے میں پیدا ہوئے۔',
+  },
+  {
+    year: '1895',
+    en: 'At 17, draws with the roughly 7-foot Rahim Bakhsh Sultani Wala of Gujranwala; later wins the rematch.',
+    ur: '17 برس کی عمر میں گوجرانوالہ کے تقریباً 7 فٹ قد والے رحیم بخش سلطانی والا سے مقابلہ برابر رہا؛ بعد میں گاما جیت گئے۔',
+  },
+  {
+    year: '1910',
+    en: 'In London, pins Benjamin Roller twice; Zbyszko forfeits the rematch and Gama is declared world champion.',
+    ur: 'لندن میں بنجمن رولر کو دو بار چت کیا؛ زبیشکو دوبارہ مقابلے پر نہ آئے اور گاما عالمی فاتح قرار پائے۔',
+  },
+  {
+    year: '1947',
+    en: 'During the Partition riots, saves hundreds of Hindus from a mob in Lahore.',
+    ur: 'تقسیم کے فسادات میں لاہور میں سینکڑوں ہندوؤں کو بلوائیوں سے بچایا۔',
+  },
+  {
+    year: '1960',
+    en: 'Dies in Lahore on 23 May, undefeated across more than 52 years.',
+    ur: '52 برس سے زیادہ ناقابلِ شکست رہنے کے بعد 23 مئی کو لاہور میں وفات پائی۔',
+  },
+];
+
 export const MedicalHeritageSection: React.FC<HeritageProps> = ({ lang }) => {
   const ur = lang === 'ur';
   return (
@@ -101,6 +130,14 @@ export const MedicalHeritageSection: React.FC<HeritageProps> = ({ lang }) => {
                   ? 'گاما پہلوان نے جسے اپنا سب سے طاقتور حریف کہا، وہ گوجرانوالہ کے رستمِ ہند رحیم بخش سلطانی والا تھے۔ آج بھی انعام بٹ جیسے پہلوان دولتِ مشترکہ کھیلوں میں سونے کے تمغے جیت رہے ہیں۔'
                   : 'Gama called him the strongest opponent he ever faced: Rustam-e-Hind Rahim Bakhsh Sultani Wala of Gujranwala. The city still produces champions, like Commonwealth Games gold medallist Inam Butt (2010, 2018).'}
               </p>
+              <ol aria-label={ur ? 'گاما پہلوان' : 'The Great Gama'} className="space-y-2 border-s-2 border-amber-800/40 ps-4 pt-1">
+                {GAMA_TIMELINE.map((item) => (
+                  <li key={item.year} className="text-sm text-stone-700">
+                    <span className="font-semibold text-stone-900">{item.year}</span>{' '}
+                    {ur ? item.ur : item.en}
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
-import { MedicalHeritageSection, HERITAGE_TIMELINE } from '../components/MedicalHeritageSection';
+import { MedicalHeritageSection, HERITAGE_TIMELINE, GAMA_TIMELINE } from '../components/MedicalHeritageSection';
 
 afterEach(cleanup);
 
@@ -11,7 +11,14 @@ describe('MedicalHeritageSection', () => {
     for (const item of HERITAGE_TIMELINE) {
       expect(screen.getByText(item.year)).toBeTruthy();
     }
-    expect(screen.getByText(/Rahim Bakhsh Sultani Wala/)).toBeTruthy();
+    expect(screen.getAllByText(/Rahim Bakhsh Sultani Wala/).length).toBeGreaterThan(0);
+  });
+
+  it('lists the corrected Gama timeline', () => {
+    render(<MedicalHeritageSection lang="en" />);
+    const list = screen.getByRole('list', { name: 'The Great Gama' });
+    expect(list.querySelectorAll('li').length).toBe(GAMA_TIMELINE.length);
+    expect(screen.getByText(/At 17, draws/)).toBeTruthy();
   });
 
   it('switches to Urdu, right to left', () => {
