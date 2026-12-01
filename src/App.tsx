@@ -9,6 +9,7 @@ import { TopVerifiedSpecialistsRadialHub } from './components/TopVerifiedSpecial
 import { SparkPremiumGatewayConsole } from './components/SparkPremiumGatewayConsole';
 import { RegionalPresenceNodesSection } from './components/RegionalPresenceNodesSection';
 import { RegistrationPassesSection } from './components/RegistrationPassesSection';
+import { MedicalHeritageSection } from './components/MedicalHeritageSection';
 import {
   DoctorBookingModal,
   PharmacyDispatchModal,
@@ -246,6 +247,9 @@ export function App() {
 
             {/* Gujranwala 36 City Nodes Interactive Map */}
             <RegionalPresenceNodesSection lang={lang} />
+
+            {/* Gujranwala medical and wrestling heritage, sourced from the 1935 District Gazetteer */}
+            <MedicalHeritageSection lang={lang} />
 
             {/* Registration Passes, Endorsements, Gazette Precautions & Footer */}
             <RegistrationPassesSection
