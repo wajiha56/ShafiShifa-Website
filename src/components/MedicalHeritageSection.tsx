@@ -7,10 +7,15 @@ interface HeritageProps {
 
 /**
  * Gujranwala medical and wrestling heritage, written only from sourced facts.
- * Sources: Punjab District Gazetteer, Gujranwala (1935); Dawn (2012, 2022);
+ * Sources: Gazetteer of the Gujranwala District (1893-94); Punjab District Gazetteer, Gujranwala (1935); Dawn (2012, 2022);
  * GINUM (PAEC); Wikipedia (The Great Gama, Muhammad Inam).
  */
 export const HERITAGE_TIMELINE = [
+  {
+    year: '1854',
+    en: "Gujranwala's first government dispensary opens near the railway station, with 10 beds for men and 8 for women.",
+    ur: 'گوجرانوالہ کی پہلی سرکاری ڈسپنسری ریلوے اسٹیشن کے قریب کھلی، جس میں مردوں کے لیے 10 اور خواتین کے لیے 8 بستر تھے۔',
+  },
   {
     year: '1863',
     en: 'American Mission opens work in Gujranwala; Scotch Mission starts in Wazirabad.',
@@ -20,6 +25,11 @@ export const HERITAGE_TIMELINE = [
     year: '1867',
     en: 'Gujranwala becomes a municipality.',
     ur: 'گوجرانوالہ میونسپلٹی بنا۔',
+  },
+  {
+    year: '1893',
+    en: 'The District Board pays 12 hakims alongside its doctors; twelve dispensaries serve the district by 1894.',
+    ur: 'ڈسٹرکٹ بورڈ ڈاکٹروں کے ساتھ 12 حکیموں کو بھی تنخواہ دیتا تھا؛ 1894ء تک ضلع میں بارہ ڈسپنسریاں قائم ہو چکی تھیں۔',
   },
   {
     year: '1932–34',
@@ -144,8 +154,8 @@ export const MedicalHeritageSection: React.FC<HeritageProps> = ({ lang }) => {
 
         <p className="text-xs text-stone-500">
           {ur
-            ? 'ماخذ: پنجاب ڈسٹرکٹ گزٹیئر گوجرانوالہ (1935ء)، ڈان، پاکستان اٹامک انرجی کمیشن۔'
-            : 'Sources: Punjab District Gazetteer, Gujranwala (1935); Dawn; Pakistan Atomic Energy Commission; Wikipedia.'}
+            ? 'ماخذ: گوجرانوالہ ڈسٹرکٹ گزٹیئر (1893-94ء)، پنجاب ڈسٹرکٹ گزٹیئر گوجرانوالہ (1935ء)، ڈان، پاکستان اٹامک انرجی کمیشن۔'
+            : 'Sources: Gujranwala District Gazetteer (1893–94); Punjab District Gazetteer, Gujranwala (1935); Dawn; Pakistan Atomic Energy Commission; Wikipedia.'}
         </p>
       </div>
     </section>
