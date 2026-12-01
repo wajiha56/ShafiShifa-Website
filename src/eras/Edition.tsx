@@ -1,0 +1,130 @@
+import React from 'react';
+import { editionAnchor, getEdition, type Edition as EditionData, type EditionId } from './eras';
+import { PHOTO_DIR, photosFor, type PeriodPhoto as PhotoData } from './periodPhotos';
+
+type Lang = 'en' | 'ur';
+
+/** A captioned period photograph, or an engraved "Photograph to come" frame while the slot is empty. */
+export const PeriodPhoto: React.FC<{ photo: PhotoData; lang: Lang }> = ({ photo, lang }) => {
+  const ur = lang === 'ur';
+  const caption = ur ? photo.caption.ur : photo.caption.en;
+  return (
+    <figure className="period-photo" data-photo-slot={photo.id} data-filled={photo.file ? 'true' : 'false'}>
+      {photo.file ? (
+        <img src={PHOTO_DIR + photo.file} alt={caption} loading="lazy" decoding="async" />
+      ) : (
+        <div className="period-photo-empty">
+          <span className="period-photo-label">{ur ? 'تصویر جلد شائع ہوگی' : 'Photograph to come'}</span>
+          <span className={`period-photo-subject${ur ? ' font-urdu' : ''}`}>{ur ? photo.subject.ur : photo.subject.en}</span>
+        </div>
+      )}
+      <figcaption className={ur ? 'font-urdu' : undefined}>
+        {caption}
+        {photo.file && photo.credit && <span className="period-photo-credit"> · {photo.credit}</span>}
+      </figcaption>
+    </figure>
+  );
+};
+
+/** The front page of one edition: dateline, masthead, lead story and photo plates. */
+export const EditionMasthead: React.FC<{ edition: EditionData; lang: Lang; first?: boolean }> = ({
+  edition,
+  lang,
+  first,
+}) => {
+  const ur = lang === 'ur';
+  const t = (b: { en: string; ur: string }) => (ur ? b.ur : b.en);
+  const photos = photosFor(edition.photos);
+  return (
+    <header className="edition-front" dir={ur ? 'rtl' : 'ltr'}>
+      <div className="edition-dateline">
+        <span>
+          {ur ? 'ایڈیشن' : 'Edition'} {edition.numeral} · {t(edition.name)}
+        </span>
+        <span className={ur ? 'font-urdu' : undefined}>{t(edition.ear)}</span>
+        <span>
+          {ur ? 'گوجرانوالہ' : 'Gujranwala'} · {t(edition.span)}
+        </span>
+      </div>
+
+      <div className="edition-masthead" role="presentation">
+        {/* A <p>, not a heading: the hero keeps the page's only h1 for search engines. */}
+        <p className={`edition-title${ur ? ' font-urdu' : ''}${first ? ' is-first' : ''}`}>{t(edition.masthead)}</p>
+        {!ur && (
+          <p className="edition-title-ur font-urdu" dir="rtl" lang="ur">
+            {edition.masthead.ur}
+          </p>
+        )}
+      </div>
+
+      <div className={`edition-lead${photos.length ? '' : ' no-photos'}`}>
+        <article className="edition-story">
+          <h2 className={`edition-headline${ur ? ' font-urdu' : ''}`}>{t(edition.lead.headline)}</h2>
+          <p className={`edition-body${ur ? ' font-urdu' : ''}`}>{t(edition.lead.body)}</p>
+          {edition.lead.source && (
+            <p className="edition-source">
+              {ur ? 'ماخذ: ' : 'Source: '}
+              {edition.lead.source}
+            </p>
+          )}
+          {first && (
+            <a className="edition-skip" href={`#${editionAnchor('today')}`}>
+              {ur ? 'سیدھا آج کے ایڈیشن پر جائیں ↓' : 'Skip to today’s edition ↓'}
+            </a>
+          )}
+        </article>
+        {photos.length > 0 && (
+          <div className="edition-plates" data-count={photos.length}>
+            {photos.map((p) => (
+              <PeriodPhoto key={p.id} photo={p} lang={lang} />
+            ))}
+          </div>
+        )}
+      </div>
+    </header>
+  );
+};
+
+interface EditionProps {
+  id: EditionId;
+  lang: Lang;
+  /** False in the Neon theme: the sections render as they are, with no eras. */
+  enabled: boolean;
+  /** First edition on the page: the largest masthead, and it carries the skip link. */
+  first?: boolean;
+  /** Printed after the black-and-white sheet, outside the print filter (the colour comic). */
+  supplement?: React.ReactNode;
+  children: React.ReactNode;
+}
+
+/**
+ * One edition of the Time-Press. Wraps existing sections; the print filter in eras.css turns them
+ * into that era's black and white, so the sections themselves need no changes.
+ */
+export const Edition: React.FC<EditionProps> = ({ id, lang, enabled, first, supplement, children }) => {
+  if (!enabled) {
+    return (
+      <>
+        {children}
+        {supplement && <div className="max-w-[1280px] mx-auto px-4 sm:px-8">{supplement}</div>}
+      </>
+    );
+  }
+  const edition = getEdition(id);
+  return (
+    <div
+      id={editionAnchor(id)}
+      className={`edition${edition.modern ? ' edition-modern' : ''}`}
+      data-edition={id}
+      aria-label={`${lang === 'ur' ? 'ایڈیشن' : 'Edition'} ${edition.numeral}: ${lang === 'ur' ? edition.name.ur : edition.name.en}`}
+      role="region"
+    >
+      {!first && <div className="edition-tear" aria-hidden="true" />}
+      <div className="edition-print">
+        <EditionMasthead edition={edition} lang={lang} first={first} />
+        <div className="edition-sections">{children}</div>
+      </div>
+      {supplement && <div className="edition-supplement">{supplement}</div>}
+    </div>
+  );
+};

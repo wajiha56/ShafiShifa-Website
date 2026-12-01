@@ -7,7 +7,6 @@ import {
   Pill,
   Info,
   ShoppingBag,
-  ShoppingBag,
   Globe,
   HeartPulse,
   UserCheck,
@@ -91,7 +90,7 @@ export const Header: React.FC<SidebarProps> = ({
   };
 
   const sidebarContent = (
-    <div className="flex flex-col justify-between gap-6 h-full overflow-y-auto overscroll-contain py-5 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-[#FAF7F0] border-r border-stone-300/80 text-stone-900">
+    <div className="ss-sidebar flex flex-col justify-between gap-6 h-full overflow-y-auto overscroll-contain py-5 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-[#FAF7F0] border-r border-stone-300/80 text-stone-900">
       <div className="space-y-5">
         {/* Theme toggle sits above the crest: Gazette ⇄ Neon */}
         <ThemeToggle theme={theme} onToggle={onToggleTheme} lang={lang} />

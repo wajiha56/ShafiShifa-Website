@@ -23,6 +23,9 @@ import { useHoneybee } from './honeybee/useHoneybee';
 import { HoneybeeLaunchBanner } from './components/HoneybeeLaunchBanner';
 import { useTheme } from './theme/useTheme';
 import { ShafiFarmShowcase } from './components/ShafiFarmShowcase';
+import { Edition } from './eras/Edition';
+import { EditionDial, useEditionScroll } from './eras/EditionDial';
+import { GamaComic } from './eras/GamaComic';
 
 export function App() {
   const [lang, setLang] = useState<'en' | 'ur'>(() => {
@@ -132,6 +135,10 @@ export function App() {
   const totalCartCount = cart.reduce((sum, i) => sum + i.quantity, 0);
 
   const isLegalPage = ['/medical-disclaimer', '/privacy-policy', '/terms', '/contact', '/delete-account'].includes(route);
+
+  // The Time-Press editions run on the Gazette home page; the Neon theme keeps its own look.
+  const erasOn = theme === 'gazette' && !isLegalPage;
+  const currentEdition = useEditionScroll(erasOn);
 
   return (
     <div className="min-h-screen bg-[#F6F1E7] text-stone-900">
@@ -252,50 +259,62 @@ export function App() {
             )}
           </main>
         ) : (
-          <main className="space-y-16 sm:space-y-20">
-            {/* Hero: Gujranwala Divisional Healthcare Corridor & Medical Heritage + 9 Dimensions of Health Honeycomb + Gate of Gujranwala VIP Gateway Bar */}
-            <GatewayTicket
-              lang={lang}
-              onSelectGateway={(gwId) => setActiveGateway(gwId)}
-              onOpenCivilianPass={() => setShowCivilianModal(true)}
-              onOpenDoctorPass={() => setShowDoctorModal(true)}
-            />
+          <main className={erasOn ? undefined : 'space-y-16 sm:space-y-20'}>
+            {/* The Time-Press: the home page is printed as six editions, 1854 to today (src/eras/). */}
+            {/* I. 1854 Colonial Broadsheet: hero, 10 dimensions of health, Gate of Gujranwala */}
+            <Edition id="1854" lang={lang} enabled={erasOn} first>
+              <GatewayTicket
+                lang={lang}
+                onSelectGateway={(gwId) => setActiveGateway(gwId)}
+                onOpenCivilianPass={() => setShowCivilianModal(true)}
+                onOpenDoctorPass={() => setShowDoctorModal(true)}
+              />
+            </Edition>
 
-            {/* Shafi Shifa Recommended Trusted and Verified Doctors + 40 Departments */}
-            <TopVerifiedSpecialistsRadialHub
-              lang={lang}
-              onBookDoctor={requestBooking}
-              certifiedProfiles={honeybee.profiles}
-              showSamples={honeybee.status.features.sampleProfiles}
-              banner={<HoneybeeLaunchBanner status={honeybee.status} lang={lang} />}
-            />
+            {/* II. 1893 The Register: verified doctors and the 40 departments */}
+            <Edition id="1893" lang={lang} enabled={erasOn}>
+              <TopVerifiedSpecialistsRadialHub
+                lang={lang}
+                onBookDoctor={requestBooking}
+                certifiedProfiles={honeybee.profiles}
+                showSamples={honeybee.status.features.sampleProfiles}
+                banner={<HoneybeeLaunchBanner status={honeybee.status} lang={lang} />}
+              />
+            </Edition>
 
-            {/* Medical Services, ShafiPharm Express, Allied Health, 6-Stage Flow, AI Matchmaker */}
-            <SparkPremiumGatewayConsole
-              lang={lang}
-              activeGateway={activeGateway}
-              onSelectGateway={setActiveGateway}
-              onAddToCart={handleAddToCart}
-              onOpenPrescriptionModal={() => setShowCartModal(true)}
-              onBookDoctor={requestBooking}
-            />
+            {/* III. 1934 The Pictorial: sourced medical heritage, plus the colour Gama comic */}
+            <Edition id="1934" lang={lang} enabled={erasOn} supplement={<GamaComic lang={lang} />}>
+              <MedicalHeritageSection lang={lang} />
+            </Edition>
 
-            {/* Shafi Farm: home-care kits & gadgets showcase (orders on ShafiPharm) */}
-            <ShafiFarmShowcase lang={lang} />
+            {/* IV. 1947 The Independence Daily: services, ShafiPharm, Shafi Farm */}
+            <Edition id="1947" lang={lang} enabled={erasOn}>
+              <SparkPremiumGatewayConsole
+                lang={lang}
+                activeGateway={activeGateway}
+                onSelectGateway={setActiveGateway}
+                onAddToCart={handleAddToCart}
+                onOpenPrescriptionModal={() => setShowCartModal(true)}
+                onBookDoctor={requestBooking}
+              />
+              <ShafiFarmShowcase lang={lang} />
+            </Edition>
 
-            {/* Gujranwala 36 City Nodes Interactive Map */}
-            <RegionalPresenceNodesSection lang={lang} />
+            {/* V. 1975 The Tabloid: Gujranwala 36 city nodes map supplement */}
+            <Edition id="1975" lang={lang} enabled={erasOn}>
+              <RegionalPresenceNodesSection lang={lang} />
+            </Edition>
 
-            {/* Gujranwala medical and wrestling heritage, sourced from the 1935 District Gazetteer */}
-            <MedicalHeritageSection lang={lang} />
-
-            {/* Registration Passes, Endorsements, Gazette Precautions & Footer */}
-            <RegistrationPassesSection
-              lang={lang}
-              onOpenCivilianPass={() => setShowCivilianModal(true)}
-              onOpenDoctorPass={() => setShowDoctorModal(true)}
-              onNavigate={navigate}
-            />
+            {/* VI. Today: registration passes, endorsements, footer, in full colour */}
+            <Edition id="today" lang={lang} enabled={erasOn}>
+              <RegistrationPassesSection
+                lang={lang}
+                onOpenCivilianPass={() => setShowCivilianModal(true)}
+                onOpenDoctorPass={() => setShowDoctorModal(true)}
+                onNavigate={navigate}
+              />
+            </Edition>
+            {erasOn && <EditionDial current={currentEdition} lang={lang} />}
           </main>
         )}
       </div>

@@ -35,6 +35,17 @@ describe('App', () => {
     expect(screen.getAllByRole('button', { name: /Issue Civilian Pass/i }).length).toBeGreaterThan(0);
   });
 
+  it('prints the home page as six editions, 1854 to today, with the colour comic', () => {
+    render(<App />);
+    const ids = Array.from(document.querySelectorAll('[data-edition]')).map((el) => el.getAttribute('data-edition'));
+    expect(ids).toEqual(['1854', '1893', '1934', '1947', '1975', 'today']);
+    expect(document.querySelector('#edition-1934 #gama-comic')).toBeTruthy();
+    // every existing section is still on the page
+    for (const id of ['hero-corridor', 'departments', 'heritage', 'gateways', 'shafi-farm', 'nodes', 'passes']) {
+      expect(document.getElementById(id)).toBeTruthy();
+    }
+  });
+
   it('links to the Mizan self-check page', () => {
     render(<App />);
     const links = screen.getAllByRole('link', { name: /Mizan Self-Check/i });
