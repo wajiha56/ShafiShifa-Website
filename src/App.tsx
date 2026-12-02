@@ -3,7 +3,10 @@ import { onAuthStateChanged, type User } from 'firebase/auth';
 import { collection, addDoc } from 'firebase/firestore';
 import { auth, db, signInWithGoogle, signOutUser } from './lib/firebase';
 import { TopPrayerBanner } from './components/TopPrayerBanner';
-import { ReadingLine, RescueFab } from './components/PageChrome';
+import { ReadingLine, PageSwitch, PhoneBottomBar } from './components/PageChrome';
+import { ForDoctorsPage } from './components/ForDoctorsPage';
+import { Sheet } from './components/Sheet';
+import { readSavedView, saveView, revealSection, VIEW_EVENT, type PageView } from './lib/pageView';
 import { Header } from './components/Header';
 import { GatewayTicket } from './components/GatewayTicket';
 import { TopVerifiedSpecialistsRadialHub } from './components/TopVerifiedSpecialistsRadialHub';
@@ -30,7 +33,6 @@ import { GamaComic } from './eras/GamaComic';
 import { PressPlate, shouldShowPressPlate } from './eras/PressPlate';
 import { RootsSpread } from './eras/RootsSpread';
 import { BeeSign } from './components/BeeSign';
-import { ClinicianSearchPanel } from './components/ClinicianSearchPanel';
 import { TenDimensions } from './components/TenDimensions';
 
 export function App() {
@@ -43,9 +45,11 @@ export function App() {
   });
 
   // Remember the language and tell the browser / screen readers which language the page is in.
-  // Layout stays left-to-right until every string is translated; Urdu blocks set dir="rtl" themselves.
+  // Urdu turns the whole layout right-to-left; English sentences that are not translated yet keep their own
+  // direction (unicode-bidi: plaintext in index.css), so they still read correctly.
   useEffect(() => {
     document.documentElement.lang = lang === 'ur' ? 'ur' : 'en';
+    document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
     try {
       localStorage.setItem('ss_lang', lang);
     } catch {
@@ -57,6 +61,17 @@ export function App() {
   const [activeGateway, setActiveGateway] = useState('shafipharm');
   const [route, setRoute] = useState<string>(() => window.location.pathname || '/');
   const [cart, setCart] = useState<CartItem[]>([]);
+  // Home page view: "Find care and book" or "Heritage, Gazette and partners" (remembered per browser).
+  const [view, setViewState] = useState<PageView>(readSavedView);
+  const setView = (v: PageView) => {
+    setViewState(v);
+    saveView(v);
+  };
+  useEffect(() => {
+    const onView = (e: Event) => setView((e as CustomEvent<PageView>).detail);
+    window.addEventListener(VIEW_EVENT, onView);
+    return () => window.removeEventListener(VIEW_EVENT, onView);
+  }, []);
 
   const [bookingTarget, setBookingTarget] = useState<{
     doctor: DoctorProfile;
@@ -96,6 +111,45 @@ export function App() {
     setRoute(path);
     window.history.pushState({}, '', path);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Every in-page link (#departments, #gateways…) opens the view that holds its section first.
+  // Links marked data-route (e.g. /for-doctors) change page without a reload.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.('a');
+      const href = a?.getAttribute('href');
+      if (!a || !href) return;
+      if (a.hasAttribute('data-route') && href.startsWith('/')) {
+        e.preventDefault();
+        navigate(href);
+      } else if (href.length > 1 && href.startsWith('#')) {
+        const id = decodeURIComponent(href.slice(1));
+        if (document.getElementById(id)) {
+          e.preventDefault();
+          revealSection(id);
+          window.history.replaceState(null, '', href);
+        }
+      }
+    };
+    document.addEventListener('click', onClick);
+    const onPop = () => setRoute(window.location.pathname || '/');
+    window.addEventListener('popstate', onPop);
+    // A shared or home-screen link with a #section opens the right view on arrival.
+    const hash = window.location.hash.slice(1);
+    if (hash) requestAnimationFrame(() => revealSection(decodeURIComponent(hash)));
+    return () => {
+      document.removeEventListener('click', onClick);
+      window.removeEventListener('popstate', onPop);
+    };
+  }, []);
+
+  const goTo = (id: string) => {
+    if (route !== '/') {
+      navigate('/');
+      setTimeout(() => revealSection(id), 80);
+    } else revealSection(id);
   };
 
   const handleSignIn = async () => {
@@ -140,7 +194,10 @@ export function App() {
 
   const totalCartCount = cart.reduce((sum, i) => sum + i.quantity, 0);
 
-  const isLegalPage = ['/medical-disclaimer', '/privacy-policy', '/terms', '/contact', '/delete-account'].includes(route);
+  const isForDoctors = route === '/for-doctors';
+  const isLegalPage =
+    isForDoctors || ['/medical-disclaimer', '/privacy-policy', '/terms', '/contact', '/delete-account'].includes(route);
+  const care = view === 'care';
 
   // The Time-Press editions run on the Gazette home page; the Neon theme keeps its own look.
   const erasOn = theme === 'gazette' && !isLegalPage;
@@ -151,8 +208,17 @@ export function App() {
     <div className="min-h-dvh bg-[#F6F1E7] text-stone-900">
       {/* 1. Red Rescue 1122 Emergency Banner at Very Top */}
       <ReadingLine />
-      <TopPrayerBanner lang={lang} />
-      <RescueFab lang={lang} />
+      <TopPrayerBanner
+        lang={lang}
+        launchNote={
+          honeybee.status.mode === 'live'
+            ? null
+            : {
+                label: lang === 'ur' ? 'پری لانچ' : 'Pre-launch',
+                onOpen: () => goTo('departments'),
+              }
+        }
+      />
 
       {/* 2. Fixed Left Vertical Sidebar (Home, Doctors, Services, Map, Pharmacy, Info) */}
       <Header
@@ -177,8 +243,10 @@ export function App() {
       />
 
       {/* Main Content Offset for Fixed Left Sidebar */}
-      <div className="lg:pl-56 xl:pl-64">
-        {isLegalPage ? (
+      <div className="lg:ps-56 xl:ps-64">
+        {isForDoctors ? (
+          <ForDoctorsPage lang={lang} onOpenDoctorPass={() => setShowDoctorModal(true)} onNavigate={navigate} />
+        ) : isLegalPage ? (
           <main className="max-w-3xl mx-auto px-4 sm:px-8 py-14 space-y-6">
             <button
               onClick={() => navigate('/')}
@@ -276,28 +344,38 @@ export function App() {
                 lang={lang}
                 onSelectGateway={(gwId) => setActiveGateway(gwId)}
                 onOpenCivilianPass={() => setShowCivilianModal(true)}
-                onOpenDoctorPass={() => setShowDoctorModal(true)}
+                onOpenDoctorPass={() => navigate('/for-doctors')}
               />
             </Edition>
 
-            {/* II. 1893 The Register: verified doctors and the 40 departments */}
-            <Edition id="1893" lang={lang} enabled={erasOn}>
-              <TopVerifiedSpecialistsRadialHub
-                lang={lang}
-                onBookDoctor={requestBooking}
-                certifiedProfiles={honeybee.profiles}
-                showSamples={honeybee.status.features.sampleProfiles}
-                banner={<HoneybeeLaunchBanner status={honeybee.status} lang={lang} />}
-              />
-              {honeybee.status.features.sampleProfiles && <ClinicianSearchPanel lang={lang} />}
-            </Edition>
+            {/* The switch under the first screen. The other view stays in the page, hidden, so links still find it. */}
+            <div className={erasOn ? 'py-6' : undefined}>
+              <PageSwitch lang={lang} view={view} onChange={setView} />
+            </div>
+
+            {/* II. 1893 The Register: the one doctor directory (40 departments, then area) */}
+            <div data-view="care" hidden={!care}>
+              <Edition id="1893" lang={lang} enabled={erasOn}>
+                <TopVerifiedSpecialistsRadialHub
+                  lang={lang}
+                  onBookDoctor={requestBooking}
+                  certifiedProfiles={honeybee.profiles}
+                  showSamples={honeybee.status.features.sampleProfiles}
+                  showExtendedSamples={honeybee.status.features.sampleProfiles}
+                  banner={<HoneybeeLaunchBanner status={honeybee.status} lang={lang} />}
+                />
+              </Edition>
+            </div>
 
             {/* III. 1934 The Pictorial: sourced medical heritage, plus the colour Gama comic */}
-            <Edition id="1934" lang={lang} enabled={erasOn} supplement={<GamaComic lang={lang} />}>
-              <MedicalHeritageSection lang={lang} />
-            </Edition>
+            <div data-view="heritage" hidden={care}>
+              <Edition id="1934" lang={lang} enabled={erasOn} supplement={<GamaComic lang={lang} />}>
+                <MedicalHeritageSection lang={lang} />
+              </Edition>
+            </div>
 
             {/* IV. 1947 The Independence Daily: services, ShafiPharm, Shafi Farm */}
+            <div data-view="care" hidden={!care}>
             <Edition id="1947" lang={lang} enabled={erasOn}>
               <SparkPremiumGatewayConsole
                 lang={lang}
@@ -310,20 +388,24 @@ export function App() {
               <ShafiFarmShowcase lang={lang} />
             </Edition>
 
-            {/* V. 1975 The Tabloid: Gujranwala 36 city nodes map supplement */}
+            {/* V. 1975 The Tabloid: Gujranwala's 36 areas, grouped by tehsil */}
             <Edition id="1975" lang={lang} enabled={erasOn}>
               <RegionalPresenceNodesSection lang={lang} />
             </Edition>
+            </div>
 
             {/* Rooted here: 172 years of care in four sourced numbers, then the turn to Today */}
-            <RootsSpread
-              lang={lang}
-              onFindDoctor={() => document.getElementById('departments')?.scrollIntoView({ behavior: 'smooth' })}
-              onJoinAsDoctor={() => setShowDoctorModal(true)}
-            />
+            <div data-view="heritage" hidden={care}>
+              <RootsSpread
+                lang={lang}
+                onFindDoctor={() => goTo('departments')}
+                onJoinAsDoctor={() => navigate('/for-doctors')}
+              />
+            </div>
 
             {/* VI. Today: registration passes, endorsements, footer, in full colour */}
             <Edition id="today" lang={lang} enabled={erasOn}>
+              <div data-view="heritage" hidden={care} className="space-y-16 sm:space-y-20">
               {erasOn && (
                 <section id="ten-dimensions" className="max-w-[1280px] mx-auto px-4 sm:px-8">
                   <div className="grid gap-10 lg:grid-cols-12 items-center rounded-2xl border border-stone-300 bg-white p-6 sm:p-10 shadow-sm">
@@ -350,7 +432,7 @@ export function App() {
                         lang={lang}
                         onExplore={(target) => {
                           setActiveGateway(target);
-                          document.getElementById('gateways')?.scrollIntoView({ behavior: 'smooth' });
+                          goTo('gateways');
                         }}
                       />
                     </div>
@@ -360,6 +442,25 @@ export function App() {
               {erasOn && <BeeSign lang={lang} />}
               <RegistrationPassesSection
                 lang={lang}
+                parts={['info']}
+                onOpenCivilianPass={() => setShowCivilianModal(true)}
+                onOpenDoctorPass={() => setShowDoctorModal(true)}
+                onNavigate={navigate}
+              />
+              </div>
+              <div data-view="care" hidden={!care}>
+                <RegistrationPassesSection
+                  lang={lang}
+                  parts={['passes']}
+                  doctorCard="link"
+                  onOpenCivilianPass={() => setShowCivilianModal(true)}
+                  onOpenDoctorPass={() => setShowDoctorModal(true)}
+                  onNavigate={navigate}
+                />
+              </div>
+              <RegistrationPassesSection
+                lang={lang}
+                parts={['footer']}
                 onOpenCivilianPass={() => setShowCivilianModal(true)}
                 onOpenDoctorPass={() => setShowDoctorModal(true)}
                 onNavigate={navigate}
@@ -371,39 +472,48 @@ export function App() {
         )}
       </div>
 
+      {(
+        <PhoneBottomBar
+          lang={lang}
+          view={view}
+          onGo={(t) => {
+            if (t === 'home') goTo('hero-corridor');
+            else if (t === 'doctors') goTo('departments');
+            else if (t === 'pharmacy') {
+              setActiveGateway('shafipharm');
+              goTo('gateways');
+            } else {
+              setView('heritage');
+              if (route !== '/') navigate('/');
+              setTimeout(() => revealSection('page-switch'), 80);
+            }
+          }}
+        />
+      )}
+
       {prelaunchDoctor && (
-        <div
-          className="fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Booking not open yet"
-          onClick={() => setPrelaunchDoctor(null)}
+        <Sheet
+          size="md"
+          title={lang === 'ur' ? 'بکنگ ابھی دستیاب نہیں' : 'Booking opens at the official launch'}
+          onClose={() => setPrelaunchDoctor(null)}
         >
-          <div
-            className="w-full max-w-md rounded-2xl border border-amber-700/35 bg-[#FAF7F0] p-6 space-y-3 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="text-[11px] font-courier uppercase tracking-wider font-bold text-amber-900">
-              Honeybee Lock · {honeybee.status.mode.replace('-', ' ')}
-            </div>
-            <h3 className="font-gazette text-xl font-bold text-stone-900">
-              {lang === 'ur' ? 'بکنگ ابھی دستیاب نہیں' : 'Booking opens at the official launch'}
-            </h3>
-            <p className="text-sm text-stone-700 leading-relaxed">
-              {prelaunchDoctor.isSample
-                ? `${prelaunchDoctor.name} is a sample profile. Real doctors become bookable after credentialing on Honeybee Code Studio.`
-                : `${prelaunchDoctor.name} is credentialed. Booking switches on when Honeybee Code Studio signs the launch.`}
-            </p>
-            <p className="text-xs text-stone-500">For emergencies call Rescue 1122.</p>
-            <button
-              type="button"
-              onClick={() => setPrelaunchDoctor(null)}
-              className="w-full py-2.5 rounded-lg bg-stone-900 text-white text-sm font-semibold"
-            >
-              {lang === 'ur' ? 'ٹھیک ہے' : 'OK'}
-            </button>
+          <div className="text-[11px] font-courier uppercase tracking-wider font-bold text-amber-900">
+            Honeybee Lock · {honeybee.status.mode.replace('-', ' ')}
           </div>
-        </div>
+          <p className="text-sm text-stone-700 leading-relaxed">
+            {prelaunchDoctor.isSample
+              ? `${prelaunchDoctor.name} is a sample profile. Real doctors become bookable after credentialing on Honeybee Code Studio.`
+              : `${prelaunchDoctor.name} is credentialed. Booking switches on when Honeybee Code Studio signs the launch.`}
+          </p>
+          <p className="text-xs text-stone-500">For emergencies call Rescue 1122.</p>
+          <button
+            type="button"
+            onClick={() => setPrelaunchDoctor(null)}
+            className="w-full py-2.5 rounded-lg bg-stone-900 text-white text-sm font-semibold"
+          >
+            {lang === 'ur' ? 'ٹھیک ہے' : 'OK'}
+          </button>
+        </Sheet>
       )}
 
       {bookingTarget && (

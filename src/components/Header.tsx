@@ -18,6 +18,7 @@ import { ShafiShifaCrest } from './ShafiShifaCrest';
 import { ThemeToggle } from './ThemeToggle';
 import type { ThemeName } from '../theme/useTheme';
 import { SHAFIPHARM_LIVE } from '../config';
+import { revealSection } from '../lib/pageView';
 
 interface SidebarProps {
   lang: 'en' | 'ur';
@@ -81,19 +82,13 @@ export const Header: React.FC<SidebarProps> = ({
     onNavigate('/');
     onSelectSection(item.id);
     setMobileOpen(false);
-    if (item.id === 'pharmacy') {
-      setTimeout(() => {
-        document.getElementById('gateways')?.scrollIntoView({ behavior: 'smooth' });
-      }, 60);
-      return;
-    }
-    setTimeout(() => {
-      document.getElementById(item.targetId)?.scrollIntoView({ behavior: 'smooth' });
-    }, 60);
+    // revealSection opens the page view that holds the section (care or heritage) before scrolling.
+    const target = item.id === 'pharmacy' ? 'gateways' : item.targetId;
+    setTimeout(() => revealSection(target), 60);
   };
 
   const sidebarContent = (
-    <div className="ss-sidebar flex flex-col justify-between gap-6 h-full overflow-y-auto overscroll-contain py-5 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-[#FAF7F0] border-r border-stone-300/80 text-stone-900">
+    <div className="ss-sidebar flex flex-col justify-between gap-6 h-full overflow-y-auto overscroll-contain py-5 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-[#FAF7F0] border-e border-stone-300/80 text-stone-900">
       <div className="space-y-5">
         {/* Theme toggle sits above the crest: Gazette ⇄ Neon */}
         <ThemeToggle theme={theme} onToggle={onToggleTheme} lang={lang} />
@@ -208,18 +203,18 @@ export const Header: React.FC<SidebarProps> = ({
   return (
     <>
       {/* Fixed Left Vertical Sidebar (Desktop lg+) */}
-      <aside className="hidden lg:block fixed left-0 top-[var(--banner-h,2.5rem)] bottom-0 lg:w-56 xl:w-64 z-40">
+      <aside className="hidden lg:block fixed start-0 top-[var(--banner-h,2.5rem)] bottom-0 lg:w-56 xl:w-64 z-40">
         {sidebarContent}
       </aside>
 
       {/* Mobile Header Bar (<lg) */}
-      <div data-no-print className="lg:hidden sticky top-[var(--banner-h,2.5rem)] z-40 bg-[#FAF7F0]/95 backdrop-blur-md border-b border-stone-300 px-4 h-12 flex items-center justify-between">
+      <div data-no-print className="lg:hidden sticky top-[var(--banner-h,2.5rem)] z-40 bg-[#FAF7F0]/95 backdrop-blur-md border-b border-stone-300 px-3 sm:px-4 h-11 flex items-center justify-between gap-2">
         <button
           onClick={() => handleNavClick(navItems[0])}
           className="flex items-center gap-2 font-gazette font-bold text-base text-stone-900"
         >
-          <ShafiShifaCrest size={30} title="Shafi Shifa" />
-          <span>Shafi Shifa</span>
+          <ShafiShifaCrest size={28} title="Shafi Shifa" />
+          <span className="ss-brand-name max-[340px]:sr-only">Shafi Shifa</span>
         </button>
 
         <div className="flex items-center gap-2">

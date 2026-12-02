@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { X, CheckCircle2, Trash2, Tag, Upload } from 'lucide-react';
+import { CheckCircle2, Trash2, Tag, Upload } from 'lucide-react';
+import { Sheet } from './Sheet';
 import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { collection, addDoc } from 'firebase/firestore';
 import { ProviderFeedbackPanel } from './ProviderFeedbackPanel';
@@ -727,15 +728,7 @@ const ModalWrapper: React.FC<{ title: string; onClose: () => void; children: Rea
   onClose,
   children,
 }) => (
-  <div className="fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div className="max-w-lg w-full max-h-[90vh] overflow-y-auto rounded-2xl border border-stone-300 bg-white p-6 space-y-5 shadow-xl text-stone-900">
-      <div className="flex items-center justify-between gap-4 border-b border-stone-200 pb-3">
-        <h3 className="font-gazette text-xl font-bold text-stone-900">{title}</h3>
-        <button onClick={onClose} className="p-1.5 rounded-lg border border-stone-200 text-stone-500 hover:text-stone-900">
-          <X className="w-5 h-5" />
-        </button>
-      </div>
-      {children}
-    </div>
-  </div>
+  <Sheet title={title} onClose={onClose}>
+    {children}
+  </Sheet>
 );

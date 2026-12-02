@@ -24,6 +24,13 @@ export const RegionalPresenceNodesSection: React.FC<{ lang: 'en' | 'ur' }> = ({ 
     return list.filter((z) => z.segment === segment);
   }, [segment]);
 
+  // The 36 areas, grouped by tehsil (or town) as folding lists instead of one long grid of boxes.
+  const groups = useMemo(() => {
+    const map = new Map<string, ZoneNode[]>();
+    for (const z of filteredZones) map.set(z.tehsil, [...(map.get(z.tehsil) ?? []), z]);
+    return [...map.entries()];
+  }, [filteredZones]);
+
   // Project real Gujranwala lat/lng onto an interactive corridor SVG map
   const bounds = useMemo(() => {
     const list = zonesData as ZoneNode[];
@@ -130,31 +137,50 @@ export const RegionalPresenceNodesSection: React.FC<{ lang: 'en' | 'ur' }> = ({ 
             </svg>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-            {filteredZones.map((zone) => {
-              const active = selectedZone.id === zone.id;
-              return (
-                <button
-                  key={zone.id}
-                  onClick={() => setSelectedZone(zone)}
-                  className={`p-3 rounded-xl border text-left transition-colors ${
-                    active
-                      ? 'border-emerald-900 bg-emerald-50/70'
-                      : 'border-stone-300 bg-white hover:border-emerald-800/40'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-[11px] font-courier text-stone-500 mb-0.5">
-                    <span>{zone.segment}</span>
-                    <span>{zone.id.replace('gw-uc-', 'UC-')}</span>
-                  </div>
-                  <div className="font-semibold text-sm text-stone-900">{zone.nameEn}</div>
-                  <div className="font-urdu text-xs text-emerald-900" dir="rtl">
-                    {zone.nameUr}
-                  </div>
-                  <div className="text-[11px] text-stone-500 mt-0.5">{zone.tehsil}</div>
-                </button>
-              );
-            })}
+          <div className="space-y-2" data-testid="area-groups">
+            {groups.map(([tehsil, zones], gi) => (
+              <details
+                key={tehsil}
+                open={gi === 0 || zones.some((z) => z.id === selectedZone.id) ? true : undefined}
+                className="group rounded-xl border border-stone-300 bg-white"
+              >
+                <summary className="cursor-pointer list-none flex items-center justify-between gap-3 px-4 min-h-12 font-semibold text-sm text-stone-900">
+                  <span>{tehsil}</span>
+                  <span className="inline-flex items-center gap-2 text-xs font-normal text-stone-500">
+                    <span className="tabular-nums">
+                      {zones.length} {zones.length === 1 ? 'area' : 'areas'}
+                    </span>
+                    <span aria-hidden="true" className="transition-transform group-open:rotate-180">⌄</span>
+                  </span>
+                </summary>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 px-3 pb-3">
+                  {zones.map((zone) => {
+                    const active = selectedZone.id === zone.id;
+                    return (
+                      <button
+                        key={zone.id}
+                        onClick={() => setSelectedZone(zone)}
+                        aria-pressed={active}
+                        className={`p-3 rounded-lg border text-start transition-colors ${
+                          active
+                            ? 'border-emerald-900 bg-emerald-50/70'
+                            : 'border-stone-200 bg-[#FAF7F0] hover:border-emerald-800/40'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between text-[11px] font-courier text-stone-500 mb-0.5">
+                          <span>{zone.segment}</span>
+                          <span>{zone.id.replace('gw-uc-', 'UC-')}</span>
+                        </div>
+                        <div className="font-semibold text-sm text-stone-900">{zone.nameEn}</div>
+                        <div className="font-urdu text-xs text-emerald-900" dir="rtl">
+                          {zone.nameUr}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </details>
+            ))}
           </div>
         </div>
 

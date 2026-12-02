@@ -6,6 +6,10 @@ interface PassesProps {
   onOpenCivilianPass: () => void;
   onOpenDoctorPass: () => void;
   onNavigate: (route: string) => void;
+  /** Which parts to print here. The home page splits them between its two views. */
+  parts?: Array<'passes' | 'info' | 'footer'>;
+  /** 'link' swaps the doctor pass for a pointer to the For doctors and clinics page. */
+  doctorCard?: 'pass' | 'link';
 }
 
 const PRECAUTIONS = [
@@ -54,10 +58,14 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
   onOpenCivilianPass,
   onOpenDoctorPass,
   onNavigate,
+  parts = ['passes', 'info', 'footer'],
+  doctorCard = 'pass',
 }) => {
+  const show = (p: 'passes' | 'info' | 'footer') => parts.includes(p);
   return (
     <>
       {/* Registration Passes */}
+      {show('passes') && (
       <section id="passes" className="max-w-[1280px] mx-auto px-4 sm:px-8">
         <div className="grid gap-6 md:grid-cols-2">
           <div className="rounded-2xl border border-stone-300 bg-white p-7 space-y-4 shadow-sm">
@@ -92,17 +100,28 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
               Submit your PMDC license for manual verification, join one of 40 clinical departments,
               and apply promo code <strong className="text-amber-900 font-courier">SHAFI50</strong> for 50% onboarding subsidy.
             </p>
-            <button
-              onClick={onOpenDoctorPass}
-              className="px-5 py-2.5 rounded-lg bg-amber-800 text-white font-semibold text-sm hover:bg-amber-900 transition-colors"
-            >
-              Apply as PMDC Doctor
-            </button>
+            {doctorCard === 'pass' ? (
+              <button
+                onClick={onOpenDoctorPass}
+                className="px-5 py-2.5 rounded-lg bg-amber-800 text-white font-semibold text-sm hover:bg-amber-900 transition-colors"
+              >
+                Apply as PMDC Doctor
+              </button>
+            ) : (
+              <button
+                onClick={() => onNavigate('/for-doctors')}
+                className="px-5 py-2.5 rounded-lg bg-amber-800 text-white font-semibold text-sm hover:bg-amber-900 transition-colors"
+              >
+                {lang === 'ur' ? 'ڈاکٹرز اور کلینکس کے لیے ←' : 'For doctors and clinics →'}
+              </button>
+            )}
           </div>
         </div>
       </section>
+      )}
 
       {/* Info & Endorsements */}
+      {show('info') && (
       <section id="info-gazette" className="max-w-[1280px] mx-auto px-4 sm:px-8 space-y-10">
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-amber-800">
@@ -146,8 +165,10 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
           </div>
         </div>
       </section>
+      )}
 
       {/* Editorial Footer */}
+      {show('footer') && (
       <footer className="border-t border-stone-300 bg-[#FAF7F0] py-8 mt-10">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-1">
@@ -178,6 +199,7 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
           </div>
         </div>
       </footer>
+      )}
     </>
   );
 };

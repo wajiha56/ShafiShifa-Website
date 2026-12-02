@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { EDITIONS, editionAnchor, type EditionId } from './eras';
+import { revealSection } from '../lib/pageView';
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -26,7 +27,8 @@ export function useEditionScroll(enabled: boolean): EditionId {
       let active: EditionId = EDITIONS[0].id;
       for (const e of EDITIONS) {
         const el = document.getElementById(editionAnchor(e.id));
-        if (el && el.getBoundingClientRect().top <= vh * 0.4) active = e.id;
+        // Editions in the hidden page view have no box; skip them.
+        if (el && el.getClientRects().length > 0 && el.getBoundingClientRect().top <= vh * 0.4) active = e.id;
       }
       setCurrent(active);
       root.dataset.era = active;
@@ -93,9 +95,8 @@ export const EditionDial: React.FC<{ current: EditionId; lang: 'en' | 'ur' }> = 
 
   const jump = (id: EditionId) => {
     setOpen(false);
-    document
-      .getElementById(editionAnchor(id))
-      ?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    // Editions in the other page view are hidden; revealSection switches view first.
+    revealSection(editionAnchor(id));
   };
 
   return (

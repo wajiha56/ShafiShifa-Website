@@ -46,6 +46,38 @@ describe('App', () => {
     }
   });
 
+  it('splits the home page into two views and keeps the hidden one in the page', () => {
+    localStorage.removeItem('ss_view');
+    render(<App />);
+    const heritage = document.getElementById('heritage')!;
+    const departments = document.getElementById('departments')!;
+    expect(departments.closest('[hidden]')).toBeNull();
+    expect(heritage.closest('[hidden]')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Heritage, Gazette and partners/ }));
+    expect(heritage.closest('[hidden]')).toBeNull();
+    expect(departments.closest('[hidden]')).toBeTruthy();
+    expect(localStorage.getItem('ss_view')).toBe('heritage');
+    // the footer shows in both views
+    expect(screen.getByRole('button', { name: /Medical Disclaimer/i })).toBeTruthy();
+    localStorage.removeItem('ss_view');
+  });
+
+  it('turns the whole layout right-to-left in Urdu', () => {
+    localStorage.setItem('ss_lang', 'ur');
+    render(<App />);
+    expect(document.documentElement.dir).toBe('rtl');
+    expect(document.documentElement.lang).toBe('ur');
+    localStorage.removeItem('ss_lang');
+  });
+
+  it('opens the page for doctors and clinics', () => {
+    render(<App />);
+    fireEvent.click(screen.getAllByRole('button', { name: /For doctors and clinics/ })[0]);
+    expect(window.location.pathname).toBe('/for-doctors');
+    expect(screen.getByRole('heading', { name: 'Join Shafi Shifa' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Apply as PMDC Doctor/ })).toBeTruthy();
+  });
+
   it('links to the Mizan self-check page', () => {
     render(<App />);
     const links = screen.getAllByRole('link', { name: /Mizan Self-Check/i });
