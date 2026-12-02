@@ -19,6 +19,7 @@ import {
   type ClinicalDepartment,
   type DoctorProfile,
 } from '../data/departments';
+import { pharmImage } from '../data/productImages';
 import { auth } from '../lib/firebase';
 import { ShafiPharmLink } from './ShafiPharmLink';
 import { ShafiPharmForPharmacies } from './ShafiPharmForPharmacies';
@@ -205,6 +206,15 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                   className="rounded-xl border border-stone-200 bg-[#FAF7F0]/80 p-5 flex flex-col justify-between space-y-4"
                 >
                   <div className="space-y-2">
+                    {pharmImage(item.id) && (
+                      <img
+                        src={pharmImage(item.id)!}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full aspect-square max-h-40 object-contain rounded-lg bg-[#FBF8F0]"
+                      />
+                    )}
                     <div className="text-xs font-medium text-emerald-800">{item.badge}</div>
                     <ShafiPharmLink
                       productId={item.id}

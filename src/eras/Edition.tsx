@@ -20,6 +20,9 @@ export const PeriodPhoto: React.FC<{ photo: PhotoData; lang: Lang }> = ({ photo,
       )}
       <figcaption className={ur ? 'font-urdu' : undefined}>
         {caption}
+        {photo.file && photo.impression && (
+          <span className="period-photo-credit"> · {ur ? 'مصور کا تصور، اصل تصویر نہیں' : 'Artist’s impression, not a photograph'}</span>
+        )}
         {photo.file && photo.credit && <span className="period-photo-credit"> · {photo.credit}</span>}
       </figcaption>
     </figure>

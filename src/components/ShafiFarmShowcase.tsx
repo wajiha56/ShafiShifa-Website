@@ -37,6 +37,7 @@ import {
   type AgeGroup,
   type ConditionId,
 } from '../data/shafiFarmCatalog';
+import { productImage, kitImage } from '../data/productImages';
 import { ShafiPharmLink } from './ShafiPharmLink';
 import { SHAFIPHARM_LIVE } from '../config';
 
@@ -49,11 +50,16 @@ type Tab = 'kits' | 'age' | 'condition' | 'all';
 
 function ItemCard({ item, lang }: { item: ShowcaseItem; lang: 'en' | 'ur' }) {
   const Icon = ICONS[item.icon] ?? Package;
+  const [imgOk, setImgOk] = useState(true);
   return (
     <div className="gold-card p-4 flex flex-col gap-2 h-full">
       <div className="flex items-start gap-3">
-        <span className="w-10 h-10 rounded-xl border border-[#C5A059] bg-white flex items-center justify-center shrink-0">
-          <Icon className="w-5 h-5 text-emerald-900" aria-hidden="true" />
+        <span className="w-16 h-16 rounded-xl border border-[#C5A059] bg-[#FBF8F0] flex items-center justify-center shrink-0 overflow-hidden">
+          {imgOk ? (
+            <img src={productImage(item.id)} alt="" loading="lazy" decoding="async" className="w-full h-full object-contain" onError={() => setImgOk(false)} />
+          ) : (
+            <Icon className="w-5 h-5 text-emerald-900" aria-hidden="true" />
+          )}
         </span>
         <div className="min-w-0">
           <div className="font-semibold text-stone-900 text-sm leading-snug">{item.name}</div>
@@ -143,6 +149,13 @@ export const ShafiFarmShowcase: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {HOME_KITS.map((k) => (
             <article key={k.id} className="gold-card p-5 space-y-3">
+              <img
+                src={kitImage(k.id)}
+                alt={`${k.name}: ${k.items.map((id) => itemById(id)?.name).filter(Boolean).join(', ')}`}
+                loading="lazy"
+                decoding="async"
+                className="w-full aspect-[4/3] object-cover rounded-lg border border-stone-200 bg-[#FBF8F0]"
+              />
               <div>
                 <h3 className="font-gazette font-bold text-lg text-stone-900 leading-tight">{k.name}</h3>
                 <div className="font-urdu text-sm text-emerald-900" dir="rtl">{k.nameUr}</div>

@@ -28,7 +28,7 @@ export const GAMA_PANELS: ComicPanel[] = [
       ur: 'امرتسر، 1878ء۔ غلام محمد بخش، جو بعد میں "گاما" کہلائے، ایک کشمیری پہلوان گھرانے میں پیدا ہوئے۔ ہر روز سخت ریاضت، ڈنڈ اور بیٹھکیں۔',
     },
     sfx: 'HUP!',
-    art: null,
+    art: 'comic-1.webp',
   },
   {
     id: 'comic-2',
@@ -39,7 +39,7 @@ export const GAMA_PANELS: ComicPanel[] = [
       ur: '17 برس اور 5 فٹ 7 انچ کے گاما نے گوجرانوالہ کے تقریباً 7 فٹ قد والے رستمِ ہند رحیم بخش سلطانی والا کو للکارا۔ کئی گھنٹے کا مقابلہ برابر رہا۔',
     },
     sfx: 'GRAPPLE!',
-    art: null,
+    art: 'comic-2.webp',
   },
   {
     id: 'comic-3',
@@ -50,7 +50,7 @@ export const GAMA_PANELS: ComicPanel[] = [
       ur: 'بڑودہ، 23 دسمبر 1902ء۔ گاما نے تقریباً 1200 کلوگرام کا پتھر اٹھایا اور چند قدم چلے۔',
     },
     sfx: 'HEAVE!',
-    art: null,
+    art: 'comic-3.webp',
   },
   {
     id: 'comic-4',
@@ -61,7 +61,7 @@ export const GAMA_PANELS: ComicPanel[] = [
       ur: 'لندن، 1910ء۔ قد کی وجہ سے روکے گئے تو گاما نے کھلا چیلنج دیا، پھر بنجمن رولر کو 1 منٹ 40 سیکنڈ اور دوبارہ 9 منٹ 10 سیکنڈ میں چت کیا۔',
     },
     sfx: 'THRAK! THRAK!',
-    art: null,
+    art: 'comic-4.webp',
   },
   {
     id: 'comic-5',
@@ -72,7 +72,7 @@ export const GAMA_PANELS: ComicPanel[] = [
       ur: '10 ستمبر: اسٹینسلاؤس زبیشکو تقریباً تین گھنٹے فرش سے چپکے رہے۔ 17 ستمبر کو وہ واپس نہ آئے اور گاما فاتح قرار پائے۔',
     },
     sfx: 'CHAMPION!',
-    art: null,
+    art: 'comic-5.webp',
   },
   {
     id: 'comic-6',
@@ -82,7 +82,7 @@ export const GAMA_PANELS: ComicPanel[] = [
       en: 'Lahore, 1947. Gama shields hundreds of Hindu neighbours from a mob. He dies on 23 May 1960, undefeated for more than 52 years.',
       ur: 'لاہور، 1947ء۔ گاما نے سینکڑوں ہندو ہمسایوں کو بلوائیوں سے بچایا۔ 23 مئی 1960ء کو وفات پائی، 52 برس سے زیادہ ناقابلِ شکست۔',
     },
-    art: null,
+    art: 'comic-6.webp',
   },
 ];
 
@@ -107,7 +107,7 @@ export const GamaComic: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => {
           <li key={p.id} className={`comic-panel ink-${p.ink}`}>
             <div className="comic-art" aria-hidden={p.art ? undefined : true}>
               {p.art ? (
-                <img src={PHOTO_DIR + p.art} alt="" loading="lazy" />
+                <img src={PHOTO_DIR + p.art} alt="" loading="lazy" decoding="async" />
               ) : (
                 <span className="comic-art-empty">{ur ? 'تصویر جلد' : 'Panel art to come'}</span>
               )}
@@ -126,8 +126,8 @@ export const GamaComic: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => {
 
       <p className="comic-foot">
         {ur
-          ? 'ماخذ: وکی پیڈیا، دی گریٹ گاما (25 نومبر 2026ء)؛ اولمپکس ڈاٹ کام (بڑودہ کا پتھر)۔'
-          : 'Every fact drawn from the record: Wikipedia, The Great Gama (rev. 25 Nov 2026); Olympics.com (the Baroda stone).'}
+          ? 'ماخذ: وکی پیڈیا، دی گریٹ گاما (25 نومبر 2026ء)؛ اولمپکس ڈاٹ کام (بڑودہ کا پتھر)۔ تصاویر مصور کا تصور ہیں۔'
+          : 'Every fact drawn from the record: Wikipedia, The Great Gama (rev. 25 Nov 2026); Olympics.com (the Baroda stone). The pictures are artist’s impressions.'}
       </p>
     </section>
   );
