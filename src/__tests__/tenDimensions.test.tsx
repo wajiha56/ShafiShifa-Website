@@ -39,3 +39,16 @@ describe('10 Dimensions: Prism & Hive', () => {
     expect(explore).toHaveBeenCalledWith('allied');
   });
 });
+
+describe('Sign of the Bee', () => {
+  it('tiers every link and always shows the infant honey warning', async () => {
+    const { BeeSign } = await import('../components/BeeSign');
+    const { BEE_LINKS } = await import('../data/beeSign');
+    const { render, screen } = await import('@testing-library/react');
+    render(<BeeSign lang="en" />);
+    expect(BEE_LINKS.every((l) => ['T1', 'T2', 'T3'].includes(l.tier))).toBe(true);
+    expect(screen.getByRole('note').textContent).toMatch(/under 12 months/);
+    expect(screen.getByText(/do not claim the verses predict science/i)).toBeTruthy();
+    expect(screen.getByText('109.47°')).toBeTruthy();
+  });
+});

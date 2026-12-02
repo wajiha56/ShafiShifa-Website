@@ -28,6 +28,7 @@ import { EditionDial, useEditionScroll } from './eras/EditionDial';
 import { GamaComic } from './eras/GamaComic';
 import { PressPlate, shouldShowPressPlate } from './eras/PressPlate';
 import { RootsSpread } from './eras/RootsSpread';
+import { BeeSign } from './components/BeeSign';
 import { TenDimensions } from './components/TenDimensions';
 
 export function App() {
@@ -335,8 +336,8 @@ export function App() {
                       </p>
                       <p className={`text-sm text-stone-600 leading-relaxed${lang === 'ur' ? ' font-urdu' : ''}`}>
                         {lang === 'ur'
-                          ? 'روشنی روحانی صحت ہے، منشور جسمانی، چھتے کا فریم ماحولیاتی، اور سات خانے باقی سات جہتیں۔ کسی بھی حصے کو ٹچ کریں۔'
-                          : 'The light is Spiritual health, the prism is Physical, the hive frame is Environmental, and the seven cells are the other seven. Tap any part.'}
+                          ? 'روشنی روحانی صحت ہے، منشور جسمانی، چھتے کا فریم ماحولیاتی، اور سات خانے باقی سات جہتیں۔ کسی بھی حصے کو ٹچ کریں۔ (سات رنگ نیوٹن کی تقسیم ہے؛ اصل طیف مسلسل ہے۔)'
+                          : 'The light is Spiritual health, the prism is Physical, the hive frame is Environmental, and the seven cells are the other seven. Tap any part. (Seven is Newton’s way of naming the colours; the real spectrum is continuous.)'}
                       </p>
                     </div>
                     <div className="lg:col-span-6 flex justify-center">
@@ -351,6 +352,7 @@ export function App() {
                   </div>
                 </section>
               )}
+              {erasOn && <BeeSign lang={lang} />}
               <RegistrationPassesSection
                 lang={lang}
                 onOpenCivilianPass={() => setShowCivilianModal(true)}
