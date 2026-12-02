@@ -17,6 +17,8 @@ import {
   verifyMetaSignature,
   processWhatsAppIncomingMessage,
 } from './server/whatsappOnboardingBot.ts';
+import { mountRosterIfConfigured } from './server/roster/mountRoster.ts';
+import { tryHandleRosterPayload } from './server/roster/rosterWebhook.ts';
 import promoRouter, {
   ensureDefaultPromoCode,
   applyAndIncrementPromoCode,
@@ -86,6 +88,8 @@ async function startServer() {
                 'https://securetoken.googleapis.com',
                 'https://firestore.googleapis.com',
                 'https://*.tile.openstreetmap.org',
+                // Live Gujranwala roster reads Supabase (anon key, read-only RLS)
+                'https://*.supabase.co',
               ],
               frameSrc: ["'none'"],
               objectSrc: ["'none'"],
@@ -301,6 +305,10 @@ async function startServer() {
   // Honeybee Lock: signed launch manifest + doctor profile certificates from Honeybee Code Studio
   registerHoneybeeRoutes(app, firestoreHoneybeeStore(firestoreDb));
 
+  // Live Gujranwala roster: admin API at /api/admin/roster + WhatsApp roster commands.
+  // Stays off (with a log line) until SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set.
+  const rosterServices = mountRosterIfConfigured(app);
+
   // =========================================================================
   // Meta WhatsApp Cloud API Onboarding Webhooks (Active if WHATSAPP_BOT_ENABLED=true)
   // =========================================================================
@@ -338,6 +346,8 @@ async function startServer() {
 
     // 3. Process message in background
     try {
+      // Clinic desk roster commands (DELAY / OFF / RELIEVE / NIGHT / CLEAR) go to the live roster.
+      if (rosterServices && (await tryHandleRosterPayload(rosterServices, req.body))) return;
       await processWhatsAppIncomingMessage(firestoreDb, req.body);
     } catch (err: any) {
       console.error('[Meta WhatsApp Webhook Exception]:', err?.message || err);
