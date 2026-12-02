@@ -690,7 +690,7 @@ export const MyHealthDashboardModal: React.FC<{
       ) : (
         <div className="space-y-4">
           <div className="p-4 rounded-xl bg-[#FAF7F0] border border-stone-200 space-y-1 text-xs">
-            <div className="text-emerald-800 font-semibold uppercase">Verified Citizen Account</div>
+            <div className="text-emerald-800 font-semibold uppercase">Signed in with Google</div>
             <div className="text-base font-bold text-stone-900">{user.displayName}</div>
             <div className="text-stone-600">{user.email}</div>
           </div>

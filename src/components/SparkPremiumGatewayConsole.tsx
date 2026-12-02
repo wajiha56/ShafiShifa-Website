@@ -35,7 +35,7 @@ interface ConsoleProps {
 /** @deprecated legacy 5-stage journey, kept for reference (owner rule: never discard). Use SIX_STAGES. */
 export const FIVE_STAGES = [
   { stage: '01', title: 'UC-Zonal Intake & AI Triage', detail: 'Voice or text symptom intake matched to your Union Council node.' },
-  { stage: '02', title: 'PMDC Specialist Consultation', detail: 'Verified junior review & senior consultant escalation.' },
+  { stage: '02', title: 'Specialist Consultation', detail: 'Junior review, with escalation to a senior consultant.' },
   { stage: '03', title: 'Allied Diagnostics & IPD/OPD', detail: 'Lab sampling, imaging, and hospital ward coordination.' },
   { stage: '04', title: 'In-Lounge Observation & Rehab', detail: 'DPT physiotherapy, nutrition, and vitals telemetry.' },
   { stage: '05', title: 'Discharge & Doorstep Express', detail: 'Digital summary + ShafiPharm flat Rs. 100 doorstep delivery.' },
@@ -51,7 +51,7 @@ export interface HospitalStage {
 
 export const SIX_STAGES: HospitalStage[] = [
   { stage: '01', title: 'UC-Zonal Intake & AI Triage', titleUr: 'یونین کونسل انٹیک و اے آئی ٹرائیج', detail: 'Voice or text symptom intake matched to your Union Council node.' },
-  { stage: '02', title: 'PMDC Specialist Consultation', titleUr: 'پی ایم ڈی سی ماہر مشاورت', detail: 'Verified junior review & senior consultant escalation.' },
+  { stage: '02', title: 'Specialist Consultation', titleUr: 'ماہر مشاورت', detail: 'Junior review, with escalation to a senior consultant.' },
   { stage: '03', title: 'Allied Diagnostics & IPD/OPD Clinical Care', titleUr: 'تشخیص اور او پی ڈی / آئی پی ڈی نگہداشت', detail: 'Lab sampling, imaging, and hospital ward coordination.' },
   { stage: '04', title: 'In-Lounge Observation & Rehabilitation', titleUr: 'مشاہدہ و بحالی', detail: 'DPT physiotherapy, nutrition, and vitals telemetry.' },
   { stage: '05', title: 'Discharge & Doorstep Express Delivery', titleUr: 'ڈسچارج و گھر تک ترسیل', detail: 'Digital summary + free ShafiPharm Express doorstep delivery (Model Town first, then every UC).' },
@@ -330,7 +330,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                 36 City Nodes Across East, West &amp; North Gujranwala
               </h3>
               <p className="text-sm text-stone-600">
-                Explore verified Union Council nodes and neighboring corridors (Daska, Pasrur, Sialkot, Hafizabad) below.
+                Explore Union Council areas and neighboring corridors (Daska, Pasrur, Sialkot, Hafizabad) below.
               </p>
             </div>
             <a
@@ -363,7 +363,11 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                   className="p-4 rounded-xl border border-stone-200 bg-[#FAF7F0] flex flex-col justify-between gap-3"
                 >
                   <div>
-                    <div className="text-xs font-courier text-emerald-900 font-semibold">{dept.doctors[0].pmdcNumber}</div>
+                    {dept.doctors[0].isSample ? (
+                      <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border border-amber-700/40 bg-amber-50 text-amber-900">Sample listing</span>
+                    ) : (
+                      <div className="text-xs font-courier text-emerald-900 font-semibold">{dept.doctors[0].pmdcNumber}</div>
+                    )}
                     <div className="font-semibold text-stone-900 text-sm mt-0.5">{dept.doctors[0].name}</div>
                     <div className="text-xs text-stone-700">{dept.nameEn}</div>
                     <div className="text-xs text-stone-500 mt-1">{dept.doctors[0].hospital}</div>
@@ -387,7 +391,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                 AI Field Matchmaker — 3-Step Clinical Specialty Triage
               </h3>
               <p className="text-sm text-stone-600">
-                Select patient profile, body region, and track to find verified Gujranwala consultants.
+                Select patient profile, body region, and track to find Gujranwala consultants.
               </p>
             </div>
 

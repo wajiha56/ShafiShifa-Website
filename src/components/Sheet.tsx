@@ -1,10 +1,10 @@
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 /**
  * One pop-up for the whole site. On phones it slides up from the bottom as a sheet with a grab bar;
- * on larger screens it is a centred card. Esc and the backdrop close it, the page behind does not scroll,
+ * on larger screens it is a centred card. Esc, the backdrop, or dragging the grab bar or title down closes it, the page behind does not scroll,
  * and the form's main (submit) button stays pinned in view while the sheet scrolls (see .ss-sheet in index.css).
  * It is portalled to <body> so era print filters can never trap it.
  */
@@ -18,6 +18,25 @@ export const Sheet: React.FC<{
 }> = ({ title, onClose, children, label, size = 'lg' }) => {
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
+  // Drag to close on phones: only from the grab bar and title row, so scrolling the form never closes it.
+  const dragStart = useRef<number | null>(null);
+  const [drag, setDrag] = useState(0);
+  const dragHandlers = {
+    onTouchStart: (e: React.TouchEvent) => {
+      // Only when the sheet is scrolled to the top, like a native bottom sheet.
+      dragStart.current = (panel.current?.scrollTop ?? 0) <= 0 ? e.touches[0].clientY : null;
+    },
+    onTouchMove: (e: React.TouchEvent) => {
+      if (dragStart.current === null) return;
+      setDrag(Math.max(0, e.touches[0].clientY - dragStart.current));
+    },
+    onTouchEnd: () => {
+      const closeIt = drag > 96;
+      dragStart.current = null;
+      setDrag(0);
+      if (closeIt) onClose();
+    },
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -41,19 +60,20 @@ export const Sheet: React.FC<{
         aria-label={label}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
+        style={drag > 0 ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}
         className={`ss-sheet ss-surface w-full ${size === 'md' ? 'sm:max-w-md' : 'sm:max-w-lg'} max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-2xl sm:rounded-2xl border px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 space-y-5 focus:outline-none`}
       >
-        <div className="sm:hidden flex justify-center pt-2.5" aria-hidden="true">
+        <div className="sm:hidden flex justify-center pt-2.5 pb-1 touch-none" aria-hidden="true" {...dragHandlers}>
           <span className="block w-10 h-1.5 rounded-full bg-[var(--border-hairline)]" />
         </div>
-        <div className="ss-sheet-head sticky top-0 z-10 -mx-5 sm:-mx-6 px-5 sm:px-6 py-3 flex items-center justify-between gap-4 border-b border-[var(--border-subtle)]">
+        <div className="ss-sheet-head sticky top-0 z-10 -mx-5 sm:-mx-6 px-5 sm:px-6 py-3 flex items-center justify-between gap-4 border-b border-[var(--border-subtle)]" {...dragHandlers}>
           <h3 id={titleId} className="font-gazette text-xl font-bold ss-text">
             {title}
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg border border-[var(--border-subtle)] ss-text-muted"
+            className="min-w-11 min-h-11 flex items-center justify-center rounded-lg border border-[var(--border-subtle)] ss-text-muted"
             aria-label="Close"
           >
             <X className="w-5 h-5" />

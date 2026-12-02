@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download, Share2 } from 'lucide-react';
 
 /** Draw the keepsake card. Exported for tests. Everything happens on this device; nothing is uploaded. */
 export function drawKeepsake(
@@ -82,13 +82,32 @@ export const FamilyKeepsake: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => {
     document.fonts?.ready.then(draw).catch(() => {});
   }, [name, town, year, made, ur]);
 
+  const fileName = `shafi-shifa-keepsake-${(name || 'family').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
   const save = () => {
     const c = canvas.current;
     if (!c) return;
     const a = document.createElement('a');
-    a.download = `shafi-shifa-keepsake-${(name || 'family').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+    a.download = fileName;
     a.href = c.toDataURL('image/png');
     a.click();
+  };
+
+  // Phones that can share pictures (most Android browsers) get the share sheet, so the card can go
+  // straight to a family WhatsApp group. Elsewhere the button is hidden and "Save as picture" remains.
+  const [canShare] = useState(() => typeof navigator !== 'undefined' && typeof navigator.canShare === 'function');
+  const share = () => {
+    const c = canvas.current;
+    if (!c?.toBlob) return save();
+    c.toBlob(async (blob) => {
+      if (!blob) return save();
+      const file = new File([blob], fileName, { type: 'image/png' });
+      if (!navigator.canShare?.({ files: [file] })) return save();
+      try {
+        await navigator.share({ files: [file], title: 'Shafi Shifa family keepsake' });
+      } catch {
+        /* the person closed the share sheet: nothing to do */
+      }
+    }, 'image/png');
   };
 
   const field = 'w-full min-h-11 px-3 rounded-lg border border-stone-300 bg-white text-sm text-stone-900';
@@ -121,6 +140,7 @@ export const FamilyKeepsake: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => {
               <input className={field} value={town} maxLength={40} onChange={(e) => setTown(e.target.value)} />
             </label>
           </div>
+          <div className="flex flex-wrap gap-2.5">
           <button
             type="button"
             onClick={save}
@@ -129,6 +149,17 @@ export const FamilyKeepsake: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => {
             <Download className="w-4 h-4" aria-hidden="true" />
             <span className={uf}>{ur ? 'تصویر محفوظ کریں' : 'Save as picture'}</span>
           </button>
+          {canShare && (
+            <button
+              type="button"
+              onClick={share}
+              className="inline-flex items-center gap-2 min-h-11 px-5 rounded-lg border border-emerald-800 bg-emerald-50 text-emerald-950 text-sm font-semibold hover:bg-emerald-100"
+            >
+              <Share2 className="w-4 h-4" aria-hidden="true" />
+              <span className={uf}>{ur ? 'خاندان کو بھیجیں' : 'Share with family'}</span>
+            </button>
+          )}
+          </div>
         </div>
         <div className="border border-stone-300 bg-stone-200 p-2">
           <canvas

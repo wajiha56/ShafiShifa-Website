@@ -41,7 +41,7 @@ export async function verifyDoctorRegistrationBackend(
     errors.push('WhatsApp contact number is required.');
   }
 
-  if (payload.disclaimerAccepted === false) {
+  if (payload.disclaimerAccepted !== true) {
     errors.push('Medical governance disclaimer must be accepted.');
   }
 
@@ -65,13 +65,14 @@ export async function verifyDoctorRegistrationBackend(
     specialty: specialty.slice(0, 100),
     qualifications: qualifications.slice(0, 20),
     experienceYears: Number(payload.experienceYears) || 0,
-    practiceHours: typeof payload.practiceHours === 'string' ? payload.practiceHours.trim().slice(0, 150) : 'Mon - Sat: 5 PM - 9 PM',
-    consultationFee: Number(payload.consultationFee) || 1500,
+    practiceHours: typeof payload.practiceHours === 'string' ? payload.practiceHours.trim().slice(0, 150) : '',
+    // Left empty rather than guessed: a fee or area we invent would be shown to patients as the doctor's own.
+    consultationFee: Number(payload.consultationFee) > 0 ? Number(payload.consultationFee) : null,
     district: typeof payload.district === 'string' ? payload.district.trim().slice(0, 100) : 'Gujranwala',
-    zoneId: typeof payload.zoneId === 'string' ? payload.zoneId.trim().slice(0, 100) : 'gw-uc-node-1',
+    zoneId: typeof payload.zoneId === 'string' ? payload.zoneId.trim().slice(0, 100) : '',
     gender: typeof payload.gender === 'string' ? payload.gender.trim().slice(0, 30) : 'other',
-    disclaimerAccepted: Boolean(payload.disclaimerAccepted ?? true),
-    telehealthEnabled: Boolean(payload.telehealthEnabled ?? true),
+    disclaimerAccepted: payload.disclaimerAccepted === true,
+    telehealthEnabled: payload.telehealthEnabled === true,
     paymentMethod: typeof payload.paymentMethod === 'string' ? payload.paymentMethod.trim().slice(0, 50) : 'bank_transfer',
     transactionId: typeof payload.transactionId === 'string' ? payload.transactionId.trim().slice(0, 100) : '',
     createdAt: new Date().toISOString(),

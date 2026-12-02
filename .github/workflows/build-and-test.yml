@@ -1,0 +1,32 @@
+name: Build and test
+
+# Type-check, run the tests, build the site, and check the first-load size on every PR and on main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type-check
+        run: npx tsc --noEmit -p .
+      - name: Tests
+        run: npx vitest run
+      - name: Build
+        run: npx vite build
+      - name: First-load size budget
+        run: |
+          set -o pipefail
+          node scripts/check-bundle.mjs dist | tee bundle-report.md
+      - name: Publish size report
+        if: always()
+        run: '[ -f bundle-report.md ] && cat bundle-report.md >> "$GITHUB_STEP_SUMMARY" || true'

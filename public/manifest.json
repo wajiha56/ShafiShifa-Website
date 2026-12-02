@@ -1,7 +1,7 @@
 {
   "name": "Shafi Shifa Medical Gazette",
   "short_name": "Shafi Shifa",
-  "description": "The Complete Healthcare Ecosystem for Gujranwala Division featuring PMDC-registered doctors, ShafiPharm Express online pharmacy with free doorstep delivery (starting in Model Town), the Shafi Farm home-care showcase, and AI triage.",
+  "description": "Find doctors across 40 departments in Gujranwala Division and read health guides in English and Urdu. Every doctor is PMDC-checked before listing. In an emergency, call Rescue 1122.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F6F1E7",
@@ -42,9 +42,9 @@
       ]
     },
     {
-      "name": "Pharmacy",
-      "short_name": "Pharmacy",
-      "url": "/#gateways",
+      "name": "For doctors and clinics",
+      "short_name": "For doctors",
+      "url": "/for-doctors",
       "icons": [
         {
           "src": "/logo-192.png",
