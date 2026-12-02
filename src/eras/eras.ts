@@ -36,6 +36,17 @@ export interface Edition {
   };
   /** Photo slot ids from periodPhotos.ts, shown on this edition's front page. */
   photos: string[];
+  /**
+   * The Echo: how this year still shapes what a visitor can use today. Printed outside the black-and-white
+   * filter, so the present shows through each past edition in colour.
+   */
+  echo?: {
+    then: Bilingual;
+    now: Bilingual;
+    cta: Bilingual;
+    /** DOM id of the section the call to action scrolls to. */
+    target: string;
+  };
   /** True for the modern edition: no black-and-white print. */
   modern?: boolean;
 }
@@ -60,6 +71,12 @@ export const EDITIONS: Edition[] = [
       },
       source: 'Gazetteer of the Gujranwala District, 1893–94',
     },
+    echo: {
+      then: { en: 'One dispensary by the railway station. Eighteen beds for a whole district.', ur: 'ریلوے اسٹیشن کے پاس ایک ڈسپنسری۔ پورے ضلع کے لیے اٹھارہ بستر۔' },
+      now: { en: 'Forty clinical departments in one directory, a tap away from every home in Gujranwala.', ur: 'چالیس کلینیکل شعبے ایک ڈائریکٹری میں، گوجرانوالہ کے ہر گھر سے ایک ٹچ کی دوری پر۔' },
+      cta: { en: 'Find your department', ur: 'اپنا شعبہ تلاش کریں' },
+      target: 'departments',
+    },
     photos: ['1854-dispensary', '1867-city'],
   },
   {
@@ -80,6 +97,12 @@ export const EDITIONS: Edition[] = [
         ur: 'ڈسٹرکٹ بورڈ ڈاکٹروں کے ساتھ 12 حکیموں کو بھی تنخواہ دیتا تھا؛ 1894ء تک ضلع میں بارہ ڈسپنسریاں قائم ہو چکی تھیں۔',
       },
       source: 'Gazetteer of the Gujranwala District, 1893–94',
+    },
+    echo: {
+      then: { en: 'The old Gazetteer warned of people who "deceive the public by calling themselves Hakims or Vaids."', ur: 'پرانے گزٹیئر نے ان لوگوں سے خبردار کیا جو "خود کو حکیم یا وید کہہ کر عوام کو دھوکا دیتے ہیں"۔' },
+      now: { en: 'Trust is still the first medicine. Every doctor here is checked against PMDC registration before anyone can book.', ur: 'اعتماد آج بھی پہلی دوا ہے۔ یہاں ہر ڈاکٹر کی پی ایم ڈی سی رجسٹریشن بکنگ سے پہلے جانچی جاتی ہے۔' },
+      cta: { en: 'Meet the verified register', ur: 'تصدیق شدہ رجسٹر دیکھیں' },
+      target: 'departments',
     },
     photos: ['1893-hakim', '1910-register'],
   },
@@ -102,6 +125,12 @@ export const EDITIONS: Edition[] = [
       },
       source: 'Punjab District Gazetteer, Gujranwala, 1935',
     },
+    echo: {
+      then: { en: "A hospital run entirely by women, and 926 village hand-pumps for clean water.", ur: 'مکمل طور پر خواتین کے زیرِ انتظام ہسپتال، اور صاف پانی کے لیے دیہات میں 926 ہینڈ پمپ۔' },
+      now: { en: 'Women specialists you can find by name, and care that counts clean water and fresh air as health.', ur: 'خواتین ماہرین جنہیں آپ نام سے تلاش کر سکیں، اور ایسی نگہداشت جو صاف پانی اور تازہ ہوا کو بھی صحت مانے۔' },
+      cta: { en: 'Explore the 10 dimensions of health', ur: 'صحت کی 10 جہتیں دیکھیں' },
+      target: 'hero-corridor',
+    },
     photos: ['1934-womens-hospital', '1895-akhara', 'gama-portrait'],
   },
   {
@@ -123,6 +152,12 @@ export const EDITIONS: Edition[] = [
       },
       source: 'Wikipedia, The Great Gama (rev. 25 Nov 2026)',
     },
+    echo: {
+      then: { en: 'In the worst of times, the strongest man in the city stood at his neighbours’ door.', ur: 'سب سے کٹھن وقت میں شہر کا سب سے طاقتور آدمی اپنے ہمسایوں کے دروازے پر کھڑا رہا۔' },
+      now: { en: 'Care that comes to your door: ShafiPharm delivers medicines free, starting in Model Town.', ur: 'دروازے تک پہنچنے والی نگہداشت: شافی فارم مفت ادویات پہنچاتا ہے، ماڈل ٹاؤن سے آغاز۔' },
+      cta: { en: 'Open ShafiPharm', ur: 'شافی فارم کھولیں' },
+      target: 'gateways',
+    },
     photos: ['1947-city', '1960s-hospital'],
   },
   {
@@ -143,6 +178,12 @@ export const EDITIONS: Edition[] = [
         ur: 'جی ٹی روڈ سے دیہات تک، گوجرانوالہ بھر کے چھتیس شہری اور یونین کونسل نوڈز۔',
       },
       source: '',
+    },
+    echo: {
+      then: { en: 'A growing industrial city along the GT Road, its clinics spread street by street.', ur: 'جی ٹی روڈ کے ساتھ بڑھتا صنعتی شہر، جس کے مطب گلی گلی پھیلتے گئے۔' },
+      now: { en: 'Thirty-six city nodes on one live map, so the nearest care is never a guess.', ur: 'ایک لائیو نقشے پر چھتیس شہری نوڈز، تاکہ قریب ترین علاج کبھی اندازہ نہ رہے۔' },
+      cta: { en: 'Find care near you', ur: 'اپنے قریب علاج تلاش کریں' },
+      target: 'nodes',
     },
     photos: ['1975-gt-road'],
   },

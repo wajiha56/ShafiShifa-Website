@@ -26,6 +26,8 @@ import { ShafiFarmShowcase } from './components/ShafiFarmShowcase';
 import { Edition } from './eras/Edition';
 import { EditionDial, useEditionScroll } from './eras/EditionDial';
 import { GamaComic } from './eras/GamaComic';
+import { PressPlate, shouldShowPressPlate } from './eras/PressPlate';
+import { RootsSpread } from './eras/RootsSpread';
 
 export function App() {
   const [lang, setLang] = useState<'en' | 'ur'>(() => {
@@ -139,6 +141,7 @@ export function App() {
   // The Time-Press editions run on the Gazette home page; the Neon theme keeps its own look.
   const erasOn = theme === 'gazette' && !isLegalPage;
   const currentEdition = useEditionScroll(erasOn);
+  const [showPressPlate] = useState(shouldShowPressPlate);
 
   return (
     <div className="min-h-screen bg-[#F6F1E7] text-stone-900">
@@ -305,6 +308,13 @@ export function App() {
               <RegionalPresenceNodesSection lang={lang} />
             </Edition>
 
+            {/* Rooted here: 172 years of care in four sourced numbers, then the turn to Today */}
+            <RootsSpread
+              lang={lang}
+              onFindDoctor={() => document.getElementById('departments')?.scrollIntoView({ behavior: 'smooth' })}
+              onJoinAsDoctor={() => setShowDoctorModal(true)}
+            />
+
             {/* VI. Today: registration passes, endorsements, footer, in full colour */}
             <Edition id="today" lang={lang} enabled={erasOn}>
               <RegistrationPassesSection
@@ -315,6 +325,7 @@ export function App() {
               />
             </Edition>
             {erasOn && <EditionDial current={currentEdition} lang={lang} />}
+            {erasOn && <PressPlate lang={lang} show={showPressPlate} />}
           </main>
         )}
       </div>

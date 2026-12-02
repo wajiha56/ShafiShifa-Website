@@ -1,9 +1,11 @@
-import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { render, screen, cleanup, fireEvent, act } from '@testing-library/react';
 import { EDITIONS, editionAnchor } from '../eras/eras';
 import { PERIOD_PHOTOS, photosFor } from '../eras/periodPhotos';
 import { Edition } from '../eras/Edition';
 import { GamaComic, GAMA_PANELS } from '../eras/GamaComic';
+import { PressPlate, shouldShowPressPlate } from '../eras/PressPlate';
+import { RootsSpread, ROOTS } from '../eras/RootsSpread';
 
 afterEach(cleanup);
 
@@ -92,5 +94,44 @@ describe('Gama comic', () => {
     render(<GamaComic lang="ur" />);
     expect(document.getElementById('gama-comic')?.getAttribute('dir')).toBe('rtl');
     expect(screen.getByText('گاما پہلوان')).toBeTruthy();
+  });
+});
+
+describe('Premium layer', () => {
+  it('gives every past edition an Echo that points at a real section, and prints it in colour', () => {
+    for (const e of EDITIONS.filter((x) => !x.modern)) {
+      expect(e.echo, e.id).toBeTruthy();
+      expect(['departments', 'hero-corridor', 'gateways', 'nodes']).toContain(e.echo!.target);
+    }
+    render(
+      <Edition id="1947" lang="en" enabled>
+        <p>services</p>
+      </Edition>
+    );
+    const echo = screen.getByRole('complementary', { name: 'Then and now' });
+    expect(echo.closest('.edition-print')).toBeNull();
+    expect(screen.getByRole('link', { name: /Open ShafiPharm/ }).getAttribute('href')).toBe('#gateways');
+  });
+
+  it('shows the press plate once per session and lifts it on a tap', () => {
+    sessionStorage.clear();
+    expect(shouldShowPressPlate()).toBe(true);
+    render(<PressPlate lang="en" show />);
+    const plate = screen.getByTestId('press-plate');
+    expect(plate.getAttribute('aria-hidden')).toBe('true');
+    expect(shouldShowPressPlate()).toBe(false);
+    act(() => {
+      fireEvent.click(plate);
+    });
+    expect(plate.className).toMatch(/is-lift/);
+  });
+
+  it('prints the four sourced numbers in Rooted here, with both calls to action', () => {
+    const join = vi.fn();
+    render(<RootsSpread lang="en" onFindDoctor={() => {}} onJoinAsDoctor={join} />);
+    expect(ROOTS.map((r) => r.year)).toEqual(['1854', '1893', '1934', '2022']);
+    expect(screen.getByText('25,334')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Put your clinic in the story/ }));
+    expect(join).toHaveBeenCalled();
   });
 });
