@@ -3,6 +3,7 @@ import { render, screen, cleanup } from '@testing-library/react';
 
 vi.mock('../lib/firebase', () => ({
   auth: { currentUser: { getIdToken: () => Promise.resolve('tok') } },
+  getAuthUser: () => Promise.resolve({ getIdToken: () => Promise.resolve('tok') }),
 }));
 
 import { MyActivityLists } from '../components/MyActivityLists';

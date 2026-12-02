@@ -1,4 +1,4 @@
-import { auth } from './firebase';
+import { getAuthUser } from './firebase';
 
 export class NotSignedInError extends Error {
   constructor() {
@@ -14,7 +14,7 @@ export async function authedJson<T = any>(
   path: string,
   init: { method?: 'GET' | 'POST'; body?: unknown } = {}
 ): Promise<T> {
-  const user = auth.currentUser;
+  const user = await getAuthUser();
   if (!user) throw new NotSignedInError();
   const token = await user.getIdToken();
   const res = await fetch(path, {

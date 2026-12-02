@@ -2,15 +2,15 @@
 /**
  * First-load size check. Reads dist/index.html, finds every script and stylesheet the browser fetches
  * before the page can run (the entry module, its modulepreloads and CSS), and gzips each one.
- * Fails when the total JavaScript goes over the budget. Budgets were set from the measured build of
- * 2 Dec 2026 (about 327 KB of JS gzipped, most of it Firebase and React) plus room to grow; lower them
- * as lazy-loading lands, never raise them to hide a regression.
+ * Fails when the total JavaScript goes over the budget. Measured on 2 Dec 2026: 321 KB gzipped, then
+ * 170 KB once Firebase moved out of the first download (src/lib/firebase.ts). The budget is that plus
+ * room to grow. Lower it as more lazy-loading lands; never raise it to hide a regression.
  */
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 
-const JS_BUDGET_KB = Number(process.env.JS_BUDGET_KB || 360);
+const JS_BUDGET_KB = Number(process.env.JS_BUDGET_KB || 200);
 const CSS_BUDGET_KB = Number(process.env.CSS_BUDGET_KB || 30);
 const dist = process.argv[2] || 'dist';
 const html = readFileSync(join(dist, 'index.html'), 'utf8');

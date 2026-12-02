@@ -20,7 +20,7 @@ import {
   type DoctorProfile,
 } from '../data/departments';
 import { pharmImage } from '../data/productImages';
-import { auth } from '../lib/firebase';
+import { getAuthUser } from '../lib/firebase';
 import { ShafiPharmLink } from './ShafiPharmLink';
 
 interface ConsoleProps {
@@ -101,7 +101,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
     setAiLoading(true);
     setAiReply(null);
     try {
-      const user = auth.currentUser;
+      const user = await getAuthUser();
       if (!user) {
         setAiReply(
           `Recommended Specialty (${matchMode === 'medicine' ? 'Medicine' : 'Surgery'}): ${

@@ -1,22 +1,19 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 
+const addDoc = vi.fn();
 vi.mock('../lib/firebase', () => ({
-  auth: {},
-  db: {},
-  signInWithGoogle: vi.fn(),
-  signOutUser: vi.fn(),
-}));
-vi.mock('firebase/auth', () => ({
-  onAuthStateChanged: (_auth: unknown, cb: (u: null) => void) => {
+  auth: { currentUser: null },
+  getAuthUser: () => Promise.resolve(null),
+  onAuthChange: (cb: (u: null) => void) => {
     cb(null);
     return () => {};
   },
-}));
-const addDoc = vi.fn();
-vi.mock('firebase/firestore', () => ({
-  collection: vi.fn(() => 'col'),
-  addDoc: (...args: unknown[]) => addDoc(...args),
+  addRecord: (...args: unknown[]) => addDoc(...args),
+  signInWithGoogle: vi.fn(),
+  signOutUser: vi.fn(),
+  handleFirestoreError: vi.fn(),
+  OperationType: {},
 }));
 
 import { App } from '../App';
@@ -109,6 +106,6 @@ describe('App', () => {
     fireEvent.change(screen.getByPlaceholderText('Registered Email or Phone'), { target: { value: '0300' } });
     fireEvent.click(screen.getByRole('button', { name: /Submit Deletion Request/i }));
     expect(await screen.findByText(/deletion request recorded/i)).toBeTruthy();
-    expect(addDoc).toHaveBeenCalledWith('col', expect.objectContaining({ fullName: 'Test User', status: 'pending' }));
+    expect(addDoc).toHaveBeenCalledWith('account_deletion_requests', expect.objectContaining({ fullName: 'Test User', status: 'pending' }));
   });
 });

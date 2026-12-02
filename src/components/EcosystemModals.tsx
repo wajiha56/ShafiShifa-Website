@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { CheckCircle2, Trash2, Tag, Upload } from 'lucide-react';
 import { Sheet } from './Sheet';
 import { AdmitCard, type AdmitInfo } from '../gazette/AdmitCard';
-import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
-import { collection, addDoc } from 'firebase/firestore';
+import { auth, getAuthUser, addRecord, handleFirestoreError, OperationType } from '../lib/firebase';
 import { ProviderFeedbackPanel } from './ProviderFeedbackPanel';
 import { MyActivityLists } from './MyActivityLists';
 import type { ClinicalDepartment, DoctorProfile, PharmacyProduct } from '../data/departments';
@@ -42,7 +41,7 @@ export const DoctorBookingModal: React.FC<{
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const user = auth.currentUser;
+    const user = await getAuthUser();
     if (!user) {
       onSignInPrompt();
       return;
@@ -74,7 +73,7 @@ export const DoctorBookingModal: React.FC<{
       if (data.success) {
         confirmed(String(data.appointmentDocId));
       } else {
-        const docRef = await addDoc(collection(db, 'appointments'), {
+        const docRef = await addRecord('appointments', {
           userId: user.uid,
           doctorId: doctor.id,
           doctorName: doctor.name,
@@ -191,7 +190,7 @@ export const PharmacyDispatchModal: React.FC<{
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
-    const user = auth.currentUser;
+    const user = await getAuthUser();
     if (!user) {
       onSignInPrompt();
       return;
@@ -240,7 +239,7 @@ export const PharmacyDispatchModal: React.FC<{
         });
         const data = await res.json();
         if (!data.success) {
-          await addDoc(collection(db, 'orders'), {
+          await addRecord('orders', {
             userId: user.uid,
             orderId: `ORD-${Date.now()}`,
             items: cart.map((c) => ({
@@ -372,7 +371,7 @@ export const CivilianRegistrationModal: React.FC<{
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    const user = auth.currentUser;
+    const user = await getAuthUser();
     if (!user) {
       onSignInPrompt();
       return;
@@ -393,7 +392,7 @@ export const CivilianRegistrationModal: React.FC<{
         setStatusMsg(`Civilian Health Pass Issued: ${data.patientId}`);
       } else {
         const patientId = `PAT-${Date.now()}`;
-        await addDoc(collection(db, 'patients'), {
+        await addRecord('patients', {
           userId: user.uid,
           patientId,
           fullName,
@@ -503,7 +502,7 @@ export const DoctorRegistrationModal: React.FC<{
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const user = auth.currentUser;
+    const user = await getAuthUser();
     if (!user) {
       onSignInPrompt();
       return;
