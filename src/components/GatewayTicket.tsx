@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   UserPlus,
 } from 'lucide-react';
-import { NineDimensionsHoneycomb } from './NineDimensionsHoneycomb';
+import { TenDimensions } from './TenDimensions';
 
 interface HeroCorridorProps {
   lang: 'en' | 'ur';
@@ -69,7 +69,7 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
         </div>
       </div>
 
-      {/* Main Hero: Corridor & Heritage + 9 Dimensions of Health honeycomb */}
+      {/* Main Hero: Corridor & Heritage + 10 Dimensions of Health (Prism & Hive) */}
       <div className="rounded-2xl border border-stone-300 bg-white p-6 sm:p-10 shadow-sm">
         <div className="grid gap-10 xl:grid-cols-12 items-center">
           {/* Left Editorial Column */}
@@ -134,9 +134,9 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
             </div>
           </div>
 
-          {/* Right Column: 9 Dimensions of Health honeycomb (classic 9 Pillars kept behind a toggle) */}
+          {/* Right Column: 10 Dimensions of Health, Prism & Hive (classic 9 Pillars kept behind a tab) */}
           <div className="xl:col-span-5 flex justify-center">
-            <NineDimensionsHoneycomb
+            <TenDimensions
               lang={lang}
               onExplore={(target) => {
                 onSelectGateway(target);

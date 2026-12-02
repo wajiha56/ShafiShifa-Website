@@ -719,7 +719,7 @@
   font-style: italic;
   font-size: clamp(1.05rem, 2.4vw, 1.4rem);
   color: #d9cfb8;
-  animation-delay: 1800ms;
+  animation-delay: 2600ms;
 }
 .press-plate-line.font-urdu { font-style: normal; }
 .press-plate-hint {
@@ -729,8 +729,13 @@
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: #8f846e;
-  animation-delay: 2300ms;
+  animation-delay: 3000ms;
 }
+.press-plate-prism { display: block; width: min(320px, 80vw); height: auto; margin: 1.5rem auto 0; overflow: visible; }
+.pp-beam { stroke: #f4efe3; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 142; stroke-dashoffset: 142; animation: pp-draw 600ms ease-out 1500ms forwards; }
+.pp-prism { fill: rgba(244, 239, 227, 0.08); stroke: #c5a059; stroke-width: 1.5; stroke-linejoin: round; opacity: 0; animation: plate-fade 400ms ease 1300ms forwards; }
+.pp-ray { stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 160; stroke-dashoffset: 160; animation: pp-draw 700ms ease-out forwards; }
+@keyframes pp-draw { to { stroke-dashoffset: 0; } }
 @keyframes plate-ink { to { clip-path: inset(0 0 0 0); } }
 @keyframes plate-fade { to { opacity: 1; } }
 
