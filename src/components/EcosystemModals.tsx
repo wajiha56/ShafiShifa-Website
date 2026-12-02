@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Trash2, Tag, Upload } from 'lucide-react';
 import { Sheet } from './Sheet';
+import { AdmitCard, type AdmitInfo } from '../gazette/AdmitCard';
 import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { collection, addDoc } from 'firebase/firestore';
 import { ProviderFeedbackPanel } from './ProviderFeedbackPanel';
@@ -25,6 +26,19 @@ export const DoctorBookingModal: React.FC<{
   const [notes, setNotes] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [admit, setAdmit] = useState<AdmitInfo | null>(null);
+  const confirmed = (ref: string) => {
+    setStatusMsg(`Priority Pass Confirmed! Ref: ${ref}`);
+    setAdmit({
+      ref,
+      patientName,
+      doctorName: doctor.name,
+      department: department.nameEn,
+      date: appointmentDate,
+      time: doctor.timings,
+      place: doctor.isSample || /^sample/i.test(doctor.hospital) ? undefined : doctor.hospital,
+    });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,7 +72,7 @@ export const DoctorBookingModal: React.FC<{
       });
       const data = await res.json();
       if (data.success) {
-        setStatusMsg(`Priority Pass Confirmed! Ref: ${data.appointmentDocId}`);
+        confirmed(String(data.appointmentDocId));
       } else {
         const docRef = await addDoc(collection(db, 'appointments'), {
           userId: user.uid,
@@ -76,7 +90,7 @@ export const DoctorBookingModal: React.FC<{
           paymentStatus: 'free_telehealth_pass',
           createdAt: new Date().toISOString(),
         });
-        setStatusMsg(`Priority Pass Confirmed! Ref: ${docRef.id}`);
+        confirmed(docRef.id);
       }
     } catch (err) {
       try {
@@ -147,6 +161,7 @@ export const DoctorBookingModal: React.FC<{
           {loading ? 'Confirming...' : 'Confirm Priority Appointment'}
         </button>
       </form>
+      {admit && <AdmitCard info={admit} />}
       <ProviderFeedbackPanel
         providerId={doctor.id}
         providerName={doctor.name}

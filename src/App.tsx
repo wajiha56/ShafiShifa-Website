@@ -34,6 +34,12 @@ import { PressPlate, shouldShowPressPlate } from './eras/PressPlate';
 import { RootsSpread } from './eras/RootsSpread';
 import { BeeSign } from './components/BeeSign';
 import { TenDimensions } from './components/TenDimensions';
+import { SeasonalNotice } from './gazette/SeasonalNotice';
+import { YearStrip } from './gazette/YearStrip';
+import { RemediesColumn } from './gazette/RemediesColumn';
+import { FamilyKeepsake } from './gazette/FamilyKeepsake';
+import { HealthCalculators } from './gazette/HealthCalculators';
+import { TomorrowEdition } from './gazette/TomorrowEdition';
 
 export function App() {
   const [lang, setLang] = useState<'en' | 'ur'>(() => {
@@ -352,6 +358,12 @@ export function App() {
             <div className={erasOn ? 'py-6' : undefined}>
               <PageSwitch lang={lang} view={view} onChange={setView} />
             </div>
+            {erasOn && <YearStrip lang={lang} current={currentEdition} />}
+
+            {/* This season's notice (smog, dengue, Ramadan or heat), above the directory */}
+            <div data-view="care" hidden={!care} className="py-6">
+              <SeasonalNotice lang={lang} />
+            </div>
 
             {/* II. 1893 The Register: the one doctor directory (40 departments, then area) */}
             <div data-view="care" hidden={!care}>
@@ -371,6 +383,10 @@ export function App() {
             <div data-view="heritage" hidden={care}>
               <Edition id="1934" lang={lang} enabled={erasOn} supplement={<GamaComic lang={lang} />}>
                 <MedicalHeritageSection lang={lang} />
+                <div className="space-y-16 sm:space-y-20 pt-16 sm:pt-20">
+                  <RemediesColumn lang={lang} />
+                  <FamilyKeepsake lang={lang} />
+                </div>
               </Edition>
             </div>
 
@@ -448,7 +464,8 @@ export function App() {
                 onNavigate={navigate}
               />
               </div>
-              <div data-view="care" hidden={!care}>
+              <div data-view="care" hidden={!care} className="space-y-16 sm:space-y-20">
+                <HealthCalculators lang={lang} />
                 <RegistrationPassesSection
                   lang={lang}
                   parts={['passes']}
@@ -457,6 +474,9 @@ export function App() {
                   onOpenDoctorPass={() => setShowDoctorModal(true)}
                   onNavigate={navigate}
                 />
+              </div>
+              <div className="py-16 sm:py-20">
+                <TomorrowEdition lang={lang} onFindDoctor={() => goTo('departments')} onJoin={() => navigate('/for-doctors')} />
               </div>
               <RegistrationPassesSection
                 lang={lang}

@@ -189,6 +189,74 @@
     font-size: 0.8em;
     color: #444;
   }
+  /* Printing an admit card prints only the card. */
+  html[data-print='admit'] body * {
+    visibility: hidden !important;
+  }
+  html[data-print='admit'] .admit-card,
+  html[data-print='admit'] .admit-card * {
+    visibility: visible !important;
+  }
+  html[data-print='admit'] .admit-card {
+    position: absolute;
+    inset: 0 0 auto 0;
+  }
+  html[data-print='admit'] .admit-card a::after {
+    content: none;
+  }
+}
+
+/* ---------- Large print (A, A+, A++) ----------
+   Tailwind sizes are in rem, so scaling the root scales the whole page. */
+html[data-text-size='large'] {
+  font-size: 112.5%;
+}
+html[data-text-size='larger'] {
+  font-size: 125%;
+}
+
+/* ---------- Motion ----------
+   The page-turn when you tap a year. The motion switch (or the system's reduce-motion setting) turns all of it off. */
+@keyframes ss-page-turn {
+  0% {
+    transform: perspective(1400px) rotateY(-8deg) translateX(-12px);
+    opacity: 0.55;
+    transform-origin: left center;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+    transform-origin: left center;
+  }
+}
+.page-turn {
+  animation: ss-page-turn 600ms ease-out;
+}
+html[data-motion='off'] {
+  scroll-behavior: auto !important;
+}
+html[data-motion='off'] *,
+html[data-motion='off'] *::before,
+html[data-motion='off'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-turn {
+    animation: none;
+  }
+}
+
+/* ---------- Tap a year ---------- */
+.year-chip {
+  border-color: var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.year-chip.is-on {
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+  color: var(--bg-surface);
 }
 
 /* ---------- Urdu layout ----------

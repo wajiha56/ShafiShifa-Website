@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { DIRECTORY_SEARCH_EVENT } from '../lib/pageView';
 import {
   Search,
   Stethoscope,
@@ -57,6 +58,16 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDeptId, setSelectedDeptId] = useState<number>(1);
   const [area, setArea] = useState<string>('all');
+  // Other parts of the page (seasonal notice, calculators) can open the directory on a search.
+  useEffect(() => {
+    const onSearch = (e: Event) => {
+      setFilter('all');
+      setArea('all');
+      setSearchQuery((e as CustomEvent<string>).detail ?? '');
+    };
+    window.addEventListener(DIRECTORY_SEARCH_EVENT, onSearch);
+    return () => window.removeEventListener(DIRECTORY_SEARCH_EVENT, onSearch);
+  }, []);
   const [spotlightDoctor, setSpotlightDoctor] = useState<{
     doctor: DoctorProfile;
     dept: ClinicalDepartment;

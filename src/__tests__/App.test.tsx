@@ -62,6 +62,14 @@ describe('App', () => {
     localStorage.removeItem('ss_view');
   });
 
+  it('carries the gazette extras: season notice, calculators, old sayings, keepsake and the closing card', () => {
+    render(<App />);
+    for (const id of ['seasonal-notice', 'calculators', 'old-and-new', 'family-keepsake', 'tomorrow']) {
+      expect(document.getElementById(id)).toBeTruthy();
+    }
+    expect(screen.getByRole('navigation', { name: 'Tap a year' })).toBeTruthy();
+  });
+
   it('turns the whole layout right-to-left in Urdu', () => {
     localStorage.setItem('ss_lang', 'ur');
     render(<App />);
