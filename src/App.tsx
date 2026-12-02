@@ -28,6 +28,9 @@ import { EditionDial, useEditionScroll } from './eras/EditionDial';
 import { GamaComic } from './eras/GamaComic';
 import { PressPlate, shouldShowPressPlate } from './eras/PressPlate';
 import { RootsSpread } from './eras/RootsSpread';
+import { BeeSign } from './components/BeeSign';
+import { ClinicianSearchPanel } from './components/ClinicianSearchPanel';
+import { TenDimensions } from './components/TenDimensions';
 
 export function App() {
   const [lang, setLang] = useState<'en' | 'ur'>(() => {
@@ -283,6 +286,7 @@ export function App() {
                 showSamples={honeybee.status.features.sampleProfiles}
                 banner={<HoneybeeLaunchBanner status={honeybee.status} lang={lang} />}
               />
+              {honeybee.status.features.sampleProfiles && <ClinicianSearchPanel lang={lang} />}
             </Edition>
 
             {/* III. 1934 The Pictorial: sourced medical heritage, plus the colour Gama comic */}
@@ -317,6 +321,40 @@ export function App() {
 
             {/* VI. Today: registration passes, endorsements, footer, in full colour */}
             <Edition id="today" lang={lang} enabled={erasOn}>
+              {erasOn && (
+                <section id="ten-dimensions" className="max-w-[1280px] mx-auto px-4 sm:px-8">
+                  <div className="grid gap-10 lg:grid-cols-12 items-center rounded-2xl border border-stone-300 bg-white p-6 sm:p-10 shadow-sm">
+                    <div className="lg:col-span-6 space-y-4" dir={lang === 'ur' ? 'rtl' : 'ltr'}>
+                      <p className="text-xs font-semibold uppercase tracking-widest text-amber-800">
+                        {lang === 'ur' ? 'روشنی، آج پورے رنگ میں' : 'The light, in full colour'}
+                      </p>
+                      <h2 className={`font-gazette text-3xl sm:text-4xl font-bold text-stone-900 leading-tight${lang === 'ur' ? ' font-urdu' : ''}`}>
+                        {lang === 'ur' ? 'ایک روشنی، دس جہتیں' : 'One light. Ten dimensions of health.'}
+                      </h2>
+                      <p className={`text-base text-stone-700 leading-relaxed${lang === 'ur' ? ' font-urdu' : ''}`}>
+                        {lang === 'ur'
+                          ? 'پہلے ایڈیشن میں یہ تصویر سیاہی سے چھپی تھی۔ آج یہ رنگوں میں ہے: سفید روشنی منشور سے گزر کر سات رنگوں میں بٹتی ہے، اور وہ سات رنگ چھتے کے سات خانوں کو بھرتے ہیں۔'
+                          : 'In the first edition this picture was printed in ink. Today it is in colour: white light passes through the prism, splits into seven colours, and those seven fill the seven cells of the hive.'}
+                      </p>
+                      <p className={`text-sm text-stone-600 leading-relaxed${lang === 'ur' ? ' font-urdu' : ''}`}>
+                        {lang === 'ur'
+                          ? 'روشنی روحانی صحت ہے، منشور جسمانی، چھتے کا فریم ماحولیاتی، اور سات خانے باقی سات جہتیں۔ کسی بھی حصے کو ٹچ کریں۔ (سات رنگ نیوٹن کی تقسیم ہے؛ اصل طیف مسلسل ہے۔)'
+                          : 'The light is Spiritual health, the prism is Physical, the hive frame is Environmental, and the seven cells are the other seven. Tap any part. (Seven is Newton’s way of naming the colours; the real spectrum is continuous.)'}
+                      </p>
+                    </div>
+                    <div className="lg:col-span-6 flex justify-center min-w-0">
+                      <TenDimensions
+                        lang={lang}
+                        onExplore={(target) => {
+                          setActiveGateway(target);
+                          document.getElementById('gateways')?.scrollIntoView({ behavior: 'smooth' });
+                        }}
+                      />
+                    </div>
+                  </div>
+                </section>
+              )}
+              {erasOn && <BeeSign lang={lang} />}
               <RegistrationPassesSection
                 lang={lang}
                 onOpenCivilianPass={() => setShowCivilianModal(true)}

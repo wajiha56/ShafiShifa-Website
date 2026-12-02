@@ -30,14 +30,11 @@ export interface ClinicalDepartment {
   doctors: DoctorProfile[];
 }
 
-const GUJRANWALA_HOSPITALS = [
-  'DHQ Teaching Hospital, Civil Lines',
-  'MedCare International Hospital, Satellite Town',
-  'Gondal Medical Complex, GT Road',
-  'Citi Housing Hospital & Trauma Center',
-  'Al-Razi Healthcare, Model Town',
-  'Chattha Surgical Hospital, Peoples Colony',
-];
+/**
+ * Sample doctors carry no real hospital and no PMDC number, so they can't be read as live listings
+ * (owner decision 2026-12-02). Verified Honeybee profiles replace them.
+ */
+const GUJRANWALA_HOSPITALS = ['Sample listing · Gujranwala'];
 
 const MALE_NAMES = [
   'Dr. Tayyab Arif Butt',
@@ -119,7 +116,7 @@ function buildDoctorsForDept(deptIndex: number, category: DepartmentCategory): D
       id: `doc-${category}-${deptIndex + 1}-${slot + 1}`,
       name: baseName,
       gender: isFemale ? 'female' : 'male',
-      pmdcNumber: `PMDC-${41200 + deptIndex * 10 + slot}-P`,
+      pmdcNumber: 'PMDC pending',
       qualifications: category === 'surgery' ? 'MBBS, FCPS (Surgery)' : 'MBBS, FCPS (Medicine)',
       hospital,
       zone: ['Civil Lines', 'Satellite Town', 'Model Town', 'Cantt', 'Peoples Colony', 'Citi Housing'][slot % 6],

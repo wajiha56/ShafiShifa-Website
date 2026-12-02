@@ -1,0 +1,110 @@
+import React, { useMemo, useState } from 'react';
+import { Search, Video } from 'lucide-react';
+import { EXTENDED_CLINICIANS, EXTENDED_DEPARTMENT_IDS, departmentLabel } from '../data/departmentsExtended';
+
+/**
+ * Search across the 40-department sample registry (80 records). Every card says plainly that it is a sample,
+ * shows no PMDC number and no hospital, and carries the emergency route. Swap in a record only once a doctor's
+ * PMDC registration is checked.
+ */
+export const ClinicianSearchPanel: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => {
+  const ur = lang === 'ur';
+  const uf = ur ? ' font-urdu' : '';
+  const [query, setQuery] = useState('');
+  const [dept, setDept] = useState('all');
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return EXTENDED_CLINICIANS.filter((d) => {
+      if (dept !== 'all' && d.departmentId !== dept) return false;
+      if (!q) return true;
+      return [d.name.en, d.name.ur, d.subspecialty.en, d.subspecialty.ur, departmentLabel(d.departmentId)].some((t) =>
+        t.toLowerCase().includes(q),
+      );
+    });
+  }, [query, dept]);
+
+  return (
+    <section
+      id="clinician-search"
+      className="max-w-[1280px] mx-auto px-4 sm:px-8"
+      dir={ur ? 'rtl' : 'ltr'}
+      aria-label={ur ? 'شعبہ اور ڈاکٹر تلاش کریں' : 'Search departments and doctors'}
+    >
+      <div className="rounded-2xl border border-stone-300 bg-white p-5 sm:p-8 shadow-sm space-y-5">
+        <div className="space-y-1">
+          <p className="text-xs font-semibold uppercase tracking-widest text-amber-800">
+            {ur ? '40 شعبے · تلاش' : '40 departments · Search'}
+          </p>
+          <h3 className={`font-gazette text-2xl font-bold text-stone-900${uf}`}>
+            {ur ? 'شعبہ، علامت یا ڈاکٹر تلاش کریں' : 'Find a department or doctor'}
+          </h3>
+        </div>
+
+        <p role="note" className={`rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950${uf}`}>
+          {ur
+            ? 'یہ نمونہ اندراجات ہیں، حقیقی ڈاکٹر نہیں۔ PMDC تصدیق کے بعد اصل ڈاکٹرز ان کی جگہ لیں گے۔ ہنگامی صورت میں ریسکیو 1122 پر کال کریں۔'
+            : 'These are sample listings, not real doctors. Verified doctors will replace them once their PMDC registration is checked. In an emergency, call Rescue 1122.'}
+        </p>
+
+        <div className="flex flex-col sm:flex-row gap-3">
+          <label className="relative flex-1">
+            <span className="sr-only">{ur ? 'تلاش' : 'Search'}</span>
+            <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 text-stone-400" aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={ur ? 'ڈاکٹر، شعبہ یا خصوصیت…' : 'Doctor, department or specialty…'}
+              className={`w-full rounded-lg border border-stone-300 bg-white py-2.5 ps-9 pe-3 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-700${uf}`}
+            />
+          </label>
+          <label className="sm:w-72">
+            <span className="sr-only">{ur ? 'شعبہ' : 'Department'}</span>
+            <select
+              value={dept}
+              onChange={(e) => setDept(e.target.value)}
+              className="w-full rounded-lg border border-stone-300 bg-white py-2.5 px-3 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+            >
+              <option value="all">{ur ? 'تمام 40 شعبے' : 'All 40 departments'}</option>
+              {EXTENDED_DEPARTMENT_IDS.map((id) => (
+                <option key={id} value={id}>
+                  {departmentLabel(id)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <p className="text-xs text-stone-500" aria-live="polite">
+          {ur ? `${filtered.length} نمونہ اندراجات` : `${filtered.length} sample listings`}
+        </p>
+
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 max-h-[36rem] overflow-y-auto pe-1" data-testid="clinician-results">
+          {filtered.map((d) => (
+            <li key={d.id} className="rounded-xl border border-stone-200 p-4 space-y-1.5">
+              <div className="flex items-start justify-between gap-2">
+                <p className={`font-semibold text-stone-900${uf}`}>{ur ? d.name.ur : d.name.en}</p>
+                <span className="shrink-0 rounded-full bg-amber-100 border border-amber-300 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+                  {ur ? 'نمونہ' : 'Sample'}
+                </span>
+              </div>
+              <p className="text-xs font-semibold text-emerald-800">{departmentLabel(d.departmentId)}</p>
+              <p className={`text-sm text-stone-700${uf}`}>{ur ? d.subspecialty.ur : d.subspecialty.en}</p>
+              <p className="text-xs text-stone-500">
+                {d.qualifications.join(', ')} · {ur ? `${d.experienceYears} سال` : `${d.experienceYears} yrs`}
+              </p>
+              <p className={`text-xs text-stone-600${uf}`}>{ur ? d.opdSchedule.ur : d.opdSchedule.en}</p>
+              {d.telemedicineEnabled && (
+                <p className="text-xs text-stone-600 inline-flex items-center gap-1">
+                  <Video className="w-3.5 h-3.5" aria-hidden="true" /> {ur ? 'ٹیلی میڈیسن' : 'Telemedicine'}
+                </p>
+              )}
+              <p className={`text-[11px] text-red-800 leading-snug${uf}`}>{ur ? d.emergencyRoutingNote.ur : d.emergencyRoutingNote.en}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+};
