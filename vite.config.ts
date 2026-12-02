@@ -20,6 +20,17 @@ export default defineConfig(() => {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MiB
           // Large design references and standalone pages are fetched on demand, never pre-cached on install.
           globIgnores: ['**/assets/aistudio/**', '**/dashboard/**', '**/heritage/photos/README.md'],
+          // Self-hosted fonts are cached the first time a page uses them, so they work offline afterwards.
+          runtimeCaching: [
+            {
+              urlPattern: ({ url }) => url.pathname.startsWith('/fonts/'),
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'ss-fonts',
+                expiration: { maxEntries: 60, maxAgeSeconds: 365 * 24 * 60 * 60 },
+              },
+            },
+          ],
         },
         // Single manifest source: /public/manifest.json (linked in index.html)
         manifest: false,

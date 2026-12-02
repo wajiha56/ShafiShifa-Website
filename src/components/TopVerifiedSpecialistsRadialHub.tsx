@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from 'react';
-import { createPortal } from 'react-dom';
 import {
   Search,
   Stethoscope,
@@ -7,12 +6,14 @@ import {
   Building2,
   Clock,
   BadgeCheck,
-  X,
   CalendarCheck,
+  MapPin,
 } from 'lucide-react';
 import { ALL_DEPARTMENTS as STATIC_DEPARTMENTS, type ClinicalDepartment, type DoctorProfile } from '../data/departments';
 import { sampleDoctorImage } from '../data/productImages';
 import type { CertifiedProfile } from '../honeybee/useHoneybee';
+import { Sheet } from './Sheet';
+import { ClinicianSearchPanel } from './ClinicianSearchPanel';
 
 interface HubProps {
   lang: 'en' | 'ur';
@@ -23,6 +24,8 @@ interface HubProps {
   showSamples?: boolean;
   /** Rendered under the section header (Honeybee Lock banner). */
   banner?: React.ReactNode;
+  /** Also list the 80-record sample registry inside this one directory. */
+  showExtendedSamples?: boolean;
 }
 
 /** Badge text that never calls a sample doctor "verified". */
@@ -37,6 +40,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
   certifiedProfiles = [],
   showSamples = true,
   banner,
+  showExtendedSamples = false,
 }) => {
   // Certified doctors are placed first in their department; samples follow (or are hidden).
   const ALL_DEPARTMENTS = useMemo<ClinicalDepartment[]>(
@@ -52,6 +56,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
   const [filter, setFilter] = useState<'all' | 'medicine' | 'surgery'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDeptId, setSelectedDeptId] = useState<number>(1);
+  const [area, setArea] = useState<string>('all');
   const [spotlightDoctor, setSpotlightDoctor] = useState<{
     doctor: DoctorProfile;
     dept: ClinicalDepartment;
@@ -79,6 +84,17 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
       ALL_DEPARTMENTS[0]
     );
   }, [filteredDepartments, selectedDeptId, ALL_DEPARTMENTS]);
+
+  // Step 2: areas come from the listed doctors themselves, so the filter never offers an empty place.
+  const areas = useMemo(() => {
+    const seen = new Set<string>();
+    for (const d of ALL_DEPARTMENTS) for (const doc of d.doctors) if (doc.zone) seen.add(doc.zone);
+    return [...seen];
+  }, [ALL_DEPARTMENTS]);
+  const rosterDoctors = useMemo(
+    () => activeDept.doctors.filter((doc) => area === 'all' || doc.zone === area),
+    [activeDept, area]
+  );
 
   const featuredRecommended = useMemo(() => {
     // Certified profiles take the featured slots first; samples fill the rest (when allowed).
@@ -128,7 +144,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
         </div>
 
         {/* Category Filter Tabs */}
-        <div className="flex items-center gap-1 p-1 bg-stone-200/70 rounded-lg shrink-0">
+        <div className="flex items-center gap-1 p-1 bg-stone-200/70 rounded-lg shrink-0 max-w-full overflow-x-auto">
           <button
             onClick={() => setFilter('all')}
             className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
@@ -220,35 +236,64 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
         ))}
       </div>
 
-      {/* Search & Department Jump Bar */}
-      <div className="grid gap-3 md:grid-cols-12 items-center bg-[#FAF7F0] border border-stone-300 rounded-xl p-4">
-        <div className="md:col-span-6 relative">
-          <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={
-              lang === 'ur'
-                ? 'شعبہ، ڈاکٹر یا علامت تلاش کریں...'
-                : 'Search department, doctor name, or symptom...'
-            }
-            className="w-full pl-10 pr-4 py-2 rounded-lg bg-white border border-stone-300 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-emerald-800"
-          />
+      {/* One directory, two steps: 1. specialty (group, search, department), 2. area */}
+      <div className="rounded-xl border border-stone-300 bg-[#FAF7F0] p-4 space-y-4" data-testid="directory-filters">
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-emerald-800">
+            {lang === 'ur' ? <span className="font-urdu normal-case tracking-normal">مرحلہ 1 · شعبہ</span> : 'Step 1 · Specialty'}
+          </p>
+          <div className="grid gap-3 md:grid-cols-12 items-center">
+            <label className="md:col-span-6 relative">
+              <span className="sr-only">{lang === 'ur' ? 'تلاش' : 'Search'}</span>
+              <Search className="w-4 h-4 text-stone-400 absolute start-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={
+                  lang === 'ur'
+                    ? 'شعبہ، ڈاکٹر یا علامت تلاش کریں...'
+                    : 'Search department, doctor name, or symptom...'
+                }
+                className="w-full ps-10 pe-4 py-2.5 rounded-lg bg-white border border-stone-300 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-emerald-800"
+              />
+            </label>
+            <label className="md:col-span-6">
+              <span className="sr-only">{lang === 'ur' ? 'شعبہ' : 'Department'}</span>
+              <select
+                value={activeDept.id}
+                onChange={(e) => setSelectedDeptId(Number(e.target.value))}
+                className="w-full px-3.5 py-2.5 rounded-lg bg-white border border-stone-300 text-sm text-stone-900 focus:outline-none focus:border-emerald-800"
+              >
+                {filteredDepartments.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.id}. {d.nameEn} ({d.nameUr})
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         </div>
-
-        <div className="md:col-span-6">
-          <select
-            value={activeDept.id}
-            onChange={(e) => setSelectedDeptId(Number(e.target.value))}
-            className="w-full px-3.5 py-2 rounded-lg bg-white border border-stone-300 text-sm text-stone-900 focus:outline-none focus:border-emerald-800"
-          >
-            {filteredDepartments.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.id}. {d.nameEn} ({d.nameUr})
-              </option>
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-emerald-800">
+            {lang === 'ur' ? <span className="font-urdu normal-case tracking-normal">مرحلہ 2 · علاقہ</span> : 'Step 2 · Area'}
+          </p>
+          <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label={lang === 'ur' ? 'علاقہ' : 'Area'}>
+            {['all', ...areas].map((a) => (
+              <button
+                key={a}
+                type="button"
+                onClick={() => setArea(a)}
+                aria-pressed={area === a}
+                className={`shrink-0 inline-flex items-center gap-1.5 min-h-10 px-3 rounded-full border text-xs font-semibold transition-colors ${
+                  area === a ? 'bg-emerald-900 text-white border-emerald-900' : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100'
+                }`}
+              >
+                {a !== 'all' && <MapPin className="w-3.5 h-3.5" aria-hidden="true" />}
+                {a === 'all' ? (lang === 'ur' ? 'تمام علاقے' : 'All areas') : a}
+              </button>
             ))}
-          </select>
+          </div>
         </div>
       </div>
 
@@ -275,7 +320,15 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {activeDept.doctors.map((doc) => (
+          {rosterDoctors.length === 0 && (
+            <p role="status" className="sm:col-span-2 lg:col-span-3 rounded-lg border border-stone-200 bg-[#FAF7F0] px-4 py-6 text-center text-sm text-stone-700">
+              {lang === 'ur' ? 'اس علاقے میں اس شعبے کا کوئی ڈاکٹر ابھی درج نہیں۔ ' : 'No doctor listed in this area for this department yet. '}
+              <button type="button" onClick={() => setArea('all')} className="font-semibold text-emerald-800 underline">
+                {lang === 'ur' ? 'تمام علاقے دیکھیں' : 'Show all areas'}
+              </button>
+            </p>
+          )}
+          {rosterDoctors.map((doc) => (
             <div
               key={doc.id}
               className="rounded-xl border border-stone-200 bg-[#FAF7F0]/70 p-4 flex flex-col justify-between space-y-3 hover:border-emerald-800/50 transition-colors"
@@ -323,69 +376,56 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
         </div>
       </div>
 
-      {/* Doctor Dossier Modal: portalled to <body> so the era print filter on this section cannot trap it */}
-      {spotlightDoctor && createPortal(
-        <div className="fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="max-w-lg w-full rounded-2xl border border-stone-300 bg-white p-6 space-y-5 shadow-xl text-stone-900">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <div className="text-xs font-courier text-emerald-900 font-semibold">
-                  {spotlightDoctor.doctor.pmdcNumber}
-                  {spotlightDoctor.doctor.isSample ? ' · Sample' : ''}
-                  {spotlightDoctor.doctor.onCall247 ? ' · 24/7 On-Call' : ''}
-                </div>
-                <h3 className="font-gazette text-xl font-bold text-stone-900 mt-1">
-                  {spotlightDoctor.doctor.name}
-                </h3>
-                <p className="text-xs text-stone-600">
-                  {spotlightDoctor.doctor.qualifications} · {spotlightDoctor.dept.nameEn}
-                </p>
-              </div>
-              <button
-                onClick={() => setSpotlightDoctor(null)}
-                className="p-1.5 rounded-lg border border-stone-200 text-stone-500 hover:text-stone-900"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      {showExtendedSamples && (
+        <ClinicianSearchPanel lang={lang} embedded query={searchQuery} />
+      )}
 
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-xl bg-[#FAF7F0] border border-stone-200">
-                <div className="text-stone-500">Hospital Chamber</div>
-                <div className="text-stone-900 font-semibold mt-0.5">{spotlightDoctor.doctor.hospital}</div>
-              </div>
-              <div className="p-3 rounded-xl bg-[#FAF7F0] border border-stone-200">
-                <div className="text-stone-500">Consultation Fee &amp; Hours</div>
-                <div className="text-emerald-900 font-bold mt-0.5 tabular-nums">
-                  PKR {spotlightDoctor.doctor.feePkr.toLocaleString()}
-                </div>
-                <div className="text-stone-600 mt-0.5">{spotlightDoctor.doctor.timings}</div>
-              </div>
-            </div>
-
-            <div className="border-y border-stone-200 py-4 space-y-2">
-              <p className="text-sm italic text-stone-700 font-gazette">
-                “{spotlightDoctor.doctor.quoteEn}”
-              </p>
-              <p className="text-sm font-urdu text-emerald-900" dir="rtl">
-                {spotlightDoctor.doctor.quoteUr}
-              </p>
-            </div>
-
-            <button
-              onClick={() => {
-                const { doctor, dept } = spotlightDoctor;
-                setSpotlightDoctor(null);
-                onBookDoctor(doctor, dept);
-              }}
-              className="w-full py-3 rounded-xl bg-emerald-900 text-white font-bold text-sm hover:bg-emerald-800 inline-flex items-center justify-center gap-2 transition-colors"
-            >
-              <CalendarCheck className="w-4 h-4" />
-              <span>Book Priority Pass</span>
-            </button>
+      {/* Doctor dossier: the shared Sheet slides up on phones and is portalled clear of the era filters */}
+      {spotlightDoctor && (
+        <Sheet title={spotlightDoctor.doctor.name} onClose={() => setSpotlightDoctor(null)}>
+          <div className="text-xs font-courier text-emerald-900 font-semibold">
+            {spotlightDoctor.doctor.pmdcNumber}
+            {spotlightDoctor.doctor.isSample ? ' · Sample' : ''}
+            {spotlightDoctor.doctor.onCall247 ? ' · 24/7 On-Call' : ''}
+            <span className="block font-sans font-normal text-stone-600 mt-1">
+              {spotlightDoctor.doctor.qualifications} · {spotlightDoctor.dept.nameEn}
+            </span>
           </div>
-        </div>,
-        document.body
+            <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="p-3 rounded-xl bg-[#FAF7F0] border border-stone-200">
+              <div className="text-stone-500">Hospital Chamber</div>
+              <div className="text-stone-900 font-semibold mt-0.5">{spotlightDoctor.doctor.hospital}</div>
+            </div>
+            <div className="p-3 rounded-xl bg-[#FAF7F0] border border-stone-200">
+              <div className="text-stone-500">Consultation Fee &amp; Hours</div>
+              <div className="text-emerald-900 font-bold mt-0.5 tabular-nums">
+                PKR {spotlightDoctor.doctor.feePkr.toLocaleString()}
+              </div>
+              <div className="text-stone-600 mt-0.5">{spotlightDoctor.doctor.timings}</div>
+            </div>
+          </div>
+
+          <div className="border-y border-stone-200 py-4 space-y-2">
+            <p className="text-sm italic text-stone-700 font-gazette">
+              “{spotlightDoctor.doctor.quoteEn}”
+            </p>
+            <p className="text-sm font-urdu text-emerald-900" dir="rtl">
+              {spotlightDoctor.doctor.quoteUr}
+            </p>
+          </div>
+
+          <button
+            onClick={() => {
+              const { doctor, dept } = spotlightDoctor;
+              setSpotlightDoctor(null);
+              onBookDoctor(doctor, dept);
+            }}
+            className="w-full py-3 rounded-xl bg-emerald-900 text-white font-bold text-sm hover:bg-emerald-800 inline-flex items-center justify-center gap-2 transition-colors"
+          >
+            <CalendarCheck className="w-4 h-4" />
+            <span>Book Priority Pass</span>
+          </button>
+        </Sheet>
       )}
     </section>
   );

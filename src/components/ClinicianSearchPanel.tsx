@@ -7,10 +7,16 @@ import { EXTENDED_CLINICIANS, EXTENDED_DEPARTMENT_IDS, departmentLabel } from '.
  * shows no PMDC number and no hospital, and carries the emergency route. Swap in a record only once a doctor's
  * PMDC registration is checked.
  */
-export const ClinicianSearchPanel: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => {
+export const ClinicianSearchPanel: React.FC<{
+  lang: 'en' | 'ur';
+  /** Inside the doctor directory: the directory's search box drives this list, shown as a folding list. */
+  embedded?: boolean;
+  query?: string;
+}> = ({ lang, embedded = false, query: sharedQuery }) => {
   const ur = lang === 'ur';
   const uf = ur ? ' font-urdu' : '';
-  const [query, setQuery] = useState('');
+  const [ownQuery, setQuery] = useState('');
+  const query = embedded ? sharedQuery ?? '' : ownQuery;
   const [dept, setDept] = useState('all');
 
   const filtered = useMemo(() => {
@@ -23,6 +29,69 @@ export const ClinicianSearchPanel: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) 
       );
     });
   }, [query, dept]);
+
+  const results = (
+    <>
+        {filtered.length === 0 && (
+          <p role="status" className={`rounded-lg border border-stone-200 bg-stone-50 px-4 py-6 text-center text-sm text-stone-700${uf}`}>
+            {ur ? 'کوئی نتیجہ نہیں ملا۔ کوئی اور شعبہ آزمائیں، یا ہنگامی صورت میں ' : 'No match. Try another department or word, or in an emergency call '}
+            <a href="tel:1122" className="font-bold text-red-800 underline">
+              {ur ? 'ریسکیو 1122' : 'Rescue 1122'}
+            </a>
+            {ur ? ' پر کال کریں۔' : '.'}
+          </p>
+        )}
+
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 max-h-[36rem] overflow-y-auto pe-1" data-testid="clinician-results">
+          {filtered.map((d) => (
+            <li key={d.id} className="rounded-xl border border-stone-200 p-4 space-y-1.5">
+              <div className="flex items-start justify-between gap-2">
+                <p className={`font-semibold text-stone-900${uf}`}>{ur ? d.name.ur : d.name.en}</p>
+                <span className="shrink-0 rounded-full bg-amber-100 border border-amber-300 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+                  {ur ? 'نمونہ' : 'Sample'}
+                </span>
+              </div>
+              <p className="text-xs font-semibold text-emerald-800">{departmentLabel(d.departmentId)}</p>
+              <p className={`text-sm text-stone-700${uf}`}>{ur ? d.subspecialty.ur : d.subspecialty.en}</p>
+              <p className="text-xs text-stone-500">
+                {d.qualifications.join(', ')} · {ur ? `${d.experienceYears} سال` : `${d.experienceYears} yrs`}
+              </p>
+              <p className={`text-xs text-stone-600${uf}`}>{ur ? d.opdSchedule.ur : d.opdSchedule.en}</p>
+              {d.telemedicineEnabled && (
+                <p className="text-xs text-stone-600 inline-flex items-center gap-1">
+                  <Video className="w-3.5 h-3.5" aria-hidden="true" /> {ur ? 'ٹیلی میڈیسن' : 'Telemedicine'}
+                </p>
+              )}
+              <p className={`text-[11px] text-red-800 leading-snug${uf}`}>{ur ? d.emergencyRoutingNote.ur : d.emergencyRoutingNote.en}</p>
+            </li>
+          ))}
+        </ul>
+    </>
+  );
+
+  if (embedded) {
+    const q = query.trim();
+    return (
+      <details
+        id="clinician-search"
+        open={q.length > 0 && filtered.length > 0 ? true : undefined}
+        className="rounded-xl border border-stone-300 bg-white p-4 sm:p-5 space-y-4"
+        dir={ur ? 'rtl' : 'ltr'}
+      >
+        <summary className={`cursor-pointer font-semibold text-stone-900 min-h-11 flex items-center${uf}`}>
+          {ur
+            ? `مزید نمونہ اندراجات، ذیلی شعبے کے مطابق (${filtered.length})`
+            : `More sample listings by subspecialty (${filtered.length}${q ? ` match “${q}”` : ''})`}
+        </summary>
+        <p role="note" className={`rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950${uf}`}>
+          {ur
+            ? 'یہ نمونہ اندراجات ہیں، حقیقی ڈاکٹر نہیں۔ ہنگامی صورت میں ریسکیو 1122 پر کال کریں۔'
+            : 'These are sample listings, not real doctors. In an emergency, call Rescue 1122.'}
+        </p>
+        {results}
+      </details>
+    );
+  }
 
   return (
     <section
@@ -80,40 +149,7 @@ export const ClinicianSearchPanel: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) 
           {ur ? `${filtered.length} نمونہ اندراجات` : `${filtered.length} sample listings`}
         </p>
 
-        {filtered.length === 0 && (
-          <p role="status" className={`rounded-lg border border-stone-200 bg-stone-50 px-4 py-6 text-center text-sm text-stone-700${uf}`}>
-            {ur ? 'کوئی نتیجہ نہیں ملا۔ کوئی اور شعبہ آزمائیں، یا ہنگامی صورت میں ' : 'No match. Try another department or word, or in an emergency call '}
-            <a href="tel:1122" className="font-bold text-red-800 underline">
-              {ur ? 'ریسکیو 1122' : 'Rescue 1122'}
-            </a>
-            {ur ? ' پر کال کریں۔' : '.'}
-          </p>
-        )}
-
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 max-h-[36rem] overflow-y-auto pe-1" data-testid="clinician-results">
-          {filtered.map((d) => (
-            <li key={d.id} className="rounded-xl border border-stone-200 p-4 space-y-1.5">
-              <div className="flex items-start justify-between gap-2">
-                <p className={`font-semibold text-stone-900${uf}`}>{ur ? d.name.ur : d.name.en}</p>
-                <span className="shrink-0 rounded-full bg-amber-100 border border-amber-300 px-2 py-0.5 text-[11px] font-bold text-amber-900">
-                  {ur ? 'نمونہ' : 'Sample'}
-                </span>
-              </div>
-              <p className="text-xs font-semibold text-emerald-800">{departmentLabel(d.departmentId)}</p>
-              <p className={`text-sm text-stone-700${uf}`}>{ur ? d.subspecialty.ur : d.subspecialty.en}</p>
-              <p className="text-xs text-stone-500">
-                {d.qualifications.join(', ')} · {ur ? `${d.experienceYears} سال` : `${d.experienceYears} yrs`}
-              </p>
-              <p className={`text-xs text-stone-600${uf}`}>{ur ? d.opdSchedule.ur : d.opdSchedule.en}</p>
-              {d.telemedicineEnabled && (
-                <p className="text-xs text-stone-600 inline-flex items-center gap-1">
-                  <Video className="w-3.5 h-3.5" aria-hidden="true" /> {ur ? 'ٹیلی میڈیسن' : 'Telemedicine'}
-                </p>
-              )}
-              <p className={`text-[11px] text-red-800 leading-snug${uf}`}>{ur ? d.emergencyRoutingNote.ur : d.emergencyRoutingNote.en}</p>
-            </li>
-          ))}
-        </ul>
+        {results}
       </div>
     </section>
   );

@@ -41,3 +41,18 @@ describe('40-department sample registry', () => {
     expect(status.querySelector('a[href="tel:1122"]')).not.toBeNull();
   });
 });
+
+import { TopVerifiedSpecialistsRadialHub } from '../components/TopVerifiedSpecialistsRadialHub';
+
+describe('One doctor directory', () => {
+  it('filters by specialty, then by area, and folds the extra samples into the same list', () => {
+    render(<TopVerifiedSpecialistsRadialHub lang="en" onBookDoctor={() => {}} showExtendedSamples />);
+    expect(screen.getByText('Step 1 · Specialty')).toBeTruthy();
+    expect(screen.getByText('Step 2 · Area')).toBeTruthy();
+    const before = screen.getAllByRole('button', { name: /^Book$/ }).length;
+    fireEvent.click(screen.getByRole('button', { name: 'Model Town' }));
+    const after = screen.getAllByRole('button', { name: /^Book$/ }).length;
+    expect(after).toBeLessThan(before);
+    expect(screen.getByText(/More sample listings by subspecialty/)).toBeTruthy();
+  });
+});

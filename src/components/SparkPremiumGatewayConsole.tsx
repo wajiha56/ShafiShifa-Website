@@ -22,7 +22,6 @@ import {
 import { pharmImage } from '../data/productImages';
 import { auth } from '../lib/firebase';
 import { ShafiPharmLink } from './ShafiPharmLink';
-import { ShafiPharmForPharmacies } from './ShafiPharmForPharmacies';
 
 interface ConsoleProps {
   lang: 'en' | 'ur';
@@ -197,7 +196,12 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
               </button>
             </div>
 
-            <ShafiPharmForPharmacies lang={lang} />
+            <p className="text-xs text-stone-600">
+              {lang === 'ur' ? 'فارمیسی کے مالک ہیں؟ ' : 'Own a pharmacy? '}
+              <a href="/for-doctors" data-route className="font-semibold text-emerald-800 underline">
+                {lang === 'ur' ? 'ڈاکٹرز اور کلینکس کا صفحہ' : 'See the page for doctors, clinics and pharmacies'}
+              </a>
+            </p>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {SHAFIPHARM_CATALOG.map((item) => (

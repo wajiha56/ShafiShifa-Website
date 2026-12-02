@@ -1,0 +1,67 @@
+import React, { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { X } from 'lucide-react';
+
+/**
+ * One pop-up for the whole site. On phones it slides up from the bottom as a sheet with a grab bar;
+ * on larger screens it is a centred card. Esc and the backdrop close it, the page behind does not scroll,
+ * and the form's main (submit) button stays pinned in view while the sheet scrolls (see .ss-sheet in index.css).
+ * It is portalled to <body> so era print filters can never trap it.
+ */
+export const Sheet: React.FC<{
+  title: React.ReactNode;
+  onClose: () => void;
+  children: React.ReactNode;
+  /** Accessible name when the title is not plain text. */
+  label?: string;
+  size?: 'md' | 'lg';
+}> = ({ title, onClose, children, label, size = 'lg' }) => {
+  const titleId = useId();
+  const panel = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    panel.current?.focus();
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+
+  return createPortal(
+    <div className="ss-sheet-scrim fixed inset-0 z-[70] flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
+      <div
+        ref={panel}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={label ? undefined : titleId}
+        aria-label={label}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+        className={`ss-sheet ss-surface w-full ${size === 'md' ? 'sm:max-w-md' : 'sm:max-w-lg'} max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-2xl sm:rounded-2xl border px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 space-y-5 focus:outline-none`}
+      >
+        <div className="sm:hidden flex justify-center pt-2.5" aria-hidden="true">
+          <span className="block w-10 h-1.5 rounded-full bg-[var(--border-hairline)]" />
+        </div>
+        <div className="ss-sheet-head sticky top-0 z-10 -mx-5 sm:-mx-6 px-5 sm:px-6 py-3 flex items-center justify-between gap-4 border-b border-[var(--border-subtle)]">
+          <h3 id={titleId} className="font-gazette text-xl font-bold ss-text">
+            {title}
+          </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-2 rounded-lg border border-[var(--border-subtle)] ss-text-muted"
+            aria-label="Close"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>,
+    document.body,
+  );
+};
