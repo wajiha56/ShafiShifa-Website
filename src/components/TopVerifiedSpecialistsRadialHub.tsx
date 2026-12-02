@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Search,
   Stethoscope,
@@ -305,8 +306,8 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
         </div>
       </div>
 
-      {/* Doctor Dossier Modal */}
-      {spotlightDoctor && (
+      {/* Doctor Dossier Modal: portalled to <body> so the era print filter on this section cannot trap it */}
+      {spotlightDoctor && createPortal(
         <div className="fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="max-w-lg w-full rounded-2xl border border-stone-300 bg-white p-6 space-y-5 shadow-xl text-stone-900">
             <div className="flex items-start justify-between gap-4">
@@ -366,7 +367,8 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
               <span>Book Priority Pass</span>
             </button>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </section>
   );

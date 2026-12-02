@@ -1,0 +1,180 @@
+/**
+ * The Time-Press: the home page is printed as six editions, from an 1854 broadsheet to today's site.
+ * Framework doc: "ShafiShifa Time-Press Framework" (claude.ai artifact 5dUWeh9q8nviSwrVDwPzKx).
+ *
+ * To add or tune an era: add an entry here and a matching `[data-edition='<id>']` block in eras.css.
+ * Lead stories use only lines marked Verified in the heritage content doc. Edition V has no sourced
+ * 1970s event yet, so it carries no dated claim.
+ */
+
+export type EditionId = '1854' | '1893' | '1934' | '1947' | '1975' | 'today';
+
+export interface Bilingual {
+  en: string;
+  ur: string;
+}
+
+export interface Edition {
+  id: EditionId;
+  /** Roman numeral printed in the dateline. */
+  numeral: string;
+  /** Year shown on the edition dial. */
+  year: number;
+  /** Era span printed under the masthead. */
+  span: Bilingual;
+  /** The edition's name in the dial and the dateline. */
+  name: Bilingual;
+  /** Masthead title for this edition. */
+  masthead: Bilingual;
+  /** Small ornament line beside the masthead (Shafi Shifa's own period-voice copy, not a historical claim). */
+  ear: Bilingual;
+  lead: {
+    headline: Bilingual;
+    body: Bilingual;
+    /** Where the fact comes from. Empty for brand copy. */
+    source: string;
+  };
+  /** Photo slot ids from periodPhotos.ts, shown on this edition's front page. */
+  photos: string[];
+  /** True for the modern edition: no black-and-white print. */
+  modern?: boolean;
+}
+
+export const EDITIONS: Edition[] = [
+  {
+    id: '1854',
+    numeral: 'I',
+    year: 1854,
+    span: { en: '1854 to the 1890s', ur: '1854ء تا 1890ء کی دہائی' },
+    name: { en: 'The Colonial Broadsheet', ur: 'نوآبادیاتی اخبار' },
+    masthead: { en: 'The Shafi Shifa Gazette', ur: 'شافی شفا گزٹ' },
+    ear: { en: 'Gujranwala · Printed by letterpress', ur: 'گوجرانوالہ · لیٹر پریس پر چھپا' },
+    lead: {
+      headline: {
+        en: "A Government Dispensary Opens at Gujranwala",
+        ur: 'گوجرانوالہ میں سرکاری ڈسپنسری کھل گئی',
+      },
+      body: {
+        en: "Gujranwala's first government dispensary opens near the railway station, with 10 beds for men and 8 for women.",
+        ur: 'گوجرانوالہ کی پہلی سرکاری ڈسپنسری ریلوے اسٹیشن کے قریب کھلی، جس میں مردوں کے لیے 10 اور خواتین کے لیے 8 بستر تھے۔',
+      },
+      source: 'Gazetteer of the Gujranwala District, 1893–94',
+    },
+    photos: ['1854-dispensary', '1867-city'],
+  },
+  {
+    id: '1893',
+    numeral: 'II',
+    year: 1893,
+    span: { en: '1890s to the 1920s', ur: '1890ء تا 1920ء کی دہائی' },
+    name: { en: 'The Register', ur: 'رجسٹر' },
+    masthead: { en: 'Register of Physicians & Hakims', ur: 'رجسٹرِ معالجین و حکما' },
+    ear: { en: 'Later Edition · Halftone plates', ur: 'اگلا ایڈیشن · ہاف ٹون تصاویر' },
+    lead: {
+      headline: {
+        en: 'Twelve Hakims on the District Board’s Pay',
+        ur: 'ڈسٹرکٹ بورڈ کے بارہ تنخواہ دار حکیم',
+      },
+      body: {
+        en: 'The District Board pays 12 hakims alongside its doctors; twelve dispensaries serve the district by 1894.',
+        ur: 'ڈسٹرکٹ بورڈ ڈاکٹروں کے ساتھ 12 حکیموں کو بھی تنخواہ دیتا تھا؛ 1894ء تک ضلع میں بارہ ڈسپنسریاں قائم ہو چکی تھیں۔',
+      },
+      source: 'Gazetteer of the Gujranwala District, 1893–94',
+    },
+    photos: ['1893-hakim', '1910-register'],
+  },
+  {
+    id: '1934',
+    numeral: 'III',
+    year: 1934,
+    span: { en: '1930s to 1947', ur: '1930ء کی دہائی تا 1947ء' },
+    name: { en: 'The Pictorial', ur: 'تصویری ایڈیشن' },
+    masthead: { en: 'The Gazette Pictorial', ur: 'گزٹ تصویری' },
+    ear: { en: 'Photogravure · With a coloured comic', ur: 'فوٹو گریوور · رنگین کامک کے ساتھ' },
+    lead: {
+      headline: {
+        en: "Women's Hospital, Staffed by Women, Treats 25,334",
+        ur: 'خواتین عملے والے زنانہ ہسپتال میں 25,334 مریضوں کا علاج',
+      },
+      body: {
+        en: "The Women's Hospital, staffed entirely by women, treats 25,334 patients in 1934, while 926 village hand-pumps bring clean water.",
+        ur: '1934ء میں صرف خواتین عملے والے زنانہ ہسپتال میں 25,334 مریضوں کا علاج ہوا، اور دیہات میں 926 ہینڈ پمپ صاف پانی لائے۔',
+      },
+      source: 'Punjab District Gazetteer, Gujranwala, 1935',
+    },
+    photos: ['1934-womens-hospital', '1895-akhara', 'gama-portrait'],
+  },
+  {
+    id: '1947',
+    numeral: 'IV',
+    year: 1947,
+    span: { en: '1947 to the 1960s', ur: '1947ء تا 1960ء کی دہائی' },
+    name: { en: 'The Independence Daily', ur: 'آزادی ڈیلی' },
+    masthead: { en: 'The Shafi Shifa Daily', ur: 'شافی شفا ڈیلی' },
+    ear: { en: 'Morning Edition · Services & Notices', ur: 'صبح کا ایڈیشن · خدمات اور اعلانات' },
+    lead: {
+      headline: {
+        en: 'Gama Stands Guard in Lahore',
+        ur: 'گاما لاہور میں ہمسایوں کے محافظ',
+      },
+      body: {
+        en: 'During the Partition riots, the Great Gama saves hundreds of his Hindu neighbours from a mob in Lahore.',
+        ur: 'تقسیم کے فسادات میں گاما پہلوان نے لاہور میں سینکڑوں ہندو ہمسایوں کو بلوائیوں سے بچایا۔',
+      },
+      source: 'Wikipedia, The Great Gama (rev. 25 Nov 2026)',
+    },
+    photos: ['1947-city', '1960s-hospital'],
+  },
+  {
+    id: '1975',
+    numeral: 'V',
+    year: 1975,
+    span: { en: 'The 1970s', ur: '1970ء کی دہائی' },
+    name: { en: 'The Tabloid', ur: 'ٹیبلائیڈ' },
+    masthead: { en: 'Shafi Shifa Weekly', ur: 'شافی شفا ہفت روزہ' },
+    ear: { en: 'Map Supplement · Pull out and keep', ur: 'نقشہ ضمیمہ · نکال کر محفوظ رکھیں' },
+    lead: {
+      headline: {
+        en: 'Map Supplement: The City and Its Clinics',
+        ur: 'نقشہ ضمیمہ: شہر اور اس کے مطب',
+      },
+      body: {
+        en: 'Thirty-six city and union council nodes across Gujranwala, from the GT Road to the villages.',
+        ur: 'جی ٹی روڈ سے دیہات تک، گوجرانوالہ بھر کے چھتیس شہری اور یونین کونسل نوڈز۔',
+      },
+      source: '',
+    },
+    photos: ['1975-gt-road'],
+  },
+  {
+    id: 'today',
+    numeral: 'VI',
+    year: 2026,
+    span: { en: 'Today', ur: 'آج' },
+    name: { en: "Today's Edition", ur: 'آج کا ایڈیشن' },
+    masthead: { en: 'Shafi Shifa', ur: 'شافی شفا' },
+    ear: { en: 'Live · Gujranwala Division', ur: 'لائیو · گوجرانوالہ ڈویژن' },
+    lead: {
+      headline: {
+        en: 'The Gazette Becomes the Website',
+        ur: 'گزٹ اب ویب سائٹ بن گیا',
+      },
+      body: {
+        en: 'In 2022 the 502-bed GMC Teaching Hospital opened its OPD. Today Shafi Shifa brings the city’s doctors, pharmacies and care onto one page.',
+        ur: '2022ء میں 502 بستروں والے جی ایم سی ٹیچنگ ہسپتال کی او پی ڈی کھلی۔ آج شافی شفا شہر کے ڈاکٹرز، فارمیسیاں اور خدمات ایک صفحے پر لاتا ہے۔',
+      },
+      source: 'Dawn, 2022',
+    },
+    photos: [],
+    modern: true,
+  },
+];
+
+export function getEdition(id: EditionId): Edition {
+  const e = EDITIONS.find((x) => x.id === id);
+  if (!e) throw new Error(`Unknown edition ${id}`);
+  return e;
+}
+
+/** DOM id of an edition's wrapper, used by the dial and the skip link. */
+export const editionAnchor = (id: EditionId) => `edition-${id}`;
