@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { EDITIONS, editionAnchor, type EditionId } from './eras';
-import { revealSection } from '../lib/pageView';
+import { turnToEdition } from '../gazette/YearStrip';
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -96,7 +96,7 @@ export const EditionDial: React.FC<{ current: EditionId; lang: 'en' | 'ur' }> = 
   const jump = (id: EditionId) => {
     setOpen(false);
     // Editions in the other page view are hidden; revealSection switches view first.
-    revealSection(editionAnchor(id));
+    turnToEdition(id);
   };
 
   return (

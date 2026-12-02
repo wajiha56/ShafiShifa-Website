@@ -18,6 +18,7 @@ import { ShafiShifaCrest } from './ShafiShifaCrest';
 import { ThemeToggle } from './ThemeToggle';
 import type { ThemeName } from '../theme/useTheme';
 import { SHAFIPHARM_LIVE } from '../config';
+import { TextSizeToggle } from '../gazette/TextSize';
 import { revealSection } from '../lib/pageView';
 
 interface SidebarProps {
@@ -168,6 +169,7 @@ export const Header: React.FC<SidebarProps> = ({
           </button>
           )}
         </div>
+        <TextSizeToggle lang={lang} />
 
         <button
           onClick={onOpenMyHealth}

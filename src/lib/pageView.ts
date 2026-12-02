@@ -31,8 +31,12 @@ export function viewOf(el: Element | null): PageView | null {
   return v === 'care' || v === 'heritage' ? v : null;
 }
 
-const smooth = () =>
-  typeof window !== 'undefined' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+/** Motion is off when the phone asks for less motion, or the reader turned it off on the year strip. */
+export const motionOff = () =>
+  typeof window !== 'undefined' &&
+  (document.documentElement.dataset.motion === 'off' ||
+    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches));
+const smooth = () => !motionOff();
 
 /** Show the section with this id (switching view if it is hidden), then scroll to it. */
 export function revealSection(id: string): boolean {
@@ -49,4 +53,12 @@ export function revealSection(id: string): boolean {
     scroll();
   }
   return true;
+}
+
+export const DIRECTORY_SEARCH_EVENT = 'ss:directory-search';
+
+/** Open the doctor directory with this search already typed in (e.g. from a seasonal notice). */
+export function searchDirectory(query: string) {
+  window.dispatchEvent(new CustomEvent<string>(DIRECTORY_SEARCH_EVENT, { detail: query }));
+  revealSection('departments');
 }

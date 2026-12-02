@@ -28,6 +28,9 @@
           if (t !== 'gazette' && t !== 'neon') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'neon' : 'gazette';
           document.documentElement.dataset.theme = t;
           if (t === 'neon') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#000000');
+          var z = localStorage.getItem('ss_text');
+          if (z === 'large' || z === 'larger') document.documentElement.dataset.textSize = z;
+          if (localStorage.getItem('ss_motion') === 'off') document.documentElement.dataset.motion = 'off';
         } catch (e) {}
       })();
     </script>
