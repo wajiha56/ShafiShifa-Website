@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { aliasMatchesDepartmentId } from '../data/searchAliases';
 import { Search, Video } from 'lucide-react';
 import { EXTENDED_CLINICIANS, EXTENDED_DEPARTMENT_IDS, departmentLabel } from '../data/departmentsExtended';
 
@@ -24,8 +25,10 @@ export const ClinicianSearchPanel: React.FC<{
     return EXTENDED_CLINICIANS.filter((d) => {
       if (dept !== 'all' && d.departmentId !== dept) return false;
       if (!q) return true;
-      return [d.name.en, d.name.ur, d.subspecialty.en, d.subspecialty.ur, departmentLabel(d.departmentId)].some((t) =>
-        t.toLowerCase().includes(q),
+      return (
+        [d.name.en, d.name.ur, d.subspecialty.en, d.subspecialty.ur, departmentLabel(d.departmentId)].some((t) =>
+          t.toLowerCase().includes(q),
+        ) || aliasMatchesDepartmentId(q, d.departmentId)
       );
     });
   }, [query, dept]);
