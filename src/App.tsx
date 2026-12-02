@@ -29,6 +29,7 @@ import { GamaComic } from './eras/GamaComic';
 import { PressPlate, shouldShowPressPlate } from './eras/PressPlate';
 import { RootsSpread } from './eras/RootsSpread';
 import { BeeSign } from './components/BeeSign';
+import { ClinicianSearchPanel } from './components/ClinicianSearchPanel';
 import { TenDimensions } from './components/TenDimensions';
 
 export function App() {
@@ -285,6 +286,7 @@ export function App() {
                 showSamples={honeybee.status.features.sampleProfiles}
                 banner={<HoneybeeLaunchBanner status={honeybee.status} lang={lang} />}
               />
+              {honeybee.status.features.sampleProfiles && <ClinicianSearchPanel lang={lang} />}
             </Edition>
 
             {/* III. 1934 The Pictorial: sourced medical heritage, plus the colour Gama comic */}
