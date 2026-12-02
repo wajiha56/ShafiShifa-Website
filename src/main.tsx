@@ -3,6 +3,9 @@ import ReactDOM from 'react-dom/client';
 import { App } from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import './index.css';
+import './roster/live-gujranwala.css';
+import './roster/tv-channel.css';
+import './roster/roster-site.css';
 
 // AI Studio change-pack verifier: dev preview only (?verify=PACK-01 or ?verify=all).
 // import.meta.env.DEV is false in production builds, so the verifier and the raw

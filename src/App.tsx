@@ -40,6 +40,7 @@ import { RemediesColumn } from './gazette/RemediesColumn';
 import { FamilyKeepsake } from './gazette/FamilyKeepsake';
 import { HealthCalculators } from './gazette/HealthCalculators';
 import { TomorrowEdition } from './gazette/TomorrowEdition';
+import { RosterRoutes, isRosterRoute } from './roster/RosterRoutes';
 
 export function App() {
   const [lang, setLang] = useState<'en' | 'ur'>(() => {
@@ -209,6 +210,10 @@ export function App() {
   const erasOn = theme === 'gazette' && !isLegalPage;
   const currentEdition = useEditionScroll(erasOn);
   const [showPressPlate] = useState(shouldShowPressPlate);
+
+  // Live Gujranwala roster (/live-gujranwala, /live-gujranwala/departments, /tv, /admin/roster):
+  // standalone pages with their own header, outside the Gazette layout.
+  if (isRosterRoute(route)) return <RosterRoutes route={route} lang={lang} />;
 
   return (
     <div className="min-h-dvh bg-[#F6F1E7] text-stone-900">
