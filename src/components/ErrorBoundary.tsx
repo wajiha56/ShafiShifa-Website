@@ -35,7 +35,7 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F6F1E7] text-stone-900 flex items-center justify-center p-6">
+        <div className="min-h-dvh bg-[#F6F1E7] text-stone-900 flex items-center justify-center p-6">
           <div className="max-w-lg w-full rounded-2xl border border-stone-300 bg-white p-6 space-y-4 shadow-sm">
             <h1 className="font-gazette text-xl font-bold text-stone-900">
               Shafi Shifa Recovery Screen

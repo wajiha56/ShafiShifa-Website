@@ -40,7 +40,7 @@
   @media (pointer: coarse) {
     button,
     a[role='button'] {
-      min-height: 2.25rem;
+      min-height: 2.75rem; /* 44px */
     }
   }
 
@@ -103,5 +103,77 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* Keyboard focus: one clear ring everywhere (mouse clicks do not show it). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid #996515;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Jump links land below the sticky prayer banner and the phone header, not under them. */
+[id] {
+  scroll-margin-top: calc(var(--banner-h, 2.5rem) + 1rem);
+}
+@media (max-width: 1023px) {
+  [id] {
+    scroll-margin-top: calc(var(--banner-h, 2.5rem) + 4rem);
+  }
+}
+
+/* Thin gold line at the top that grows as the page is read. */
+.reading-line {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  height: 3px;
+  z-index: 60;
+  background: linear-gradient(90deg, #996515, #D4AF37);
+  transform-origin: left center;
+  transform: scaleX(var(--read, 0));
+  pointer-events: none;
+}
+[dir='rtl'] .reading-line {
+  transform-origin: right center;
+}
+
+/* Print: plain paper, no navigation or floating buttons, links show where they go. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    background-image: none !important;
+    color: #000 !important;
+  }
+  aside,
+  nav,
+  .reading-line,
+  .rescue-fab,
+  [data-no-print] {
+    display: none !important;
+  }
+  .lg\:pl-56,
+  .xl\:pl-64 {
+    padding-left: 0 !important;
+  }
+  * {
+    box-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  section,
+  figure,
+  li {
+    break-inside: avoid;
+  }
+  a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.8em;
+    color: #444;
   }
 }

@@ -103,21 +103,27 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-emerald-800">
             <BadgeCheck className="w-4 h-4" />
-            <span>PMDC Registry · 40 Clinical Departments · 240 Consultants</span>
+            <span>{showSamples ? '40 Clinical Departments · PMDC checked before listing' : 'PMDC Registry · 40 Clinical Departments'}</span>
           </div>
           <h2 className="font-gazette text-2xl sm:text-4xl font-bold text-stone-900 text-balance">
             {lang === 'ur' ? (
               <span className="font-urdu text-stone-900" dir="rtl">
-                شافی شفا کے تجویز کردہ مستند اور تصدیق شدہ ڈاکٹرز
+                {showSamples ? 'شافی شفا میں شامل ہونے والے ڈاکٹرز' : 'شافی شفا کے تجویز کردہ مستند اور تصدیق شدہ ڈاکٹرز'}
               </span>
+            ) : showSamples ? (
+              'Doctors joining Shafi Shifa'
             ) : (
               'Shafi Shifa Recommended Trusted and Verified Doctors'
             )}
           </h2>
           <p className="text-sm text-stone-600 max-w-2xl">
-            {lang === 'ur'
-              ? 'گوجرانوالہ کے مستند سرکاری و نجی ہسپتالوں سے وابستہ تصدیق شدہ ماہرین سے براہِ راست اپائنٹمنٹ بک کریں۔'
-              : 'Consult verified specialists affiliated with Gujranwala hospitals across 20 Medicine & Allied and 20 Surgery & Allied departments.'}
+            {showSamples
+              ? lang === 'ur'
+                ? '20 میڈیسن اور 20 سرجری شعبے۔ نیچے کے کارڈ نمونے ہیں؛ ہر ڈاکٹر PMDC تصدیق کے بعد ہی شامل ہوگا۔'
+                : '20 Medicine & Allied and 20 Surgery & Allied departments. The cards below are samples; each doctor joins only after a PMDC check.'
+              : lang === 'ur'
+                ? 'گوجرانوالہ کے مستند سرکاری و نجی ہسپتالوں سے وابستہ تصدیق شدہ ماہرین سے براہِ راست اپائنٹمنٹ بک کریں۔'
+                : 'Consult verified specialists affiliated with Gujranwala hospitals across 20 Medicine & Allied and 20 Surgery & Allied departments.'}
           </p>
         </div>
 
@@ -174,7 +180,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
               </div>
               <div className="flex items-center gap-3">
                 {doctor.isSample && (
-                  <img src={sampleDoctorImage(doctor.gender)} alt="" className="w-12 h-12 rounded-full border border-stone-200 bg-[#FBF8F0] object-cover shrink-0" loading="lazy" decoding="async" />
+                  <img src={sampleDoctorImage(doctor.gender)} alt="" width={48} height={48} className="w-12 h-12 rounded-full border border-stone-200 bg-[#FBF8F0] object-cover shrink-0" loading="lazy" decoding="async" />
                 )}
                 <h3 className="font-gazette text-lg font-bold text-stone-900">{doctor.name}</h3>
               </div>
@@ -281,7 +287,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
                 </div>
                 <div className="flex items-center gap-2.5">
                   {doc.isSample && (
-                    <img src={sampleDoctorImage(doc.gender)} alt="" className="w-10 h-10 rounded-full border border-stone-200 bg-[#FBF8F0] object-cover shrink-0" loading="lazy" decoding="async" />
+                    <img src={sampleDoctorImage(doc.gender)} alt="" width={40} height={40} className="w-10 h-10 rounded-full border border-stone-200 bg-[#FBF8F0] object-cover shrink-0" loading="lazy" decoding="async" />
                   )}
                   <div className="font-semibold text-base text-stone-900">{doc.name}</div>
                 </div>

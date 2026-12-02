@@ -28,5 +28,40 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Find a doctor",
+      "short_name": "Doctors",
+      "url": "/#departments",
+      "icons": [
+        {
+          "src": "/logo-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Pharmacy",
+      "short_name": "Pharmacy",
+      "url": "/#gateways",
+      "icons": [
+        {
+          "src": "/logo-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Emergency: Rescue 1122",
+      "short_name": "Rescue 1122",
+      "url": "tel:1122",
+      "icons": [
+        {
+          "src": "/logo-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

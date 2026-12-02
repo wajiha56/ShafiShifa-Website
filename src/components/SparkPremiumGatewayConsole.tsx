@@ -210,6 +210,8 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                       <img
                         src={pharmImage(item.id)!}
                         alt=""
+                        width={480}
+                        height={480}
                         loading="lazy"
                         decoding="async"
                         className="w-full aspect-square max-h-40 object-contain rounded-lg bg-[#FBF8F0]"

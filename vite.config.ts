@@ -18,6 +18,8 @@ export default defineConfig(() => {
         includeAssets: ['logo-192.png', 'logo-512.png'],
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MiB
+          // Large design references and standalone pages are fetched on demand, never pre-cached on install.
+          globIgnores: ['**/assets/aistudio/**', '**/dashboard/**', '**/heritage/photos/README.md'],
         },
         // Single manifest source: /public/manifest.json (linked in index.html)
         manifest: false,

@@ -56,7 +56,7 @@ function ItemCard({ item, lang }: { item: ShowcaseItem; lang: 'en' | 'ur' }) {
       <div className="flex items-start gap-3">
         <span className="w-16 h-16 rounded-xl border border-[#C5A059] bg-[#FBF8F0] flex items-center justify-center shrink-0 overflow-hidden">
           {imgOk ? (
-            <img src={productImage(item.id)} alt="" loading="lazy" decoding="async" className="w-full h-full object-contain" onError={() => setImgOk(false)} />
+            <img src={productImage(item.id)} alt="" width={480} height={480} loading="lazy" decoding="async" className="w-full h-full object-contain" onError={() => setImgOk(false)} />
           ) : (
             <Icon className="w-5 h-5 text-emerald-900" aria-hidden="true" />
           )}
@@ -152,6 +152,8 @@ export const ShafiFarmShowcase: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => 
               <img
                 src={kitImage(k.id)}
                 alt={`${k.name}: ${k.items.map((id) => itemById(id)?.name).filter(Boolean).join(', ')}`}
+                width={640}
+                height={480}
                 loading="lazy"
                 decoding="async"
                 className="w-full aspect-[4/3] object-cover rounded-lg border border-stone-200 bg-[#FBF8F0]"

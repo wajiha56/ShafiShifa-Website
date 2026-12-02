@@ -115,7 +115,7 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
                 href="#departments"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-900 text-white font-semibold text-sm hover:bg-emerald-800 transition-colors"
               >
-                <span>{lang === 'ur' ? 'تصدیق شدہ ڈاکٹرز دیکھیں' : 'Browse Verified Doctors'}</span>
+                <span>{lang === 'ur' ? 'ڈاکٹر تلاش کریں' : 'Find a doctor'}</span>
                 <ArrowRight className="w-4 h-4" />
               </a>
               <button

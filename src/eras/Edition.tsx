@@ -11,7 +11,7 @@ export const PeriodPhoto: React.FC<{ photo: PhotoData; lang: Lang }> = ({ photo,
   return (
     <figure className="period-photo" data-photo-slot={photo.id} data-filled={photo.file ? 'true' : 'false'}>
       {photo.file ? (
-        <img src={PHOTO_DIR + photo.file} alt={caption} loading="lazy" decoding="async" />
+        <img src={PHOTO_DIR + photo.file} alt={caption} width={704} height={528} loading="lazy" decoding="async" />
       ) : (
         <div className="period-photo-empty">
           <span className="period-photo-label">{ur ? 'تصویر جلد شائع ہوگی' : 'Photograph to come'}</span>
