@@ -63,7 +63,7 @@ export const TenDimensions: React.FC<Props> = ({ lang, onExplore }) => {
           <PrismHive lang={lang} activeId={activeId} onSelect={setActiveId} />
           {/* The same ten as large tap targets: a swipe strip on phones, a grid on laptops */}
           <div
-            className="w-full flex gap-2 overflow-x-auto snap-x snap-mandatory pb-1 lg:grid lg:grid-cols-3 lg:overflow-visible"
+            className="w-full flex gap-2 overflow-x-auto snap-x snap-mandatory pb-1 lg:grid lg:grid-cols-2 lg:overflow-visible"
             role="group"
             aria-label={ur ? 'جہت منتخب کریں' : 'Choose a dimension'}
             data-testid="dimension-strip"
@@ -75,7 +75,7 @@ export const TenDimensions: React.FC<Props> = ({ lang, onExplore }) => {
                 type="button"
                 onClick={() => setActiveId(d.id)}
                 aria-pressed={activeId === d.id}
-                className={`snap-start shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 min-w-0 text-xs font-semibold whitespace-nowrap transition-colors ${
+                className={`snap-start shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 min-h-11 min-w-0 text-xs font-semibold whitespace-nowrap transition-colors ${
                   activeId === d.id ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-800 border-stone-300 hover:border-stone-500'
                 }`}
               >

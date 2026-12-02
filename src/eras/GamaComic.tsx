@@ -107,7 +107,7 @@ export const GamaComic: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => {
           <li key={p.id} className={`comic-panel ink-${p.ink}`}>
             <div className="comic-art" aria-hidden={p.art ? undefined : true}>
               {p.art ? (
-                <img src={PHOTO_DIR + p.art} alt="" loading="lazy" decoding="async" />
+                <img src={PHOTO_DIR + p.art} alt="" width={704} height={528} loading="lazy" decoding="async" />
               ) : (
                 <span className="comic-art-empty">{ur ? 'تصویر جلد' : 'Panel art to come'}</span>
               )}

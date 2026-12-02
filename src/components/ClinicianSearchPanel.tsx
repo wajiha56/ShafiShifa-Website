@@ -80,6 +80,16 @@ export const ClinicianSearchPanel: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) 
           {ur ? `${filtered.length} نمونہ اندراجات` : `${filtered.length} sample listings`}
         </p>
 
+        {filtered.length === 0 && (
+          <p role="status" className={`rounded-lg border border-stone-200 bg-stone-50 px-4 py-6 text-center text-sm text-stone-700${uf}`}>
+            {ur ? 'کوئی نتیجہ نہیں ملا۔ کوئی اور شعبہ آزمائیں، یا ہنگامی صورت میں ' : 'No match. Try another department or word, or in an emergency call '}
+            <a href="tel:1122" className="font-bold text-red-800 underline">
+              {ur ? 'ریسکیو 1122' : 'Rescue 1122'}
+            </a>
+            {ur ? ' پر کال کریں۔' : '.'}
+          </p>
+        )}
+
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 max-h-[36rem] overflow-y-auto pe-1" data-testid="clinician-results">
           {filtered.map((d) => (
             <li key={d.id} className="rounded-xl border border-stone-200 p-4 space-y-1.5">

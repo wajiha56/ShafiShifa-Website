@@ -32,4 +32,12 @@ describe('40-department sample registry', () => {
     expect(cards.length).toBe(2);
     cards.forEach((c) => expect(c.textContent).toMatch(/Sample/));
   });
+
+  it('shows an empty state with the emergency number when nothing matches', () => {
+    render(<ClinicianSearchPanel lang="en" />);
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzzz-no-such-doctor' } });
+    const status = screen.getByRole('status');
+    expect(status.textContent).toMatch(/No match/);
+    expect(status.querySelector('a[href="tel:1122"]')).not.toBeNull();
+  });
 });

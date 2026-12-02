@@ -3,6 +3,7 @@ import { onAuthStateChanged, type User } from 'firebase/auth';
 import { collection, addDoc } from 'firebase/firestore';
 import { auth, db, signInWithGoogle, signOutUser } from './lib/firebase';
 import { TopPrayerBanner } from './components/TopPrayerBanner';
+import { ReadingLine, RescueFab } from './components/PageChrome';
 import { Header } from './components/Header';
 import { GatewayTicket } from './components/GatewayTicket';
 import { TopVerifiedSpecialistsRadialHub } from './components/TopVerifiedSpecialistsRadialHub';
@@ -147,9 +148,11 @@ export function App() {
   const [showPressPlate] = useState(shouldShowPressPlate);
 
   return (
-    <div className="min-h-screen bg-[#F6F1E7] text-stone-900">
+    <div className="min-h-dvh bg-[#F6F1E7] text-stone-900">
       {/* 1. Red Rescue 1122 Emergency Banner at Very Top */}
+      <ReadingLine />
       <TopPrayerBanner lang={lang} />
+      <RescueFab lang={lang} />
 
       {/* 2. Fixed Left Vertical Sidebar (Home, Doctors, Services, Map, Pharmacy, Info) */}
       <Header

@@ -17,6 +17,7 @@ import type { User } from 'firebase/auth';
 import { ShafiShifaCrest } from './ShafiShifaCrest';
 import { ThemeToggle } from './ThemeToggle';
 import type { ThemeName } from '../theme/useTheme';
+import { SHAFIPHARM_LIVE } from '../config';
 
 interface SidebarProps {
   lang: 'en' | 'ur';
@@ -50,6 +51,8 @@ export const Header: React.FC<SidebarProps> = ({
   onToggleTheme,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  // The cart stays hidden until ShafiPharm is live, unless something is already in it.
+  const showCart = SHAFIPHARM_LIVE || cartCount > 0;
 
   // Mobile drawer: Esc closes it, and the page behind it does not scroll.
   useEffect(() => {
@@ -150,7 +153,7 @@ export const Header: React.FC<SidebarProps> = ({
 
       {/* Sidebar Utilities */}
       <div className="space-y-2.5 pt-4 border-t border-stone-200">
-        <div className="grid grid-cols-2 gap-2">
+        <div className={`grid gap-2 ${showCart ? 'grid-cols-2' : 'grid-cols-1'}`}>
           <button
             onClick={onToggleLang}
             className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800 hover:bg-stone-100 transition-colors"
@@ -160,6 +163,7 @@ export const Header: React.FC<SidebarProps> = ({
             <span>{lang === 'en' ? 'اردو' : 'English'}</span>
           </button>
 
+          {showCart && (
           <button
             onClick={onOpenCart}
             className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg border border-amber-700/30 bg-amber-50 text-xs font-semibold text-amber-950 hover:bg-amber-100 transition-colors tabular-nums"
@@ -167,6 +171,7 @@ export const Header: React.FC<SidebarProps> = ({
             <ShoppingBag className="w-3.5 h-3.5 text-amber-800" />
             <span>Cart ({cartCount})</span>
           </button>
+          )}
         </div>
 
         <button
@@ -208,7 +213,7 @@ export const Header: React.FC<SidebarProps> = ({
       </aside>
 
       {/* Mobile Header Bar (<lg) */}
-      <div className="lg:hidden sticky top-[var(--banner-h,2.5rem)] z-40 bg-[#FAF7F0]/95 backdrop-blur-md border-b border-stone-300 px-4 h-12 flex items-center justify-between">
+      <div data-no-print className="lg:hidden sticky top-[var(--banner-h,2.5rem)] z-40 bg-[#FAF7F0]/95 backdrop-blur-md border-b border-stone-300 px-4 h-12 flex items-center justify-between">
         <button
           onClick={() => handleNavClick(navItems[0])}
           className="flex items-center gap-2 font-gazette font-bold text-base text-stone-900"
@@ -220,11 +225,21 @@ export const Header: React.FC<SidebarProps> = ({
         <div className="flex items-center gap-2">
           <ThemeToggle theme={theme} onToggle={onToggleTheme} lang={lang} compact />
           <button
-            onClick={onOpenCart}
-            className="px-2.5 py-1 rounded border border-stone-300 bg-white text-xs font-semibold text-stone-800 tabular-nums"
+            onClick={onToggleLang}
+            className="min-h-9 px-2.5 py-1 rounded border border-stone-300 bg-white text-xs font-semibold text-stone-800 inline-flex items-center gap-1"
+            title="Switch English / Urdu"
           >
-            Cart ({cartCount})
+            <Globe className="w-3.5 h-3.5 text-emerald-800" aria-hidden="true" />
+            <span className={lang === 'en' ? 'font-urdu' : ''}>{lang === 'en' ? 'اردو' : 'English'}</span>
           </button>
+          {showCart && (
+            <button
+              onClick={onOpenCart}
+              className="min-h-9 px-2.5 py-1 rounded border border-stone-300 bg-white text-xs font-semibold text-stone-800 tabular-nums"
+            >
+              Cart ({cartCount})
+            </button>
+          )}
           <button
             onClick={() => setMobileOpen((v) => !v)}
             className="p-1.5 rounded border border-stone-300 bg-white text-stone-800"
