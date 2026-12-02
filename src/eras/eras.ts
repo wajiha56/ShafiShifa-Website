@@ -3,8 +3,8 @@
  * Framework doc: "ShafiShifa Time-Press Framework" (claude.ai artifact 5dUWeh9q8nviSwrVDwPzKx).
  *
  * To add or tune an era: add an entry here and a matching `[data-edition='<id>']` block in eras.css.
- * Lead stories use only lines marked Verified in the heritage content doc. Edition V has no sourced
- * 1970s event yet, so it carries no dated claim.
+ * Lead stories use only lines marked Verified in the heritage content doc, or a primary source named in
+ * `lead.source`. Edition V's smallpox story comes from a 1972 WHO field report (linked in `sourceUrl`).
  */
 
 export type EditionId = '1854' | '1893' | '1934' | '1947' | '1975' | 'today';
@@ -33,6 +33,8 @@ export interface Edition {
     body: Bilingual;
     /** Where the fact comes from. Empty for brand copy. */
     source: string;
+    /** A link to the source itself, when it is online. */
+    sourceUrl?: string;
   };
   /** Photo slot ids from periodPhotos.ts, shown on this edition's front page. */
   photos: string[];
@@ -169,19 +171,25 @@ export const EDITIONS: Edition[] = [
     masthead: { en: 'Shafi Shifa Weekly', ur: 'شافی شفا ہفت روزہ' },
     ear: { en: 'Map Supplement · Pull out and keep', ur: 'نقشہ ضمیمہ · نکال کر محفوظ رکھیں' },
     lead: {
+      // Facts from Souleimanov & Rafique (WHO, Nov 1972): Punjab's campaign began June 1969; 85.56% of
+      // Gujranwala was vaccinated by June 1971; four surveillance teams were sent to Gujranwala in May-June
+      // 1972; no case for the three months before the November 1972 seminar; WHO called eliminating it in
+      // Gujranwala District "a major breakthrough". Pakistan's transmission ended October 1974 (Fenner et al.).
       headline: {
-        en: 'Map Supplement: The City and Its Clinics',
-        ur: 'نقشہ ضمیمہ: شہر اور اس کے مطب',
+        en: 'Smallpox Driven Out of Gujranwala',
+        ur: 'گوجرانوالہ سے چیچک کا خاتمہ',
       },
       body: {
-        en: 'Thirty-six city and union council nodes across Gujranwala, from the GT Road to the villages.',
-        ur: 'جی ٹی روڈ سے دیہات تک، گوجرانوالہ بھر کے چھتیس شہری اور یونین کونسل نوڈز۔',
+        en: 'Vaccinators reach 86 in every 100 people in the district between 1969 and 1971. In mid-1972 four search teams go village to village, finding and containing every outbreak. By November, Gujranwala has gone three months without a case, and a WHO report calls it a major breakthrough. In October 1974, smallpox stops spreading anywhere in Pakistan.',
+        ur: '1969ء سے 1971ء تک ویکسین لگانے والے ضلع کے ہر 100 میں سے 86 افراد تک پہنچے۔ 1972ء کے وسط میں چار سرویلنس ٹیمیں گاؤں گاؤں گئیں اور ہر وبا کو ڈھونڈ کر روکا۔ نومبر تک گوجرانوالہ میں تین مہینے کوئی مریض نہیں آیا، اور عالمی ادارۂ صحت کی ایک رپورٹ نے اسے بڑی کامیابی قرار دیا۔ اکتوبر 1974ء میں پاکستان بھر میں چیچک کا پھیلاؤ رک گیا۔',
       },
-      source: '',
+      source:
+        'G. D. Souleimanov and M. Rafique, "Smallpox Eradication Programme Punjab 1972" (WHO, SE/WP/PAK/72.4, Karachi, Nov 1972); F. Fenner et al., Smallpox and its Eradication (WHO, 1988), ch. 14',
+      sourceUrl: 'https://iris.who.int/handle/10665/68169',
     },
     echo: {
-      then: { en: 'A growing industrial city along the GT Road, its clinics spread street by street.', ur: 'جی ٹی روڈ کے ساتھ بڑھتا صنعتی شہر، جس کے مطب گلی گلی پھیلتے گئے۔' },
-      now: { en: 'Thirty-six city nodes on one live map, so the nearest care is never a guess.', ur: 'ایک لائیو نقشے پر چھتیس شہری نوڈز، تاکہ قریب ترین علاج کبھی اندازہ نہ رہے۔' },
+      then: { en: 'In 1972, teams went village to village around Gujranwala until smallpox had nowhere left to go.', ur: '1972ء میں ٹیمیں گوجرانوالہ کے گاؤں گاؤں گئیں، یہاں تک کہ چیچک کے لیے کوئی جگہ نہ بچی۔' },
+      now: { en: 'Childhood vaccines are free at government EPI centres. Find care near you on the map.', ur: 'بچوں کی ویکسین سرکاری ای پی آئی مراکز پر مفت ہے۔ نقشے پر اپنے قریب علاج تلاش کریں۔' },
       cta: { en: 'Find care near you', ur: 'اپنے قریب علاج تلاش کریں' },
       target: 'nodes',
     },

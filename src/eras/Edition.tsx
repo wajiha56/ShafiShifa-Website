@@ -106,7 +106,13 @@ export const EditionMasthead: React.FC<{ edition: EditionData; lang: Lang; first
           {edition.lead.source && (
             <p className="edition-source">
               {ur ? 'ماخذ: ' : 'Source: '}
-              {edition.lead.source}
+              {edition.lead.sourceUrl ? (
+                <a href={edition.lead.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                  {edition.lead.source}
+                </a>
+              ) : (
+                edition.lead.source
+              )}
             </p>
           )}
           {first && (
