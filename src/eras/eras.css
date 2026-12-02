@@ -488,3 +488,253 @@
 
 /* a single plate stays a sensible size */
 .edition-plates[data-count='1'] { max-width: 34rem; }
+
+/* ======================================================================
+ * PREMIUM LAYER: the Echo, the thread of care, Rooted here, the press plate
+ * ====================================================================== */
+
+/* ---------- the Echo: the present shows through each past edition, in colour ---------- */
+.edition-echo {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  max-width: 1280px;
+  margin: 3.5rem auto 0;
+  padding: 0 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 640px) { .edition-echo { padding: 0 2rem; } }
+@media (min-width: 900px) { .edition-echo { grid-template-columns: minmax(0, 1fr) 3px minmax(0, 1fr); } }
+.echo-then,
+.echo-now { padding: 1.5rem 1.6rem 1.7rem; }
+.echo-then {
+  background: var(--paper-deep);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  filter: grayscale(1);
+}
+.echo-then p {
+  margin: 0.5rem 0 0;
+  font-family: var(--head);
+  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+  font-style: italic;
+  line-height: 1.4;
+}
+.echo-seam { background: linear-gradient(180deg, #d4af37, #996515); }
+@media (max-width: 899px) { .echo-seam { height: 3px; } }
+.echo-now {
+  background: radial-gradient(120% 140% at 100% 0%, #0f5a46 0%, #0a3b2f 55%, #072a22 100%);
+  color: #f6f1e7;
+  border: 1px solid #072a22;
+}
+.echo-now p {
+  margin: 0.5rem 0 1.1rem;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+  line-height: 1.4;
+}
+.echo-then p.font-urdu,
+.echo-now p.font-urdu { font-family: 'Noto Nastaliq Urdu', serif; font-style: normal; line-height: 2.1; font-size: 1.1rem; }
+.echo-kicker {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.echo-now .echo-kicker { color: #e9cf7a; opacity: 1; }
+.echo-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid #d4af37;
+  color: #e9cf7a;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: gap 200ms ease, color 200ms ease;
+}
+.echo-cta .font-urdu { text-transform: none; letter-spacing: 0; }
+.echo-cta:hover, .echo-cta:focus-visible { gap: 1rem; color: #fff6d6; }
+
+/* ---------- the thread of care: one gold line through every edition ---------- */
+.edition-thread {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 6px;
+  width: 2px;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(197, 160, 89, 0.15), #c5a059 12%, #c5a059 88%, rgba(197, 160, 89, 0.15));
+}
+@media (min-width: 640px) { .edition-thread { left: 12px; } }
+.edition-thread-node {
+  position: absolute;
+  top: 2.6rem;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #d4af37;
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px #c5a059;
+  font-size: 0;
+}
+
+/* ---------- Rooted here ---------- */
+.roots-spread {
+  position: relative;
+  overflow: hidden;
+  padding: 5.5rem 1rem 5rem;
+  background-color: #0e0d0b;
+  background-image:
+    radial-gradient(70% 55% at 50% 0%, rgba(212, 175, 55, 0.16), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");
+  color: #efe6d2;
+}
+@media (min-width: 640px) { .roots-spread { padding: 7rem 2rem 6rem; } }
+.roots-inner { max-width: 1180px; margin: 0 auto; }
+.roots-kicker {
+  margin: 0 0 1rem;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #c5a059;
+}
+.roots-title {
+  margin: 0;
+  max-width: 18ch;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(2.2rem, 6vw, 4.6rem);
+  line-height: 1.05;
+  color: #f6f1e7;
+}
+.roots-title em { font-style: italic; color: #d4af37; }
+.roots-title.font-urdu { max-width: none; font-size: clamp(1.8rem, 4.5vw, 3rem); line-height: 1.9; font-weight: 700; }
+.roots-ledger {
+  list-style: none;
+  margin: 3.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2.25rem 2rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) { .roots-ledger { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .roots-ledger { grid-template-columns: repeat(4, 1fr); } }
+.roots-item {
+  display: grid;
+  gap: 0.15rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(197, 160, 89, 0.45);
+}
+.roots-year { font-family: 'Courier Prime', monospace; font-size: 0.8rem; letter-spacing: 0.2em; color: #c5a059; }
+.roots-value {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 900;
+  font-size: clamp(2.8rem, 6vw, 4.4rem);
+  line-height: 1;
+  background: linear-gradient(180deg, #f3dc8b 0%, #d4af37 55%, #9a7420 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.roots-unit { font-family: 'Playfair Display', Georgia, serif; font-size: 1.15rem; font-style: italic; color: #f6f1e7; }
+.roots-line { font-size: 0.9rem; line-height: 1.5; color: #bfb39a; max-width: 22ch; }
+.roots-unit.font-urdu, .roots-line.font-urdu { font-style: normal; max-width: none; }
+.roots-turn {
+  margin: 3.5rem 0 0;
+  max-width: 46rem;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+  line-height: 1.55;
+  color: #e7dcc4;
+}
+.roots-turn.font-urdu { line-height: 2.2; }
+.roots-actions { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 2rem; }
+.roots-btn {
+  padding: 0.85rem 1.4rem;
+  border: 1px solid #d4af37;
+  color: #f3dc8b;
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
+  transition: background 200ms ease, color 200ms ease;
+}
+.roots-btn:hover, .roots-btn:focus-visible { background: rgba(212, 175, 55, 0.12); }
+.roots-btn.is-primary { background: #d4af37; color: #14110a; }
+.roots-btn.is-primary:hover, .roots-btn.is-primary:focus-visible { background: #e9cf7a; }
+.roots-source { margin: 2.5rem 0 0; font-size: 0.72rem; font-style: italic; color: #8f846e; }
+
+/* ---------- the opening press plate ---------- */
+.press-plate {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background-color: #0b0a08;
+  background-image:
+    radial-gradient(60% 50% at 50% 45%, rgba(244, 239, 227, 0.07), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E");
+  color: #f4efe3;
+  cursor: pointer;
+  transition: transform 900ms cubic-bezier(0.7, 0, 0.2, 1), box-shadow 900ms ease;
+}
+.press-plate.is-lift { transform: translateY(-100%); box-shadow: 0 40px 80px rgba(0, 0, 0, 0.45); }
+.press-plate-inner { text-align: center; max-width: 60rem; }
+.press-plate-kicker,
+.press-plate-line,
+.press-plate-hint,
+.press-plate-ur { opacity: 0; animation: plate-fade 700ms ease forwards; }
+.press-plate-kicker {
+  margin: 0 0 1.25rem;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #c5a059;
+  animation-delay: 150ms;
+}
+.press-plate-title {
+  margin: 0;
+  font-family: 'UnifrakturMaguntia', 'Playfair Display', serif;
+  font-size: clamp(2.6rem, 10vw, 7rem);
+  line-height: 1.05;
+  clip-path: inset(0 100% 0 0);
+  animation: plate-ink 1400ms cubic-bezier(0.6, 0, 0.3, 1) 300ms forwards;
+}
+.press-plate-ur { margin: 0.6rem 0 0; font-size: 1.4rem; animation-delay: 1500ms; }
+.press-plate-line {
+  margin: 1.75rem auto 0;
+  max-width: 30ch;
+  font-family: 'Old Standard TT', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.05rem, 2.4vw, 1.4rem);
+  color: #d9cfb8;
+  animation-delay: 1800ms;
+}
+.press-plate-line.font-urdu { font-style: normal; }
+.press-plate-hint {
+  display: inline-block;
+  margin-top: 2.5rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8f846e;
+  animation-delay: 2300ms;
+}
+@keyframes plate-ink { to { clip-path: inset(0 0 0 0); } }
+@keyframes plate-fade { to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .press-plate { display: none; }
+  .echo-cta { transition: none; }
+}

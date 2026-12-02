@@ -26,6 +26,45 @@ export const PeriodPhoto: React.FC<{ photo: PhotoData; lang: Lang }> = ({ photo,
   );
 };
 
+/**
+ * The Echo: one line of the past set beside what it became. It sits outside the print filter,
+ * so the "Now" half shows in colour inside every black-and-white edition.
+ */
+export const EditionEcho: React.FC<{ edition: EditionData; lang: Lang }> = ({ edition, lang }) => {
+  if (!edition.echo) return null;
+  const ur = lang === 'ur';
+  const t = (b: { en: string; ur: string }) => (ur ? b.ur : b.en);
+  const { then, now, cta, target } = edition.echo;
+  return (
+    <aside className="edition-echo" dir={ur ? 'rtl' : 'ltr'} aria-label={ur ? 'تب اور اب' : 'Then and now'}>
+      <div className="echo-then">
+        <span className="echo-kicker">
+          {ur ? 'تب' : 'Then'} · {edition.id}
+        </span>
+        <p className={ur ? 'font-urdu' : undefined}>{t(then)}</p>
+      </div>
+      <div className="echo-seam" aria-hidden="true" />
+      <div className="echo-now">
+        <span className="echo-kicker">{ur ? 'اب' : 'Now'} · 2026</span>
+        <p className={ur ? 'font-urdu' : undefined}>{t(now)}</p>
+        <a
+          className="echo-cta"
+          href={`#${target}`}
+          onClick={(e) => {
+            const el = document.getElementById(target);
+            if (!el) return;
+            e.preventDefault();
+            el.scrollIntoView({ behavior: 'smooth' });
+          }}
+        >
+          <span className={ur ? 'font-urdu' : undefined}>{t(cta)}</span>
+          <span aria-hidden="true">{ur ? '←' : '→'}</span>
+        </a>
+      </div>
+    </aside>
+  );
+};
+
 /** The front page of one edition: dateline, masthead, lead story and photo plates. */
 export const EditionMasthead: React.FC<{ edition: EditionData; lang: Lang; first?: boolean }> = ({
   edition,
@@ -120,10 +159,15 @@ export const Edition: React.FC<EditionProps> = ({ id, lang, enabled, first, supp
       role="region"
     >
       {!first && <div className="edition-tear" aria-hidden="true" />}
+      {/* The thread of care: one gold line through every edition, the only gold before Today */}
+      <div className="edition-thread" aria-hidden="true">
+        <span className="edition-thread-node" data-year={edition.modern ? "2026" : String(edition.year)} />
+      </div>
       <div className="edition-print">
         <EditionMasthead edition={edition} lang={lang} first={first} />
         <div className="edition-sections">{children}</div>
       </div>
+      <EditionEcho edition={edition} lang={lang} />
       {supplement && <div className="edition-supplement">{supplement}</div>}
     </div>
   );
