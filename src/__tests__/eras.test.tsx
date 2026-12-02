@@ -42,8 +42,10 @@ describe('Time-Press editions', () => {
         <p>section</p>
       </Edition>
     );
-    expect(screen.getAllByText('Photograph to come').length).toBe(2);
-    expect(document.querySelector(`#${editionAnchor('1854')} img`)).toBeNull();
+    // 1854 has one empty slot (the dispensary) and one artist's impression (the city gate)
+    expect(screen.getAllByText('Photograph to come').length).toBe(1);
+    expect(document.querySelectorAll(`#${editionAnchor('1854')} img`).length).toBe(1);
+    expect(screen.getByText(/Artist’s impression, not a photograph/)).toBeTruthy();
     expect(screen.getByRole('link', { name: /Skip to today/i }).getAttribute('href')).toBe('#edition-today');
   });
 
@@ -133,5 +135,13 @@ describe('Premium layer', () => {
     expect(screen.getByText('25,334')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Put your clinic in the story/ }));
     expect(join).toHaveBeenCalled();
+  });
+});
+
+describe('artist impressions', () => {
+  it('labels every generated period picture and never fills the Gama portrait with one', async () => {
+    const { PERIOD_PHOTOS } = await import('../eras/periodPhotos');
+    for (const p of PERIOD_PHOTOS) if (p.file && !p.credit) expect(p.impression).toBe(true);
+    expect(PERIOD_PHOTOS.find((p) => p.id === 'gama-portrait')!.file).toBeNull();
   });
 });
