@@ -145,3 +145,13 @@ describe('artist impressions', () => {
     expect(PERIOD_PHOTOS.find((p) => p.id === 'gama-portrait')!.file).toBeNull();
   });
 });
+
+describe('Edition V lead story', () => {
+  it('is the sourced 1972 smallpox story, with a link to the WHO report', async () => {
+    const { EDITIONS } = await import('../eras/eras');
+    const v = EDITIONS.find((e) => e.id === '1975')!;
+    expect(v.lead.headline.en).toMatch(/Smallpox/);
+    expect(v.lead.source).toMatch(/SE\/WP\/PAK\/72\.4/);
+    expect(v.lead.sourceUrl).toBe('https://iris.who.int/handle/10665/68169');
+  });
+});

@@ -19,6 +19,8 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MiB
           // Large design references and standalone pages are fetched on demand, never pre-cached on install.
+          // Pages the server or /public serve on their own (area pages, dashboards, API) must not get the app shell.
+          navigateFallbackDenylist: [/^\/api\//, /^\/uc\//, /^\/dashboard\//, /^\/assets\/aistudio\//, /^\/\.well-known\//, /^\/(robots\.txt|sitemap\.xml)$/],
           globIgnores: ['**/assets/aistudio/**', '**/dashboard/**', '**/heritage/photos/README.md'],
           // Self-hosted fonts are cached the first time a page uses them, so they work offline afterwards.
           runtimeCaching: [

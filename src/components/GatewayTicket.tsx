@@ -91,7 +91,7 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
             <p className="text-base text-stone-600 leading-relaxed max-w-2xl">
               {lang === 'ur'
                 ? 'گوجرانوالہ کے 40 کلینیکل شعبہ جات، 240 تصدیق شدہ ڈاکٹرز، 36 سٹی نوڈز اور شفا فارم کی مستند خدمات کا جامع طبی گزٹ۔'
-                : 'Connecting families across Gujranwala, Wazirabad, Kamoke, Daska, and 166 Union Councils with PMDC-verified specialists, transparent consultation fees, and 50%-subsidized diagnostics.'}
+                : 'Connecting families across Gujranwala, Wazirabad, Kamoke, Daska, and 166 Union Councils with doctors who are PMDC-checked before listing, clear consultation fees, and 50%-subsidized diagnostics.'}
             </p>
 
             {/* Operational Metrics Row */}

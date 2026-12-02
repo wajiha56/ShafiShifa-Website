@@ -8,6 +8,7 @@ vi.mock('../lib/firebase', () => ({
       return currentUser.value;
     },
   },
+  getAuthUser: () => Promise.resolve(currentUser.value),
 }));
 
 import { ProviderFeedbackPanel } from '../components/ProviderFeedbackPanel';

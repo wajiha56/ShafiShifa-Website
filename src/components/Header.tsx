@@ -119,7 +119,7 @@ export const Header: React.FC<SidebarProps> = ({
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item)}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                className={`w-full min-h-11 flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                   isActive
                     ? 'bg-emerald-900 text-white shadow-sm'
                     : 'text-stone-700 hover:bg-stone-200/70 hover:text-stone-950'
@@ -130,25 +130,34 @@ export const Header: React.FC<SidebarProps> = ({
               </button>
             );
           })}
+          <a
+            href="/for-doctors"
+            data-route
+            onClick={() => setMobileOpen(false)}
+            className="w-full min-h-11 flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold text-amber-900 hover:bg-amber-50 transition-colors whitespace-nowrap"
+          >
+            <UserCheck className="w-4 h-4 shrink-0 text-amber-800" />
+            <span>{lang === 'ur' ? 'ڈاکٹرز اور کلینکس کے لیے' : 'For doctors & clinics'}</span>
+          </a>
         </nav>
         <a
           href="/live-gujranwala"
           data-route=""
-          className="mt-2 w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold text-red-800 hover:bg-red-50 transition-colors whitespace-nowrap"
+          className="mt-2 w-full min-h-11 flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold text-red-800 hover:bg-red-50 transition-colors whitespace-nowrap"
         >
           <Radio className="w-4 h-4 shrink-0 text-red-700" />
           <span>{lang === 'en' ? 'Live doctors now' : 'لائیو ڈاکٹر'}</span>
         </a>
         <a
           href="/dashboard/"
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-stone-700 hover:bg-stone-200/70 hover:text-stone-950 transition-colors whitespace-nowrap"
+          className="w-full min-h-11 flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-stone-700 hover:bg-stone-200/70 hover:text-stone-950 transition-colors whitespace-nowrap"
         >
           <LayoutDashboard className="w-4 h-4 shrink-0 text-stone-500" />
           <span>{lang === 'en' ? 'Health Dashboard' : 'ہیلتھ ڈیش بورڈ'}</span>
         </a>
         <a
           href={lang === 'en' ? '/dashboard/mizan-en.html' : '/dashboard/mizan.html'}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-stone-700 hover:bg-stone-200/70 hover:text-stone-950 transition-colors whitespace-nowrap"
+          className="w-full min-h-11 flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-stone-700 hover:bg-stone-200/70 hover:text-stone-950 transition-colors whitespace-nowrap"
         >
           <HeartPulse className="w-4 h-4 shrink-0 text-stone-500" />
           <span>{lang === 'en' ? 'Mizan Self-Check' : 'میزان صحت جائزہ'}</span>

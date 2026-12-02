@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
-import { collection, addDoc } from 'firebase/firestore';
-import { auth, db, signInWithGoogle, signOutUser } from './lib/firebase';
+import type { User } from 'firebase/auth';
+import { onAuthChange, addRecord, signInWithGoogle, signOutUser } from './lib/firebase';
 import { TopPrayerBanner } from './components/TopPrayerBanner';
 import { ReadingLine, PageSwitch, PhoneBottomBar } from './components/PageChrome';
 import { ForDoctorsPage } from './components/ForDoctorsPage';
@@ -104,7 +103,7 @@ export function App() {
   const [delStatus, setDelStatus] = useState<string | null>(null);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (u) => setUser(u));
+    const unsub = onAuthChange((u) => setUser(u));
     fetch('/api/analytics/session-ping', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -182,7 +181,7 @@ export function App() {
   const handleAccountDeletion = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await addDoc(collection(db, 'account_deletion_requests'), {
+      await addRecord('account_deletion_requests', {
         fullName: delName.trim(),
         identifier: delIdentifier.trim(),
         reason: delReason.trim(),
