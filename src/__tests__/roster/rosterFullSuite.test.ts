@@ -53,7 +53,7 @@ const parse = (rawMessage: string, local: string) =>
     overrideIdFactory: () => "ovr_test",
   });
 
-describe("Shafi Shifa (شفیع شفا) roster engine", () => {
+describe("Shafi Shifa (شافی شفا) roster engine", () => {
   it("validates the sample Gujranwala config cleanly", () => {
     const res = validateProductionRosterConfig({
       doctors: DOCTORS,
@@ -173,7 +173,7 @@ describe("Shafi Shifa (شفیع شفا) roster engine", () => {
   });
 });
 
-describe("Shafi Shifa (شفیع شفا) WhatsApp commands", () => {
+describe("Shafi Shifa (شافی شفا) WhatsApp commands", () => {
   it("parses DELAY, OFF, NIGHT ON/OFF and CLEAR", () => {
     const at = "2026-12-02T16:00:00";
     assert.equal(parse("DELAY shift_sample_peds_1900 +25m Ward round", at).action?.override?.delay_minutes, 25);
@@ -275,7 +275,7 @@ describe("Shafi Shifa (شفیع شفا) WhatsApp commands", () => {
   });
 });
 
-describe("Shafi Shifa (شفیع شفا) utilities", () => {
+describe("Shafi Shifa (شافی شفا) utilities", () => {
   it("verifies X-Hub-Signature-256", () => {
     const secret = "test_secret_gjw";
     const payload = '{"from":"923009990001","text":"CLEAR shift_sample_peds_1900"}';

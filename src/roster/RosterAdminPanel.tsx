@@ -1,5 +1,7 @@
 import React, { useState } from "react";
-import { SPECIALTY_LABELS } from "./specialtyLabels";
+import { PLAIN_LABELS, SPECIALTY_LABELS, specialtyLabel } from "./specialtyLabels";
+import { buildMandatoryRelays } from "./coverage24x7";
+import { rowToDoctor, rowToFacility, rowToShift } from "./rosterRowMappers";
 
 type Row = Record<string, unknown>;
 type Directory = { doctors: Row[]; facilities: Row[]; shifts: Row[]; senders: Row[] };
@@ -82,7 +84,7 @@ export function RosterAdminPanel() {
     <label className="ssl-select">
       Specialty
       <select value={asText(state[key])} onChange={(e) => set({ ...state, [key]: e.target.value })}>
-        {SPECIALTIES.map(([k, v]) => <option key={k} value={k}>{v.en} · {v.ur}</option>)}
+        {SPECIALTIES.map(([k, v]) => <option key={k} value={k}>{PLAIN_LABELS[k]?.en ?? v.en} ({v.en}) · {PLAIN_LABELS[k]?.ur ?? v.ur}</option>)}
       </select>
     </label>
   );
@@ -97,7 +99,7 @@ export function RosterAdminPanel() {
         <header className="ssl-head">
           <div className="ssl-brand">
             <span className="ssl-brand-en">Roster admin</span>
-            <span className="ssl-brand-ur" lang="ur">شفیع شفا</span>
+            <span className="ssl-brand-ur" lang="ur">شافی شفا</span>
           </div>
           <div className="ssl-head-right">
             <label className="ssl-select">
@@ -120,6 +122,8 @@ export function RosterAdminPanel() {
             Pick one below to edit it.
           </p>
         )}
+
+        {dir && <CoverageCheck dir={dir} />}
 
         <div className="ssl-admin-grid">
           <form className="ssl-area" onSubmit={(e) => { e.preventDefault(); save("doctor", doctor); }}>
@@ -238,6 +242,46 @@ export function RosterAdminPanel() {
         <datalist id="ssl-admin-facilities">{idOptions(dir?.facilities, "facility_id", "facility_name")}</datalist>
       </div>
     </div>
+  );
+}
+
+const pkt = (ms: number) =>
+  new Intl.DateTimeFormat("en-PK", { timeZone: "Asia/Karachi", weekday: "short", hour: "numeric", minute: "2-digit" }).format(new Date(ms));
+
+/** Gaps in the 24/7 departments over the next 7 days, so they can be filled before patients find them. */
+function CoverageCheck({ dir }: { dir: Directory }) {
+  const relays = buildMandatoryRelays(
+    new Date(),
+    {
+      doctors: dir.doctors.filter((d) => d.is_active !== false).map(rowToDoctor),
+      facilities: dir.facilities.filter((f) => f.is_active !== false).map(rowToFacility),
+      shifts: dir.shifts.filter((s) => s.is_active !== false).map(rowToShift),
+    },
+    24 * 7
+  );
+  return (
+    <section className="ssl-area" aria-label="24/7 coverage check">
+      <h2>24/7 coverage check · next 7 days</h2>
+      <ul className="ssl-admin-cover">
+        {relays.map((r) => {
+          const gaps = r.segments.filter((s) => !s.doctor);
+          return (
+            <li key={r.specialty}>
+              <b>{specialtyLabel(r.specialty, "en")}</b>{" "}
+              {gaps.length === 0 ? (
+                <span className="ssl-relay-ok">fully covered</span>
+              ) : (
+                <span className="ssl-relay-missing">
+                  {gaps.length} gap{gaps.length > 1 ? "s" : ""}:{" "}
+                  {gaps.slice(0, 4).map((g) => `${pkt(g.startMs)}–${pkt(g.endMs)}`).join(", ")}
+                  {gaps.length > 4 ? " …" : ""}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

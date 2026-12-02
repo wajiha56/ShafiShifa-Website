@@ -24,7 +24,7 @@ export interface ParseCommandResult {
   error?: string;
 }
 
-const BRAND = "Shafi Shifa (شفیع شفا)";
+const BRAND = "Shafi Shifa (شافی شفا)";
 const SUPPORTED = "Supported: DELAY, OFF, RELIEVE, NIGHT ON/OFF, CLEAR.";
 
 export function parseClinicWhatsAppCommand(params: {

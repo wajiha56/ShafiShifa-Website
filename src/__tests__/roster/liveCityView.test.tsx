@@ -10,7 +10,7 @@ import {
   filterRosterCards,
   groupCardsByArea,
 } from "../../roster/buildLiveCityView";
-import { specialtyLabel } from "../../roster/specialtyLabels";
+import { medicalLabel, specialtyLabel } from "../../roster/specialtyLabels";
 import { LiveGujranwalaView } from "../../roster/LiveGujranwalaPage";
 import {
   SAMPLE_PRODUCTION_DOCTORS as DOCTORS,
@@ -62,7 +62,9 @@ describe("Live Gujranwala view", () => {
   });
 
   it("labels specialties in both languages", () => {
-    assert.equal(specialtyLabel("pediatrics", "ur"), "امراضِ اطفال");
+    assert.equal(specialtyLabel("pediatrics", "ur"), "بچوں کے امراض");
+    assert.equal(specialtyLabel("cardiology", "en"), "Heart");
+    assert.equal(medicalLabel("cardiology", "en"), "Cardiology");
     assert.equal(specialtyLabel("sports_medicine", "en"), "Sports Medicine");
   });
 

@@ -14,7 +14,7 @@ export async function sendWhatsAppCloudReply(params: {
 
   if (!phoneNumberId || !accessToken) {
     throw new Error(
-      "Missing WHATSAPP_PHONE_NUMBER_ID or WHATSAPP_ACCESS_TOKEN for Shafi Shifa (شفیع شفا) reply."
+      "Missing WHATSAPP_PHONE_NUMBER_ID or WHATSAPP_ACCESS_TOKEN for Shafi Shifa (شافی شفا) reply."
     );
   }
 

@@ -6,7 +6,7 @@ import {
   RosterDisplayState,
   ShiftRule,
 } from "./evaluateHourlyRoster";
-import { SHAFI_SHIFA_40_DEPARTMENTS, specialtyLabel } from "./specialtyLabels";
+import { medicalLabel, SHAFI_SHIFA_40_DEPARTMENTS, specialtyLabel } from "./specialtyLabels";
 
 export interface LiveCityArea {
   area: string;
@@ -62,6 +62,8 @@ export function filterRosterCards(
         c.facility.area_or_uc,
         specialtyLabel(c.specialty, "en"),
         specialtyLabel(c.specialty, "ur"),
+        medicalLabel(c.specialty, "en"),
+        medicalLabel(c.specialty, "ur"),
       ]
         .join(" ")
         .toLowerCase();

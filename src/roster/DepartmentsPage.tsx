@@ -10,7 +10,7 @@ import {
 } from "./evaluateHourlyRoster";
 import { filterRosterCards } from "./buildLiveCityView";
 import { useLiveGujranwalaRoster } from "./useLiveGujranwalaRoster";
-import { MEDICAL_DEPARTMENTS, RosterLang, specialtyLabel, SURGICAL_DEPARTMENTS } from "./specialtyLabels";
+import { isMandatory24x7, MEDICAL_DEPARTMENTS, medicalLabel, RosterLang, specialtyLabel, SURGICAL_DEPARTMENTS } from "./specialtyLabels";
 import { SpecialtyIcon } from "./specialtyIcons";
 
 const T = {
@@ -93,7 +93,11 @@ export function DepartmentsView({ counts, initialLang = "en", hrefFor }: Departm
               <a className={`ssl-dept ssl-dept--${state}`} href={href(key)} data-route="">
                 <SpecialtyIcon specialty={key} className="ssl-dept-icon" />
                 <span className="ssl-dept-text">
-                  <span className="ssl-dept-name">{specialtyLabel(key, lang)}</span>
+                  <span className="ssl-dept-name">
+                    {specialtyLabel(key, lang)}
+                    {isMandatory24x7(key) && <span className="ssl-tag24">24/7</span>}
+                  </span>
+                  <span className="ssl-dept-med">{medicalLabel(key, lang)}</span>
                   {lang === "en" && <span className="ssl-dept-ur" lang="ur">{specialtyLabel(key, "ur")}</span>}
                   <span className="ssl-dept-status">{status}</span>
                 </span>
@@ -111,10 +115,10 @@ export function DepartmentsView({ counts, initialLang = "en", hrefFor }: Departm
         <header className="ssl-head">
           <div className="ssl-brand">
             <span className="ssl-brand-en">Shafi Shifa</span>
-            <span className="ssl-brand-ur" lang="ur">شفیع شفا</span>
+            <span className="ssl-brand-ur" lang="ur">شافی شفا</span>
           </div>
           <div className="ssl-head-right">
-            <a className="ssl-dept-livelink" href="/live-gujranwala" data-route=""><span className="ssl-live"><span className="ssl-live-dot" />LIVE</span></a>
+            <a className="ssl-dept-livelink" href="/live-gujranwala"><span className="ssl-live"><span className="ssl-live-dot" />LIVE</span></a>
             <button type="button" className="ssl-lang" onClick={() => setLang(lang === "en" ? "ur" : "en")}>{t.lang}</button>
           </div>
         </header>

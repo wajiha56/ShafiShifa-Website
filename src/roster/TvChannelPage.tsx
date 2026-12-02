@@ -112,7 +112,7 @@ export function TvChannelView(props: TvChannelViewProps) {
       <header className="tv-top">
         <div className="tv-brand">
           <span className="tv-brand-en">Shafi Shifa</span>
-          <span className="tv-brand-ur" lang="ur">شفیع شفا</span>
+          <span className="tv-brand-ur" lang="ur">شافی شفا</span>
           <span className="tv-sub">Gujranwala specialist doctors · live, 24 hours</span>
         </div>
         <div className="tv-clock">

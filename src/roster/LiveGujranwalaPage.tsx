@@ -19,7 +19,8 @@ import {
   listConsultants,
   LiveFeedItem,
 } from "./buildLiveCityView";
-import { RosterLang, specialtyLabel } from "./specialtyLabels";
+import { isMandatory24x7, medicalLabel, RosterLang, specialtyLabel } from "./specialtyLabels";
+import { buildMandatoryRelays, DepartmentRelay } from "./coverage24x7";
 import { formatMinutesTo12h } from "./DoctorDetailSheet";
 import { SpecialtyIcon } from "./specialtyIcons";
 
@@ -48,6 +49,18 @@ const T = {
     erNone: "No emergency consultant is listed on the roster right now.",
     erNext: (name: string, when: string) => `Next: ${name} from ${when}.`,
     erUrgent: "If it is urgent, go to the nearest emergency department or call 1122.",
+    t24Title: "24-hour departments",
+    t24Sub: "Consultants at different hospitals take turns, so these stay covered day and night.",
+    t24Now: "Now",
+    t24Next: "Next",
+    t24Gap: "No consultant listed",
+    t24From: (time: string) => `from ${time}`,
+    t24Until: (time: string) => `until ${time}`,
+    t24Ok: "Covered all 24 hours",
+    t24Missing: (h: string) => `${h} without cover in the next 24 hours`,
+    t24NoneAll: "No consultant listed for the next 24 hours",
+    hours: (h: number, m: number) => (h && m ? `${h} h ${m} min` : h ? `${h} h` : `${m} min`),
+    tag24: "24/7",
     until: (t: string) => `until ${t}`,
     consultants: (n: number) => `${n} consultant${n === 1 ? "" : "s"}`,
     feed: "Live updates",
@@ -97,6 +110,18 @@ const T = {
     erNone: "اس وقت روسٹر پر کوئی ایمرجنسی کنسلٹنٹ درج نہیں۔",
     erNext: (name: string, when: string) => `اگلے: ${name}، ${when} سے۔`,
     erUrgent: "فوری ضرورت ہو تو قریبی ایمرجنسی جائیں یا 1122 پر کال کریں۔",
+    t24Title: "چوبیس گھنٹے کھلے شعبے",
+    t24Sub: "مختلف ہسپتالوں کے کنسلٹنٹ باری باری ڈیوٹی دیتے ہیں، اس لیے یہ شعبے دن رات کھلے رہتے ہیں۔",
+    t24Now: "ابھی",
+    t24Next: "اس کے بعد",
+    t24Gap: "کوئی کنسلٹنٹ درج نہیں",
+    t24From: (time: string) => `${time} سے`,
+    t24Until: (time: string) => `${time} تک`,
+    t24Ok: "پورے چوبیس گھنٹے کور",
+    t24Missing: (h: string) => `اگلے چوبیس گھنٹوں میں ${h} کور نہیں`,
+    t24NoneAll: "اگلے چوبیس گھنٹوں کے لیے کوئی کنسلٹنٹ درج نہیں",
+    hours: (h: number, m: number) => (h && m ? `${h} گھنٹے ${m} منٹ` : h ? `${h} گھنٹے` : `${m} منٹ`),
+    tag24: "24/7",
     until: (t: string) => `${t} تک`,
     consultants: (n: number) => `${n} کنسلٹنٹ`,
     feed: "تازہ ترین اپڈیٹس",
@@ -212,6 +237,61 @@ function ConsultantCard({ c, t, lang }: { c: EvaluatedRosterCard; t: Strings; la
   );
 }
 
+const hoursText = (min: number, t: Strings) => t.hours(Math.floor(min / 60), Math.round(min % 60));
+
+function RelayCell({ seg, t, label, isNow }: { seg: DepartmentRelay["now"] | null; t: Strings; label: string; isNow: boolean }) {
+  if (!seg)
+    return (
+      <div className="ssl-relay-cell ssl-relay-cell--gap">
+        <span className="ssl-relay-label">{label}</span>
+        <span className="ssl-relay-name">{t.t24NoneAll}</span>
+      </div>
+    );
+  const time = isNow ? t.t24Until(pktTime(new Date(seg.endMs))) : t.t24From(pktTime(new Date(seg.startMs)));
+  return (
+    <div className={seg.doctor ? "ssl-relay-cell" : "ssl-relay-cell ssl-relay-cell--gap"}>
+      <span className="ssl-relay-label">{label}</span>
+      {seg.doctor ? (
+        <>
+          <span className="ssl-relay-name">{seg.doctor.full_name}</span>
+          <span className="ssl-doc-meta">{seg.facility?.facility_name}{seg.facility ? ` · ${seg.facility.area_or_uc}` : ""}</span>
+        </>
+      ) : (
+        <span className="ssl-relay-name">{t.t24Gap}</span>
+      )}
+      <span className="ssl-relay-time">{time}</span>
+    </div>
+  );
+}
+
+function RelayBoard({ relays, t, lang }: { relays: DepartmentRelay[]; t: Strings; lang: RosterLang }) {
+  return (
+    <section className="ssl-relay" aria-labelledby="ssl-relay-title">
+      <div className="ssl-relay-head">
+        <h2 id="ssl-relay-title">{t.t24Title}</h2>
+        <p>{t.t24Sub}</p>
+      </div>
+      <ul>
+        {relays.map((r) => (
+          <li key={r.specialty} className="ssl-relay-row">
+            <div className="ssl-relay-dept">
+              <SpecialtyIcon specialty={r.specialty} className="ssl-icon" />
+              <span className="ssl-dept-head-text">
+                <span className="ssl-relay-dept-name">{specialtyLabel(r.specialty, lang)}</span>
+                <span className={r.fullyCovered ? "ssl-relay-ok" : "ssl-relay-missing"}>
+                  {r.fullyCovered ? t.t24Ok : t.t24Missing(hoursText(r.gapMinutes, t))}
+                </span>
+              </span>
+            </div>
+            <RelayCell seg={r.now} t={t} label={t.t24Now} isNow />
+            <RelayCell seg={r.next} t={t} label={t.t24Next} isNow={false} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export interface LiveGujranwalaViewProps {
   now: Date;
   doctors: DoctorProfile[];
@@ -256,6 +336,16 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
   const allCards = useMemo(() => filterRosterCards(grouped), [grouped]);
   const stats = computeLiveCityStats(allCards);
   const emergency = findEmergencyCover(allCards);
+  const relays = useMemo(
+    () =>
+      buildMandatoryRelays(props.now, {
+        shifts: props.shifts,
+        doctors: props.doctors,
+        facilities: props.facilities,
+        overrides: props.overrides,
+      }),
+    [props.now, props.shifts, props.doctors, props.facilities, props.overrides]
+  );
   const visibleCards = filterRosterCards(grouped, { search, specialty, area, onlyNow });
   const departments = groupCardsByDepartment(visibleCards);
   const consultants = listConsultants(visibleCards);
@@ -281,7 +371,7 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
         <header className="ssl-head">
           <div className="ssl-brand">
             <span className="ssl-brand-en">Shafi Shifa</span>
-            <span className="ssl-brand-ur" lang="ur">شفیع شفا</span>
+            <span className="ssl-brand-ur" lang="ur">شافی شفا</span>
           </div>
           <div className="ssl-head-right">
             <span className="ssl-live" aria-live="off"><span className="ssl-live-dot" />{t.live}</span>
@@ -333,6 +423,8 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
             </div>
           )}
         </section>
+
+        {props.shifts.length > 0 && <RelayBoard relays={relays} t={t} lang={lang} />}
 
         <section className="ssl-stats" aria-label="Summary">
           <div className="ssl-stat ssl-stat--now"><b>{stats.onDutyNow}</b><span>{t.onDuty}</span></div>
@@ -386,7 +478,11 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
                   <h2 className="ssl-dept-head">
                     <SpecialtyIcon specialty={g.specialty} className="ssl-icon" />
                     <span className="ssl-dept-head-text">
-                      <span>{specialtyLabel(g.specialty, lang)}</span>
+                      <span>
+                        {specialtyLabel(g.specialty, lang)}
+                        {isMandatory24x7(g.specialty) && <span className="ssl-tag24">{t.tag24}</span>}
+                      </span>
+                      <span className="ssl-dept-med">{medicalLabel(g.specialty, lang)}</span>
                       {lang === "en" && <span className="ssl-dept-ur" lang="ur">{specialtyLabel(g.specialty, "ur")}</span>}
                     </span>
                     <span className="ssl-dept-count">{t.consultants(g.cards.length)}</span>

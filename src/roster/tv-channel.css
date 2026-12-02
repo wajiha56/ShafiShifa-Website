@@ -39,7 +39,7 @@
 .tv-tile--none .tv-icon { opacity: .55; filter: grayscale(.6); }
 .tv-spec-ur { margin-left: auto; }
 .tv-spec { min-width: 0; font-size: 1.3vw; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tv-spec-ur { font-family: "Noto Nastaliq Urdu", serif; font-size: 1.25vw; font-weight: 700; color: var(--muted); line-height: 1.5; white-space: nowrap; }
+.tv-spec-ur { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: "Noto Nastaliq Urdu", serif; font-size: 1.25vw; font-weight: 700; color: var(--muted); line-height: 1.5; white-space: nowrap; }
 .tv-name { font-family: Fraunces, Georgia, serif; font-size: 2vw; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tv-meta { font-size: 1.15vw; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tv-tile-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: .8vw; }

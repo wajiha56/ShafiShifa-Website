@@ -30,7 +30,7 @@ export const DoctorDetailSheet: React.FC<DoctorDetailSheetProps> = ({ card, onCl
   const startLabel = formatMinutesTo12h(card.effective_start_minutes);
   const endLabel = formatMinutesTo12h(card.effective_end_minutes);
   const whatsappShareText = encodeURIComponent(
-    `Shafi Shifa (شفیع شفا) Gujranwala Roster:\n` +
+    `Shafi Shifa (شافی شفا) Gujranwala Roster:\n` +
       `${card.doctor.full_name} (${card.doctor.credentials.join(", ")})\n` +
       `Facility: ${card.facility.facility_name}, ${card.facility.area_or_uc}\n` +
       `Timing: ${startLabel} – ${endLabel}\n` +

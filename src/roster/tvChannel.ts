@@ -1,36 +1,37 @@
 import type { EvaluatedRosterCard } from "./evaluateHourlyRoster";
-import { SHAFI_SHIFA_40_DEPARTMENTS, specialtyLabel } from "./specialtyLabels";
+import { MANDATORY_24X7_DEPARTMENTS, SHAFI_SHIFA_40_DEPARTMENTS, specialtyLabel } from "./specialtyLabels";
 
 /**
  * Emergency plus the 40 departments. The channel always shows these, even when nobody is on duty, so viewers
  * can see a gap honestly instead of assuming cover exists. Order = screen order.
  */
 export const TV_PINNED_SPECIALTIES: readonly string[] = [
-  "emergency_night",
-  ...SHAFI_SHIFA_40_DEPARTMENTS,
+  ...MANDATORY_24X7_DEPARTMENTS, // the 24/7 departments come first
+  ...SHAFI_SHIFA_40_DEPARTMENTS.filter((d) => !(MANDATORY_24X7_DEPARTMENTS as readonly string[]).includes(d)),
 ];
 
 /** Shorter English names so tile headers fit on one line at TV size. */
 const TV_SHORT_LABELS: Record<string, string> = {
-  emergency_night: "Emergency",
-  general_medicine: "Internal Medicine",
-  orthopedics: "Orthopaedics",
-  cardiac_surgery: "Cardiothoracic",
-  physiotherapy: "Rehabilitation",
-  oral_maxillofacial: "Oral & Jaw Surgery",
-  gynecologic_oncology: "Gynae Oncology",
-  infectious_diseases: "Infectious Disease",
-  transplant_surgery: "Transplant",
-  gynecology: "Gynaecology",
-  ent: "ENT",
-  ophthalmology: "Eye",
-  dermatology: "Skin",
-  pulmonology: "Chest",
-  endocrinology: "Diabetes & Hormones",
-  plastic_surgery: "Plastic Surgery",
-  radiology: "Radiology",
-  pathology: "Lab",
-  speech_therapy: "Speech & Hearing",
+  general_medicine: "General physician",
+  pulmonology: "Chest & lungs",
+  endocrinology: "Sugar & hormones",
+  rheumatology: "Joint pain",
+  palliative_care: "Comfort care",
+  cardiac_surgery: "Heart operations",
+  neurosurgery: "Brain & spine ops",
+  plastic_surgery: "Burns & plastic",
+  urology: "Stones & urine",
+  gynecology: "Women & pregnancy",
+  anesthesiology: "Anaesthesia",
+  colorectal_surgery: "Piles & bowel",
+  surgical_oncology: "Cancer operations",
+  pediatric_surgery: "Children's ops",
+  nephrology: "Kidneys & dialysis",
+  bariatric_surgery: "Weight-loss surgery",
+  hand_surgery: "Hand surgery",
+  trauma_surgery: "Accidents & injuries",
+  oral_maxillofacial: "Teeth & jaw",
+  general_surgery: "Surgery",
 };
 
 export function tvSpecialtyLabel(key: string): string {

@@ -1,4 +1,4 @@
-# Live Gujranwala roster (شفیع شفا)
+# Live Gujranwala roster (شافی شفا)
 
 Who is sitting where in Gujranwala, right now, for every department. Emergency consultant cover is shown first, day and night.
 
@@ -12,6 +12,14 @@ Who is sitting where in Gujranwala, right now, for every department. Emergency c
 | `/admin/roster` | Add/edit doctors, clinics, shift timings and the WhatsApp numbers allowed to send updates (needs `ROSTER_ADMIN_SECRET`). |
 
 The sidebar has a **Live doctors now** link. Until the Supabase variables are set, the pages show "Live roster coming soon".
+
+## 24/7 departments
+
+`MANDATORY_24X7_DEPARTMENTS` in `src/roster/specialtyLabels.ts` lists the departments that must be covered every hour: Emergency, General physician, Children, Women & pregnancy, Surgery, Bones & joints, Anaesthesia and Heart. Consultants at different hospitals cover them in turns. The live page shows who covers each one now and who takes over next. Any hour with nobody listed is shown in red. `/admin/roster` lists the gaps for the next 7 days so they can be filled first.
+
+## Names
+
+Pages show the everyday name first ("Heart", "دل کے امراض") with the medical name underneath ("Cardiology"). Both are in `src/roster/specialtyLabels.ts` (`PLAIN_LABELS`, `SPECIALTY_LABELS`).
 
 ## Switch it on
 
@@ -41,5 +49,5 @@ Never put patient names or details in a note.
 - `src/roster/`: engine (`evaluateHourlyRoster.ts`), views, pages, styles (`ssl-*`, `tv-*` classes only)
 - `server/roster/`: admin API, Supabase directory cache, WhatsApp hand-off
 - `public/specialty-icons/`: 40 department symbols
-- `src/__tests__/roster/`: 55 tests (`npm test`)
+- `src/__tests__/roster/`: 59 tests (`npm test`)
 - CSP: `server.ts` now allows `https://*.supabase.co` in `connect-src`.

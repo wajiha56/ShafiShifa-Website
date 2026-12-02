@@ -54,7 +54,7 @@ export function createRosterWebhookHandler(params: {
     if (!sender) {
       return {
         status: "unauthorized",
-        replyText: "Unauthorized number for Shafi Shifa (شفیع شفا) roster updates.",
+        replyText: "Unauthorized number for Shafi Shifa (شافی شفا) roster updates.",
       };
     }
 

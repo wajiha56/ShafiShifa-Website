@@ -46,7 +46,7 @@ describe("Departments page", () => {
 
   it("opens the live page filtered to the department, even if nobody is on duty", () => {
     const html = renderToStaticMarkup(<LiveGujranwalaView {...base} initialSpecialty="neurosurgery" />);
-    assert.match(html, /aria-pressed="true"[^>]*>(<img[^>]*>)?Neurosurgery/);
+    assert.match(html, /aria-pressed="true"[^>]*>(<img[^>]*>)?Brain &amp; spine operations/);
     assert.match(html, /No consultant matches right now/);
   });
 });
