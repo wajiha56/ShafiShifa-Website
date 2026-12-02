@@ -4,16 +4,20 @@ import { TEN_DIMENSIONS, SPECTRUM_CELLS, byRole, bySlot, type CellSlot } from '.
 
 /**
  * Prism & Hive: the 10 Dimensions of Health as one picture.
- * White light (Spiritual) falls on the prism (Physical) and splits into the 7 colours of the spectrum,
+ * White light (Spiritual) falls on the hexagonal prism (Physical) and splits into the 7 colours of the spectrum,
  * which pour into the 7 cells of one piece of comb (a green centre and a ring of 6), held by the
  * hive frame (Environmental). 1 + 1 + 1 + 7 = 10. Static when the user prefers reduced motion.
  */
 
 const W = 360;
 const H = 500;
-const APEX = { x: 180, y: 112 };
-const BASE_Y = 206;
-const BASE_HALF = 52;
+/** The prism is a regular hexagon of six triangles (Option B, 2026-12-02). Light enters the upper-left face and
+ * leaves through the bottom face, 60° away, the way six-sided ice crystals make the 22° halo. */
+const PRISM = { x: 180, y: 160, r: 50 };
+const PRISM_H = PRISM.r * 0.866;
+const ENTRY = { x: PRISM.x - PRISM.r * 0.75, y: PRISM.y - PRISM_H / 2 }; // midpoint of the upper-left face
+const EXIT = { x: PRISM.x, y: PRISM.y + PRISM_H }; // midpoint of the bottom face
+const BEAM_START = { x: 96, y: 58 };
 const HIVE = { x: 180, y: 352 };
 const CELL_R = 35;
 const NEIGHBOUR = Math.sqrt(3) * CELL_R; // centre-to-centre distance of touching hexagons
@@ -120,10 +124,10 @@ export const PrismHive: React.FC<Props> = ({ lang, activeId, onSelect }) => {
 
       {/* White beam = Spiritual */}
       <g {...press(beam.id)}>
-        <rect x={APEX.x - 22} y="46" width="44" height={APEX.y - 46} fill="transparent" />
-        <line x1={APEX.x} y1="50" x2={APEX.x} y2={APEX.y + 4} stroke="var(--pos-light, #C5A059)" strokeWidth={activeId === beam.id ? 9 : 6} strokeOpacity="0.45" strokeLinecap="round" className="glow ring" />
-        <line x1={APEX.x} y1="50" x2={APEX.x} y2={APEX.y + 4} stroke="var(--pos-light, #C5A059)" strokeWidth="2" className="beam-flow" />
-        <text x={APEX.x + 16} y="84" fontSize={ur ? 11 : 10} fontWeight="700" fill="var(--pos-text, #14532D)" style={urFont}>
+        <line x1={BEAM_START.x} y1={BEAM_START.y} x2={ENTRY.x} y2={ENTRY.y} stroke="transparent" strokeWidth="26" />
+        <line x1={BEAM_START.x} y1={BEAM_START.y} x2={ENTRY.x} y2={ENTRY.y} stroke="var(--pos-light, #C5A059)" strokeWidth={activeId === beam.id ? 9 : 6} strokeOpacity="0.45" strokeLinecap="round" className="glow ring" />
+        <line x1={BEAM_START.x} y1={BEAM_START.y} x2={ENTRY.x} y2={ENTRY.y} stroke="var(--pos-light, #C5A059)" strokeWidth="2" className="beam-flow" />
+        <text x={BEAM_START.x + 26} y={BEAM_START.y + 8} fontSize={ur ? 11 : 10} fontWeight="700" fill="var(--pos-text, #14532D)" style={urFont}>
           {ur ? 'سفید روشنی' : 'White light'} · {label(beam.id)}
         </text>
       </g>
@@ -131,13 +135,13 @@ export const PrismHive: React.FC<Props> = ({ lang, activeId, onSelect }) => {
       {/* Seven rays, red → violet, from the prism base into the top of the hive */}
       {SPECTRUM_CELLS.map((slot, i) => {
         const d = bySlot(slot);
-        const x1 = APEX.x - 30 + i * 10;
+        const x1 = EXIT.x - 18 + i * 6;
         const x2 = HIVE.x - 60 + i * 20;
         return (
           <line
             key={`ray-${slot}`}
             x1={x1}
-            y1={BASE_Y - 4}
+            y1={EXIT.y}
             x2={x2}
             y2={FRAME_TOP_Y + 2}
             pathLength={1}
@@ -150,17 +154,24 @@ export const PrismHive: React.FC<Props> = ({ lang, activeId, onSelect }) => {
         );
       })}
 
-      {/* Prism = Physical: the body takes in the light */}
+      {/* Prism = Physical: the body takes in the light. A hexagon of six triangles. */}
       <g {...press(prism.id)}>
         <polygon
-          points={`${APEX.x},${APEX.y} ${APEX.x + BASE_HALF},${BASE_Y} ${APEX.x - BASE_HALF},${BASE_Y}`}
+          points={hex(PRISM.x, PRISM.y, PRISM.r)}
           fill={`url(#${uid}-glass)`}
           stroke="var(--pos-prism, #C5A059)"
           strokeWidth={activeId === prism.id ? 3.5 : 2}
           strokeLinejoin="round"
           className="glow ring"
         />
-        <text x={APEX.x - BASE_HALF - 8} y={BASE_Y - 22} textAnchor="end" fontSize={ur ? 11 : 10} fontWeight="700" fill="var(--pos-text, #14532D)" style={urFont}>
+        {Array.from({ length: 6 }, (_, i) => {
+          const a = (60 * i * Math.PI) / 180;
+          return (
+            <line key={i} x1={PRISM.x} y1={PRISM.y} x2={PRISM.x + PRISM.r * Math.cos(a)} y2={PRISM.y + PRISM.r * Math.sin(a)} stroke="var(--pos-prism, #C5A059)" strokeOpacity="0.35" strokeWidth="1" />
+          );
+        })}
+        <line x1={ENTRY.x} y1={ENTRY.y} x2={EXIT.x} y2={EXIT.y} stroke="var(--pos-light, #C5A059)" strokeOpacity="0.8" strokeWidth="2" strokeLinecap="round" />
+        <text x={PRISM.x - PRISM.r - 8} y={PRISM.y + 24} textAnchor="end" fontSize={ur ? 11 : 10} fontWeight="700" fill="var(--pos-text, #14532D)" style={urFont}>
           {ur ? 'منشور' : 'Prism'} · {label(prism.id)}
         </text>
       </g>

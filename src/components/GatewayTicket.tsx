@@ -135,7 +135,7 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
           </div>
 
           {/* Right Column: 10 Dimensions of Health, Prism & Hive (classic 9 Pillars kept behind a tab) */}
-          <div className="xl:col-span-5 flex justify-center">
+          <div className="xl:col-span-5 flex justify-center min-w-0">
             <TenDimensions
               lang={lang}
               onExplore={(target) => {

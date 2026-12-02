@@ -52,3 +52,15 @@ describe('Sign of the Bee', () => {
     expect(screen.getByText('109.47°')).toBeTruthy();
   });
 });
+
+describe('Option B hexagon prism and dimension strip', () => {
+  it('selects a dimension from the strip', async () => {
+    const { TenDimensions } = await import('../components/TenDimensions');
+    const { render, screen, within, fireEvent } = await import('@testing-library/react');
+    render(<TenDimensions lang="en" onExplore={() => {}} />);
+    const strip = screen.getByTestId('dimension-strip');
+    expect(within(strip).getAllByRole('button')).toHaveLength(10);
+    fireEvent.click(within(strip).getByRole('button', { name: /Occupational/ }));
+    expect(screen.getByText(/Dimension 10 of 10/)).toBeTruthy();
+  });
+});

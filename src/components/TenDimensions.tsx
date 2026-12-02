@@ -27,7 +27,7 @@ export const TenDimensions: React.FC<Props> = ({ lang, onExplore }) => {
   const dim = TEN_DIMENSIONS.find((d) => d.id === activeId)!;
 
   return (
-    <div className="w-full flex flex-col items-center space-y-4">
+    <div className="w-full min-w-0 flex flex-col items-center space-y-4">
       <div className="text-center space-y-1">
         <div className="text-xs font-semibold uppercase tracking-widest text-amber-800">
           {ur ? 'منشور اور چھتا · سورۃ النحل' : 'Prism & Hive · Surah An-Nahl'}
@@ -59,7 +59,33 @@ export const TenDimensions: React.FC<Props> = ({ lang, onExplore }) => {
       </div>
 
       {view === 'prism' ? (
-        <PrismHive lang={lang} activeId={activeId} onSelect={setActiveId} />
+        <>
+          <PrismHive lang={lang} activeId={activeId} onSelect={setActiveId} />
+          {/* The same ten as large tap targets: a swipe strip on phones, a grid on laptops */}
+          <div
+            className="w-full flex gap-2 overflow-x-auto snap-x snap-mandatory pb-1 lg:grid lg:grid-cols-3 lg:overflow-visible"
+            role="group"
+            aria-label={ur ? 'جہت منتخب کریں' : 'Choose a dimension'}
+            data-testid="dimension-strip"
+            dir={ur ? 'rtl' : 'ltr'}
+          >
+            {TEN_DIMENSIONS.map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => setActiveId(d.id)}
+                aria-pressed={activeId === d.id}
+                className={`snap-start shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 min-w-0 text-xs font-semibold whitespace-nowrap transition-colors ${
+                  activeId === d.id ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-800 border-stone-300 hover:border-stone-500'
+                }`}
+              >
+                <span className="w-2.5 h-2.5 rounded-full border border-stone-400 shrink-0" style={{ background: d.color }} aria-hidden="true" />
+                <span className="font-courier">{String(d.id).padStart(2, '0')}</span>
+                <span className={ur ? 'font-urdu' : ''}>{ur ? d.shortUr : d.shortEn}</span>
+              </button>
+            ))}
+          </div>
+        </>
       ) : (
         <ol className="w-full max-w-[340px] grid grid-cols-1 gap-1.5 text-xs">
           {NINE_PILLARS.map((p) => (

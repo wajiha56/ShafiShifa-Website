@@ -342,7 +342,7 @@ export function App() {
                           : 'The light is Spiritual health, the prism is Physical, the hive frame is Environmental, and the seven cells are the other seven. Tap any part. (Seven is Newton’s way of naming the colours; the real spectrum is continuous.)'}
                       </p>
                     </div>
-                    <div className="lg:col-span-6 flex justify-center">
+                    <div className="lg:col-span-6 flex justify-center min-w-0">
                       <TenDimensions
                         lang={lang}
                         onExplore={(target) => {
