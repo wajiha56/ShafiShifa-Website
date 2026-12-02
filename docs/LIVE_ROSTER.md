@@ -17,6 +17,13 @@ The sidebar has a **Live doctors now** link. Until the Supabase variables are se
 
 `MANDATORY_24X7_DEPARTMENTS` in `src/roster/specialtyLabels.ts` lists the departments that must be covered every hour: Emergency, General physician, Children, Women & pregnancy, Surgery, Bones & joints, Anaesthesia and Heart. Consultants at different hospitals cover them in turns. The live page shows who covers each one now and who takes over next. Any hour with nobody listed is shown in red. `/admin/roster` lists the gaps for the next 7 days so they can be filled first.
 
+## One department list
+
+`src/data/shafiDepartments.ts` is the single list for the whole site: the 40 chart departments plus Emergency. The live roster, TV, specialist hub, booking, symptom guide and clinician search all use it.
+
+- Old department slugs are kept as `legacySlugs`, so Honeybee certificates that were already issued still match their department.
+- The 80 sample clinicians map onto it through `EXTENDED_ID_TO_KEY`.
+
 ## Names
 
 Pages show the everyday name first ("Heart", "دل کے امراض") with the medical name underneath ("Cardiology"). Both are in `src/roster/specialtyLabels.ts` (`PLAIN_LABELS`, `SPECIALTY_LABELS`).

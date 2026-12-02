@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Search, Video } from 'lucide-react';
-import { EXTENDED_CLINICIANS, EXTENDED_DEPARTMENT_IDS, departmentLabel } from '../data/departmentsExtended';
+import { EXTENDED_CLINICIANS, EXTENDED_DEPARTMENT_KEYS, departmentKeyFor, departmentLabel } from '../data/departmentsExtended';
+import { medicalLabel, specialtyLabel } from '../roster/specialtyLabels';
+import { SpecialtyIcon } from '../roster/specialtyIcons';
 
 /**
  * Search across the 40-department sample registry (80 records). Every card says plainly that it is a sample,
@@ -22,9 +24,10 @@ export const ClinicianSearchPanel: React.FC<{
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return EXTENDED_CLINICIANS.filter((d) => {
-      if (dept !== 'all' && d.departmentId !== dept) return false;
+      if (dept !== 'all' && departmentKeyFor(d.departmentId) !== dept) return false;
       if (!q) return true;
-      return [d.name.en, d.name.ur, d.subspecialty.en, d.subspecialty.ur, departmentLabel(d.departmentId)].some((t) =>
+      const key = departmentKeyFor(d.departmentId);
+      return [d.name.en, d.name.ur, d.subspecialty.en, d.subspecialty.ur, departmentLabel(d.departmentId, 'en'), departmentLabel(d.departmentId, 'ur'), medicalLabel(key, 'en')].some((t) =>
         t.toLowerCase().includes(q),
       );
     });
@@ -51,7 +54,10 @@ export const ClinicianSearchPanel: React.FC<{
                   {ur ? 'نمونہ' : 'Sample'}
                 </span>
               </div>
-              <p className="text-xs font-semibold text-emerald-800">{departmentLabel(d.departmentId)}</p>
+              <p className={`flex items-center gap-2 text-xs font-semibold text-emerald-800${uf}`}>
+                <SpecialtyIcon specialty={departmentKeyFor(d.departmentId)} className="w-7 h-7 rounded-md shrink-0 object-cover" />
+                {departmentLabel(d.departmentId, lang)}
+              </p>
               <p className={`text-sm text-stone-700${uf}`}>{ur ? d.subspecialty.ur : d.subspecialty.en}</p>
               <p className="text-xs text-stone-500">
                 {d.qualifications.join(', ')} · {ur ? `${d.experienceYears} سال` : `${d.experienceYears} yrs`}
@@ -136,9 +142,9 @@ export const ClinicianSearchPanel: React.FC<{
               className="w-full rounded-lg border border-stone-300 bg-white py-2.5 px-3 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-700"
             >
               <option value="all">{ur ? 'تمام 40 شعبے' : 'All 40 departments'}</option>
-              {EXTENDED_DEPARTMENT_IDS.map((id) => (
-                <option key={id} value={id}>
-                  {departmentLabel(id)}
+              {EXTENDED_DEPARTMENT_KEYS.map((key) => (
+                <option key={key} value={key}>
+                  {specialtyLabel(key, lang)}
                 </option>
               ))}
             </select>

@@ -1,3 +1,5 @@
+import { EXTENDED_ID_TO_KEY } from './shafiDepartments';
+import { SHAFI_SHIFA_40_DEPARTMENTS, specialtyLabel } from '../roster/specialtyLabels';
 /**
  * 40-department sample clinician registry (80 records), from the owner's code handoff of 2 Dec 2026.
  *
@@ -1257,7 +1259,15 @@ const RECORDS: ExtendedClinicianRecord[] = [
 export const EXTENDED_CLINICIANS: SampleClinician[] = RECORDS.map((r) => ({ ...r, isSample: true, pmdcNumber: null }));
 
 /** Readable department name from its id, e.g. "oral-maxillofacial-surgery" → "Oral Maxillofacial Surgery". */
-export const departmentLabel = (id: string) =>
-  id === 'ent' ? 'ENT' : id.split('-').map((w) => (w === 'gi' ? 'GI' : w[0].toUpperCase() + w.slice(1))).join(' ');
+/** The one-list department key (src/data/shafiDepartments.ts) for a registry departmentId. */
+export const departmentKeyFor = (id: string): string => EXTENDED_ID_TO_KEY[id] ?? id.replace(/-/g, '_');
+
+/** Everyday department name, from the one department list. */
+export const departmentLabel = (id: string, lang: 'en' | 'ur' = 'en') => specialtyLabel(departmentKeyFor(id), lang);
 
 export const EXTENDED_DEPARTMENT_IDS: string[] = Array.from(new Set(RECORDS.map((r) => r.departmentId)));
+
+/** Department keys present in the registry, in the one list's order (Emergency first). */
+export const EXTENDED_DEPARTMENT_KEYS: string[] = ['emergency_night', ...SHAFI_SHIFA_40_DEPARTMENTS].filter((k) =>
+  EXTENDED_DEPARTMENT_IDS.some((id) => departmentKeyFor(id) === k)
+);

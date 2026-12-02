@@ -84,16 +84,17 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
 
   const matchedDepartments = ALL_DEPARTMENTS.filter((d) => {
     if (d.category !== matchMode) return false;
+    // Body region -> department keys from the one department list (src/data/shafiDepartments.ts).
     const regionMap: Record<string, string[]> = {
-      'Chest & Heart': ['Cardiology', 'Pulmonology', 'Critical Care'],
-      'Brain & Nerves': ['Neurology', 'Neurosurgery', 'Psychiatry', 'Spine'],
-      'Women & Child': ['Pediatrics', 'Neonatology', 'Obstetrics', 'Gynaecology', 'Normal Delivery', 'Maternal'],
-      'Bones & Joints': ['Orthopedic', 'Trauma', 'Rheumatology', 'Physical Medicine'],
-      'Abdomen & Kidney': ['Gastroenterology', 'Nephrology', 'Urology', 'General & Laparoscopic'],
-      'Skin, Eye & ENT': ['Dermatology', 'Ophthalmology', 'Laser Eye', 'ENT', 'Dental'],
+      'Chest & Heart': ['cardiology', 'pulmonology', 'cardiac_surgery', 'anesthesiology'],
+      'Brain & Nerves': ['neurology', 'neurosurgery', 'psychiatry'],
+      'Women & Child': ['pediatrics', 'gynecology', 'pediatric_surgery', 'gynecologic_oncology'],
+      'Bones & Joints': ['orthopedics', 'trauma_surgery', 'rheumatology', 'physiotherapy'],
+      'Abdomen & Kidney': ['gastroenterology', 'nephrology', 'urology', 'general_surgery', 'colorectal_surgery'],
+      'Skin, Eye & ENT': ['dermatology', 'ophthalmology', 'ent', 'oral_maxillofacial', 'plastic_surgery'],
     };
-    const keywords = regionMap[matchRegion] || [];
-    return keywords.some((k) => d.nameEn.includes(k));
+    const keys = regionMap[matchRegion] || [];
+    return keys.includes(d.key);
   }).slice(0, 3);
 
   const handleAskGemini = async () => {
@@ -105,7 +106,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
       if (!user) {
         setAiReply(
           `Recommended Specialty (${matchMode === 'medicine' ? 'Medicine' : 'Surgery'}): ${
-            matchedDepartments[0]?.nameEn || 'Internal Medicine & Adult Care'
+            matchedDepartments[0]?.nameEn || 'General physician (medicine)'
           }. Sign in with Google to run live Gemini clinical navigation.`
         );
         return;
