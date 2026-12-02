@@ -12,7 +12,7 @@ import {
   UserCheck,
   LogOut,
   Menu,
-  X, LayoutDashboard } from 'lucide-react';
+  X, LayoutDashboard, Radio } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import { ShafiShifaCrest } from './ShafiShifaCrest';
 import { ThemeToggle } from './ThemeToggle';
@@ -141,8 +141,16 @@ export const Header: React.FC<SidebarProps> = ({
           </a>
         </nav>
         <a
+          href="/live-gujranwala"
+          data-route=""
+          className="mt-2 w-full min-h-11 flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold text-red-800 hover:bg-red-50 transition-colors whitespace-nowrap"
+        >
+          <Radio className="w-4 h-4 shrink-0 text-red-700" />
+          <span>{lang === 'en' ? 'Live doctors now' : 'لائیو ڈاکٹر'}</span>
+        </a>
+        <a
           href="/dashboard/"
-          className="mt-2 w-full min-h-11 flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-stone-700 hover:bg-stone-200/70 hover:text-stone-950 transition-colors whitespace-nowrap"
+          className="w-full min-h-11 flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-stone-700 hover:bg-stone-200/70 hover:text-stone-950 transition-colors whitespace-nowrap"
         >
           <LayoutDashboard className="w-4 h-4 shrink-0 text-stone-500" />
           <span>{lang === 'en' ? 'Health Dashboard' : 'ہیلتھ ڈیش بورڈ'}</span>

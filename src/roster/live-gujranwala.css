@@ -1,0 +1,186 @@
+/* Shafi Shifa · Live Gujranwala. Plain CSS, every class prefixed ssl- so it
+   won't clash with the rest of shafishifa.com. */
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@500;700&display=swap");
+
+.ssl-root {
+  --ssl-ground: #fbf8f0; --ssl-ink: #1f1b16; --ssl-muted: #5e554a;
+  --ssl-rule: #e4dccb; --ssl-rule-soft: #efe8da; --ssl-card: #ffffff; --ssl-border: #cfc4ae;
+  --ssl-now-bg: #e3f1e6; --ssl-now-fg: #1e5b32;
+  --ssl-soon-bg: #e4ecf8; --ssl-soon-fg: #23467a;
+  --ssl-late-bg: #fcebd9; --ssl-late-fg: #8a4310;
+  --ssl-night-bg: #2a3358; --ssl-night-fg: #d3dbff;
+  --ssl-honey: #e8a93a; --ssl-link: #8a5a12; --ssl-live: #b42318;
+  background: var(--ssl-ground); color: var(--ssl-ink);
+  font-family: Inter, system-ui, sans-serif; min-height: 100vh;
+}
+.ssl-root[dir="rtl"] { font-family: "Noto Nastaliq Urdu", Inter, serif; line-height: 1.9; }
+.ssl-root *, .ssl-root *::before, .ssl-root *::after { box-sizing: border-box; }
+.ssl-wrap { max-width: 1360px; margin: 0 auto; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 22px; }
+
+.ssl-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; border-bottom: 2px solid var(--ssl-ink); padding-bottom: 16px; }
+.ssl-brand { display: flex; align-items: baseline; gap: 14px; }
+.ssl-brand-en { font-family: Fraunces, Georgia, serif; font-size: 30px; font-weight: 700; }
+.ssl-brand-ur { font-family: "Noto Nastaliq Urdu", serif; font-size: 22px; font-weight: 700; line-height: 1.6; }
+.ssl-head-right { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ssl-live { display: inline-flex; align-items: center; gap: 8px; background: var(--ssl-live); color: #fff; font: 700 12px Inter, sans-serif; letter-spacing: .1em; padding: 6px 12px; border-radius: 20px; }
+.ssl-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: ssl-pulse 1.6s ease-in-out infinite; }
+@keyframes ssl-pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .ssl-live-dot { animation: none; } }
+.ssl-clock { font-size: 14px; font-weight: 600; }
+.ssl-lang { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--ssl-border); background: var(--ssl-card); color: var(--ssl-ink); font: 700 14px "Noto Nastaliq Urdu", Inter, serif; cursor: pointer; }
+
+.ssl-intro h1 { margin: 0; font-family: Fraunces, Georgia, serif; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; }
+.ssl-root[dir="rtl"] .ssl-intro h1 { font-family: "Noto Nastaliq Urdu", serif; line-height: 1.8; }
+.ssl-intro p { margin: 6px 0 0; font-size: 15px; color: var(--ssl-muted); }
+.ssl-error { color: var(--ssl-late-fg) !important; font-weight: 600; }
+
+.ssl-stats { display: flex; flex-wrap: wrap; gap: 12px; }
+.ssl-stat { flex: 1 1 180px; background: var(--ssl-card); border: 1px solid var(--ssl-rule); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; }
+.ssl-stat b { font-family: Fraunces, Georgia, serif; font-size: 34px; }
+.ssl-stat span { font-size: 13px; font-weight: 600; color: var(--ssl-muted); }
+.ssl-stat--now { background: var(--ssl-now-bg); border-color: transparent; } .ssl-stat--now * { color: var(--ssl-now-fg) !important; }
+.ssl-stat--soon { background: var(--ssl-soon-bg); border-color: transparent; } .ssl-stat--soon * { color: var(--ssl-soon-fg) !important; }
+.ssl-stat--late { background: var(--ssl-late-bg); border-color: transparent; } .ssl-stat--late * { color: var(--ssl-late-fg) !important; }
+
+.ssl-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.ssl-search, .ssl-select { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ssl-muted); }
+.ssl-search { flex: 1 1 280px; } .ssl-select { flex: 0 1 220px; }
+.ssl-search input, .ssl-select select { min-height: 44px; border-radius: 12px; border: 1px solid var(--ssl-border); background: var(--ssl-card); padding: 0 14px; font: 400 15px Inter, sans-serif; color: var(--ssl-ink); }
+.ssl-chips { display: flex; flex-wrap: wrap; gap: 8px; flex-basis: 100%; }
+.ssl-chip { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--ssl-border); background: var(--ssl-card); color: var(--ssl-ink); font: 500 13px Inter, "Noto Nastaliq Urdu", sans-serif; cursor: pointer; }
+.ssl-chip[aria-pressed="true"] { background: var(--ssl-ink); border-color: var(--ssl-ink); color: var(--ssl-ground); font-weight: 600; }
+.ssl-chip:focus-visible, .ssl-lang:focus-visible, .ssl-doc-actions a:focus-visible { outline: 3px solid var(--ssl-honey); outline-offset: 2px; }
+
+.ssl-main { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+.ssl-areas { flex: 999 1 560px; min-width: 0; display: flex; flex-wrap: wrap; gap: 14px; }
+.ssl-empty { flex-basis: 100%; padding: 24px; border: 1px dashed var(--ssl-border); border-radius: 16px; color: var(--ssl-muted); }
+.ssl-area { flex: 1 1 290px; min-width: 0; background: var(--ssl-card); border: 1px solid var(--ssl-rule); border-radius: 18px; padding: 16px; }
+.ssl-area h2 { margin: 0 0 6px; padding-bottom: 8px; border-bottom: 1px solid var(--ssl-rule-soft); font-family: Fraunces, Georgia, serif; font-size: 18px; }
+.ssl-area ul { list-style: none; margin: 0; padding: 0; }
+.ssl-doc { padding: 10px 0; border-bottom: 1px solid var(--ssl-rule-soft); display: flex; flex-direction: column; gap: 8px; }
+.ssl-doc:last-child { border-bottom: 0; }
+.ssl-doc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.ssl-doc-who { display: flex; flex-direction: column; gap: 1px; min-width: 0; margin-inline-end: auto; }
+.ssl-icon { width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0; object-fit: cover; }
+.ssl-chip { display: inline-flex; align-items: center; gap: 8px; }
+.ssl-chip-icon { width: 26px; height: 26px; border-radius: 6px; margin-inline-start: -8px; object-fit: cover; }
+.ssl-doc-name { font-size: 15px; font-weight: 700; }
+.ssl-doc-meta { font-size: 12px; color: var(--ssl-muted); }
+.ssl-badge { font: 700 11px Inter, "Noto Nastaliq Urdu", sans-serif; padding: 4px 9px; border-radius: 10px; white-space: nowrap; }
+.ssl-badge--now { background: var(--ssl-now-bg); color: var(--ssl-now-fg); }
+.ssl-badge--soon { background: var(--ssl-soon-bg); color: var(--ssl-soon-fg); }
+.ssl-badge--late { background: var(--ssl-late-bg); color: var(--ssl-late-fg); }
+.ssl-badge--night { background: var(--ssl-night-bg); color: var(--ssl-night-fg); }
+.ssl-doc-actions { display: flex; gap: 8px; }
+.ssl-doc-actions a { min-height: 44px; flex: 1; display: flex; align-items: center; justify-content: center; border: 1px solid var(--ssl-border); border-radius: 12px; color: var(--ssl-ink); text-decoration: none; font-size: 13px; font-weight: 600; }
+.ssl-doc-actions a:hover { background: var(--ssl-ground); }
+
+.ssl-feed { flex: 1 1 320px; min-width: 0; background: var(--ssl-ink); color: var(--ssl-ground); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.ssl-feed-head { display: flex; justify-content: space-between; align-items: center; }
+.ssl-feed-head h2 { margin: 0; font-family: Fraunces, Georgia, serif; font-size: 19px; }
+.ssl-feed-head span { font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--ssl-honey); }
+.ssl-feed ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ssl-feed li { display: flex; gap: 12px; border-top: 1px solid #3a342c; padding: 12px 0; }
+.ssl-feed time { width: 64px; flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--ssl-honey); }
+.ssl-feed li div { display: flex; flex-direction: column; gap: 2px; }
+.ssl-feed li span { font-size: 14px; font-weight: 600; line-height: 1.4; }
+.ssl-feed small { font-size: 12px; color: #c9c0af; }
+.ssl-feed-empty, .ssl-feed-foot { margin: 0; font-size: 12px; color: #c9c0af; }
+.ssl-feed-foot { border-top: 1px solid #3a342c; padding-top: 10px; }
+
+@media (max-width: 600px) {
+  .ssl-wrap { padding: 18px 16px 32px; }
+  .ssl-stat { flex-basis: calc(50% - 6px); }
+  .ssl-select { flex-basis: 100%; }
+}
+
+/* Roster admin panel */
+.ssl-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+.ssl-admin-grid form { display: flex; flex-direction: column; gap: 12px; }
+.ssl-admin-grid .ssl-search, .ssl-admin-grid .ssl-select { flex: none; }
+.ssl-admin-grid input:not([type="checkbox"]), .ssl-admin-grid select { width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid var(--ssl-border); background: var(--ssl-card); padding: 0 12px; font: 400 15px Inter, sans-serif; color: var(--ssl-ink); }
+.ssl-admin-check { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; font-size: 14px; }
+.ssl-admin-check input { width: 18px; height: 18px; }
+.ssl-admin-days { border: 1px solid var(--ssl-rule); border-radius: 12px; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.ssl-admin-days legend { font-size: 12px; font-weight: 600; color: var(--ssl-muted); padding: 0 4px; }
+.ssl-admin-msg { padding: 12px 14px; border-radius: 12px; background: var(--ssl-now-bg); color: var(--ssl-now-fg); font-size: 14px; font-weight: 600; }
+.ssl-admin-msg--err { background: var(--ssl-late-bg); color: var(--ssl-late-fg); }
+.ssl-admin-summary { margin: 0; font-size: 14px; color: var(--ssl-muted); }
+.ssl-head .ssl-select input { min-height: 44px; border-radius: 12px; border: 1px solid var(--ssl-border); padding: 0 12px; }
+button.ssl-lang:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Departments page (/departments) */
+.ssl-dept-section h2 { margin: 6px 0 12px; font-family: Fraunces, Georgia, serif; font-size: 22px; }
+.ssl-root[dir="rtl"] .ssl-dept-section h2 { font-family: "Noto Nastaliq Urdu", serif; }
+.ssl-dept-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.ssl-dept { min-height: 92px; display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: var(--ssl-card); border: 1px solid var(--ssl-rule); border-radius: 16px; color: var(--ssl-ink); text-decoration: none; }
+.ssl-dept:hover { border-color: var(--ssl-border); background: #fffdf8; }
+.ssl-dept:focus-visible { outline: 3px solid var(--ssl-honey); outline-offset: 2px; }
+.ssl-dept-icon { width: 64px; height: 64px; border-radius: 14px; flex-shrink: 0; object-fit: cover; }
+.ssl-dept--none .ssl-dept-icon { filter: grayscale(.5); opacity: .7; }
+.ssl-dept-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ssl-dept-name { font-size: 16px; font-weight: 700; }
+.ssl-dept-ur { font-family: "Noto Nastaliq Urdu", serif; font-size: 13px; color: var(--ssl-muted); line-height: 1.8; }
+.ssl-dept-status { font-size: 12px; font-weight: 600; color: var(--ssl-muted); }
+.ssl-dept--now .ssl-dept-status { color: var(--ssl-now-fg); }
+.ssl-dept--soon .ssl-dept-status { color: var(--ssl-soon-fg); }
+.ssl-dept-livelink { text-decoration: none; }
+.ssl-dept-note { margin: 0; font-size: 13px; color: var(--ssl-muted); }
+
+/* Emergency consultant on call (always at the top of the live page) */
+.ssl-er { background: #1f1b16; color: var(--ssl-ground); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; border-top: 5px solid #1e5b32; }
+.ssl-er--gap { border-top-color: var(--ssl-live); }
+.ssl-er-head { display: flex; align-items: center; gap: 12px; }
+.ssl-er-icon { width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0; }
+.ssl-er-head h2 { margin: 0; font-family: Fraunces, Georgia, serif; font-size: 21px; }
+.ssl-root[dir="rtl"] .ssl-er-head h2 { font-family: "Noto Nastaliq Urdu", serif; }
+.ssl-er-head p { margin: 2px 0 0; font-size: 13px; color: #c9c0af; }
+.ssl-er-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 10px; }
+.ssl-er-card { background: #2a2520; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ssl-er-card .ssl-doc-meta { color: #d6cdbb; }
+.ssl-er-until { font-size: 13px; font-weight: 700; color: var(--ssl-honey); }
+.ssl-er-call { min-height: 48px; min-width: 76px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: #1e5b32; color: #fff; text-decoration: none; font-weight: 800; font-size: 15px; }
+.ssl-er-call:focus-visible { outline: 3px solid var(--ssl-honey); outline-offset: 2px; }
+.ssl-er-empty p { margin: 0 0 4px; font-size: 14px; color: #ede6d6; }
+
+/* Departmental / Consultant view switch */
+.ssl-views { display: inline-flex; align-self: flex-start; background: var(--ssl-card); border: 1px solid var(--ssl-border); border-radius: 14px; padding: 4px; gap: 4px; }
+.ssl-views button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: transparent; color: var(--ssl-ink); font: 600 14px Inter, "Noto Nastaliq Urdu", sans-serif; cursor: pointer; }
+.ssl-views button[aria-selected="true"] { background: var(--ssl-ink); color: var(--ssl-ground); }
+.ssl-views button:focus-visible { outline: 3px solid var(--ssl-honey); outline-offset: 2px; }
+
+/* Departmental view: panel header */
+.ssl-dept-head { display: flex; align-items: center; gap: 10px; }
+.ssl-dept-head-text { display: flex; flex-direction: column; min-width: 0; margin-inline-end: auto; }
+.ssl-dept-count { font: 600 12px Inter, sans-serif; color: var(--ssl-muted); white-space: nowrap; }
+
+/* Consultant view */
+.ssl-cons-grid { flex-basis: 100%; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.ssl-cons { background: var(--ssl-card); border: 1px solid var(--ssl-rule); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.ssl-cons-name { font-family: Fraunces, Georgia, serif; font-size: 18px; font-weight: 700; }
+.ssl-cons-spec { font-size: 13px; font-weight: 700; color: var(--ssl-ink); }
+.ssl-cons-where { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--ssl-muted); }
+.ssl-cons-time { font-weight: 700; color: var(--ssl-ink); }
+
+/* 24-hour departments: relay of consultants across hospitals */
+.ssl-relay { background: var(--ssl-card); border: 1px solid var(--ssl-rule); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.ssl-relay-head h2 { margin: 0; font-family: Fraunces, Georgia, serif; font-size: 21px; }
+.ssl-root[dir="rtl"] .ssl-relay-head h2 { font-family: "Noto Nastaliq Urdu", serif; }
+.ssl-relay-head p { margin: 2px 0 0; font-size: 13px; color: var(--ssl-muted); }
+.ssl-relay ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ssl-relay-row { display: grid; grid-template-columns: minmax(220px, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--ssl-rule-soft); }
+.ssl-relay-dept { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ssl-relay-dept-name { font-size: 15px; font-weight: 700; }
+.ssl-relay-ok { font-size: 12px; font-weight: 600; color: var(--ssl-now-fg); }
+.ssl-relay-missing { font-size: 12px; font-weight: 700; color: var(--ssl-live); }
+.ssl-relay-cell { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 8px 10px; border-radius: 12px; background: var(--ssl-ground); }
+.ssl-relay-cell--gap { background: #fde8e5; }
+.ssl-relay-cell--gap .ssl-relay-name { color: var(--ssl-live); }
+.ssl-relay-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ssl-muted); }
+.ssl-relay-name { font-size: 14px; font-weight: 700; }
+.ssl-relay-time { font-size: 12px; font-weight: 700; color: var(--ssl-ink); }
+@media (max-width: 760px) { .ssl-relay-row { grid-template-columns: 1fr 1fr; } .ssl-relay-dept { grid-column: 1 / -1; } }
+
+.ssl-tag24 { display: inline-block; margin-inline-start: 8px; padding: 1px 7px; border-radius: 8px; background: #1f1b16; color: #e8a93a; font: 800 11px Inter, sans-serif; vertical-align: middle; }
+.ssl-dept-med { font: 500 12px Inter, sans-serif; color: var(--ssl-muted); }
+.ssl-admin-cover { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }

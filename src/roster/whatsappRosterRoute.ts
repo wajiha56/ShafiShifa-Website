@@ -1,0 +1,111 @@
+import express, { Request, Response } from "express";
+import { createRosterWebhookHandler } from "./createGujranwalaWebhook";
+import { verifyWhatsAppSignature256 } from "./verifyWhatsAppSignature";
+
+type Handler = ReturnType<typeof createRosterWebhookHandler>;
+
+interface IncomingText {
+  id: string;
+  from: string;
+  body: string;
+}
+
+/** Pull every inbound text message out of a Meta webhook payload. */
+export function extractTextMessages(body: unknown): IncomingText[] {
+  const out: IncomingText[] = [];
+  const entries = (body as { entry?: unknown[] })?.entry ?? [];
+  for (const entry of entries as { changes?: { value?: { messages?: unknown[] } }[] }[]) {
+    for (const change of entry.changes ?? []) {
+      for (const m of (change.value?.messages ?? []) as {
+        id?: string; from?: string; type?: string; text?: { body?: string };
+      }[]) {
+        if (m.type === "text" && m.from && m.text?.body) {
+          out.push({ id: m.id ?? "", from: m.from, body: m.text.body });
+        }
+      }
+    }
+  }
+  return out;
+}
+
+export function createWhatsAppRosterRouter(params: {
+  handleCommand: Handler;
+  verifyToken: string;
+  sendWhatsAppReply?: (toPhone: string, body: string) => Promise<void>;
+  /** Unknown numbers get no reply by default (avoids spam and messaging cost). */
+  replyToUnauthorized?: boolean;
+  /** Route path inside the router. Default "/webhooks/whatsapp/roster"; use "/" when mounting at a prefix. */
+  path?: string;
+  /**
+   * Meta app secret. When set, every POST must carry a valid X-Hub-Signature-256.
+   * The router reads the raw body itself, so mount it BEFORE any app-wide express.json().
+   */
+  appSecret?: string;
+}) {
+  const router = express.Router();
+  const path = params.path ?? "/webhooks/whatsapp/roster";
+  // Meta redelivers webhooks; remember recent message IDs so a command runs once.
+  const seen = new Map<string, number>();
+  const SEEN_TTL_MS = 24 * 60 * 60 * 1000;
+
+  router.get(path, (req: Request, res: Response) => {
+    if (
+      req.query["hub.mode"] === "subscribe" &&
+      req.query["hub.verify_token"] === params.verifyToken
+    ) {
+      return res.status(200).send(String(req.query["hub.challenge"] ?? ""));
+    }
+    return res.status(403).json({ error: "Invalid webhook verify token" });
+  });
+
+  const captureRaw = express.json({
+    limit: "1mb",
+    verify: (req, _res, buf) => {
+      (req as Request & { rawBody?: Buffer }).rawBody = Buffer.from(buf);
+    },
+  });
+
+  router.post(path, captureRaw, async (req: Request & { rawBody?: Buffer }, res: Response) => {
+    if (params.appSecret) {
+      const ok =
+        !!req.rawBody &&
+        verifyWhatsAppSignature256({
+          rawBody: req.rawBody,
+          signatureHeader: req.header("x-hub-signature-256"),
+          appSecret: params.appSecret,
+        });
+      if (!ok) {
+        if (!req.rawBody) {
+          console.error("[Shafi Shifa Roster] No raw body: mount the roster router before app.use(express.json()).");
+        }
+        return res.status(401).json({ error: "Invalid X-Hub-Signature-256" });
+      }
+    }
+    // Acknowledge at once: any non-200 makes Meta retry the same event.
+    res.status(200).json({ received: true });
+
+    const nowMs = Date.now();
+    for (const [id, t] of seen) if (nowMs - t > SEEN_TTL_MS) seen.delete(id);
+
+    for (const msg of extractTextMessages(req.body)) {
+      if (msg.id && seen.has(msg.id)) continue;
+      if (msg.id) seen.set(msg.id, nowMs);
+      try {
+        const result = await params.handleCommand({
+          fromPhone: msg.from,
+          messageText: msg.body,
+          receivedAt: new Date(),
+        });
+        console.log(`[Shafi Shifa Roster] ${result.status} from ${msg.from}: ${msg.body}`);
+        const shouldReply =
+          params.sendWhatsAppReply &&
+          (result.status !== "unauthorized" || params.replyToUnauthorized);
+        if (shouldReply) await params.sendWhatsAppReply!(msg.from, result.replyText);
+      } catch (err) {
+        console.error("[Shafi Shifa Roster] webhook processing failed", err);
+      }
+    }
+  });
+
+  return router;
+}
