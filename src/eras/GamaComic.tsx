@@ -7,6 +7,7 @@ import { PHOTO_DIR } from './periodPhotos';
  * The only colour on the page before Today's edition. Captions follow the corrected timeline
  * (project files: codex/gama-timeline-corrected.md). No invented quotes: captions and sound effects only.
  * Panel art: drop a file in public/heritage/photos/ and set `art` on the panel.
+ * The Baroda caption gives no age: the museum plaque says 22, but the 1878 birth year makes it 24, so the sources disagree.
  */
 export interface ComicPanel {
   id: string;
@@ -45,8 +46,8 @@ export const GAMA_PANELS: ComicPanel[] = [
     year: '1902',
     ink: 'blue',
     caption: {
-      en: 'Baroda, 23 December 1902. At 22, Gama lifts a stone of about 1,200 kg and walks a few steps with it.',
-      ur: 'بڑودہ، 23 دسمبر 1902ء۔ 22 برس کی عمر میں گاما نے تقریباً 1200 کلوگرام کا پتھر اٹھایا اور چند قدم چلے۔',
+      en: 'Baroda, 23 December 1902. Gama lifts a stone of about 1,200 kg and walks a few steps with it.',
+      ur: 'بڑودہ، 23 دسمبر 1902ء۔ گاما نے تقریباً 1200 کلوگرام کا پتھر اٹھایا اور چند قدم چلے۔',
     },
     sfx: 'HEAVE!',
     art: null,
