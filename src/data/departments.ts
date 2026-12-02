@@ -53,7 +53,7 @@ const FEMALE_NAMES = [
   'Dr. Hira Nadeem Butt',
   'Dr. Zainab Tariq Bajwa',
   'Dr. Mariam Khalid Chattha',
-  'Dr. Sanaullah Zahid Virk',
+  'Dr. Sana Zahid Virk',
   'Dr. Amna Farooq Mughal',
   'Dr. Sadia Iqbal Randhawa',
 ];

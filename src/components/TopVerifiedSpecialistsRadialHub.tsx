@@ -11,6 +11,7 @@ import {
   CalendarCheck,
 } from 'lucide-react';
 import { ALL_DEPARTMENTS as STATIC_DEPARTMENTS, type ClinicalDepartment, type DoctorProfile } from '../data/departments';
+import { sampleDoctorImage } from '../data/productImages';
 import type { CertifiedProfile } from '../honeybee/useHoneybee';
 
 interface HubProps {
@@ -171,7 +172,12 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
                 <span className="font-courier text-emerald-900 font-semibold">{doctor.pmdcNumber}</span>
                 <span>{profileBadge(doctor)}</span>
               </div>
-              <h3 className="font-gazette text-lg font-bold text-stone-900">{doctor.name}</h3>
+              <div className="flex items-center gap-3">
+                {doctor.isSample && (
+                  <img src={sampleDoctorImage(doctor.gender)} alt="" className="w-12 h-12 rounded-full border border-stone-200 bg-[#FBF8F0] object-cover shrink-0" loading="lazy" decoding="async" />
+                )}
+                <h3 className="font-gazette text-lg font-bold text-stone-900">{doctor.name}</h3>
+              </div>
               <p className="text-xs font-medium text-emerald-800">
                 {dept.nameEn} · {doctor.qualifications}
               </p>
@@ -273,7 +279,12 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
                   <span className="font-courier text-emerald-900 font-semibold">{doc.pmdcNumber}</span>
                   <span>{profileBadge(doc)}</span>
                 </div>
-                <div className="font-semibold text-base text-stone-900">{doc.name}</div>
+                <div className="flex items-center gap-2.5">
+                  {doc.isSample && (
+                    <img src={sampleDoctorImage(doc.gender)} alt="" className="w-10 h-10 rounded-full border border-stone-200 bg-[#FBF8F0] object-cover shrink-0" loading="lazy" decoding="async" />
+                  )}
+                  <div className="font-semibold text-base text-stone-900">{doc.name}</div>
+                </div>
                 <div className="text-xs text-stone-600">{doc.qualifications} · {doc.experienceYears} yrs exp</div>
                 <div className="text-xs text-stone-600 flex items-center gap-1.5">
                   <Building2 className="w-3.5 h-3.5 text-amber-800 shrink-0" />
