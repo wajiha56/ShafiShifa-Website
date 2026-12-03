@@ -2,6 +2,11 @@ import type { Express } from "express";
 import { createClient } from "@supabase/supabase-js";
 import { createRosterAdminRouter } from "./rosterAdminRoutes";
 import { createRosterServices, createRosterWebhookRouter, readRosterEnv } from "./rosterWebhook";
+import { createDoorstepTruthRouter } from "./doorstepTruthRoute";
+import { createHeartbeatCronRouter } from "./rosterHeartbeatCron";
+
+export const DOORSTEP_PATH = "/api/roster/doorstep-truth";
+export const HEARTBEAT_PATH = "/api/roster/heartbeat";
 
 /**
  * One call wires the roster into shafishifa.com's server.ts.
@@ -30,6 +35,17 @@ export function mountRoster(app: Express, opts: { ownWebhook?: boolean } = {}) {
       createRosterWebhookRouter({ services, verifyToken: env.verifyToken, appSecret: env.appSecret })
     );
   }
+  app.use(DOORSTEP_PATH, createDoorstepTruthRouter({ audit: services.heartbeat, heartbeat: services.heartbeat, salt: env.doorstepSalt }));
+  app.use(
+    HEARTBEAT_PATH,
+    createHeartbeatCronRouter({
+      store: services.heartbeat,
+      sendButtons: services.sendButtons,
+      cronSecret: env.cronSecret,
+      loadDoctorNames: async () => new Map((await services.directory.load()).doctors.map((d) => [d.doctor_id, d.full_name])),
+    })
+  );
+  if (!env.cronSecret) console.warn("[Shafi Shifa Roster] ROSTER_CRON_SECRET not set: heartbeat tick is off.");
   if (env.adminSecret) {
     app.use(
       "/api/admin/roster",
@@ -47,6 +63,8 @@ export function mountRosterIfConfigured(app: Express, opts: { ownWebhook?: boole
     return mountRoster(app, opts);
   } catch (err) {
     console.warn(`[Shafi Shifa Roster] off: ${(err as Error).message}`);
+    // Patients' phones keep their answers and retry on 503 until the roster is switched on.
+    app.use(DOORSTEP_PATH, createDoorstepTruthRouter({ audit: null, heartbeat: null, salt: "" }));
     return null;
   }
 }

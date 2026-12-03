@@ -4,6 +4,10 @@ var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
     for (let key of __getOwnPropNames(from))
@@ -20,19 +24,20 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
   mod
 ));
+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
 // server.ts
+var server_exports = {};
+__export(server_exports, {
+  buildApp: () => buildApp,
+  createApp: () => createApp,
+  startServer: () => startServer
+});
+module.exports = __toCommonJS(server_exports);
 var import_config = require("dotenv/config");
-var import_express4 = __toESM(require("express"), 1);
-var import_path3 = __toESM(require("path"), 1);
-var import_fs3 = __toESM(require("fs"), 1);
-var import_vite = require("vite");
-var import_helmet = __toESM(require("helmet"), 1);
-var import_express_rate_limit = __toESM(require("express-rate-limit"), 1);
 
-// server/firestoreAdmin.ts
-var import_app = require("firebase-admin/app");
-var import_firestore = require("firebase-admin/firestore");
+// server/bootstrap.ts
+var import_app2 = require("firebase-admin/app");
 
 // firebase-applet-config.json
 var firebase_applet_config_default = {
@@ -49,228 +54,349 @@ var firebase_applet_config_default = {
 };
 
 // server/firestoreAdmin.ts
+var import_app = require("firebase-admin/app");
+var import_firestore = require("firebase-admin/firestore");
 var adminApp = (0, import_app.getApps)().length ? (0, import_app.getApp)() : (0, import_app.initializeApp)({
   projectId: firebase_applet_config_default.projectId
 });
 var dbId = firebase_applet_config_default.firestoreDatabaseId;
 var firestoreDb = dbId && dbId !== "(default)" ? (0, import_firestore.getFirestore)(adminApp, dbId) : (0, import_firestore.getFirestore)(adminApp);
 
-// src/data/zones.json
-var zones_default = [
-  { id: "gw-uc-node-1", slug: "civil-lines-gujranwala", nameEn: "Civil Lines", nameUr: "\u0633\u0648\u0644 \u0644\u0627\u0626\u0646\u0632", tehsil: "Gujranwala City", segment: "East", lat: 32.1617, lng: 74.1883, verified: true },
-  { id: "gw-uc-node-2", slug: "satellite-town-gujranwala", nameEn: "Satellite Town", nameUr: "\u0633\u06CC\u0679\u0644\u0627\u0626\u0679 \u0679\u0627\u0624\u0646", tehsil: "Gujranwala City", segment: "East", lat: 32.1695, lng: 74.2055, verified: true },
-  { id: "gw-uc-node-3", slug: "cantt-gujranwala", nameEn: "Gujranwala Cantt", nameUr: "\u06AF\u0648\u062C\u0631\u0627\u0646\u0648\u0627\u0644\u06C1 \u06A9\u06CC\u0646\u0679", tehsil: "Gujranwala Cantt", segment: "East", lat: 32.2121, lng: 74.2156, verified: true },
-  { id: "gw-uc-node-4", slug: "dc-colony-gujranwala", nameEn: "DC Colony", nameUr: "\u0688\u06CC \u0633\u06CC \u06A9\u0627\u0644\u0648\u0646\u06CC", tehsil: "Gujranwala City", segment: "East", lat: 32.2264, lng: 74.1972, verified: true },
-  { id: "gw-uc-node-5", slug: "trust-plaza-gujranwala", nameEn: "Trust Plaza & GT Road", nameUr: "\u0679\u0631\u0633\u0679 \u067E\u0644\u0627\u0632\u06C1 \u0648 \u062C\u06CC \u0679\u06CC \u0631\u0648\u0688", tehsil: "Gujranwala City", segment: "East", lat: 32.1566, lng: 74.1921, verified: true },
-  { id: "gw-uc-node-6", slug: "sialkot-road-gujranwala", nameEn: "Sialkot Road Corridor", nameUr: "\u0633\u06CC\u0627\u0644\u06A9\u0648\u0679 \u0631\u0648\u0688", tehsil: "Gujranwala City", segment: "East", lat: 32.168, lng: 74.223, verified: true },
-  { id: "gw-uc-node-7", slug: "sialkot-bypass-east", nameEn: "Sialkot Bypass East", nameUr: "\u0633\u06CC\u0627\u0644\u06A9\u0648\u0679 \u0628\u0627\u0626\u06CC \u067E\u0627\u0633 \u0645\u0634\u0631\u0642", tehsil: "Aroop", segment: "East", lat: 32.1782, lng: 74.2341, verified: true },
-  { id: "gw-uc-node-8", slug: "gulshan-colony-east", nameEn: "Gulshan Colony", nameUr: "\u06AF\u0644\u0634\u0646 \u06A9\u0627\u0644\u0648\u0646\u06CC", tehsil: "Gujranwala City", segment: "East", lat: 32.1744, lng: 74.2112, verified: true },
-  { id: "gw-uc-node-9", slug: "muhafiiz-town-east", nameEn: "Muhafiz Town", nameUr: "\u0645\u062D\u0627\u0641\u0638 \u0679\u0627\u0624\u0646", tehsil: "Nandipur", segment: "East", lat: 32.2015, lng: 74.2098, verified: true },
-  { id: "gw-uc-node-10", slug: "master-city-east", nameEn: "Master City", nameUr: "\u0645\u0627\u0633\u0679\u0631 \u0633\u0679\u06CC", tehsil: "Aroop", segment: "East", lat: 32.1928, lng: 74.2415, verified: true },
-  { id: "gw-uc-node-11", slug: "wapda-town-east", nameEn: "Wapda Town", nameUr: "\u0648\u0627\u067E\u0688\u0627 \u0679\u0627\u0624\u0646", tehsil: "Nandipur", segment: "East", lat: 32.2381, lng: 74.1852, verified: true },
-  { id: "gw-uc-node-12", slug: "jinnah-stadium-east", nameEn: "Jinnah Stadium Sector", nameUr: "\u062C\u0646\u0627\u062D \u0627\u0633\u0679\u06CC\u0688\u06CC\u0645", tehsil: "Gujranwala City", segment: "East", lat: 32.1671, lng: 74.1989, verified: true },
-  { id: "gw-uc-node-13", slug: "model-town-gujranwala", nameEn: "Model Town", nameUr: "\u0645\u0627\u0688\u0644 \u0679\u0627\u0624\u0646", tehsil: "Gujranwala City", segment: "West", lat: 32.1544, lng: 74.1781, verified: true },
-  { id: "gw-uc-node-14", slug: "peoples-colony-gujranwala", nameEn: "Peoples Colony", nameUr: "\u067E\u06CC\u067E\u0644\u0632 \u06A9\u0627\u0644\u0648\u0646\u06CC", tehsil: "Gujranwala City", segment: "West", lat: 32.1422, lng: 74.1815, verified: true },
-  { id: "gw-uc-node-15", slug: "gondlanwala-road", nameEn: "Gondlanwala Road", nameUr: "\u06AF\u0648\u0646\u062F\u0644\u0627\u0646\u0648\u0627\u0644\u06C1 \u0631\u0648\u0688", tehsil: "Khiali Shahpur", segment: "West", lat: 32.1631, lng: 74.162, verified: true },
-  { id: "gw-uc-node-16", slug: "baghbanpura-west", nameEn: "Baghbanpura", nameUr: "\u0628\u0627\u063A\u0628\u0627\u0646\u067E\u0648\u0631\u06C1", tehsil: "Gujranwala City", segment: "West", lat: 32.152, lng: 74.1695, verified: true },
-  { id: "gw-uc-node-17", slug: "khiali-shahpur", nameEn: "Khiali Shahpur", nameUr: "\u062E\u06CC\u0627\u0644\u06CC \u0634\u0627\u06C1 \u067E\u0648\u0631", tehsil: "Khiali Shahpur", segment: "West", lat: 32.1715, lng: 74.1489, verified: true },
-  { id: "gw-uc-node-18", slug: "qila-didar-singh", nameEn: "Qila Didar Singh", nameUr: "\u0642\u0644\u0639\u06C1 \u062F\u06CC\u062F\u0627\u0631 \u0633\u0646\u06AF\u06BE", tehsil: "Qila Didar Singh", segment: "West", lat: 32.126, lng: 74.011, verified: true },
-  { id: "gw-uc-node-19", slug: "shaheenabad-west", nameEn: "Shaheenabad", nameUr: "\u0634\u0627\u06C1\u06CC\u0646 \u0622\u0628\u0627\u062F", tehsil: "Khiali Shahpur", segment: "West", lat: 32.1592, lng: 74.1511, verified: true },
-  { id: "gw-uc-node-20", slug: "farooq-abad-west", nameEn: "Farooqabad & Eminabad Rd", nameUr: "\u0641\u0627\u0631\u0648\u0642 \u0622\u0628\u0627\u062F \u0648 \u0627\u06CC\u0645\u0646 \u0622\u0628\u0627\u062F", tehsil: "Qila Didar Singh", segment: "West", lat: 32.1188, lng: 74.1725, verified: true },
-  { id: "gw-uc-node-21", slug: "nowshera-virkan", nameEn: "Nowshera Virkan", nameUr: "\u0646\u0648\u0634\u06C1\u0631\u06C1 \u0648\u0631\u06A9\u0627\u06BA", tehsil: "Nowshera Virkan", segment: "West", lat: 31.9614, lng: 73.9722, verified: true },
-  { id: "gw-uc-node-22", slug: "kamoke-west", nameEn: "Kamoke City", nameUr: "\u06A9\u0627\u0645\u0648\u0646\u06A9\u06CC", tehsil: "Kamoke", segment: "West", lat: 31.9753, lng: 74.2225, verified: true },
-  { id: "gw-uc-node-23", slug: "eminabad-west", nameEn: "Eminabad", nameUr: "\u0627\u06CC\u0645\u0646 \u0622\u0628\u0627\u062F", tehsil: "Kamoke", segment: "West", lat: 32.0419, lng: 74.2597, verified: true },
-  { id: "gw-uc-node-24", slug: "hafizabad-road-west", nameEn: "Hafizabad Road", nameUr: "\u062D\u0627\u0641\u0638 \u0622\u0628\u0627\u062F \u0631\u0648\u0688", tehsil: "Khiali Shahpur", segment: "West", lat: 32.1485, lng: 74.1325, verified: true },
-  { id: "gw-uc-node-25", slug: "citi-housing-north", nameEn: "Citi Housing", nameUr: "\u0633\u0679\u06CC \u06C1\u0627\u0624\u0633\u0646\u06AF", tehsil: "Nandipur", segment: "North", lat: 32.2558, lng: 74.1731, verified: true },
-  { id: "gw-uc-node-26", slug: "rahwali-cantt-north", nameEn: "Rahwali", nameUr: "\u0631\u0627\u06C1\u0648\u0627\u0644\u06CC", tehsil: "Nandipur", segment: "North", lat: 32.2442, lng: 74.1784, verified: true },
-  { id: "gw-uc-node-27", slug: "nandipur-north", nameEn: "Nandipur", nameUr: "\u0646\u0646\u062F\u06CC \u067E\u0648\u0631", tehsil: "Nandipur", segment: "North", lat: 32.2634, lng: 74.2442, verified: true },
-  { id: "gw-uc-node-28", slug: "aroop-town-north", nameEn: "Aroop Town", nameUr: "\u0627\u0631\u0648\u067E \u0679\u0627\u0624\u0646", tehsil: "Aroop", segment: "North", lat: 32.2178, lng: 74.2435, verified: true },
-  { id: "gw-uc-node-33", slug: "daska-corridor", nameEn: "Daska Corridor", nameUr: "\u0688\u0633\u06A9\u06C1 \u06A9\u0648\u0631\u06CC\u0688\u0648\u0631", tehsil: "Daska (Neighbor)", segment: "North", lat: 32.3292, lng: 74.3497, verified: true },
-  { id: "gw-uc-node-34", slug: "pasrur-corridor", nameEn: "Pasrur Corridor", nameUr: "\u067E\u0633\u0631\u0648\u0631 \u06A9\u0648\u0631\u06CC\u0688\u0648\u0631", tehsil: "Pasrur (Neighbor)", segment: "North", lat: 32.2628, lng: 74.6633, verified: true },
-  { id: "gw-uc-node-35", slug: "sialkot-corridor", nameEn: "Sialkot Corridor", nameUr: "\u0633\u06CC\u0627\u0644\u06A9\u0648\u0679 \u06A9\u0648\u0631\u06CC\u0688\u0648\u0631", tehsil: "Sialkot (Neighbor)", segment: "North", lat: 32.4945, lng: 74.5229, verified: true },
-  { id: "gw-uc-node-36", slug: "hafizabad-corridor", nameEn: "Hafizabad Corridor", nameUr: "\u062D\u0627\u0641\u0638 \u0622\u0628\u0627\u062F \u06A9\u0648\u0631\u06CC\u0688\u0648\u0631", tehsil: "Hafizabad (Neighbor)", segment: "North", lat: 32.0712, lng: 73.6895, verified: true }
-];
-
-// server/doctorVerification.ts
-async function verifyDoctorRegistrationBackend(payload) {
-  const errors = [];
-  const auditTrail = [];
-  const fullName = typeof payload.fullName === "string" ? payload.fullName.trim() : "";
-  const pmdcNumber = typeof payload.pmdcNumber === "string" ? payload.pmdcNumber.trim() : "";
-  const specialty = typeof payload.specialty === "string" ? payload.specialty.trim() : "";
-  const whatsappPhone = typeof payload.whatsappPhone === "string" ? payload.whatsappPhone.trim() : typeof payload.phone === "string" ? payload.phone.trim() : "";
-  if (!fullName) {
-    errors.push("Full name is required.");
-  } else {
-    auditTrail.push("Name format verified.");
-  }
-  if (!pmdcNumber || pmdcNumber.length < 4) {
-    errors.push("Valid PMDC registration number is required.");
-  } else {
-    auditTrail.push(`PMDC number ${pmdcNumber} queued for registry check.`);
-  }
-  if (!specialty) {
-    errors.push("Clinical specialty is required.");
-  }
-  if (!whatsappPhone) {
-    errors.push("WhatsApp contact number is required.");
-  }
-  if (payload.disclaimerAccepted !== true) {
-    errors.push("Medical governance disclaimer must be accepted.");
-  }
-  const qualifications = Array.isArray(payload.qualifications) ? payload.qualifications.filter((q) => typeof q === "string").map((q) => q.trim().slice(0, 100)).filter(Boolean) : typeof payload.qualifications === "string" && payload.qualifications.trim() ? payload.qualifications.split(",").map((q) => q.trim().slice(0, 100)).filter(Boolean) : [];
-  const sanitizedRecord = {
-    fullName: fullName.slice(0, 200),
-    pmdcNumber: pmdcNumber.slice(0, 100),
-    cnicNumber: typeof payload.cnicNumber === "string" ? payload.cnicNumber.trim().slice(0, 50) : "",
-    whatsappPhone: whatsappPhone.slice(0, 50),
-    specialty: specialty.slice(0, 100),
-    qualifications: qualifications.slice(0, 20),
-    experienceYears: Number(payload.experienceYears) || 0,
-    practiceHours: typeof payload.practiceHours === "string" ? payload.practiceHours.trim().slice(0, 150) : "",
-    // Left empty rather than guessed: a fee or area we invent would be shown to patients as the doctor's own.
-    consultationFee: Number(payload.consultationFee) > 0 ? Number(payload.consultationFee) : null,
-    district: typeof payload.district === "string" ? payload.district.trim().slice(0, 100) : "Gujranwala",
-    zoneId: typeof payload.zoneId === "string" ? payload.zoneId.trim().slice(0, 100) : "",
-    gender: typeof payload.gender === "string" ? payload.gender.trim().slice(0, 30) : "other",
-    disclaimerAccepted: payload.disclaimerAccepted === true,
-    telehealthEnabled: payload.telehealthEnabled === true,
-    paymentMethod: typeof payload.paymentMethod === "string" ? payload.paymentMethod.trim().slice(0, 50) : "bank_transfer",
-    transactionId: typeof payload.transactionId === "string" ? payload.transactionId.trim().slice(0, 100) : "",
-    createdAt: (/* @__PURE__ */ new Date()).toISOString()
-  };
-  if (typeof payload.profilePhotoDataUrl === "string") {
-    sanitizedRecord.profilePhotoDataUrl = payload.profilePhotoDataUrl;
-  }
-  if (typeof payload.cnicFrontDataUrl === "string") {
-    sanitizedRecord.cnicFrontDataUrl = payload.cnicFrontDataUrl;
-  }
-  if (typeof payload.cnicBackDataUrl === "string") {
-    sanitizedRecord.cnicBackDataUrl = payload.cnicBackDataUrl;
-  }
-  if (typeof payload.paymentReceiptDataUrl === "string") {
-    sanitizedRecord.paymentReceiptDataUrl = payload.paymentReceiptDataUrl;
-  }
-  if (Array.isArray(payload.pmdcCardDataUrls)) {
-    sanitizedRecord.pmdcCardDataUrls = payload.pmdcCardDataUrls.slice(0, 10);
-  }
-  if (Array.isArray(payload.pmdcCardFileNames)) {
-    sanitizedRecord.pmdcCardFileNames = payload.pmdcCardFileNames.slice(0, 10);
-  }
-  return {
-    isValid: errors.length === 0,
-    errors,
-    auditTrail,
-    sanitizedRecord
-  };
-}
-
-// src/shared/doctorFields.ts
-var PRIVATE_FIELDS = /* @__PURE__ */ new Set([
-  "cnicNumber",
-  "cnicFrontFileName",
-  "cnicFrontDataUrl",
-  "cnicBackFileName",
-  "cnicBackDataUrl",
-  "pmdcCardFileName",
-  "pmdcCardFileNames",
-  "pmdcCardDataUrls",
-  "paymentReceiptFileName",
-  "paymentReceiptDataUrl",
-  "paymentMethod",
-  "transactionId",
-  "paymentReferenceNumber",
-  "registrationFee",
-  "originalFee",
-  "appliedPromoCode",
-  "discountPercent",
-  "emailAddress",
-  "email",
-  "verificationAudit",
-  "whatsappNumber"
-]);
-function splitDoctorFields(record) {
-  const publicData = {};
-  const privateData = {};
-  for (const [key, value] of Object.entries(record || {})) {
-    if (value === void 0) continue;
-    if (PRIVATE_FIELDS.has(key)) {
-      privateData[key] = value;
-    } else {
-      publicData[key] = value;
+// src/routes/promo.ts
+var import_express = __toESM(require("express"), 1);
+var router = import_express.default.Router();
+var DEFAULT_PROMO_CODE = "SHAFI50";
+var ORIGINAL_FEE = 5e3;
+async function ensureDefaultPromoCode(db) {
+  try {
+    const ref = db.collection("promo_codes").doc(DEFAULT_PROMO_CODE);
+    const snap = await ref.get();
+    if (!snap.exists) {
+      await ref.set({
+        code: DEFAULT_PROMO_CODE,
+        discountPercent: 50,
+        active: true,
+        usageCount: 0,
+        maxUses: 1e3,
+        description: "50% Launch Subsidy for PMDC Doctors in Gujranwala Division",
+        createdAt: (/* @__PURE__ */ new Date()).toISOString()
+      });
     }
+  } catch (err) {
+    console.warn("[Promo] Unable to seed default promo code in Firestore:", err?.message || err);
   }
-  return { publicData, privateData };
 }
-
-// server/metaWhatsAppNotification.ts
-async function sendMetaWhatsAppAlert({
-  text,
-  to
-}) {
-  const enabled = process.env.WHATSAPP_BOT_ENABLED === "true";
-  const token = process.env.META_ACCESS_TOKEN;
-  const phoneId = process.env.META_PHONE_NUMBER_ID;
-  const recipient = to || process.env.META_ADMIN_WHATSAPP_TO;
-  if (!enabled || !token || !phoneId || !recipient) {
-    return { sent: false, reason: "whatsapp_not_configured" };
+async function applyAndIncrementPromoCode(db, codeInput) {
+  const code = String(codeInput || "").trim().toUpperCase();
+  if (!code) {
+    return { success: false, message: "Promo code is empty." };
   }
   try {
-    const response = await fetch(`https://graph.facebook.com/v20.0/${phoneId}/messages`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        messaging_product: "whatsapp",
-        to: recipient,
-        type: "text",
-        text: { body: text }
-      })
-    });
-    if (!response.ok) {
-      return { sent: false, reason: `http_${response.status}` };
+    const ref = db.collection("promo_codes").doc(code);
+    const snap = await ref.get();
+    if (snap.exists) {
+      const data = snap.data() || {};
+      if (data.active === false) {
+        return { success: false, message: "Promo code is inactive." };
+      }
+      const discountPercent = Number(data.discountPercent) || 50;
+      const discountedFee = Math.round(ORIGINAL_FEE * (1 - discountPercent / 100));
+      await ref.set({ usageCount: import_firestore.FieldValue.increment(1) }, { merge: true });
+      return { success: true, code, discountPercent, discountedFee };
     }
-    return { sent: true };
   } catch (err) {
-    return { sent: false, reason: err?.message || "network_error" };
+    console.warn("[Promo] Firestore promo lookup fallback:", err?.message || err);
   }
+  if (code === DEFAULT_PROMO_CODE) {
+    return {
+      success: true,
+      code: DEFAULT_PROMO_CODE,
+      discountPercent: 50,
+      discountedFee: 2500
+    };
+  }
+  return { success: false, message: "Invalid or expired promo code." };
+}
+router.post(["/api/promo/validate", "/validate"], async (req, res) => {
+  const { code, promoCode } = req.body || {};
+  const normalized = String(code || promoCode || "").trim().toUpperCase();
+  if (!normalized) {
+    return res.status(400).json({ success: false, valid: false, error: "Promo code is required." });
+  }
+  try {
+    const ref = firestoreDb.collection("promo_codes").doc(normalized);
+    const snap = await ref.get();
+    if (snap.exists) {
+      const data = snap.data() || {};
+      if (data.active !== false) {
+        const discountPercent = Number(data.discountPercent) || 50;
+        const discountedFee = Math.round(ORIGINAL_FEE * (1 - discountPercent / 100));
+        return res.json({
+          success: true,
+          valid: true,
+          code: normalized,
+          discountPercent,
+          originalFee: ORIGINAL_FEE,
+          discountedFee,
+          message: `${discountPercent}% discount applied!`
+        });
+      }
+    }
+  } catch {
+  }
+  if (normalized === DEFAULT_PROMO_CODE) {
+    return res.json({
+      success: true,
+      valid: true,
+      code: DEFAULT_PROMO_CODE,
+      discountPercent: 50,
+      originalFee: ORIGINAL_FEE,
+      discountedFee: 2500,
+      message: "50% launch subsidy applied (Rs. 2,500)!"
+    });
+  }
+  return res.status(404).json({
+    success: false,
+    valid: false,
+    error: "Invalid or expired promo code."
+  });
+});
+var promo_default = router;
+
+// server/bootstrap.ts
+function bootstrapServices() {
+  try {
+    const existingAdminApps = (0, import_app2.getApps)();
+    if (Array.isArray(existingAdminApps) && existingAdminApps.length === 0) {
+      (0, import_app2.initializeApp)({ projectId: firebase_applet_config_default.projectId });
+    }
+  } catch (err) {
+    console.warn("Firebase Admin SDK init warning:", err);
+  }
+  ensureDefaultPromoCode(firestoreDb).catch((err) => {
+    console.error("[Server Startup PromoCode Seed Error]:", err);
+  });
+}
+var DEFAULT_ADMIN_EMAIL = process.env.ADMIN_EMAIL || process.env.DEFAULT_ADMIN_EMAIL || "system-admin";
+
+// server/appFactory.ts
+var import_express2 = __toESM(require("express"), 1);
+var import_helmet = __toESM(require("helmet"), 1);
+var import_express_rate_limit = __toESM(require("express-rate-limit"), 1);
+function createApp() {
+  const app = (0, import_express2.default)();
+  app.set("trust proxy", 1);
+  const isProduction = process.env.NODE_ENV === "production";
+  app.use(
+    (0, import_helmet.default)({
+      contentSecurityPolicy: isProduction ? {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'", "https://apis.google.com", "https://*.googleapis.com"],
+          styleSrc: ["'self'", "https://fonts.googleapis.com"],
+          fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
+          imgSrc: [
+            "'self'",
+            "data:",
+            "blob:",
+            "https://images.unsplash.com",
+            "https://*.tile.openstreetmap.org",
+            "https://*.googleapis.com",
+            "https://*.googleusercontent.com"
+          ],
+          connectSrc: [
+            "'self'",
+            "https://*.googleapis.com",
+            "https://*.firebaseio.com",
+            "https://identitytoolkit.googleapis.com",
+            "https://securetoken.googleapis.com",
+            "https://firestore.googleapis.com",
+            "https://*.tile.openstreetmap.org",
+            // Live Gujranwala roster reads Supabase (anon key, read-only RLS)
+            "https://*.supabase.co"
+          ],
+          frameSrc: ["'none'"],
+          objectSrc: ["'none'"],
+          baseUri: ["'self'"],
+          formAction: ["'self'"],
+          upgradeInsecureRequests: []
+        }
+      } : false,
+      crossOriginEmbedderPolicy: false,
+      crossOriginOpenerPolicy: false,
+      crossOriginResourcePolicy: { policy: "cross-origin" },
+      referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+      frameguard: false,
+      hsts: {
+        maxAge: 31536e3,
+        includeSubDomains: true,
+        preload: true
+      }
+    })
+  );
+  if (isProduction) {
+    app.use("/dashboard", (_req, res, next) => {
+      res.setHeader(
+        "Content-Security-Policy",
+        [
+          "default-src 'self'",
+          "script-src 'self' 'unsafe-inline'",
+          "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+          "font-src 'self' https://fonts.gstatic.com data:",
+          "img-src 'self' data:",
+          "connect-src 'none'",
+          "frame-src 'none'",
+          "object-src 'none'",
+          "base-uri 'self'",
+          "form-action 'none'"
+        ].join("; ")
+      );
+      next();
+    });
+  }
+  const allowedOrigins = [
+    process.env.APP_URL,
+    "http://localhost:3000",
+    "http://localhost:5173"
+  ].filter(Boolean);
+  app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin && (allowedOrigins.includes(origin) || process.env.NODE_ENV !== "production")) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+    } else if (allowedOrigins.length > 0) {
+      res.setHeader("Access-Control-Allow-Origin", allowedOrigins[0]);
+    }
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS, PUT, DELETE");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    if (req.method === "OPTIONS") {
+      return res.sendStatus(204);
+    }
+    next();
+  });
+  const apiLimiter = (0, import_express_rate_limit.default)({
+    windowMs: 60 * 1e3,
+    max: 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+    validate: { xForwardedForHeader: false },
+    message: { success: false, error: "Too many requests, please try again later." }
+  });
+  app.use("/api/", apiLimiter);
+  app.use(import_express2.default.json({
+    limit: "1mb",
+    verify: (req, _res, buf) => {
+      req.rawBody = buf;
+    }
+  }));
+  app.use(import_express2.default.urlencoded({ extended: true, limit: "1mb" }));
+  const imageRouteLimiter = import_express2.default.json({ limit: "300kb" });
+  app.use((req, res, next) => {
+    const isApi = req.originalUrl.startsWith("/api");
+    const start = Date.now();
+    res.on("finish", () => {
+      if (isApi || res.statusCode >= 400) {
+        const duration = Date.now() - start;
+        console.log(`[HTTP] ${req.method} ${req.originalUrl} - Status: ${res.statusCode} - Duration: ${duration}ms`);
+      }
+    });
+    next();
+  });
+  return { app, isProduction, apiLimiter, imageRouteLimiter };
 }
 
-// server/whatsappOnboardingBot.ts
-var import_crypto = __toESM(require("crypto"), 1);
-function verifyMetaSignature(rawBody, signatureHeader) {
-  const appSecret = process.env.META_APP_SECRET;
-  if (!appSecret || !rawBody || !signatureHeader) {
-    return false;
-  }
-  const expected = "sha256=" + import_crypto.default.createHmac("sha256", appSecret).update(rawBody).digest("hex");
-  const sigBuf = Buffer.from(signatureHeader);
-  const expBuf = Buffer.from(expected);
-  if (sigBuf.length !== expBuf.length) {
-    return false;
-  }
-  return import_crypto.default.timingSafeEqual(sigBuf, expBuf);
-}
-async function processWhatsAppIncomingMessage(firestoreDb2, body) {
-  const entry = body?.entry?.[0];
-  const changes = entry?.changes?.[0];
-  const messages = changes?.value?.messages;
-  if (!Array.isArray(messages) || messages.length === 0) {
-    return;
-  }
-  const msg = messages[0];
-  const from = typeof msg?.from === "string" ? msg.from : "unknown";
-  const text = typeof msg?.text?.body === "string" ? msg.text.body.slice(0, 500) : "";
-  await firestoreDb2.collection("whatsapp_sessions").doc(from).set(
-    {
-      phone: from,
-      lastMessage: text,
-      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-    },
-    { merge: true }
-  );
+// server/security/authMiddleware.ts
+var import_express_rate_limit2 = __toESM(require("express-rate-limit"), 1);
+var import_auth = require("firebase-admin/auth");
+var import_app_check = require("firebase-admin/app-check");
+function createAuthMiddleware() {
+  const requireFirebaseAuth = async (req, res, next) => {
+    try {
+      const authHeader = req.headers.authorization;
+      if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        return res.status(401).json({ success: false, error: "Unauthorized: Missing or invalid Authorization Bearer token." });
+      }
+      const token = authHeader.split(" ")[1];
+      const decodedToken = await (0, import_auth.getAuth)().verifyIdToken(token);
+      req.user = decodedToken;
+      next();
+    } catch (err) {
+      return res.status(401).json({ success: false, error: `Unauthorized: Invalid or expired token (${err?.message || "verification failed"}).` });
+    }
+  };
+  const requireAdmin = async (req, res, next) => {
+    try {
+      const authHeader = req.headers.authorization;
+      if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        return res.status(401).json({ success: false, error: "Unauthorized: Missing admin Authorization Bearer token." });
+      }
+      const token = authHeader.split(" ")[1];
+      const decodedToken = await (0, import_auth.getAuth)().verifyIdToken(token, true);
+      if (!decodedToken || decodedToken.admin !== true) {
+        return res.status(403).json({ success: false, error: "Forbidden: Admin privileges (admin: true custom claim) required." });
+      }
+      req.user = decodedToken;
+      next();
+    } catch (err) {
+      return res.status(401).json({ success: false, error: `Unauthorized: Invalid or revoked admin token (${err?.message || "verification failed"}).` });
+    }
+  };
+  const requireClinicianOrAdmin = async (req, res, next) => {
+    try {
+      const authHeader = req.headers.authorization;
+      if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        return res.status(401).json({ success: false, error: "Unauthorized: Missing or invalid Authorization Bearer token." });
+      }
+      const token = authHeader.split(" ")[1];
+      const decodedToken = await (0, import_auth.getAuth)().verifyIdToken(token);
+      const isAllowed = Boolean(
+        decodedToken.admin === true || decodedToken.role === "admin" || decodedToken.role === "super_admin" || decodedToken.role === "doctor" || decodedToken.role === "senior" || decodedToken.role === "junior"
+      );
+      if (!isAllowed) {
+        return res.status(403).json({ success: false, error: "Forbidden: Clinician or administrative role required." });
+      }
+      req.user = decodedToken;
+      next();
+    } catch (err) {
+      return res.status(401).json({ success: false, error: `Unauthorized: Invalid token (${err?.message || "verification failed"}).` });
+    }
+  };
+  const requireAppCheck = async (req, res, next) => {
+    const appCheckToken = req.headers["x-firebase-appcheck"];
+    const shouldEnforce = process.env.APP_CHECK_ENFORCE === "true";
+    if (!appCheckToken || typeof appCheckToken !== "string") {
+      if (shouldEnforce) {
+        return res.status(401).json({
+          success: false,
+          error: "Unauthorized: Missing required Firebase App Check token (X-Firebase-AppCheck header required)."
+        });
+      }
+      console.warn(`[AppCheck] Missing token on ${req.method} ${req.originalUrl} (enforce: false, log only).`);
+      return next();
+    }
+    try {
+      const appCheckClaims = await (0, import_app_check.getAppCheck)().verifyToken(appCheckToken);
+      req.appCheck = appCheckClaims;
+      return next();
+    } catch (err) {
+      if (shouldEnforce) {
+        return res.status(401).json({
+          success: false,
+          error: `Unauthorized: Invalid Firebase App Check token (${err?.message || "verification failed"}).`
+        });
+      }
+      console.warn(`[AppCheck] Invalid token on ${req.method} ${req.originalUrl}: ${err?.message} (enforce: false, log only).`);
+      return next();
+    }
+  };
+  const geminiSummarizeLimiter = (0, import_express_rate_limit2.default)({
+    windowMs: 15 * 60 * 1e3,
+    max: 20,
+    keyGenerator: (req) => req.user?.uid || (req.ip ? (0, import_express_rate_limit2.ipKeyGenerator)(req.ip) : "gemini-user"),
+    message: { success: false, error: "Too many consultation summary requests. Please wait a few minutes." },
+    standardHeaders: true,
+    legacyHeaders: false
+  });
+  return { requireFirebaseAuth, requireAdmin, requireClinicianOrAdmin, requireAppCheck, geminiSummarizeLimiter };
 }
 
 // server/roster/mountRoster.ts
@@ -278,7 +404,7 @@ var import_supabase_js = require("@supabase/supabase-js");
 
 // server/roster/rosterAdminRoutes.ts
 var import_node_crypto = __toESM(require("node:crypto"), 1);
-var import_express = __toESM(require("express"), 1);
+var import_express3 = __toESM(require("express"), 1);
 
 // src/roster/evaluateHourlyRoster.ts
 var WEEKDAY_MAP = {
@@ -666,6 +792,23 @@ var ROLES = ["clinic_desk", "doctor", "coordinator"];
 var str = (v) => typeof v === "string" ? v.trim() : "";
 var bool = (v, dflt) => typeof v === "boolean" ? v : dflt;
 var list = (v) => (Array.isArray(v) ? v : typeof v === "string" ? v.split(/[,|]/) : []).map((x) => String(x).trim()).filter(Boolean);
+var has = (body, k) => Object.prototype.hasOwnProperty.call(body, k);
+var isBlank = (v) => v === null || v === "";
+function optInt(body, k, min, max, errors, out) {
+  if (!has(body, k)) return;
+  const v = body[k];
+  if (isBlank(v)) return void (out[k] = null);
+  const n = typeof v === "number" ? v : Number(str(v));
+  if (!Number.isInteger(n) || n < min || n > max) errors.push(`${k}: whole number ${min}\u2013${max}, or empty`);
+  else out[k] = n;
+}
+function optBool(body, k, errors, out) {
+  if (!has(body, k)) return;
+  const v = body[k];
+  if (isBlank(v)) return void (out[k] = null);
+  if (typeof v !== "boolean") errors.push(`${k}: true, false or empty`);
+  else out[k] = v;
+}
 function done(errors, value) {
   return errors.length ? { ok: false, errors } : { ok: true, value };
 }
@@ -692,7 +835,20 @@ function validateDoctorInput(body) {
   const digits = phone_public.replace(/[^\d]/g, "");
   if (digits.length < 10 || digits.length > 13) errors.push("phone_public: 10\u201313 digits");
   if (credentials.length > 10) errors.push("credentials: at most 10");
+  const facts = {};
+  optInt(body, "fee_pkr", 1, 1e5, errors, facts);
+  optBool(body, "is_female_doctor", errors, facts);
+  if (has(body, "pmdc_number")) {
+    const n = str(body.pmdc_number);
+    if (n && !/^[A-Za-z0-9-]{3,20}$/.test(n)) errors.push("pmdc_number: 3\u201320 letters, digits or -");
+    else facts.pmdc_number = n || null;
+  }
+  if (has(body, "pmdc_verified")) {
+    if (body.pmdc_verified === true && !str(body.pmdc_number)) errors.push("pmdc_verified: needs pmdc_number in the same request");
+    else facts.pmdc_verified = body.pmdc_verified === true;
+  }
   return done(errors, {
+    ...facts,
     doctor_id,
     full_name,
     credentials,
@@ -716,7 +872,27 @@ function validateFacilityInput(body) {
   if (!FACILITY_TYPES.includes(facility_type)) errors.push("facility_type: not a known type");
   if (!area_or_uc || area_or_uc.length > 80) errors.push("area_or_uc: required, max 80 characters");
   if (!isSafeHttpsUrl(maps_url)) errors.push("maps_url: must be an https:// link");
+  const facts = {};
+  optBool(body, "female_staff_available", errors, facts);
+  optBool(body, "ground_floor_accessible", errors, facts);
+  optInt(body, "avg_wait_minutes", 1, 600, errors, facts);
+  if (has(body, "queue_mode")) {
+    const q = str(body.queue_mode);
+    if (q && q !== "walk_in" && q !== "token") errors.push("queue_mode: walk_in, token or empty");
+    else facts.queue_mode = q || null;
+  }
+  for (const [k, lim] of [["lat", 90], ["lng", 180]]) {
+    if (!has(body, k)) continue;
+    const v = body[k];
+    if (isBlank(v)) facts[k] = null;
+    else {
+      const n = typeof v === "number" ? v : Number(str(v));
+      if (!Number.isFinite(n) || Math.abs(n) > lim) errors.push(`${k}: a number between -${lim} and ${lim}, or empty`);
+      else facts[k] = n;
+    }
+  }
   return done(errors, {
+    ...facts,
     facility_id,
     facility_name,
     facility_type,
@@ -797,11 +973,11 @@ function createRosterAdminRouter(params) {
   if (!params.adminSecret || params.adminSecret.length < 24) {
     throw new Error("ROSTER_ADMIN_SECRET must be set and at least 24 characters long");
   }
-  const router2 = import_express.default.Router();
+  const router2 = import_express3.default.Router();
   const failures = /* @__PURE__ */ new Map();
   const WINDOW_MS = 15 * 60 * 1e3;
   const MAX_FAILURES = 10;
-  router2.use(import_express.default.json({ limit: "64kb" }));
+  router2.use(import_express3.default.json({ limit: "64kb" }));
   router2.use((req, res, next) => {
     const ip = req.ip ?? "unknown";
     const now = Date.now();
@@ -818,7 +994,7 @@ function createRosterAdminRouter(params) {
     failures.delete(ip);
     return next();
   });
-  const upsertRoute = (path4, table, validate, onConflict) => router2.post(path4, async (req, res) => {
+  const upsertRoute = (path6, table, validate, onConflict) => router2.post(path6, async (req, res) => {
     const result = validate(req.body ?? {});
     if (result.ok === false) return res.status(400).json({ errors: result.errors });
     const { error } = await params.supabaseAdmin.from(table).upsert(result.value, { onConflict });
@@ -918,13 +1094,13 @@ function rowToSender(row) {
     allowedDoctorIds: doctors.length ? doctors : void 0
   };
 }
-var optBool = (v) => typeof v === "boolean" ? v : void 0;
+var optBool2 = (v) => typeof v === "boolean" ? v : void 0;
 var optNum = (v) => typeof v === "number" && Number.isFinite(v) ? v : void 0;
 function optionalDoctorFacts(row) {
   const out = {};
   const fee = optNum(row.fee_pkr);
   if (fee !== void 0 && fee > 0) out.fee_pkr = fee;
-  const female = optBool(row.is_female_doctor);
+  const female = optBool2(row.is_female_doctor);
   if (female !== void 0) out.is_female_doctor = female;
   if (typeof row.pmdc_number === "string" && row.pmdc_number.trim()) out.pmdc_number = row.pmdc_number.trim();
   if (row.pmdc_verified === true && out.pmdc_number) out.pmdc_verified = true;
@@ -932,9 +1108,9 @@ function optionalDoctorFacts(row) {
 }
 function optionalFacilityFacts(row) {
   const out = {};
-  const fs4 = optBool(row.female_staff_available);
+  const fs4 = optBool2(row.female_staff_available);
   if (fs4 !== void 0) out.female_staff_available = fs4;
-  const g = optBool(row.ground_floor_accessible);
+  const g = optBool2(row.ground_floor_accessible);
   if (g !== void 0) out.ground_floor_accessible = g;
   if (row.queue_mode === "walk_in" || row.queue_mode === "token") out.queue_mode = row.queue_mode;
   const w = optNum(row.avg_wait_minutes);
@@ -1011,7 +1187,7 @@ var SupabaseRosterOverrideStore = class {
 };
 
 // src/roster/whatsappRosterRoute.ts
-var import_express2 = __toESM(require("express"), 1);
+var import_express4 = __toESM(require("express"), 1);
 
 // src/roster/verifyWhatsAppSignature.ts
 var import_node_crypto2 = __toESM(require("node:crypto"), 1);
@@ -1044,24 +1220,39 @@ function extractTextMessages(body) {
   }
   return out;
 }
+function extractButtonReplies(body) {
+  const out = [];
+  const entries = body?.entry ?? [];
+  for (const entry of entries) {
+    for (const change of entry.changes ?? []) {
+      for (const m of change.value?.messages ?? []) {
+        const buttonId = m.interactive?.button_reply?.id;
+        if (m.type === "interactive" && m.interactive?.type === "button_reply" && m.from && buttonId) {
+          out.push({ id: m.id ?? "", from: m.from, buttonId });
+        }
+      }
+    }
+  }
+  return out;
+}
 function createWhatsAppRosterRouter(params) {
-  const router2 = import_express2.default.Router();
-  const path4 = params.path ?? "/webhooks/whatsapp/roster";
+  const router2 = import_express4.default.Router();
+  const path6 = params.path ?? "/webhooks/whatsapp/roster";
   const seen = /* @__PURE__ */ new Map();
   const SEEN_TTL_MS = 24 * 60 * 60 * 1e3;
-  router2.get(path4, (req, res) => {
+  router2.get(path6, (req, res) => {
     if (req.query["hub.mode"] === "subscribe" && req.query["hub.verify_token"] === params.verifyToken) {
       return res.status(200).send(String(req.query["hub.challenge"] ?? ""));
     }
     return res.status(403).json({ error: "Invalid webhook verify token" });
   });
-  const captureRaw = import_express2.default.json({
+  const captureRaw = import_express4.default.json({
     limit: "1mb",
     verify: (req, _res, buf) => {
       req.rawBody = Buffer.from(buf);
     }
   });
-  router2.post(path4, captureRaw, async (req, res) => {
+  router2.post(path6, captureRaw, async (req, res) => {
     if (params.appSecret) {
       const ok = !!req.rawBody && verifyWhatsAppSignature256({
         rawBody: req.rawBody,
@@ -1175,6 +1366,191 @@ var SupabaseRosterDirectory = class {
   }
 };
 
+// server/roster/SupabaseHeartbeatAdapter.ts
+var LIVE_COLUMNS = "override_id, shift_id, doctor_id, facility_id, updated_at, expires_at, nudge_sent_at, confirmed_by_phone";
+var SupabaseHeartbeatAdapter = class {
+  constructor(client, senders = async () => {
+    const { data, error } = await client.from("roster_authorized_senders").select("*").eq("is_active", true);
+    if (error) throw new Error(`Failed to load senders: ${error.message}`);
+    return (data ?? []).map(rowToSender);
+  }) {
+    this.client = client;
+    this.senders = senders;
+  }
+  async listLiveOverrides(now) {
+    const { data, error } = await this.client.from("roster_overrides").select(LIVE_COLUMNS).eq("status", "sitting_now").gt("expires_at", now.toISOString());
+    if (error) throw new Error(`Failed to load live overrides: ${error.message}`);
+    return data ?? [];
+  }
+  async getOverride(overrideId) {
+    const { data, error } = await this.client.from("roster_overrides").select(LIVE_COLUMNS).eq("override_id", overrideId).eq("status", "sitting_now").gt("expires_at", (/* @__PURE__ */ new Date()).toISOString()).maybeSingle();
+    if (error) throw new Error(`Failed to load override: ${error.message}`);
+    return data ?? null;
+  }
+  async patch(overrideId, values, what) {
+    const { error } = await this.client.from("roster_overrides").update(values).eq("override_id", overrideId);
+    if (error) throw new Error(`Failed to ${what}: ${error.message}`);
+  }
+  markNudged(overrideId, at) {
+    return this.patch(overrideId, { nudge_sent_at: at.toISOString() }, "mark nudge");
+  }
+  decay(overrideId, reason, at) {
+    return this.patch(overrideId, { expires_at: at.toISOString(), decay_reason: reason }, "end live state");
+  }
+  extend(overrideId, until, at) {
+    return this.patch(
+      overrideId,
+      { updated_at: at.toISOString(), expires_at: until.toISOString(), nudge_sent_at: null, decay_reason: null },
+      "extend live state"
+    );
+  }
+  authorizedSenders() {
+    return this.senders();
+  }
+  async insertReport(r) {
+    const { error } = await this.client.from("doorstep_truth_reports").insert(r);
+    if (!error) return "inserted";
+    if (error.code === "23505") return "duplicate";
+    throw new Error(`Failed to save doorstep report: ${error.message}`);
+  }
+  async countDistinctClosers(shiftId, since) {
+    const { data, error } = await this.client.from("doorstep_truth_reports").select("reporter_hash").eq("shift_id", shiftId).eq("outcome", "closed_mismatch").gte("answered_at", since.toISOString());
+    if (error) throw new Error(`Failed to count reports: ${error.message}`);
+    return new Set((data ?? []).map((d) => d.reporter_hash)).size;
+  }
+  async awardPoint(reporterHash) {
+    const { error } = await this.client.rpc("award_community_point", { p_reporter_hash: reporterHash });
+    if (error) console.warn(`[Shafi Shifa Doorstep] point not awarded: ${error.message}`);
+  }
+  async findLiveOverrideId(shiftId, now) {
+    const { data, error } = await this.client.from("roster_overrides").select("override_id").eq("shift_id", shiftId).eq("status", "sitting_now").gt("expires_at", now.toISOString()).limit(1);
+    if (error) throw new Error(`Failed to find live override: ${error.message}`);
+    return data?.[0]?.override_id ?? null;
+  }
+};
+
+// server/roster/rosterHeartbeat.ts
+var NUDGE_AFTER_MS = 150 * 6e4;
+var DECAY_AFTER_MS = 180 * 6e4;
+var EXTEND_MS = 2 * 60 * 6e4;
+var HB_EXTEND = "HB_EXTEND_2H";
+var HB_CLOSE = "HB_CLOSE_NOW";
+var ageMs = (row, now) => now.getTime() - Date.parse(row.updated_at);
+function heartbeatRecipients(row, senders) {
+  if (row.confirmed_by_phone) return [normalizePakistanPhone(row.confirmed_by_phone)];
+  return senders.filter(
+    (s) => s.allowedFacilityIds?.includes(row.facility_id) || s.role === "doctor" && s.allowedDoctorIds?.includes(row.doctor_id)
+  ).map((s) => normalizePakistanPhone(s.phoneNormalized)).filter((p, i, all) => p && all.indexOf(p) === i);
+}
+function mayAnswerFor(row, phone, senders) {
+  const p = normalizePakistanPhone(phone);
+  if (row.confirmed_by_phone && normalizePakistanPhone(row.confirmed_by_phone) === p) return true;
+  const s = senders.find((x) => normalizePakistanPhone(x.phoneNormalized) === p);
+  if (!s) return false;
+  const facilityOk = !s.allowedFacilityIds?.length || s.allowedFacilityIds.includes(row.facility_id);
+  const doctorOk = !s.allowedDoctorIds?.length || s.allowedDoctorIds.includes(row.doctor_id);
+  return facilityOk && doctorOk;
+}
+function heartbeatMessage(row, doctorName) {
+  const who = doctorName || row.doctor_id;
+  return {
+    body: `Shafi Shifa (\u0634\u0627\u0641\u06CC \u0634\u0641\u0627): is ${who} still sitting (shift ${row.shift_id})? Without an answer the page will say "Usual hours, call to confirm" in 30 minutes.
+\u06A9\u06CC\u0627 ${who} \u0627\u0628\u06BE\u06CC \u0628\u06BE\u06CC \u0628\u06CC\u0679\u06BE\u06D2 \u06C1\u06CC\u06BA\u061F`,
+    buttons: [
+      { id: `${HB_EXTEND}:${row.override_id}`, title: "Yes, 2 more hours" },
+      { id: `${HB_CLOSE}:${row.override_id}`, title: "No, closed now" }
+    ]
+  };
+}
+async function runHeartbeatTick(params) {
+  const now = params.now ?? /* @__PURE__ */ new Date();
+  const out = { nudged: [], decayed: [], skipped: [], failed: [] };
+  const rows = await params.store.listLiveOverrides(now);
+  let senders = null;
+  for (const row of rows) {
+    const age = ageMs(row, now);
+    if (!Number.isFinite(age)) {
+      out.skipped.push(row.override_id);
+      continue;
+    }
+    try {
+      if (age >= DECAY_AFTER_MS) {
+        await params.store.decay(row.override_id, "heartbeat_timeout", now);
+        out.decayed.push(row.override_id);
+      } else if (age >= NUDGE_AFTER_MS && !row.nudge_sent_at) {
+        senders ??= await params.store.authorizedSenders();
+        const to = heartbeatRecipients(row, senders);
+        if (to.length === 0) {
+          out.skipped.push(row.override_id);
+          continue;
+        }
+        const msg = heartbeatMessage(row, params.doctorName?.(row.doctor_id));
+        await params.store.markNudged(row.override_id, now);
+        await Promise.all(to.map((phone) => params.sendButtons(phone, msg.body, msg.buttons)));
+        out.nudged.push(row.override_id);
+      } else {
+        out.skipped.push(row.override_id);
+      }
+    } catch (err) {
+      console.error(`[Shafi Shifa Heartbeat] ${row.override_id} failed`, err);
+      out.failed.push(row.override_id);
+    }
+  }
+  return out;
+}
+function parseHeartbeatButton(id) {
+  const m = /^(HB_EXTEND_2H|HB_CLOSE_NOW):([A-Za-z0-9_-]{1,80})$/.exec(id.trim());
+  if (!m) return null;
+  return { action: m[1] === HB_EXTEND ? "extend" : "close", overrideId: m[2] };
+}
+async function handleHeartbeatButton(params) {
+  const parsed = parseHeartbeatButton(params.buttonId);
+  if (!parsed) return null;
+  const now = params.now ?? /* @__PURE__ */ new Date();
+  const row = await params.store.getOverride(parsed.overrideId);
+  if (!row) return "This sitting has already ended. Send a new update if the doctor is sitting.";
+  if (!mayAnswerFor(row, params.fromPhone, await params.store.authorizedSenders())) {
+    return "Unauthorized number for Shafi Shifa (\u0634\u0627\u0641\u06CC \u0634\u0641\u0627) roster updates.";
+  }
+  if (parsed.action === "extend") {
+    const until = new Date(Math.max(Date.parse(row.expires_at) || 0, now.getTime() + EXTEND_MS));
+    await params.store.extend(row.override_id, until, now);
+    return "Thank you. The page keeps showing the doctor as sitting for 2 more hours.";
+  }
+  await params.store.decay(row.override_id, "closed_by_desk", now);
+  return 'Thank you. The page now says "Usual hours, call to confirm".';
+}
+
+// server/roster/sendWhatsAppButtons.ts
+async function sendWhatsAppButtons(params) {
+  if (!params.accessToken || !params.phoneNumberId) {
+    throw new Error("Missing META_ACCESS_TOKEN or META_PHONE_NUMBER_ID for Shafi Shifa (\u0634\u0627\u0641\u06CC \u0634\u0641\u0627) heartbeat.");
+  }
+  const version = params.graphApiVersion || "v21.0";
+  const doFetch = params.fetchImpl ?? fetch;
+  const res = await doFetch(`https://graph.facebook.com/${version}/${params.phoneNumberId}/messages`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${params.accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify(buildButtonPayload(params.toPhone, params.body, params.buttons))
+  });
+  if (!res.ok) throw new Error(`WhatsApp button send failed (${res.status}): ${await res.text()}`);
+}
+function buildButtonPayload(toPhone, body, buttons) {
+  return {
+    messaging_product: "whatsapp",
+    recipient_type: "individual",
+    to: toPhone.replace(/[^\d]/g, ""),
+    type: "interactive",
+    interactive: {
+      type: "button",
+      body: { text: body.slice(0, 1024) },
+      action: {
+        buttons: buttons.slice(0, 3).map((b) => ({ type: "reply", reply: { id: b.id.slice(0, 256), title: b.title.slice(0, 20) } }))
+      }
+    }
+  };
+}
+
 // server/roster/rosterWebhook.ts
 function readRosterEnv(env = process.env) {
   const pick = (...names) => names.map((n) => env[n]).find((v) => v && v.trim()) ?? "";
@@ -1186,7 +1562,9 @@ function readRosterEnv(env = process.env) {
     accessToken: pick("META_ACCESS_TOKEN", "WHATSAPP_TOKEN", "WHATSAPP_ACCESS_TOKEN"),
     phoneNumberId: pick("META_PHONE_NUMBER_ID", "PHONE_NUMBER_ID", "WHATSAPP_PHONE_NUMBER_ID"),
     graphApiVersion: pick("WHATSAPP_GRAPH_API_VERSION") || "v21.0",
-    adminSecret: pick("ROSTER_ADMIN_SECRET")
+    adminSecret: pick("ROSTER_ADMIN_SECRET"),
+    cronSecret: pick("ROSTER_CRON_SECRET"),
+    doorstepSalt: pick("DOORSTEP_HASH_SALT", "ROSTER_CRON_SECRET")
   };
 }
 function createRosterServices(params) {
@@ -1202,7 +1580,16 @@ function createRosterServices(params) {
     phoneNumberId: params.phoneNumberId,
     graphApiVersion: params.graphApiVersion
   });
-  return { directory, handleCommand, reply };
+  const heartbeat = new SupabaseHeartbeatAdapter(params.supabaseAdmin, async () => (await directory.load()).authorizedSenders);
+  const sendButtons = (toPhone, body, buttons) => sendWhatsAppButtons({
+    toPhone,
+    body,
+    buttons,
+    accessToken: params.accessToken,
+    phoneNumberId: params.phoneNumberId,
+    graphApiVersion: params.graphApiVersion
+  });
+  return { directory, handleCommand, reply, heartbeat, sendButtons };
 }
 function createRosterWebhookRouter(params) {
   if (!params.appSecret) throw new Error("META_APP_SECRET is required for the roster webhook");
@@ -1223,9 +1610,21 @@ async function tryHandleRosterMessage(services, msg) {
   return true;
 }
 async function tryHandleRosterPayload(services, body) {
+  const buttons = services.heartbeat ? extractButtonReplies(body) : [];
   const texts = extractTextMessages(body);
-  if (texts.length === 0) return false;
+  if (texts.length === 0 && buttons.length === 0) return false;
   let handled = 0;
+  for (const b of buttons) {
+    try {
+      const replyText = await handleHeartbeatButton({ store: services.heartbeat, fromPhone: b.from, buttonId: b.buttonId });
+      if (replyText === null) continue;
+      handled += 1;
+      await services.reply(b.from, replyText);
+    } catch (err) {
+      console.error("[Shafi Shifa Roster] heartbeat button failed", err);
+      handled += 1;
+    }
+  }
   for (const m of texts) {
     try {
       if (await tryHandleRosterMessage(services, { from: m.from, text: m.body })) handled += 1;
@@ -1234,10 +1633,160 @@ async function tryHandleRosterPayload(services, body) {
       handled += isRosterCommand(m.body) ? 1 : 0;
     }
   }
-  return handled === texts.length;
+  return handled === texts.length + buttons.length;
+}
+
+// server/roster/doorstepTruthRoute.ts
+var import_express5 = __toESM(require("express"), 1);
+var import_express_rate_limit3 = __toESM(require("express-rate-limit"), 1);
+
+// server/roster/doorstepTruth.ts
+var import_node_crypto3 = require("node:crypto");
+var MIN_ANSWER_DELAY_MS = 24 * 6e4;
+var MAX_ANSWER_DELAY_MS = 12 * 60 * 6e4;
+var FUTURE_SLACK_MS = 5 * 6e4;
+var MISMATCH_WINDOW_MS = 60 * 6e4;
+var MISMATCH_THRESHOLD = 2;
+var ID2 = /^[A-Za-z0-9_-]{1,80}$/;
+var INTENT = /^[A-Za-z0-9-]{8,64}$/;
+var REPORTER = /^[A-Za-z0-9-]{8,64}$/;
+function validateDoorstepReport(body, now = /* @__PURE__ */ new Date()) {
+  const b = body ?? {};
+  const str2 = (k) => typeof b[k] === "string" ? b[k].trim() : "";
+  const v = {
+    intentId: str2("intentId"),
+    shiftId: str2("shiftId"),
+    doctorId: str2("doctorId"),
+    facilityId: str2("facilityId"),
+    outcome: str2("outcome"),
+    reporterId: str2("reporterId"),
+    tappedAt: str2("tappedAt"),
+    answeredAt: str2("answeredAt")
+  };
+  if (!INTENT.test(v.intentId)) return { ok: false, error: "intentId is missing or malformed" };
+  if (!REPORTER.test(v.reporterId)) return { ok: false, error: "reporterId is missing or malformed" };
+  if (![v.shiftId, v.doctorId, v.facilityId].every((x) => ID2.test(x))) return { ok: false, error: "shiftId, doctorId and facilityId are required" };
+  if (v.outcome !== "open_confirmed" && v.outcome !== "closed_mismatch") return { ok: false, error: "outcome must be open_confirmed or closed_mismatch" };
+  const tapped = new Date(v.tappedAt);
+  const answered = new Date(v.answeredAt);
+  if (Number.isNaN(tapped.getTime()) || Number.isNaN(answered.getTime())) return { ok: false, error: "tappedAt and answeredAt must be ISO times" };
+  const gap = answered.getTime() - tapped.getTime();
+  if (gap < MIN_ANSWER_DELAY_MS) return { ok: false, error: "answered too soon after the tap (25 minutes)" };
+  if (gap > MAX_ANSWER_DELAY_MS) return { ok: false, error: "answered too long after the tap" };
+  if (answered.getTime() > now.getTime() + FUTURE_SLACK_MS) return { ok: false, error: "answeredAt is in the future" };
+  return { ok: true, value: v, tapped, answered };
+}
+function hashReporter(reporterId, salt) {
+  return (0, import_node_crypto3.createHmac)("sha256", salt || "shafishifa-doorstep").update(reporterId).digest("hex");
+}
+function karachiDate(d) {
+  return new Date(d.getTime() + 5 * 60 * 6e4).toISOString().slice(0, 10);
+}
+async function recordDoorstepReport(params) {
+  const now = params.now ?? /* @__PURE__ */ new Date();
+  const { input } = params;
+  const reporter_hash = hashReporter(input.reporterId, params.salt);
+  const inserted = await params.audit.insertReport({
+    intent_id: input.intentId,
+    shift_id: input.shiftId,
+    doctor_id: input.doctorId,
+    facility_id: input.facilityId,
+    effective_date: karachiDate(params.tapped),
+    outcome: input.outcome,
+    reporter_hash,
+    tapped_at: params.tapped.toISOString(),
+    answered_at: params.answered.toISOString()
+  });
+  if (inserted === "duplicate") return { status: "duplicate", downgraded: false };
+  await params.audit.awardPoint(reporter_hash);
+  let downgraded = false;
+  if (input.outcome === "closed_mismatch") {
+    const closers = await params.audit.countDistinctClosers(input.shiftId, new Date(now.getTime() - MISMATCH_WINDOW_MS));
+    if (closers >= MISMATCH_THRESHOLD) {
+      const live = await params.audit.findLiveOverrideId(input.shiftId, now);
+      if (live) {
+        await params.heartbeat.decay(live, "doorstep_mismatch", now);
+        downgraded = true;
+      }
+    }
+  }
+  return { status: "accepted", downgraded };
+}
+
+// server/roster/doorstepTruthRoute.ts
+function createDoorstepTruthRouter(params) {
+  const router2 = (0, import_express5.Router)();
+  router2.use(
+    "/",
+    (0, import_express_rate_limit3.default)({
+      windowMs: 15 * 6e4,
+      max: 30,
+      keyGenerator: (req) => req.ip ? (0, import_express_rate_limit3.ipKeyGenerator)(req.ip) : "doorstep",
+      standardHeaders: true,
+      legacyHeaders: false,
+      message: { success: false, error: "Too many answers from this connection. Please try later." }
+    })
+  );
+  router2.post("/", import_express5.default.json({ limit: "4kb" }), async (req, res) => {
+    if (!params.audit || !params.heartbeat) {
+      return res.status(503).json({ success: false, error: "Roster is not configured yet." });
+    }
+    const now = params.now?.() ?? /* @__PURE__ */ new Date();
+    const v = validateDoorstepReport(req.body, now);
+    if (v.ok === false) return res.status(400).json({ success: false, error: v.error });
+    try {
+      const result = await recordDoorstepReport({
+        input: v.value,
+        tapped: v.tapped,
+        answered: v.answered,
+        audit: params.audit,
+        heartbeat: params.heartbeat,
+        salt: params.salt,
+        now
+      });
+      if (result.status === "duplicate") return res.status(409).json({ success: true, duplicate: true });
+      return res.status(201).json({ success: true, downgraded: result.downgraded });
+    } catch (err) {
+      console.error("[Shafi Shifa Doorstep] report failed", err);
+      return res.status(500).json({ success: false, error: "Could not save the answer. It will be retried." });
+    }
+  });
+  return router2;
+}
+
+// server/roster/rosterHeartbeatCron.ts
+var import_express6 = require("express");
+var import_node_crypto4 = require("node:crypto");
+function sameSecret(given, expected) {
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && (0, import_node_crypto4.timingSafeEqual)(a, b);
+}
+function createHeartbeatCronRouter(params) {
+  const router2 = (0, import_express6.Router)();
+  router2.post("/tick", async (req, res) => {
+    if (!params.cronSecret) return res.status(404).json({ success: false, error: "Heartbeat is off (ROSTER_CRON_SECRET not set)." });
+    const given = String(req.headers["x-roster-cron-secret"] ?? "");
+    if (!sameSecret(given, params.cronSecret)) return res.status(401).json({ success: false, error: "Unauthorized" });
+    try {
+      const names = await params.loadDoctorNames?.().catch(() => null) ?? /* @__PURE__ */ new Map();
+      const result = await runHeartbeatTick({
+        store: params.store,
+        sendButtons: params.sendButtons,
+        doctorName: (id) => names.get(id)
+      });
+      return res.json({ success: true, ...result });
+    } catch (err) {
+      console.error("[Shafi Shifa Heartbeat] tick failed", err);
+      return res.status(500).json({ success: false, error: "Heartbeat tick failed" });
+    }
+  });
+  return router2;
 }
 
 // server/roster/mountRoster.ts
+var DOORSTEP_PATH = "/api/roster/doorstep-truth";
+var HEARTBEAT_PATH = "/api/roster/heartbeat";
 function mountRoster(app, opts = {}) {
   const env = readRosterEnv();
   if (!env.supabaseUrl || !env.serviceRoleKey) {
@@ -1258,6 +1807,17 @@ function mountRoster(app, opts = {}) {
       createRosterWebhookRouter({ services, verifyToken: env.verifyToken, appSecret: env.appSecret })
     );
   }
+  app.use(DOORSTEP_PATH, createDoorstepTruthRouter({ audit: services.heartbeat, heartbeat: services.heartbeat, salt: env.doorstepSalt }));
+  app.use(
+    HEARTBEAT_PATH,
+    createHeartbeatCronRouter({
+      store: services.heartbeat,
+      sendButtons: services.sendButtons,
+      cronSecret: env.cronSecret,
+      loadDoctorNames: async () => new Map((await services.directory.load()).doctors.map((d) => [d.doctor_id, d.full_name]))
+    })
+  );
+  if (!env.cronSecret) console.warn("[Shafi Shifa Roster] ROSTER_CRON_SECRET not set: heartbeat tick is off.");
   if (env.adminSecret) {
     app.use(
       "/api/admin/roster",
@@ -1273,321 +1833,15 @@ function mountRosterIfConfigured(app, opts = {}) {
     return mountRoster(app, opts);
   } catch (err) {
     console.warn(`[Shafi Shifa Roster] off: ${err.message}`);
+    app.use(DOORSTEP_PATH, createDoorstepTruthRouter({ audit: null, heartbeat: null, salt: "" }));
     return null;
   }
 }
 
-// src/routes/promo.ts
-var import_express3 = __toESM(require("express"), 1);
-var router = import_express3.default.Router();
-var DEFAULT_PROMO_CODE = "SHAFI50";
-var ORIGINAL_FEE = 5e3;
-async function ensureDefaultPromoCode(db) {
-  try {
-    const ref = db.collection("promo_codes").doc(DEFAULT_PROMO_CODE);
-    const snap = await ref.get();
-    if (!snap.exists) {
-      await ref.set({
-        code: DEFAULT_PROMO_CODE,
-        discountPercent: 50,
-        active: true,
-        usageCount: 0,
-        maxUses: 1e3,
-        description: "50% Launch Subsidy for PMDC Doctors in Gujranwala Division",
-        createdAt: (/* @__PURE__ */ new Date()).toISOString()
-      });
-    }
-  } catch (err) {
-    console.warn("[Promo] Unable to seed default promo code in Firestore:", err?.message || err);
-  }
-}
-async function applyAndIncrementPromoCode(db, codeInput) {
-  const code = String(codeInput || "").trim().toUpperCase();
-  if (!code) {
-    return { success: false, message: "Promo code is empty." };
-  }
-  try {
-    const ref = db.collection("promo_codes").doc(code);
-    const snap = await ref.get();
-    if (snap.exists) {
-      const data = snap.data() || {};
-      if (data.active === false) {
-        return { success: false, message: "Promo code is inactive." };
-      }
-      const discountPercent = Number(data.discountPercent) || 50;
-      const discountedFee = Math.round(ORIGINAL_FEE * (1 - discountPercent / 100));
-      await ref.set({ usageCount: import_firestore.FieldValue.increment(1) }, { merge: true });
-      return { success: true, code, discountPercent, discountedFee };
-    }
-  } catch (err) {
-    console.warn("[Promo] Firestore promo lookup fallback:", err?.message || err);
-  }
-  if (code === DEFAULT_PROMO_CODE) {
-    return {
-      success: true,
-      code: DEFAULT_PROMO_CODE,
-      discountPercent: 50,
-      discountedFee: 2500
-    };
-  }
-  return { success: false, message: "Invalid or expired promo code." };
-}
-router.post(["/api/promo/validate", "/validate"], async (req, res) => {
-  const { code, promoCode } = req.body || {};
-  const normalized = String(code || promoCode || "").trim().toUpperCase();
-  if (!normalized) {
-    return res.status(400).json({ success: false, valid: false, error: "Promo code is required." });
-  }
-  try {
-    const ref = firestoreDb.collection("promo_codes").doc(normalized);
-    const snap = await ref.get();
-    if (snap.exists) {
-      const data = snap.data() || {};
-      if (data.active !== false) {
-        const discountPercent = Number(data.discountPercent) || 50;
-        const discountedFee = Math.round(ORIGINAL_FEE * (1 - discountPercent / 100));
-        return res.json({
-          success: true,
-          valid: true,
-          code: normalized,
-          discountPercent,
-          originalFee: ORIGINAL_FEE,
-          discountedFee,
-          message: `${discountPercent}% discount applied!`
-        });
-      }
-    }
-  } catch {
-  }
-  if (normalized === DEFAULT_PROMO_CODE) {
-    return res.json({
-      success: true,
-      valid: true,
-      code: DEFAULT_PROMO_CODE,
-      discountPercent: 50,
-      originalFee: ORIGINAL_FEE,
-      discountedFee: 2500,
-      message: "50% launch subsidy applied (Rs. 2,500)!"
-    });
-  }
-  return res.status(404).json({
-    success: false,
-    valid: false,
-    error: "Invalid or expired promo code."
-  });
-});
-var promo_default = router;
-
-// server/geminiService.ts
-var import_genai = require("@google/genai");
-function getAiClient() {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return null;
-  return new import_genai.GoogleGenAI({ apiKey });
-}
-async function chatWithGemini(messages, roleContext) {
-  const ai = getAiClient();
-  if (!ai) {
-    return "Shafi Shifa AI clinical assistant is currently in offline guidance mode because GEMINI_API_KEY is not configured. For medical emergencies in Gujranwala, dial Rescue 1122 or visit DHQ Teaching Hospital Civil Lines.";
-  }
-  const historyText = messages.map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${m.content}`).join("\n");
-  const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
-    contents: `System: You are Shafi Shifa's clinical navigation assistant for Gujranwala Division (${roleContext || "patient"}). Provide concise, safe guidance in English or Urdu without diagnosing definitively. Direct red-flag emergencies to Rescue 1122.
-
-${historyText}`
-  });
-  return response.text || "Unable to generate a response right now.";
-}
-async function summarizeConsultationWithGemini(input) {
-  const ai = getAiClient();
-  if (!ai) {
-    return `Consultation Summary (${input.specialty || "Clinical"}): ${input.notes.slice(0, 400)}`;
-  }
-  const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
-    contents: `Summarize these clinical consultation notes into concise SOAP format (Subjective, Objective, Assessment, Plan) without personal identifiers. Specialty: ${input.specialty || "General"}, Stage: ${input.stage || "OPD"}.
-
-Notes:
-${input.notes}`
-  });
-  return response.text || "Summary unavailable.";
-}
-
-// server/ucPages.ts
-function findUcBySlug(slug) {
-  const clean = String(slug || "").trim().toLowerCase();
-  return zones_default.find(
-    (z) => z.slug.toLowerCase() === clean || z.id.toLowerCase() === clean
-  );
-}
-async function renderUcStaticPage(firestoreDb2, ucZone, appUrl) {
-  let providers = [];
-  try {
-    const snap = await firestoreDb2.collection("doctors_public").where("zoneId", "==", ucZone.id).limit(12).get();
-    providers = snap.docs.map((d) => {
-      const data = d.data();
-      return {
-        fullName: typeof data.fullName === "string" ? data.fullName : "",
-        specialty: typeof data.specialty === "string" ? data.specialty : "",
-        hospital: typeof data.hospital === "string" ? data.hospital : "",
-        feeRange: typeof data.feeRange === "string" ? data.feeRange : ""
-      };
-    }).filter((p) => p.fullName);
-  } catch {
-    providers = [];
-  }
-  return renderUcHtml(ucZone, providers, appUrl);
-}
-function renderUcHtml(ucZone, providers, appUrl) {
-  const canonicalUrl = `${appUrl}/uc/${ucZone.slug}`;
-  const title = `Doctors in ${ucZone.nameEn} (${ucZone.nameUr}) | Shafi Shifa`;
-  const desc = providers.length > 0 ? `${providers.length} doctor${providers.length === 1 ? "" : "s"} listed in ${ucZone.nameEn}, ${ucZone.tehsil} Tehsil, Gujranwala, on Shafi Shifa. In an emergency, call Rescue 1122.` : `Find doctors near ${ucZone.nameEn}, ${ucZone.tehsil} Tehsil, Gujranwala, in the Shafi Shifa directory. In an emergency, call Rescue 1122.`;
-  const card = "margin-bottom:12px;padding:12px;border:1px solid #d6d3d1;border-radius:10px;background:#ffffff;";
-  const listHtml = providers.length > 0 ? providers.map((p) => {
-    const second = [p.specialty, p.hospital].filter(Boolean).map(escapeHtml).join(" \xB7 ");
-    return `<li style="${card}">
-      <strong style="color:#065f46;font-size:16px;">${escapeHtml(p.fullName)}</strong>${second ? `<br/><span style="font-size:13px;color:#292524;">${second}</span>` : ""}${p.feeRange ? `<br/><span style="font-size:12px;color:#57534e;">Fee: ${escapeHtml(p.feeRange)}</span>` : ""}
-    </li>`;
-  }).join("") : `<li style="${card}">No doctors are listed in this area yet. Search the full directory for doctors nearby.</li>`;
-  const button = "display:inline-block;padding:12px 20px;border-radius:10px;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;";
-  return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>${escapeHtml(title)}</title>
-  <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
-  <meta name="description" content="${escapeHtml(desc)}" />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Shafi Shifa" />
-  <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
-  <meta property="og:title" content="${escapeHtml(title)}" />
-  <meta property="og:description" content="${escapeHtml(desc)}" />
-  <meta property="og:image" content="${escapeHtml(appUrl)}/og-cover.jpg" />
-  <meta name="twitter:card" content="summary_large_image" />
-</head>
-<body style="font-family:system-ui,-apple-system,sans-serif;background:#F6F1E7;color:#1c1917;padding:1.5rem;max-width:720px;margin:0 auto;line-height:1.5;">
-  <p style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:#92400e;font-weight:700;">Shafi Shifa Medical Gazette \xB7 Gujranwala</p>
-  <h1 style="font-family:Georgia,serif;font-size:28px;margin:0.25rem 0;">${escapeHtml(ucZone.nameEn)} \xB7 <span lang="ur" dir="rtl">${escapeHtml(ucZone.nameUr)}</span></h1>
-  <p style="font-size:14px;color:#57534e;margin-bottom:1.5rem;">Tehsil: <strong>${escapeHtml(ucZone.tehsil)}</strong> \xB7 Area: <strong>${escapeHtml(ucZone.segment)} Gujranwala</strong></p>
-  <h2 style="font-family:Georgia,serif;font-size:20px;margin-bottom:0.75rem;">Doctors listed here</h2>
-  <ul style="list-style:none;padding:0;margin:0 0 1.5rem 0;">${listHtml}</ul>
-  <div style="display:flex;gap:12px;flex-wrap:wrap;">
-    <a href="/#departments" style="${button}background:#065f46;">Search all 40 departments</a>
-    <a href="tel:1122" style="${button}background:#b91c1c;">Emergency: Rescue 1122</a>
-  </div>
-</body>
-</html>`;
-}
-function escapeHtml(str2) {
-  return String(str2).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
-
-// server/scripts/generateSitemap.ts
-async function generateSitemapXml(baseUrl = "https://shafishifa.com") {
-  const cleanBase = baseUrl.replace(/\/+$/, "");
-  const now = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-  const staticPaths = ["/", "/medical-disclaimer", "/privacy-policy", "/terms", "/contact"];
-  const ucPaths = zones_default.map((z) => `/uc/${z.slug}`);
-  const allPaths = [...staticPaths, ...ucPaths];
-  const urls = allPaths.map(
-    (p) => `  <url>
-    <loc>${cleanBase}${p}</loc>
-    <lastmod>${now}</lastmod>
-    <changefreq>weekly</changefreq>
-  </url>`
-  ).join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls}
-</urlset>`;
-}
-
-// server/scripts/backupPublicDirectory.ts
+// server/honeybeeLock.ts
 var import_fs = __toESM(require("fs"), 1);
 var import_path = __toESM(require("path"), 1);
-var COLLECTIONS = [
-  "doctors_public",
-  "pharmacies_public",
-  "labs_public",
-  "referrals",
-  "reports",
-  "feedback",
-  "handoff_counts"
-];
-async function runPublicDirectoryBackup() {
-  const snapshotData = {};
-  for (const col of COLLECTIONS) {
-    try {
-      const snap = await firestoreDb.collection(col).get();
-      snapshotData[col] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    } catch (err) {
-      snapshotData[col] = [];
-      console.warn(`[Backup] Skipped ${col}:`, err?.message || err);
-    }
-  }
-  const backupDir = import_path.default.join(process.cwd(), "backups");
-  await import_fs.default.promises.mkdir(backupDir, { recursive: true });
-  const dateStr = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-  const fileName = `public_directory_backup_${dateStr}_${Date.now()}.json`;
-  const filePath = import_path.default.join(backupDir, fileName);
-  await import_fs.default.promises.writeFile(
-    filePath,
-    JSON.stringify({ exportedAt: (/* @__PURE__ */ new Date()).toISOString(), collections: snapshotData }, null, 2),
-    "utf-8"
-  );
-  return {
-    fileName,
-    counts: Object.fromEntries(Object.entries(snapshotData).map(([k, v]) => [k, v.length]))
-  };
-}
-
-// server/rewards.ts
-function registerRewardRoutes(app, requireFirebaseAuth) {
-  app.get("/api/rewards/wallet", requireFirebaseAuth, async (req, res) => {
-    try {
-      const uid = req.user.uid;
-      const docRef = firestoreDb.collection("coin_wallets").doc(uid);
-      const snap = await docRef.get();
-      if (!snap.exists) {
-        return res.json({ success: true, balance: 0, lifetimeEarned: 0 });
-      }
-      const data = snap.data() || {};
-      return res.json({
-        success: true,
-        balance: Number(data.balance) || 0,
-        lifetimeEarned: Number(data.lifetimeEarned) || 0
-      });
-    } catch (err) {
-      return res.status(500).json({ success: false, error: err?.message || "Failed to load coin wallet." });
-    }
-  });
-  app.post("/api/rewards/earn", requireFirebaseAuth, async (req, res) => {
-    try {
-      const uid = req.user.uid;
-      const amount = Math.min(Math.max(Number(req.body?.amount) || 10, 1), 100);
-      const docRef = firestoreDb.collection("coin_wallets").doc(uid);
-      await docRef.set(
-        {
-          userId: uid,
-          balance: import_firestore.FieldValue.increment(amount),
-          lifetimeEarned: import_firestore.FieldValue.increment(amount),
-          updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-        },
-        { merge: true }
-      );
-      return res.json({ success: true, credited: amount });
-    } catch (err) {
-      return res.status(500).json({ success: false, error: err?.message || "Failed to credit coins." });
-    }
-  });
-}
-
-// server/honeybeeLock.ts
-var import_fs2 = __toESM(require("fs"), 1);
-var import_path2 = __toESM(require("path"), 1);
-var import_crypto2 = __toESM(require("crypto"), 1);
+var import_crypto = __toESM(require("crypto"), 1);
 
 // src/honeybee/protocol.ts
 var HONEYBEE_PROTOCOL = "honeybee-lock/1";
@@ -1621,7 +1875,7 @@ function firestoreHoneybeeStore(db) {
     put: async (id, doc) => void await col().doc(id).set({ json: JSON.stringify(doc), receivedAt: (/* @__PURE__ */ new Date()).toISOString() })
   };
 }
-var honeybeeDir = () => process.env.HONEYBEE_DIR || import_path2.default.join(process.cwd(), "honeybee");
+var honeybeeDir = () => process.env.HONEYBEE_DIR || import_path.default.join(process.cwd(), "honeybee");
 var CACHE_MS = 6e4;
 var PROFILE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 function loadPublicKey() {
@@ -1629,11 +1883,11 @@ function loadPublicKey() {
     let pem = process.env.HONEYBEE_PUBLIC_KEY?.trim() || "";
     if (pem && !pem.includes("BEGIN")) pem = Buffer.from(pem, "base64").toString("utf8");
     if (!pem) {
-      const file = import_path2.default.join(honeybeeDir(), "honeybee-public-key.pem");
-      if (import_fs2.default.existsSync(file)) pem = import_fs2.default.readFileSync(file, "utf8");
+      const file = import_path.default.join(honeybeeDir(), "honeybee-public-key.pem");
+      if (import_fs.default.existsSync(file)) pem = import_fs.default.readFileSync(file, "utf8");
     }
     if (!pem) return null;
-    const key = import_crypto2.default.createPublicKey(pem);
+    const key = import_crypto.default.createPublicKey(pem);
     return key.asymmetricKeyType === "ed25519" ? key : null;
   } catch {
     return null;
@@ -1642,7 +1896,7 @@ function loadPublicKey() {
 function verifyDoc(doc, key) {
   try {
     if (!doc?.signature || doc.signature.alg !== "Ed25519") return false;
-    return import_crypto2.default.verify(null, Buffer.from(signingPayload(doc), "utf8"), key, Buffer.from(doc.signature.value, "base64"));
+    return import_crypto.default.verify(null, Buffer.from(signingPayload(doc), "utf8"), key, Buffer.from(doc.signature.value, "base64"));
   } catch {
     return false;
   }
@@ -1658,19 +1912,19 @@ function inDate(issuedAt, expiresAt, now) {
 }
 function readJson(file) {
   try {
-    return JSON.parse(import_fs2.default.readFileSync(file, "utf8"));
+    return JSON.parse(import_fs.default.readFileSync(file, "utf8"));
   } catch {
     return null;
   }
 }
 function repoDocs() {
   const out = [];
-  const m = readJson(import_path2.default.join(honeybeeDir(), "launch-manifest.json"));
+  const m = readJson(import_path.default.join(honeybeeDir(), "launch-manifest.json"));
   if (m) out.push({ doc: m, source: "repo" });
-  const certDir = import_path2.default.join(honeybeeDir(), "certificates");
-  if (import_fs2.default.existsSync(certDir)) {
-    for (const f of import_fs2.default.readdirSync(certDir)) if (f.endsWith(".json")) {
-      const c = readJson(import_path2.default.join(certDir, f));
+  const certDir = import_path.default.join(honeybeeDir(), "certificates");
+  if (import_fs.default.existsSync(certDir)) {
+    for (const f of import_fs.default.readdirSync(certDir)) if (f.endsWith(".json")) {
+      const c = readJson(import_path.default.join(certDir, f));
       if (c) out.push({ doc: c, source: "repo" });
     }
   }
@@ -1807,241 +2061,58 @@ function registerHoneybeeRoutes(app, store = memoryHoneybeeStore()) {
   app.post("/api/honeybee/manifest", intake("manifest"));
 }
 
-// server.ts
-var import_app2 = require("firebase-admin/app");
-var import_auth = require("firebase-admin/auth");
-var import_app_check = require("firebase-admin/app-check");
-try {
-  const existingAdminApps = (0, import_app2.getApps)();
-  if (Array.isArray(existingAdminApps) && existingAdminApps.length === 0) {
-    (0, import_app2.initializeApp)({
-      projectId: firebase_applet_config_default.projectId
-    });
-  }
-} catch (err) {
-  console.warn("Firebase Admin SDK init warning:", err);
-}
-ensureDefaultPromoCode(firestoreDb).catch((err) => {
-  console.error("[Server Startup PromoCode Seed Error]:", err);
-});
-var DEFAULT_ADMIN_EMAIL = process.env.ADMIN_EMAIL || process.env.DEFAULT_ADMIN_EMAIL || "system-admin";
-async function startServer() {
-  const app = (0, import_express4.default)();
-  const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3e3;
-  app.set("trust proxy", 1);
-  const isProduction = process.env.NODE_ENV === "production";
-  app.use(
-    (0, import_helmet.default)({
-      contentSecurityPolicy: isProduction ? {
-        directives: {
-          defaultSrc: ["'self'"],
-          scriptSrc: ["'self'", "https://apis.google.com", "https://*.googleapis.com"],
-          styleSrc: ["'self'", "https://fonts.googleapis.com"],
-          fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
-          imgSrc: [
-            "'self'",
-            "data:",
-            "blob:",
-            "https://images.unsplash.com",
-            "https://*.tile.openstreetmap.org",
-            "https://*.googleapis.com",
-            "https://*.googleusercontent.com"
-          ],
-          connectSrc: [
-            "'self'",
-            "https://*.googleapis.com",
-            "https://*.firebaseio.com",
-            "https://identitytoolkit.googleapis.com",
-            "https://securetoken.googleapis.com",
-            "https://firestore.googleapis.com",
-            "https://*.tile.openstreetmap.org",
-            // Live Gujranwala roster reads Supabase (anon key, read-only RLS)
-            "https://*.supabase.co"
-          ],
-          frameSrc: ["'none'"],
-          objectSrc: ["'none'"],
-          baseUri: ["'self'"],
-          formAction: ["'self'"],
-          upgradeInsecureRequests: []
-        }
-      } : false,
-      crossOriginEmbedderPolicy: false,
-      crossOriginOpenerPolicy: false,
-      crossOriginResourcePolicy: { policy: "cross-origin" },
-      referrerPolicy: { policy: "strict-origin-when-cross-origin" },
-      frameguard: false,
-      hsts: {
-        maxAge: 31536e3,
-        includeSubDomains: true,
-        preload: true
-      }
-    })
-  );
-  if (isProduction) {
-    app.use("/dashboard", (_req, res, next) => {
-      res.setHeader(
-        "Content-Security-Policy",
-        [
-          "default-src 'self'",
-          "script-src 'self' 'unsafe-inline'",
-          "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-          "font-src 'self' https://fonts.gstatic.com data:",
-          "img-src 'self' data:",
-          "connect-src 'none'",
-          "frame-src 'none'",
-          "object-src 'none'",
-          "base-uri 'self'",
-          "form-action 'none'"
-        ].join("; ")
-      );
-      next();
-    });
-  }
-  const allowedOrigins = [
-    process.env.APP_URL,
-    "http://localhost:3000",
-    "http://localhost:5173"
-  ].filter(Boolean);
-  app.use((req, res, next) => {
-    const origin = req.headers.origin;
-    if (origin && (allowedOrigins.includes(origin) || process.env.NODE_ENV !== "production")) {
-      res.setHeader("Access-Control-Allow-Origin", origin);
-    } else if (allowedOrigins.length > 0) {
-      res.setHeader("Access-Control-Allow-Origin", allowedOrigins[0]);
-    }
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS, PUT, DELETE");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-    if (req.method === "OPTIONS") {
-      return res.sendStatus(204);
-    }
-    next();
-  });
-  const apiLimiter = (0, import_express_rate_limit.default)({
-    windowMs: 60 * 1e3,
-    max: 60,
-    standardHeaders: true,
-    legacyHeaders: false,
-    validate: { xForwardedForHeader: false },
-    message: { success: false, error: "Too many requests, please try again later." }
-  });
-  app.use("/api/", apiLimiter);
-  app.use(import_express4.default.json({
-    limit: "1mb",
-    verify: (req, _res, buf) => {
-      req.rawBody = buf;
-    }
-  }));
-  app.use(import_express4.default.urlencoded({ extended: true, limit: "1mb" }));
-  const imageRouteLimiter = import_express4.default.json({ limit: "300kb" });
-  app.use((req, res, next) => {
-    const isApi = req.originalUrl.startsWith("/api");
-    const start = Date.now();
-    res.on("finish", () => {
-      if (isApi || res.statusCode >= 400) {
-        const duration = Date.now() - start;
-        console.log(`[HTTP] ${req.method} ${req.originalUrl} - Status: ${res.statusCode} - Duration: ${duration}ms`);
-      }
-    });
-    next();
-  });
-  const requireFirebaseAuth = async (req, res, next) => {
-    try {
-      const authHeader = req.headers.authorization;
-      if (!authHeader || !authHeader.startsWith("Bearer ")) {
-        return res.status(401).json({ success: false, error: "Unauthorized: Missing or invalid Authorization Bearer token." });
-      }
-      const token = authHeader.split(" ")[1];
-      const decodedToken = await (0, import_auth.getAuth)().verifyIdToken(token);
-      req.user = decodedToken;
-      next();
-    } catch (err) {
-      return res.status(401).json({ success: false, error: `Unauthorized: Invalid or expired token (${err?.message || "verification failed"}).` });
-    }
-  };
-  const requireAdmin = async (req, res, next) => {
-    try {
-      const authHeader = req.headers.authorization;
-      if (!authHeader || !authHeader.startsWith("Bearer ")) {
-        return res.status(401).json({ success: false, error: "Unauthorized: Missing admin Authorization Bearer token." });
-      }
-      const token = authHeader.split(" ")[1];
-      const decodedToken = await (0, import_auth.getAuth)().verifyIdToken(token, true);
-      if (!decodedToken || decodedToken.admin !== true) {
-        return res.status(403).json({ success: false, error: "Forbidden: Admin privileges (admin: true custom claim) required." });
-      }
-      req.user = decodedToken;
-      next();
-    } catch (err) {
-      return res.status(401).json({ success: false, error: `Unauthorized: Invalid or revoked admin token (${err?.message || "verification failed"}).` });
-    }
-  };
-  const requireClinicianOrAdmin = async (req, res, next) => {
-    try {
-      const authHeader = req.headers.authorization;
-      if (!authHeader || !authHeader.startsWith("Bearer ")) {
-        return res.status(401).json({ success: false, error: "Unauthorized: Missing or invalid Authorization Bearer token." });
-      }
-      const token = authHeader.split(" ")[1];
-      const decodedToken = await (0, import_auth.getAuth)().verifyIdToken(token);
-      const isAllowed = Boolean(
-        decodedToken.admin === true || decodedToken.role === "admin" || decodedToken.role === "super_admin" || decodedToken.role === "doctor" || decodedToken.role === "senior" || decodedToken.role === "junior"
-      );
-      if (!isAllowed) {
-        return res.status(403).json({ success: false, error: "Forbidden: Clinician or administrative role required." });
-      }
-      req.user = decodedToken;
-      next();
-    } catch (err) {
-      return res.status(401).json({ success: false, error: `Unauthorized: Invalid token (${err?.message || "verification failed"}).` });
-    }
-  };
-  const requireAppCheck = async (req, res, next) => {
-    const appCheckToken = req.headers["x-firebase-appcheck"];
-    const shouldEnforce = process.env.APP_CHECK_ENFORCE === "true";
-    if (!appCheckToken || typeof appCheckToken !== "string") {
-      if (shouldEnforce) {
-        return res.status(401).json({
-          success: false,
-          error: "Unauthorized: Missing required Firebase App Check token (X-Firebase-AppCheck header required)."
-        });
-      }
-      console.warn(`[AppCheck] Missing token on ${req.method} ${req.originalUrl} (enforce: false, log only).`);
-      return next();
-    }
-    try {
-      const appCheckClaims = await (0, import_app_check.getAppCheck)().verifyToken(appCheckToken);
-      req.appCheck = appCheckClaims;
-      return next();
-    } catch (err) {
-      if (shouldEnforce) {
-        return res.status(401).json({
-          success: false,
-          error: `Unauthorized: Invalid Firebase App Check token (${err?.message || "verification failed"}).`
-        });
-      }
-      console.warn(`[AppCheck] Invalid token on ${req.method} ${req.originalUrl}: ${err?.message} (enforce: false, log only).`);
-      return next();
-    }
-  };
-  const geminiSummarizeLimiter = (0, import_express_rate_limit.default)({
-    windowMs: 15 * 60 * 1e3,
-    max: 20,
-    keyGenerator: (req) => req.user?.uid || (req.ip ? (0, import_express_rate_limit.ipKeyGenerator)(req.ip) : "gemini-user"),
-    message: { success: false, error: "Too many consultation summary requests. Please wait a few minutes." },
-    standardHeaders: true,
-    legacyHeaders: false
-  });
+// server/security/mountProvenance.ts
+function mountProvenance(app, ctx) {
   app.get("/api/health", (req, res) => {
     res.json({ status: "ok", service: "Shafi Shifa Health Ecosystem" });
   });
   registerHoneybeeRoutes(app, firestoreHoneybeeStore(firestoreDb));
-  const rosterServices = mountRosterIfConfigured(app);
+}
+
+// server/whatsappOnboardingBot.ts
+var import_crypto2 = __toESM(require("crypto"), 1);
+function verifyMetaSignature(rawBody, signatureHeader) {
+  const appSecret = process.env.META_APP_SECRET;
+  if (!appSecret || !rawBody || !signatureHeader) {
+    return false;
+  }
+  const expected = "sha256=" + import_crypto2.default.createHmac("sha256", appSecret).update(rawBody).digest("hex");
+  const sigBuf = Buffer.from(signatureHeader);
+  const expBuf = Buffer.from(expected);
+  if (sigBuf.length !== expBuf.length) {
+    return false;
+  }
+  return import_crypto2.default.timingSafeEqual(sigBuf, expBuf);
+}
+async function processWhatsAppIncomingMessage(firestoreDb2, body) {
+  const entry = body?.entry?.[0];
+  const changes = entry?.changes?.[0];
+  const messages = changes?.value?.messages;
+  if (!Array.isArray(messages) || messages.length === 0) {
+    return;
+  }
+  const msg = messages[0];
+  const from = typeof msg?.from === "string" ? msg.from : "unknown";
+  const text = typeof msg?.text?.body === "string" ? msg.text.body.slice(0, 500) : "";
+  await firestoreDb2.collection("whatsapp_sessions").doc(from).set(
+    {
+      phone: from,
+      lastMessage: text,
+      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+    },
+    { merge: true }
+  );
+}
+
+// server/whatsapp/mountWhatsApp.ts
+function mountWhatsApp(app, ctx) {
+  const { rosterServices } = ctx;
   app.get("/api/whatsapp/webhook", (req, res) => {
     const mode = req.query["hub.mode"];
     const token = req.query["hub.verify_token"];
     const challenge = req.query["hub.challenge"];
-    const verifyToken = process.env.META_VERIFY_TOKEN || "shafishifa_verify_token_2026";
-    if (mode === "subscribe" && token === verifyToken) {
+    const verifyToken = process.env.META_VERIFY_TOKEN || "";
+    if (verifyToken && mode === "subscribe" && token === verifyToken) {
       console.log("[Meta WhatsApp Webhook] Challenge verified successfully!");
       return res.status(200).send(challenge);
     }
@@ -2063,6 +2134,70 @@ async function startServer() {
       console.error("[Meta WhatsApp Webhook Exception]:", err?.message || err);
     }
   });
+}
+
+// server/site/mountSiteFiles.ts
+var import_path2 = __toESM(require("path"), 1);
+
+// src/data/zones.json
+var zones_default = [
+  { id: "gw-uc-node-1", slug: "civil-lines-gujranwala", nameEn: "Civil Lines", nameUr: "\u0633\u0648\u0644 \u0644\u0627\u0626\u0646\u0632", tehsil: "Gujranwala City", segment: "East", lat: 32.1617, lng: 74.1883, verified: true },
+  { id: "gw-uc-node-2", slug: "satellite-town-gujranwala", nameEn: "Satellite Town", nameUr: "\u0633\u06CC\u0679\u0644\u0627\u0626\u0679 \u0679\u0627\u0624\u0646", tehsil: "Gujranwala City", segment: "East", lat: 32.1695, lng: 74.2055, verified: true },
+  { id: "gw-uc-node-3", slug: "cantt-gujranwala", nameEn: "Gujranwala Cantt", nameUr: "\u06AF\u0648\u062C\u0631\u0627\u0646\u0648\u0627\u0644\u06C1 \u06A9\u06CC\u0646\u0679", tehsil: "Gujranwala Cantt", segment: "East", lat: 32.2121, lng: 74.2156, verified: true },
+  { id: "gw-uc-node-4", slug: "dc-colony-gujranwala", nameEn: "DC Colony", nameUr: "\u0688\u06CC \u0633\u06CC \u06A9\u0627\u0644\u0648\u0646\u06CC", tehsil: "Gujranwala City", segment: "East", lat: 32.2264, lng: 74.1972, verified: true },
+  { id: "gw-uc-node-5", slug: "trust-plaza-gujranwala", nameEn: "Trust Plaza & GT Road", nameUr: "\u0679\u0631\u0633\u0679 \u067E\u0644\u0627\u0632\u06C1 \u0648 \u062C\u06CC \u0679\u06CC \u0631\u0648\u0688", tehsil: "Gujranwala City", segment: "East", lat: 32.1566, lng: 74.1921, verified: true },
+  { id: "gw-uc-node-6", slug: "sialkot-road-gujranwala", nameEn: "Sialkot Road Corridor", nameUr: "\u0633\u06CC\u0627\u0644\u06A9\u0648\u0679 \u0631\u0648\u0688", tehsil: "Gujranwala City", segment: "East", lat: 32.168, lng: 74.223, verified: true },
+  { id: "gw-uc-node-7", slug: "sialkot-bypass-east", nameEn: "Sialkot Bypass East", nameUr: "\u0633\u06CC\u0627\u0644\u06A9\u0648\u0679 \u0628\u0627\u0626\u06CC \u067E\u0627\u0633 \u0645\u0634\u0631\u0642", tehsil: "Aroop", segment: "East", lat: 32.1782, lng: 74.2341, verified: true },
+  { id: "gw-uc-node-8", slug: "gulshan-colony-east", nameEn: "Gulshan Colony", nameUr: "\u06AF\u0644\u0634\u0646 \u06A9\u0627\u0644\u0648\u0646\u06CC", tehsil: "Gujranwala City", segment: "East", lat: 32.1744, lng: 74.2112, verified: true },
+  { id: "gw-uc-node-9", slug: "muhafiiz-town-east", nameEn: "Muhafiz Town", nameUr: "\u0645\u062D\u0627\u0641\u0638 \u0679\u0627\u0624\u0646", tehsil: "Nandipur", segment: "East", lat: 32.2015, lng: 74.2098, verified: true },
+  { id: "gw-uc-node-10", slug: "master-city-east", nameEn: "Master City", nameUr: "\u0645\u0627\u0633\u0679\u0631 \u0633\u0679\u06CC", tehsil: "Aroop", segment: "East", lat: 32.1928, lng: 74.2415, verified: true },
+  { id: "gw-uc-node-11", slug: "wapda-town-east", nameEn: "Wapda Town", nameUr: "\u0648\u0627\u067E\u0688\u0627 \u0679\u0627\u0624\u0646", tehsil: "Nandipur", segment: "East", lat: 32.2381, lng: 74.1852, verified: true },
+  { id: "gw-uc-node-12", slug: "jinnah-stadium-east", nameEn: "Jinnah Stadium Sector", nameUr: "\u062C\u0646\u0627\u062D \u0627\u0633\u0679\u06CC\u0688\u06CC\u0645", tehsil: "Gujranwala City", segment: "East", lat: 32.1671, lng: 74.1989, verified: true },
+  { id: "gw-uc-node-13", slug: "model-town-gujranwala", nameEn: "Model Town", nameUr: "\u0645\u0627\u0688\u0644 \u0679\u0627\u0624\u0646", tehsil: "Gujranwala City", segment: "West", lat: 32.1544, lng: 74.1781, verified: true },
+  { id: "gw-uc-node-14", slug: "peoples-colony-gujranwala", nameEn: "Peoples Colony", nameUr: "\u067E\u06CC\u067E\u0644\u0632 \u06A9\u0627\u0644\u0648\u0646\u06CC", tehsil: "Gujranwala City", segment: "West", lat: 32.1422, lng: 74.1815, verified: true },
+  { id: "gw-uc-node-15", slug: "gondlanwala-road", nameEn: "Gondlanwala Road", nameUr: "\u06AF\u0648\u0646\u062F\u0644\u0627\u0646\u0648\u0627\u0644\u06C1 \u0631\u0648\u0688", tehsil: "Khiali Shahpur", segment: "West", lat: 32.1631, lng: 74.162, verified: true },
+  { id: "gw-uc-node-16", slug: "baghbanpura-west", nameEn: "Baghbanpura", nameUr: "\u0628\u0627\u063A\u0628\u0627\u0646\u067E\u0648\u0631\u06C1", tehsil: "Gujranwala City", segment: "West", lat: 32.152, lng: 74.1695, verified: true },
+  { id: "gw-uc-node-17", slug: "khiali-shahpur", nameEn: "Khiali Shahpur", nameUr: "\u062E\u06CC\u0627\u0644\u06CC \u0634\u0627\u06C1 \u067E\u0648\u0631", tehsil: "Khiali Shahpur", segment: "West", lat: 32.1715, lng: 74.1489, verified: true },
+  { id: "gw-uc-node-18", slug: "qila-didar-singh", nameEn: "Qila Didar Singh", nameUr: "\u0642\u0644\u0639\u06C1 \u062F\u06CC\u062F\u0627\u0631 \u0633\u0646\u06AF\u06BE", tehsil: "Qila Didar Singh", segment: "West", lat: 32.126, lng: 74.011, verified: true },
+  { id: "gw-uc-node-19", slug: "shaheenabad-west", nameEn: "Shaheenabad", nameUr: "\u0634\u0627\u06C1\u06CC\u0646 \u0622\u0628\u0627\u062F", tehsil: "Khiali Shahpur", segment: "West", lat: 32.1592, lng: 74.1511, verified: true },
+  { id: "gw-uc-node-20", slug: "farooq-abad-west", nameEn: "Farooqabad & Eminabad Rd", nameUr: "\u0641\u0627\u0631\u0648\u0642 \u0622\u0628\u0627\u062F \u0648 \u0627\u06CC\u0645\u0646 \u0622\u0628\u0627\u062F", tehsil: "Qila Didar Singh", segment: "West", lat: 32.1188, lng: 74.1725, verified: true },
+  { id: "gw-uc-node-21", slug: "nowshera-virkan", nameEn: "Nowshera Virkan", nameUr: "\u0646\u0648\u0634\u06C1\u0631\u06C1 \u0648\u0631\u06A9\u0627\u06BA", tehsil: "Nowshera Virkan", segment: "West", lat: 31.9614, lng: 73.9722, verified: true },
+  { id: "gw-uc-node-22", slug: "kamoke-west", nameEn: "Kamoke City", nameUr: "\u06A9\u0627\u0645\u0648\u0646\u06A9\u06CC", tehsil: "Kamoke", segment: "West", lat: 31.9753, lng: 74.2225, verified: true },
+  { id: "gw-uc-node-23", slug: "eminabad-west", nameEn: "Eminabad", nameUr: "\u0627\u06CC\u0645\u0646 \u0622\u0628\u0627\u062F", tehsil: "Kamoke", segment: "West", lat: 32.0419, lng: 74.2597, verified: true },
+  { id: "gw-uc-node-24", slug: "hafizabad-road-west", nameEn: "Hafizabad Road", nameUr: "\u062D\u0627\u0641\u0638 \u0622\u0628\u0627\u062F \u0631\u0648\u0688", tehsil: "Khiali Shahpur", segment: "West", lat: 32.1485, lng: 74.1325, verified: true },
+  { id: "gw-uc-node-25", slug: "citi-housing-north", nameEn: "Citi Housing", nameUr: "\u0633\u0679\u06CC \u06C1\u0627\u0624\u0633\u0646\u06AF", tehsil: "Nandipur", segment: "North", lat: 32.2558, lng: 74.1731, verified: true },
+  { id: "gw-uc-node-26", slug: "rahwali-cantt-north", nameEn: "Rahwali", nameUr: "\u0631\u0627\u06C1\u0648\u0627\u0644\u06CC", tehsil: "Nandipur", segment: "North", lat: 32.2442, lng: 74.1784, verified: true },
+  { id: "gw-uc-node-27", slug: "nandipur-north", nameEn: "Nandipur", nameUr: "\u0646\u0646\u062F\u06CC \u067E\u0648\u0631", tehsil: "Nandipur", segment: "North", lat: 32.2634, lng: 74.2442, verified: true },
+  { id: "gw-uc-node-28", slug: "aroop-town-north", nameEn: "Aroop Town", nameUr: "\u0627\u0631\u0648\u067E \u0679\u0627\u0624\u0646", tehsil: "Aroop", segment: "North", lat: 32.2178, lng: 74.2435, verified: true },
+  { id: "gw-uc-node-33", slug: "daska-corridor", nameEn: "Daska Corridor", nameUr: "\u0688\u0633\u06A9\u06C1 \u06A9\u0648\u0631\u06CC\u0688\u0648\u0631", tehsil: "Daska (Neighbor)", segment: "North", lat: 32.3292, lng: 74.3497, verified: true },
+  { id: "gw-uc-node-34", slug: "pasrur-corridor", nameEn: "Pasrur Corridor", nameUr: "\u067E\u0633\u0631\u0648\u0631 \u06A9\u0648\u0631\u06CC\u0688\u0648\u0631", tehsil: "Pasrur (Neighbor)", segment: "North", lat: 32.2628, lng: 74.6633, verified: true },
+  { id: "gw-uc-node-35", slug: "sialkot-corridor", nameEn: "Sialkot Corridor", nameUr: "\u0633\u06CC\u0627\u0644\u06A9\u0648\u0679 \u06A9\u0648\u0631\u06CC\u0688\u0648\u0631", tehsil: "Sialkot (Neighbor)", segment: "North", lat: 32.4945, lng: 74.5229, verified: true },
+  { id: "gw-uc-node-36", slug: "hafizabad-corridor", nameEn: "Hafizabad Corridor", nameUr: "\u062D\u0627\u0641\u0638 \u0622\u0628\u0627\u062F \u06A9\u0648\u0631\u06CC\u0688\u0648\u0631", tehsil: "Hafizabad (Neighbor)", segment: "North", lat: 32.0712, lng: 73.6895, verified: true }
+];
+
+// server/scripts/generateSitemap.ts
+async function generateSitemapXml(baseUrl = "https://shafishifa.com") {
+  const cleanBase = baseUrl.replace(/\/+$/, "");
+  const now = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const staticPaths = ["/", "/medical-disclaimer", "/privacy-policy", "/terms", "/contact"];
+  const ucPaths = zones_default.map((z) => `/uc/${z.slug}`);
+  const allPaths = [...staticPaths, ...ucPaths];
+  const urls = allPaths.map(
+    (p) => `  <url>
+    <loc>${cleanBase}${p}</loc>
+    <lastmod>${now}</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>`
+  ).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>`;
+}
+
+// server/site/mountSiteFiles.ts
+function mountSiteFiles(app, ctx) {
+  const { apiLimiter } = ctx;
   app.post("/api/log", apiLimiter, (req, res) => {
     const { message, error, componentStack } = req.body || {};
     console.warn(`[Client Error Log]: ${message || error || "Client error reported"}`);
@@ -2075,11 +2210,11 @@ ${componentStack}`);
   app.use(promo_default);
   app.get("/.well-known/assetlinks.json", (_req, res) => {
     res.setHeader("Content-Type", "application/json");
-    res.sendFile(import_path3.default.join(process.cwd(), "public/.well-known/assetlinks.json"));
+    res.sendFile(import_path2.default.join(process.cwd(), "public/.well-known/assetlinks.json"));
   });
   app.get("/robots.txt", (_req, res) => {
     res.setHeader("Content-Type", "text/plain");
-    res.sendFile(import_path3.default.join(process.cwd(), "public/robots.txt"));
+    res.sendFile(import_path2.default.join(process.cwd(), "public/robots.txt"));
   });
   app.get("/sitemap.xml", async (_req, res) => {
     try {
@@ -2090,7 +2225,443 @@ ${componentStack}`);
       res.status(500).send("Error generating sitemap XML.");
     }
   });
+}
+
+// server/rewards.ts
+function registerRewardRoutes(app, requireFirebaseAuth) {
+  app.get("/api/rewards/wallet", requireFirebaseAuth, async (req, res) => {
+    try {
+      const uid = req.user.uid;
+      const docRef = firestoreDb.collection("coin_wallets").doc(uid);
+      const snap = await docRef.get();
+      if (!snap.exists) {
+        return res.json({ success: true, balance: 0, lifetimeEarned: 0 });
+      }
+      const data = snap.data() || {};
+      return res.json({
+        success: true,
+        balance: Number(data.balance) || 0,
+        lifetimeEarned: Number(data.lifetimeEarned) || 0
+      });
+    } catch (err) {
+      return res.status(500).json({ success: false, error: err?.message || "Failed to load coin wallet." });
+    }
+  });
+  app.post("/api/rewards/earn", requireFirebaseAuth, async (req, res) => {
+    try {
+      const uid = req.user.uid;
+      const amount = Math.min(Math.max(Number(req.body?.amount) || 10, 1), 100);
+      const docRef = firestoreDb.collection("coin_wallets").doc(uid);
+      await docRef.set(
+        {
+          userId: uid,
+          balance: import_firestore.FieldValue.increment(amount),
+          lifetimeEarned: import_firestore.FieldValue.increment(amount),
+          updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+        },
+        { merge: true }
+      );
+      return res.json({ success: true, credited: amount });
+    } catch (err) {
+      return res.status(500).json({ success: false, error: err?.message || "Failed to credit coins." });
+    }
+  });
+}
+
+// server/engagement/mountEngagement.ts
+function mountEngagement(app, ctx) {
+  const { requireFirebaseAuth, requireAdmin, DEFAULT_ADMIN_EMAIL: DEFAULT_ADMIN_EMAIL2 } = ctx;
   registerRewardRoutes(app, requireFirebaseAuth);
+  app.post("/api/referrals/create", requireFirebaseAuth, async (req, res) => {
+    try {
+      const userId = req.user.uid;
+      const { fromProviderId, zoneId, urgency = "routine", category = "Specialist Consult", destination = "uc_node" } = req.body || {};
+      if (!fromProviderId || !zoneId) {
+        return res.status(400).json({ success: false, error: "fromProviderId and zoneId are required for referral metadata." });
+      }
+      const timestamp = (/* @__PURE__ */ new Date()).toISOString();
+      const docRef = await firestoreDb.collection("referrals").add({
+        userId,
+        fromProviderId: String(fromProviderId).trim().slice(0, 100),
+        zoneId: String(zoneId).trim().slice(0, 100),
+        urgency: urgency === "urgent" ? "urgent" : "routine",
+        category: String(category).trim().slice(0, 100),
+        destination: destination === "city_hub" ? "city_hub" : "uc_node",
+        status: "sent",
+        createdAt: timestamp,
+        updatedAt: timestamp
+      });
+      res.json({
+        success: true,
+        referralId: docRef.id,
+        message: "Referral metadata stored successfully (zero clinical text saved in DB)."
+      });
+    } catch (err) {
+      console.error("Error creating referral metadata:", err);
+      res.status(500).json({ success: false, error: err?.message || "Failed to create referral." });
+    }
+  });
+  app.get("/api/referrals/list", requireFirebaseAuth, async (req, res) => {
+    try {
+      const { fromProviderId, zoneId, urgency, status } = req.query || {};
+      const snap = await firestoreDb.collection("referrals").get();
+      let referrals = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const isAdminUser = Boolean(
+        req.user.admin === true || req.user.role === "admin" || req.user.role === "super_admin"
+      );
+      if (!isAdminUser) {
+        referrals = referrals.filter((r) => r.userId === req.user.uid || r.fromProviderId === req.user.uid);
+      }
+      if (fromProviderId) {
+        referrals = referrals.filter((r) => r.fromProviderId === String(fromProviderId));
+      }
+      if (zoneId) {
+        referrals = referrals.filter((r) => r.zoneId === String(zoneId));
+      }
+      if (urgency) {
+        referrals = referrals.filter((r) => r.urgency === String(urgency));
+      }
+      if (status) {
+        referrals = referrals.filter((r) => r.status === String(status));
+      }
+      referrals.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+      res.json({ success: true, referrals });
+    } catch (err) {
+      console.error("Error listing referrals:", err);
+      res.status(500).json({ success: false, error: err?.message || "Failed to list referrals." });
+    }
+  });
+  app.post("/api/referrals/update-status", requireAdmin, async (req, res) => {
+    try {
+      const { referralId, status, adminEmail = DEFAULT_ADMIN_EMAIL2 } = req.body || {};
+      if (!referralId || !status) {
+        return res.status(400).json({ success: false, error: "referralId and status are required." });
+      }
+      const validStatuses = ["sent", "accepted", "seen", "closed"];
+      if (!validStatuses.includes(status)) {
+        return res.status(400).json({ success: false, error: "Invalid status. Must be sent, accepted, seen, or closed." });
+      }
+      const refDocRef = firestoreDb.collection("referrals").doc(referralId);
+      const refSnap = await refDocRef.get();
+      if (!refSnap.exists) {
+        return res.status(404).json({ success: false, error: "Referral record not found." });
+      }
+      const timestamp = (/* @__PURE__ */ new Date()).toISOString();
+      const batch = firestoreDb.batch();
+      batch.update(refDocRef, {
+        status,
+        updatedAt: timestamp
+      });
+      const auditRef = firestoreDb.collection("audit_logs").doc();
+      batch.set(auditRef, {
+        action: `Updated Referral Status: #${referralId.slice(0, 8)}`,
+        performed_by: adminEmail,
+        details: `Referral status updated to '${status}' by hub admin.`,
+        timestamp,
+        targetId: referralId,
+        targetType: "referral"
+      });
+      await batch.commit();
+      res.json({
+        success: true,
+        message: `Referral status updated to '${status}' successfully.`,
+        status,
+        updatedAt: timestamp
+      });
+    } catch (err) {
+      console.error("Error updating referral status:", err);
+      res.status(500).json({ success: false, error: err?.message || "Failed to update referral status." });
+    }
+  });
+  app.post("/api/handoff/count", requireFirebaseAuth, async (req, res) => {
+    try {
+      const userId = req.user.uid;
+      const { zoneId = "gw-uc-node-1", providerId } = req.body || {};
+      const dateStr = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+      const sessionHash = Buffer.from(`${userId}_${dateStr}_${zoneId}`).toString("base64").slice(0, 24);
+      const snap = await firestoreDb.collection("handoff_counts").where("date", "==", dateStr).where("zoneId", "==", zoneId).where("sessionHash", "==", sessionHash).get();
+      if (snap.empty) {
+        await firestoreDb.collection("handoff_counts").add({
+          userId,
+          zoneId: String(zoneId).slice(0, 100),
+          date: dateStr,
+          sessionHash,
+          providerId: providerId ? String(providerId).slice(0, 100) : null,
+          createdAt: import_firestore.FieldValue.serverTimestamp()
+        });
+        return res.json({ success: true, counted: true, message: "Handoff tap counted for zone today." });
+      }
+      res.json({ success: true, counted: false, message: "Session already counted for zone today." });
+    } catch (err) {
+      console.error("Error in /api/handoff/count:", err);
+      res.json({ success: true, counted: false, error: err?.message });
+    }
+  });
+  app.post("/api/reports/create", requireFirebaseAuth, async (req, res) => {
+    try {
+      const userId = req.user.uid;
+      const { providerId, providerName, reason, detailsText } = req.body || {};
+      if (!providerId || !reason) {
+        return res.status(400).json({ success: false, error: "Provider ID and reason are required." });
+      }
+      const timestamp = (/* @__PURE__ */ new Date()).toISOString();
+      const docRef = await firestoreDb.collection("reports").add({
+        userId,
+        providerId: String(providerId).trim().slice(0, 100),
+        providerName: String(providerName || "Provider").trim().slice(0, 150),
+        reason: String(reason).trim().slice(0, 150),
+        detailsText: detailsText ? String(detailsText).slice(0, 500) : "",
+        status: "pending",
+        createdAt: timestamp
+      });
+      res.json({
+        success: true,
+        reportId: docRef.id,
+        message: "Problem report submitted successfully for admin review."
+      });
+    } catch (err) {
+      console.error("Error in /api/reports/create:", err);
+      res.status(500).json({ success: false, error: err?.message || "Failed to submit report." });
+    }
+  });
+  app.get("/api/reports/list", requireFirebaseAuth, async (req, res) => {
+    try {
+      const snap = await firestoreDb.collection("reports").get();
+      let reports = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const isAdminUser = Boolean(
+        req.user.admin === true || req.user.role === "admin" || req.user.role === "super_admin"
+      );
+      if (!isAdminUser) {
+        reports = reports.filter((r) => r.userId === req.user.uid);
+      }
+      reports.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+      res.json({ success: true, reports });
+    } catch (err) {
+      console.error("Error listing reports:", err);
+      res.status(500).json({ success: false, error: err?.message || "Error fetching reports." });
+    }
+  });
+  app.post("/api/reports/update-status", requireAdmin, async (req, res) => {
+    try {
+      const { reportId, status } = req.body || {};
+      if (!reportId || !status) {
+        return res.status(400).json({ success: false, error: "reportId and status are required." });
+      }
+      const reportRef = firestoreDb.collection("reports").doc(reportId);
+      await reportRef.update({
+        status,
+        updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+      });
+      res.json({ success: true, message: `Report status updated to ${status}.` });
+    } catch (err) {
+      console.error("Error updating report status:", err);
+      res.status(500).json({ success: false, error: err?.message || "Failed to update report status." });
+    }
+  });
+  app.post("/api/feedback/submit", requireFirebaseAuth, async (req, res) => {
+    try {
+      const userId = req.user.uid;
+      const { providerId, zoneId = "gw-uc-node-1", helpful } = req.body || {};
+      if (!providerId || helpful === void 0) {
+        return res.status(400).json({ success: false, error: "providerId and helpful boolean are required." });
+      }
+      const dateStr = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+      await firestoreDb.collection("feedback").add({
+        userId,
+        providerId: String(providerId).trim().slice(0, 100),
+        zoneId: String(zoneId).trim().slice(0, 100),
+        helpful: Boolean(helpful),
+        dateStr,
+        createdAt: import_firestore.FieldValue.serverTimestamp()
+      });
+      res.json({ success: true, message: "Feedback recorded successfully." });
+    } catch (err) {
+      console.error("Error in /api/feedback/submit:", err);
+      res.json({ success: true, error: err?.message });
+    }
+  });
+  app.get("/api/feedback/summary/:providerId", async (req, res) => {
+    try {
+      const { providerId } = req.params;
+      if (!providerId) {
+        return res.status(400).json({ success: false, error: "Provider ID is required." });
+      }
+      const snap = await firestoreDb.collection("feedback").where("providerId", "==", String(providerId)).get();
+      const total = snap.docs.length;
+      if (total < 10) {
+        return res.json({
+          success: true,
+          display: false,
+          total,
+          message: "Fewer than 10 responses collected. Score withheld."
+        });
+      }
+      const helpfulCount = snap.docs.filter((d) => d.data().helpful === true).length;
+      const percentage = Math.round(helpfulCount / total * 100);
+      res.json({
+        success: true,
+        display: true,
+        total,
+        helpfulCount,
+        percentage
+      });
+    } catch (err) {
+      console.error("Error fetching feedback summary:", err);
+      res.status(500).json({ success: false, error: err?.message || "Error calculating feedback." });
+    }
+  });
+}
+
+// server/doctorVerification.ts
+async function verifyDoctorRegistrationBackend(payload) {
+  const errors = [];
+  const auditTrail = [];
+  const fullName = typeof payload.fullName === "string" ? payload.fullName.trim() : "";
+  const pmdcNumber = typeof payload.pmdcNumber === "string" ? payload.pmdcNumber.trim() : "";
+  const specialty = typeof payload.specialty === "string" ? payload.specialty.trim() : "";
+  const whatsappPhone = typeof payload.whatsappPhone === "string" ? payload.whatsappPhone.trim() : typeof payload.phone === "string" ? payload.phone.trim() : "";
+  if (!fullName) {
+    errors.push("Full name is required.");
+  } else {
+    auditTrail.push("Name format verified.");
+  }
+  if (!pmdcNumber || pmdcNumber.length < 4) {
+    errors.push("Valid PMDC registration number is required.");
+  } else {
+    auditTrail.push(`PMDC number ${pmdcNumber} queued for registry check.`);
+  }
+  if (!specialty) {
+    errors.push("Clinical specialty is required.");
+  }
+  if (!whatsappPhone) {
+    errors.push("WhatsApp contact number is required.");
+  }
+  if (payload.disclaimerAccepted !== true) {
+    errors.push("Medical governance disclaimer must be accepted.");
+  }
+  const qualifications = Array.isArray(payload.qualifications) ? payload.qualifications.filter((q) => typeof q === "string").map((q) => q.trim().slice(0, 100)).filter(Boolean) : typeof payload.qualifications === "string" && payload.qualifications.trim() ? payload.qualifications.split(",").map((q) => q.trim().slice(0, 100)).filter(Boolean) : [];
+  const sanitizedRecord = {
+    fullName: fullName.slice(0, 200),
+    pmdcNumber: pmdcNumber.slice(0, 100),
+    cnicNumber: typeof payload.cnicNumber === "string" ? payload.cnicNumber.trim().slice(0, 50) : "",
+    whatsappPhone: whatsappPhone.slice(0, 50),
+    specialty: specialty.slice(0, 100),
+    qualifications: qualifications.slice(0, 20),
+    experienceYears: Number(payload.experienceYears) || 0,
+    practiceHours: typeof payload.practiceHours === "string" ? payload.practiceHours.trim().slice(0, 150) : "",
+    // Left empty rather than guessed: a fee or area we invent would be shown to patients as the doctor's own.
+    consultationFee: Number(payload.consultationFee) > 0 ? Number(payload.consultationFee) : null,
+    district: typeof payload.district === "string" ? payload.district.trim().slice(0, 100) : "Gujranwala",
+    zoneId: typeof payload.zoneId === "string" ? payload.zoneId.trim().slice(0, 100) : "",
+    gender: typeof payload.gender === "string" ? payload.gender.trim().slice(0, 30) : "other",
+    disclaimerAccepted: payload.disclaimerAccepted === true,
+    telehealthEnabled: payload.telehealthEnabled === true,
+    paymentMethod: typeof payload.paymentMethod === "string" ? payload.paymentMethod.trim().slice(0, 50) : "bank_transfer",
+    transactionId: typeof payload.transactionId === "string" ? payload.transactionId.trim().slice(0, 100) : "",
+    createdAt: (/* @__PURE__ */ new Date()).toISOString()
+  };
+  if (typeof payload.profilePhotoDataUrl === "string") {
+    sanitizedRecord.profilePhotoDataUrl = payload.profilePhotoDataUrl;
+  }
+  if (typeof payload.cnicFrontDataUrl === "string") {
+    sanitizedRecord.cnicFrontDataUrl = payload.cnicFrontDataUrl;
+  }
+  if (typeof payload.cnicBackDataUrl === "string") {
+    sanitizedRecord.cnicBackDataUrl = payload.cnicBackDataUrl;
+  }
+  if (typeof payload.paymentReceiptDataUrl === "string") {
+    sanitizedRecord.paymentReceiptDataUrl = payload.paymentReceiptDataUrl;
+  }
+  if (Array.isArray(payload.pmdcCardDataUrls)) {
+    sanitizedRecord.pmdcCardDataUrls = payload.pmdcCardDataUrls.slice(0, 10);
+  }
+  if (Array.isArray(payload.pmdcCardFileNames)) {
+    sanitizedRecord.pmdcCardFileNames = payload.pmdcCardFileNames.slice(0, 10);
+  }
+  return {
+    isValid: errors.length === 0,
+    errors,
+    auditTrail,
+    sanitizedRecord
+  };
+}
+
+// src/shared/doctorFields.ts
+var PRIVATE_FIELDS = /* @__PURE__ */ new Set([
+  "cnicNumber",
+  "cnicFrontFileName",
+  "cnicFrontDataUrl",
+  "cnicBackFileName",
+  "cnicBackDataUrl",
+  "pmdcCardFileName",
+  "pmdcCardFileNames",
+  "pmdcCardDataUrls",
+  "paymentReceiptFileName",
+  "paymentReceiptDataUrl",
+  "paymentMethod",
+  "transactionId",
+  "paymentReferenceNumber",
+  "registrationFee",
+  "originalFee",
+  "appliedPromoCode",
+  "discountPercent",
+  "emailAddress",
+  "email",
+  "verificationAudit",
+  "whatsappNumber"
+]);
+function splitDoctorFields(record) {
+  const publicData = {};
+  const privateData = {};
+  for (const [key, value] of Object.entries(record || {})) {
+    if (value === void 0) continue;
+    if (PRIVATE_FIELDS.has(key)) {
+      privateData[key] = value;
+    } else {
+      publicData[key] = value;
+    }
+  }
+  return { publicData, privateData };
+}
+
+// server/metaWhatsAppNotification.ts
+async function sendMetaWhatsAppAlert({
+  text,
+  to
+}) {
+  const enabled = process.env.WHATSAPP_BOT_ENABLED === "true";
+  const token = process.env.META_ACCESS_TOKEN;
+  const phoneId = process.env.META_PHONE_NUMBER_ID;
+  const recipient = to || process.env.META_ADMIN_WHATSAPP_TO;
+  if (!enabled || !token || !phoneId || !recipient) {
+    return { sent: false, reason: "whatsapp_not_configured" };
+  }
+  try {
+    const response = await fetch(`https://graph.facebook.com/v20.0/${phoneId}/messages`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        to: recipient,
+        type: "text",
+        text: { body: text }
+      })
+    });
+    if (!response.ok) {
+      return { sent: false, reason: `http_${response.status}` };
+    }
+    return { sent: true };
+  } catch (err) {
+    return { sent: false, reason: err?.message || "network_error" };
+  }
+}
+
+// server/directory/mountProviderOnboarding.ts
+function mountProviderOnboarding(app, ctx) {
+  const { imageRouteLimiter, requireFirebaseAuth, requireAppCheck } = ctx;
   app.post("/api/doctors/verify-and-register", requireAppCheck, requireFirebaseAuth, imageRouteLimiter, async (req, res) => {
     try {
       const payload = req.body || {};
@@ -2379,6 +2950,11 @@ App ID: ${appId}`;
       });
     }
   });
+}
+
+// server/clinical/mountPatientRecords.ts
+function mountPatientRecords(app, ctx) {
+  const { imageRouteLimiter, requireFirebaseAuth, requireAppCheck } = ctx;
   app.post("/api/patients/register", requireAppCheck, requireFirebaseAuth, async (req, res) => {
     try {
       const userId = req.user.uid;
@@ -2637,6 +3213,25 @@ App ID: ${appId}`;
       });
     }
   });
+  app.post("/api/notifications/welcome-patient", async (req, res) => {
+    return res.status(501).json({ success: false, error: "Not implemented" });
+  });
+  app.post("/api/prescriptions/extract", imageRouteLimiter, async (req, res) => {
+    return res.status(501).json({ success: false, error: "Not implemented" });
+  });
+  app.get("/api/pharmacy/expiry-alerts", async (req, res) => {
+    try {
+      res.json({ success: true, count: 0, alertThresholdDays: 60, alerts: [] });
+    } catch (err) {
+      res.status(500).json({ success: false, error: err?.message });
+    }
+  });
+}
+
+// server/admin/mountAdmin.ts
+var import_auth2 = require("firebase-admin/auth");
+function mountAdmin(app, ctx) {
+  const { apiLimiter, requireAdmin, DEFAULT_ADMIN_EMAIL: DEFAULT_ADMIN_EMAIL2 } = ctx;
   app.post(["/api/admin/set-user-claims", "/api/admin/set-claims"], requireAdmin, async (req, res) => {
     try {
       const { uid, email, role, claims, secret } = req.body || {};
@@ -2657,7 +3252,7 @@ App ID: ${appId}`;
         return res.status(401).json({ success: false, error: "Unauthorized: Missing admin Authorization Bearer token." });
       }
       const callerToken = authHeader.split(" ")[1];
-      const callerDecoded = await (0, import_auth.getAuth)().verifyIdToken(callerToken, true);
+      const callerDecoded = await (0, import_auth2.getAuth)().verifyIdToken(callerToken, true);
       if (!callerDecoded || callerDecoded.admin !== true) {
         return res.status(403).json({ success: false, error: "Forbidden: Admin privileges (admin: true custom claim) required." });
       }
@@ -2666,7 +3261,7 @@ App ID: ${appId}`;
       const targetEmail = (email || "").trim().toLowerCase();
       if (!targetUid && targetEmail) {
         try {
-          const userRecord = await (0, import_auth.getAuth)().getUserByEmail(targetEmail);
+          const userRecord = await (0, import_auth2.getAuth)().getUserByEmail(targetEmail);
           targetUid = userRecord.uid;
         } catch (findErr) {
           return res.status(404).json({ success: false, error: `User with email ${targetEmail} not found in Firebase Auth.` });
@@ -2677,7 +3272,7 @@ App ID: ${appId}`;
       }
       let targetUser;
       try {
-        targetUser = await (0, import_auth.getAuth)().getUser(targetUid);
+        targetUser = await (0, import_auth2.getAuth)().getUser(targetUid);
       } catch (userErr) {
         return res.status(404).json({ success: false, error: `Target user ${targetUid} not found in Firebase Auth.` });
       }
@@ -2760,8 +3355,8 @@ App ID: ${appId}`;
         ...existingClaims,
         ...incomingClaims
       };
-      await (0, import_auth.getAuth)().setCustomUserClaims(targetUid, mergedClaims);
-      await (0, import_auth.getAuth)().revokeRefreshTokens(targetUid);
+      await (0, import_auth2.getAuth)().setCustomUserClaims(targetUid, mergedClaims);
+      await (0, import_auth2.getAuth)().revokeRefreshTokens(targetUid);
       const adminCaller = callerDecoded.email || callerDecoded.uid || "admin";
       try {
         await firestoreDb.collection("audit_logs").add({
@@ -2795,7 +3390,7 @@ App ID: ${appId}`;
   });
   app.post("/api/admin/verify-provider", requireAdmin, async (req, res) => {
     try {
-      const { providerId, doctorId, role = "doctor", action, reason, adminEmail = DEFAULT_ADMIN_EMAIL } = req.body || {};
+      const { providerId, doctorId, role = "doctor", action, reason, adminEmail = DEFAULT_ADMIN_EMAIL2 } = req.body || {};
       const targetId = providerId || doctorId;
       if (!targetId || !action) {
         return res.status(400).json({ success: false, error: "Provider ID and action are required." });
@@ -3024,244 +3619,59 @@ App ID: ${appId}`;
       res.status(500).json({ success: false, error: err?.message || "Error fetching audit logs." });
     }
   });
-  app.post("/api/referrals/create", requireFirebaseAuth, async (req, res) => {
+  app.post("/api/notify-admin", apiLimiter, async (req, res) => {
     try {
-      const userId = req.user.uid;
-      const { fromProviderId, zoneId, urgency = "routine", category = "Specialist Consult", destination = "uc_node" } = req.body || {};
-      if (!fromProviderId || !zoneId) {
-        return res.status(400).json({ success: false, error: "fromProviderId and zoneId are required for referral metadata." });
-      }
-      const timestamp = (/* @__PURE__ */ new Date()).toISOString();
-      const docRef = await firestoreDb.collection("referrals").add({
-        userId,
-        fromProviderId: String(fromProviderId).trim().slice(0, 100),
-        zoneId: String(zoneId).trim().slice(0, 100),
-        urgency: urgency === "urgent" ? "urgent" : "routine",
-        category: String(category).trim().slice(0, 100),
-        destination: destination === "city_hub" ? "city_hub" : "uc_node",
-        status: "sent",
-        createdAt: timestamp,
-        updatedAt: timestamp
-      });
-      res.json({
-        success: true,
-        referralId: docRef.id,
-        message: "Referral metadata stored successfully (zero clinical text saved in DB)."
-      });
-    } catch (err) {
-      console.error("Error creating referral metadata:", err);
-      res.status(500).json({ success: false, error: err?.message || "Failed to create referral." });
-    }
-  });
-  app.get("/api/referrals/list", requireFirebaseAuth, async (req, res) => {
-    try {
-      const { fromProviderId, zoneId, urgency, status } = req.query || {};
-      const snap = await firestoreDb.collection("referrals").get();
-      let referrals = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      const isAdminUser = Boolean(
-        req.user.admin === true || req.user.role === "admin" || req.user.role === "super_admin"
-      );
-      if (!isAdminUser) {
-        referrals = referrals.filter((r) => r.userId === req.user.uid || r.fromProviderId === req.user.uid);
-      }
-      if (fromProviderId) {
-        referrals = referrals.filter((r) => r.fromProviderId === String(fromProviderId));
-      }
-      if (zoneId) {
-        referrals = referrals.filter((r) => r.zoneId === String(zoneId));
-      }
-      if (urgency) {
-        referrals = referrals.filter((r) => r.urgency === String(urgency));
-      }
-      if (status) {
-        referrals = referrals.filter((r) => r.status === String(status));
-      }
-      referrals.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-      res.json({ success: true, referrals });
-    } catch (err) {
-      console.error("Error listing referrals:", err);
-      res.status(500).json({ success: false, error: err?.message || "Failed to list referrals." });
-    }
-  });
-  app.post("/api/referrals/update-status", requireAdmin, async (req, res) => {
-    try {
-      const { referralId, status, adminEmail = DEFAULT_ADMIN_EMAIL } = req.body || {};
-      if (!referralId || !status) {
-        return res.status(400).json({ success: false, error: "referralId and status are required." });
-      }
-      const validStatuses = ["sent", "accepted", "seen", "closed"];
-      if (!validStatuses.includes(status)) {
-        return res.status(400).json({ success: false, error: "Invalid status. Must be sent, accepted, seen, or closed." });
-      }
-      const refDocRef = firestoreDb.collection("referrals").doc(referralId);
-      const refSnap = await refDocRef.get();
-      if (!refSnap.exists) {
-        return res.status(404).json({ success: false, error: "Referral record not found." });
-      }
-      const timestamp = (/* @__PURE__ */ new Date()).toISOString();
-      const batch = firestoreDb.batch();
-      batch.update(refDocRef, {
-        status,
-        updatedAt: timestamp
-      });
-      const auditRef = firestoreDb.collection("audit_logs").doc();
-      batch.set(auditRef, {
-        action: `Updated Referral Status: #${referralId.slice(0, 8)}`,
-        performed_by: adminEmail,
-        details: `Referral status updated to '${status}' by hub admin.`,
-        timestamp,
-        targetId: referralId,
-        targetType: "referral"
-      });
-      await batch.commit();
-      res.json({
-        success: true,
-        message: `Referral status updated to '${status}' successfully.`,
-        status,
-        updatedAt: timestamp
-      });
-    } catch (err) {
-      console.error("Error updating referral status:", err);
-      res.status(500).json({ success: false, error: err?.message || "Failed to update referral status." });
-    }
-  });
-  app.post("/api/handoff/count", requireFirebaseAuth, async (req, res) => {
-    try {
-      const userId = req.user.uid;
-      const { zoneId = "gw-uc-node-1", providerId } = req.body || {};
-      const dateStr = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-      const sessionHash = Buffer.from(`${userId}_${dateStr}_${zoneId}`).toString("base64").slice(0, 24);
-      const snap = await firestoreDb.collection("handoff_counts").where("date", "==", dateStr).where("zoneId", "==", zoneId).where("sessionHash", "==", sessionHash).get();
-      if (snap.empty) {
-        await firestoreDb.collection("handoff_counts").add({
-          userId,
-          zoneId: String(zoneId).slice(0, 100),
-          date: dateStr,
-          sessionHash,
-          providerId: providerId ? String(providerId).slice(0, 100) : null,
-          createdAt: import_firestore.FieldValue.serverTimestamp()
+      const { name, phone, hospitalName } = req.body || {};
+      if (typeof name !== "string" || typeof phone !== "string" || typeof hospitalName !== "string") {
+        return res.status(400).json({
+          success: false,
+          error: "name, phone, and hospitalName must all be strings."
         });
-        return res.json({ success: true, counted: true, message: "Handoff tap counted for zone today." });
       }
-      res.json({ success: true, counted: false, message: "Session already counted for zone today." });
-    } catch (err) {
-      console.error("Error in /api/handoff/count:", err);
-      res.json({ success: true, counted: false, error: err?.message });
-    }
-  });
-  app.post("/api/reports/create", requireFirebaseAuth, async (req, res) => {
-    try {
-      const userId = req.user.uid;
-      const { providerId, providerName, reason, detailsText } = req.body || {};
-      if (!providerId || !reason) {
-        return res.status(400).json({ success: false, error: "Provider ID and reason are required." });
+      const trimmedName = name.trim();
+      const trimmedPhone = phone.trim();
+      const trimmedHospitalName = hospitalName.trim();
+      if (!trimmedName || !trimmedPhone || !trimmedHospitalName) {
+        return res.status(400).json({
+          success: false,
+          error: "name, phone, and hospitalName are required."
+        });
       }
-      const timestamp = (/* @__PURE__ */ new Date()).toISOString();
-      const docRef = await firestoreDb.collection("reports").add({
-        userId,
-        providerId: String(providerId).trim().slice(0, 100),
-        providerName: String(providerName || "Provider").trim().slice(0, 150),
-        reason: String(reason).trim().slice(0, 150),
-        detailsText: detailsText ? String(detailsText).slice(0, 500) : "",
-        status: "pending",
-        createdAt: timestamp
-      });
-      res.json({
-        success: true,
-        reportId: docRef.id,
-        message: "Problem report submitted successfully for admin review."
-      });
-    } catch (err) {
-      console.error("Error in /api/reports/create:", err);
-      res.status(500).json({ success: false, error: err?.message || "Failed to submit report." });
-    }
-  });
-  app.get("/api/reports/list", requireFirebaseAuth, async (req, res) => {
-    try {
-      const snap = await firestoreDb.collection("reports").get();
-      let reports = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      const isAdminUser = Boolean(
-        req.user.admin === true || req.user.role === "admin" || req.user.role === "super_admin"
-      );
-      if (!isAdminUser) {
-        reports = reports.filter((r) => r.userId === req.user.uid);
+      if (trimmedName.length > 100) {
+        return res.status(400).json({
+          success: false,
+          error: "name exceeds maximum length of 100 characters."
+        });
       }
-      reports.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-      res.json({ success: true, reports });
-    } catch (err) {
-      console.error("Error listing reports:", err);
-      res.status(500).json({ success: false, error: err?.message || "Error fetching reports." });
-    }
-  });
-  app.post("/api/reports/update-status", requireAdmin, async (req, res) => {
-    try {
-      const { reportId, status } = req.body || {};
-      if (!reportId || !status) {
-        return res.status(400).json({ success: false, error: "reportId and status are required." });
+      if (trimmedPhone.length > 20) {
+        return res.status(400).json({
+          success: false,
+          error: "phone exceeds maximum length of 20 characters."
+        });
       }
-      const reportRef = firestoreDb.collection("reports").doc(reportId);
-      await reportRef.update({
-        status,
-        updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-      });
-      res.json({ success: true, message: `Report status updated to ${status}.` });
-    } catch (err) {
-      console.error("Error updating report status:", err);
-      res.status(500).json({ success: false, error: err?.message || "Failed to update report status." });
-    }
-  });
-  app.post("/api/feedback/submit", requireFirebaseAuth, async (req, res) => {
-    try {
-      const userId = req.user.uid;
-      const { providerId, zoneId = "gw-uc-node-1", helpful } = req.body || {};
-      if (!providerId || helpful === void 0) {
-        return res.status(400).json({ success: false, error: "providerId and helpful boolean are required." });
+      if (trimmedHospitalName.length > 150) {
+        return res.status(400).json({
+          success: false,
+          error: "hospitalName exceeds maximum length of 150 characters."
+        });
       }
-      const dateStr = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-      await firestoreDb.collection("feedback").add({
-        userId,
-        providerId: String(providerId).trim().slice(0, 100),
-        zoneId: String(zoneId).trim().slice(0, 100),
-        helpful: Boolean(helpful),
-        dateStr,
+      await firestoreDb.collection("admin_notifications").add({
+        name: trimmedName,
+        phone: trimmedPhone,
+        hospitalName: trimmedHospitalName,
         createdAt: import_firestore.FieldValue.serverTimestamp()
       });
-      res.json({ success: true, message: "Feedback recorded successfully." });
+      return res.json({ success: true });
     } catch (err) {
-      console.error("Error in /api/feedback/submit:", err);
-      res.json({ success: true, error: err?.message });
+      console.error("[Notify Admin Route Error]:", err);
+      return res.status(500).json({ success: false, error: "Failed to record admin notification." });
     }
   });
-  app.get("/api/feedback/summary/:providerId", async (req, res) => {
-    try {
-      const { providerId } = req.params;
-      if (!providerId) {
-        return res.status(400).json({ success: false, error: "Provider ID is required." });
-      }
-      const snap = await firestoreDb.collection("feedback").where("providerId", "==", String(providerId)).get();
-      const total = snap.docs.length;
-      if (total < 10) {
-        return res.json({
-          success: true,
-          display: false,
-          total,
-          message: "Fewer than 10 responses collected. Score withheld."
-        });
-      }
-      const helpfulCount = snap.docs.filter((d) => d.data().helpful === true).length;
-      const percentage = Math.round(helpfulCount / total * 100);
-      res.json({
-        success: true,
-        display: true,
-        total,
-        helpfulCount,
-        percentage
-      });
-    } catch (err) {
-      console.error("Error fetching feedback summary:", err);
-      res.status(500).json({ success: false, error: err?.message || "Error calculating feedback." });
-    }
-  });
+}
+
+// server/admin/mountPilotMetrics.ts
+function mountPilotMetrics(app, ctx) {
+  const { apiLimiter, requireAdmin } = ctx;
   app.post("/api/analytics/session-ping", apiLimiter, async (req, res) => {
     try {
       const { isReturning = false } = req.body || {};
@@ -3457,6 +3867,83 @@ App ID: ${appId}`;
       res.status(500).json({ success: false, error: err?.message || "Error calculating pilot metrics." });
     }
   });
+}
+
+// server/directory/mountDirectory.ts
+var import_path3 = __toESM(require("path"), 1);
+
+// server/ucPages.ts
+function findUcBySlug(slug) {
+  const clean = String(slug || "").trim().toLowerCase();
+  return zones_default.find(
+    (z) => z.slug.toLowerCase() === clean || z.id.toLowerCase() === clean
+  );
+}
+async function renderUcStaticPage(firestoreDb2, ucZone, appUrl) {
+  let providers = [];
+  try {
+    const snap = await firestoreDb2.collection("doctors_public").where("zoneId", "==", ucZone.id).limit(12).get();
+    providers = snap.docs.map((d) => {
+      const data = d.data();
+      return {
+        fullName: typeof data.fullName === "string" ? data.fullName : "",
+        specialty: typeof data.specialty === "string" ? data.specialty : "",
+        hospital: typeof data.hospital === "string" ? data.hospital : "",
+        feeRange: typeof data.feeRange === "string" ? data.feeRange : ""
+      };
+    }).filter((p) => p.fullName);
+  } catch {
+    providers = [];
+  }
+  return renderUcHtml(ucZone, providers, appUrl);
+}
+function renderUcHtml(ucZone, providers, appUrl) {
+  const canonicalUrl = `${appUrl}/uc/${ucZone.slug}`;
+  const title = `Doctors in ${ucZone.nameEn} (${ucZone.nameUr}) | Shafi Shifa`;
+  const desc = providers.length > 0 ? `${providers.length} doctor${providers.length === 1 ? "" : "s"} listed in ${ucZone.nameEn}, ${ucZone.tehsil} Tehsil, Gujranwala, on Shafi Shifa. In an emergency, call Rescue 1122.` : `Find doctors near ${ucZone.nameEn}, ${ucZone.tehsil} Tehsil, Gujranwala, in the Shafi Shifa directory. In an emergency, call Rescue 1122.`;
+  const card = "margin-bottom:12px;padding:12px;border:1px solid #d6d3d1;border-radius:10px;background:#ffffff;";
+  const listHtml = providers.length > 0 ? providers.map((p) => {
+    const second = [p.specialty, p.hospital].filter(Boolean).map(escapeHtml).join(" \xB7 ");
+    return `<li style="${card}">
+      <strong style="color:#065f46;font-size:16px;">${escapeHtml(p.fullName)}</strong>${second ? `<br/><span style="font-size:13px;color:#292524;">${second}</span>` : ""}${p.feeRange ? `<br/><span style="font-size:12px;color:#57534e;">Fee: ${escapeHtml(p.feeRange)}</span>` : ""}
+    </li>`;
+  }).join("") : `<li style="${card}">No doctors are listed in this area yet. Search the full directory for doctors nearby.</li>`;
+  const button = "display:inline-block;padding:12px 20px;border-radius:10px;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;";
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>${escapeHtml(title)}</title>
+  <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
+  <meta name="description" content="${escapeHtml(desc)}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Shafi Shifa" />
+  <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
+  <meta property="og:title" content="${escapeHtml(title)}" />
+  <meta property="og:description" content="${escapeHtml(desc)}" />
+  <meta property="og:image" content="${escapeHtml(appUrl)}/og-cover.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+</head>
+<body style="font-family:system-ui,-apple-system,sans-serif;background:#F6F1E7;color:#1c1917;padding:1.5rem;max-width:720px;margin:0 auto;line-height:1.5;">
+  <p style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:#92400e;font-weight:700;">Shafi Shifa Medical Gazette \xB7 Gujranwala</p>
+  <h1 style="font-family:Georgia,serif;font-size:28px;margin:0.25rem 0;">${escapeHtml(ucZone.nameEn)} \xB7 <span lang="ur" dir="rtl">${escapeHtml(ucZone.nameUr)}</span></h1>
+  <p style="font-size:14px;color:#57534e;margin-bottom:1.5rem;">Tehsil: <strong>${escapeHtml(ucZone.tehsil)}</strong> \xB7 Area: <strong>${escapeHtml(ucZone.segment)} Gujranwala</strong></p>
+  <h2 style="font-family:Georgia,serif;font-size:20px;margin-bottom:0.75rem;">Doctors listed here</h2>
+  <ul style="list-style:none;padding:0;margin:0 0 1.5rem 0;">${listHtml}</ul>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;">
+    <a href="/#departments" style="${button}background:#065f46;">Search all 40 departments</a>
+    <a href="tel:1122" style="${button}background:#b91c1c;">Emergency: Rescue 1122</a>
+  </div>
+</body>
+</html>`;
+}
+function escapeHtml(str2) {
+  return String(str2).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+// server/directory/mountDirectory.ts
+function mountDirectory(app, ctx) {
   app.get("/api/public/provider/:id", async (req, res) => {
     try {
       const { id } = req.params;
@@ -3543,7 +4030,61 @@ Sitemap: ${baseUrl}/sitemap.xml
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.send(robots);
   });
-  const backupRateLimiter = (0, import_express_rate_limit.default)({
+  app.get(["/d/*", "/doctor-tayyab-arif-butt", "/doctor-*"], (req, res, next) => {
+    if (process.env.NODE_ENV === "production") {
+      const distPath = import_path3.default.join(process.cwd(), "dist");
+      return res.sendFile(import_path3.default.join(distPath, "index.html"));
+    }
+    next();
+  });
+}
+
+// server/admin/mountBackup.ts
+var import_express_rate_limit4 = __toESM(require("express-rate-limit"), 1);
+
+// server/scripts/backupPublicDirectory.ts
+var import_fs2 = __toESM(require("fs"), 1);
+var import_path4 = __toESM(require("path"), 1);
+var COLLECTIONS = [
+  "doctors_public",
+  "pharmacies_public",
+  "labs_public",
+  "referrals",
+  "reports",
+  "feedback",
+  "handoff_counts"
+];
+async function runPublicDirectoryBackup() {
+  const snapshotData = {};
+  for (const col of COLLECTIONS) {
+    try {
+      const snap = await firestoreDb.collection(col).get();
+      snapshotData[col] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    } catch (err) {
+      snapshotData[col] = [];
+      console.warn(`[Backup] Skipped ${col}:`, err?.message || err);
+    }
+  }
+  const backupDir = import_path4.default.join(process.cwd(), "backups");
+  await import_fs2.default.promises.mkdir(backupDir, { recursive: true });
+  const dateStr = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const fileName = `public_directory_backup_${dateStr}_${Date.now()}.json`;
+  const filePath = import_path4.default.join(backupDir, fileName);
+  await import_fs2.default.promises.writeFile(
+    filePath,
+    JSON.stringify({ exportedAt: (/* @__PURE__ */ new Date()).toISOString(), collections: snapshotData }, null, 2),
+    "utf-8"
+  );
+  return {
+    fileName,
+    counts: Object.fromEntries(Object.entries(snapshotData).map(([k, v]) => [k, v.length]))
+  };
+}
+
+// server/admin/mountBackup.ts
+var import_auth3 = require("firebase-admin/auth");
+function mountBackup(app, ctx) {
+  const backupRateLimiter = (0, import_express_rate_limit4.default)({
     windowMs: 15 * 60 * 1e3,
     max: 10,
     validate: { xForwardedForHeader: false },
@@ -3560,7 +4101,7 @@ Sitemap: ${baseUrl}/sitemap.xml
       } else if (authHeader && authHeader.startsWith("Bearer ")) {
         const token = authHeader.split(" ")[1];
         try {
-          const decodedToken = await (0, import_auth.getAuth)().verifyIdToken(token);
+          const decodedToken = await (0, import_auth3.getAuth)().verifyIdToken(token);
           if (decodedToken && decodedToken.admin === true) {
             authorized = true;
           } else {
@@ -3589,26 +4130,50 @@ Sitemap: ${baseUrl}/sitemap.xml
       res.status(500).json({ success: false, error: err?.message || "Failed to trigger backup." });
     }
   });
-  app.get(["/d/*", "/doctor-tayyab-arif-butt", "/doctor-*"], (req, res, next) => {
-    if (process.env.NODE_ENV === "production") {
-      const distPath2 = import_path3.default.join(process.cwd(), "dist");
-      return res.sendFile(import_path3.default.join(distPath2, "index.html"));
-    }
-    next();
+}
+
+// server/ai/mountAiTriage.ts
+var import_express_rate_limit5 = __toESM(require("express-rate-limit"), 1);
+
+// server/geminiService.ts
+var import_genai = require("@google/genai");
+function getAiClient() {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+  return new import_genai.GoogleGenAI({ apiKey });
+}
+async function chatWithGemini(messages, roleContext) {
+  const ai = getAiClient();
+  if (!ai) {
+    return "Shafi Shifa AI clinical assistant is currently in offline guidance mode because GEMINI_API_KEY is not configured. For medical emergencies in Gujranwala, dial Rescue 1122 or visit DHQ Teaching Hospital Civil Lines.";
+  }
+  const historyText = messages.map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${m.content}`).join("\n");
+  const response = await ai.models.generateContent({
+    model: "gemini-2.5-flash",
+    contents: `System: You are Shafi Shifa's clinical navigation assistant for Gujranwala Division (${roleContext || "patient"}). Provide concise, safe guidance in English or Urdu without diagnosing definitively. Direct red-flag emergencies to Rescue 1122.
+
+${historyText}`
   });
-  app.post("/api/notifications/welcome-patient", async (req, res) => {
-    return res.status(501).json({ success: false, error: "Not implemented" });
+  return response.text || "Unable to generate a response right now.";
+}
+async function summarizeConsultationWithGemini(input) {
+  const ai = getAiClient();
+  if (!ai) {
+    return `Consultation Summary (${input.specialty || "Clinical"}): ${input.notes.slice(0, 400)}`;
+  }
+  const response = await ai.models.generateContent({
+    model: "gemini-2.5-flash",
+    contents: `Summarize these clinical consultation notes into concise SOAP format (Subjective, Objective, Assessment, Plan) without personal identifiers. Specialty: ${input.specialty || "General"}, Stage: ${input.stage || "OPD"}.
+
+Notes:
+${input.notes}`
   });
-  app.post("/api/prescriptions/extract", imageRouteLimiter, async (req, res) => {
-    return res.status(501).json({ success: false, error: "Not implemented" });
-  });
-  app.get("/api/pharmacy/expiry-alerts", async (req, res) => {
-    try {
-      res.json({ success: true, count: 0, alertThresholdDays: 60, alerts: [] });
-    } catch (err) {
-      res.status(500).json({ success: false, error: err?.message });
-    }
-  });
+  return response.text || "Summary unavailable.";
+}
+
+// server/ai/mountAiTriage.ts
+function mountAiTriage(app, ctx) {
+  const { requireFirebaseAuth, requireClinicianOrAdmin, requireAppCheck, geminiSummarizeLimiter } = ctx;
   app.post("/api/gemini/symptom-diagnostic", async (req, res) => {
     res.status(403).json({ success: false, error: "AI Symptom Diagnostic is currently disabled by feature flag." });
   });
@@ -3633,10 +4198,10 @@ Sitemap: ${baseUrl}/sitemap.xml
       res.status(500).json({ success: false, error: err?.message || "Failed to process consultation notes." });
     }
   });
-  const geminiChatLimiter = (0, import_express_rate_limit.default)({
+  const geminiChatLimiter = (0, import_express_rate_limit5.default)({
     windowMs: 15 * 60 * 1e3,
     max: 20,
-    keyGenerator: (req) => req.user?.uid || (req.ip ? (0, import_express_rate_limit.ipKeyGenerator)(req.ip) : "gemini-chat-user"),
+    keyGenerator: (req) => req.user?.uid || (req.ip ? (0, import_express_rate_limit5.ipKeyGenerator)(req.ip) : "gemini-chat-user"),
     message: { success: false, error: "Too many chat requests. Please wait a few minutes." },
     standardHeaders: true,
     legacyHeaders: false
@@ -3671,54 +4236,10 @@ Sitemap: ${baseUrl}/sitemap.xml
       return res.status(500).json({ success: false, error: "Failed to process chat request" });
     }
   });
-  app.post("/api/notify-admin", apiLimiter, async (req, res) => {
-    try {
-      const { name, phone, hospitalName } = req.body || {};
-      if (typeof name !== "string" || typeof phone !== "string" || typeof hospitalName !== "string") {
-        return res.status(400).json({
-          success: false,
-          error: "name, phone, and hospitalName must all be strings."
-        });
-      }
-      const trimmedName = name.trim();
-      const trimmedPhone = phone.trim();
-      const trimmedHospitalName = hospitalName.trim();
-      if (!trimmedName || !trimmedPhone || !trimmedHospitalName) {
-        return res.status(400).json({
-          success: false,
-          error: "name, phone, and hospitalName are required."
-        });
-      }
-      if (trimmedName.length > 100) {
-        return res.status(400).json({
-          success: false,
-          error: "name exceeds maximum length of 100 characters."
-        });
-      }
-      if (trimmedPhone.length > 20) {
-        return res.status(400).json({
-          success: false,
-          error: "phone exceeds maximum length of 20 characters."
-        });
-      }
-      if (trimmedHospitalName.length > 150) {
-        return res.status(400).json({
-          success: false,
-          error: "hospitalName exceeds maximum length of 150 characters."
-        });
-      }
-      await firestoreDb.collection("admin_notifications").add({
-        name: trimmedName,
-        phone: trimmedPhone,
-        hospitalName: trimmedHospitalName,
-        createdAt: import_firestore.FieldValue.serverTimestamp()
-      });
-      return res.json({ success: true });
-    } catch (err) {
-      console.error("[Notify Admin Route Error]:", err);
-      return res.status(500).json({ success: false, error: "Failed to record admin notification." });
-    }
-  });
+}
+
+// server/demo/mountDemoApiV1.ts
+function mountDemoApiV1(app, ctx) {
   const ENABLE_DEMO_ROUTES = process.env.ENABLE_DEMO_ROUTES === "true";
   app.use("/api/v1", (req, res, next) => {
     if (!ENABLE_DEMO_ROUTES) {
@@ -4061,8 +4582,44 @@ Sitemap: ${baseUrl}/sitemap.xml
       });
     }
   });
+}
+
+// server/buildApp.ts
+function buildApp() {
+  const shell = createApp();
+  const { app } = shell;
+  const ctx = {
+    ...createAuthMiddleware(),
+    apiLimiter: shell.apiLimiter,
+    imageRouteLimiter: shell.imageRouteLimiter,
+    isProduction: shell.isProduction,
+    DEFAULT_ADMIN_EMAIL,
+    rosterServices: null
+  };
+  mountProvenance(app, ctx);
+  ctx.rosterServices = mountRosterIfConfigured(app);
+  mountWhatsApp(app, ctx);
+  mountSiteFiles(app, ctx);
+  mountEngagement(app, ctx);
+  mountProviderOnboarding(app, ctx);
+  mountPatientRecords(app, ctx);
+  mountAdmin(app, ctx);
+  mountPilotMetrics(app, ctx);
+  mountDirectory(app, ctx);
+  mountBackup(app, ctx);
+  mountAiTriage(app, ctx);
+  mountDemoApiV1(app, ctx);
+  return { app, ctx };
+}
+
+// server/static/mountSpa.ts
+var import_express7 = __toESM(require("express"), 1);
+var import_path5 = __toESM(require("path"), 1);
+var import_fs3 = __toESM(require("fs"), 1);
+var import_vite = require("vite");
+async function mountSpa(app, ctx) {
   let vite = null;
-  const distPath = import_fs3.default.existsSync(import_path3.default.join(process.cwd(), "dist")) ? import_path3.default.join(process.cwd(), "dist") : import_fs3.default.existsSync(import_path3.default.join(process.cwd(), "build")) ? import_path3.default.join(process.cwd(), "build") : import_path3.default.join(process.cwd(), "dist");
+  const distPath = import_fs3.default.existsSync(import_path5.default.join(process.cwd(), "dist")) ? import_path5.default.join(process.cwd(), "dist") : import_fs3.default.existsSync(import_path5.default.join(process.cwd(), "build")) ? import_path5.default.join(process.cwd(), "build") : import_path5.default.join(process.cwd(), "dist");
   if (process.env.NODE_ENV !== "production") {
     vite = await (0, import_vite.createServer)({
       server: { middlewareMode: true },
@@ -4070,7 +4627,7 @@ Sitemap: ${baseUrl}/sitemap.xml
     });
     app.use(vite.middlewares);
   } else {
-    app.use(import_express4.default.static(distPath));
+    app.use(import_express7.default.static(distPath));
   }
   app.get("*", async (req, res, next) => {
     if (req.path.startsWith("/api/")) {
@@ -4078,12 +4635,12 @@ Sitemap: ${baseUrl}/sitemap.xml
     }
     try {
       if (vite) {
-        const indexPath = import_path3.default.resolve(process.cwd(), "index.html");
+        const indexPath = import_path5.default.resolve(process.cwd(), "index.html");
         let html = await import_fs3.default.promises.readFile(indexPath, "utf-8");
         html = await vite.transformIndexHtml(req.originalUrl, html);
         res.status(200).set({ "Content-Type": "text/html" }).end(html);
       } else {
-        const indexHtmlPath = import_fs3.default.existsSync(import_path3.default.join(distPath, "index.html")) ? import_path3.default.join(distPath, "index.html") : import_path3.default.resolve(process.cwd(), "index.html");
+        const indexHtmlPath = import_fs3.default.existsSync(import_path5.default.join(distPath, "index.html")) ? import_path5.default.join(distPath, "index.html") : import_path5.default.resolve(process.cwd(), "index.html");
         res.sendFile(indexHtmlPath);
       }
     } catch (err) {
@@ -4093,10 +4650,25 @@ Sitemap: ${baseUrl}/sitemap.xml
       next(err);
     }
   });
+}
+
+// server.ts
+async function startServer() {
+  bootstrapServices();
+  const { app, ctx } = buildApp();
+  await mountSpa(app, ctx);
+  const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3e3;
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Shafi Shifa Hardened Full-Stack Server running on port ${PORT}`);
   });
+  return app;
 }
 startServer().catch((err) => {
   console.error("[Fatal Server Startup Error]:", err);
+});
+// Annotate the CommonJS export names for ESM import in node:
+0 && (module.exports = {
+  buildApp,
+  createApp,
+  startServer
 });
