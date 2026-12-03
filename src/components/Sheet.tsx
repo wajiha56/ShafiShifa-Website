@@ -1,10 +1,11 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { registerSheet } from '../lib/sheetHistory';
 
 /**
  * One pop-up for the whole site. On phones it slides up from the bottom as a sheet with a grab bar;
- * on larger screens it is a centred card. Esc, the backdrop, or dragging the grab bar or title down closes it, the page behind does not scroll,
+ * on larger screens it is a centred card. Esc, the backdrop, Android back, or dragging the grab bar or title down closes it, the page behind does not scroll,
  * and the form's main (submit) button stays pinned in view while the sheet scrolls (see .ss-sheet in index.css).
  * It is portalled to <body> so era print filters can never trap it.
  */
@@ -37,6 +38,11 @@ export const Sheet: React.FC<{
       if (closeIt) onClose();
     },
   };
+
+  // Android back closes this sheet. Kept in a ref so a new onClose each render doesn't re-register.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => registerSheet(() => closeRef.current()), []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
