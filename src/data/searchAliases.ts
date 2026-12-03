@@ -1,0 +1,146 @@
+import { EXTENDED_ID_TO_KEY } from './shafiDepartments';
+
+/**
+ * Everyday words patients actually type, in English, Urdu and Roman Urdu, mapped to the departments
+ * that see them. "dil" or "دل" finds Cardiology, "bukhar" finds fevers, "bacha" finds child doctors.
+ *
+ * `hub` lists the start of department names in src/data/departments.ts (the main directory);
+ * `ids` lists departmentId values in src/data/departmentsExtended.ts (the sample clinician list).
+ * This is for finding the right department only. It is not a diagnosis.
+ */
+export interface SearchAlias {
+  words: string[];
+  hub: string[];
+  ids: string[];
+}
+
+export const SEARCH_ALIASES: SearchAlias[] = [
+  {
+    words: ['heart', 'dil', 'دل', 'chest pain', 'seene mein dard', 'blood pressure', 'bp', 'بلڈ پریشر', 'hypertension'],
+    hub: ['Clinical Cardiology', 'Interventional Cardiology'],
+    ids: ['cardiology'],
+  },
+  {
+    words: ['child', 'children', 'kid', 'bacha', 'bachay', 'bachi', 'بچہ', 'بچے', 'بچی', 'vaccination', 'ٹیکے', 'teeka'],
+    hub: ['Pediatrics & Child Health', 'Pediatric Surgery', 'Pediatric Orthopedics'],
+    ids: ['pediatrics', 'pediatric-surgery'],
+  },
+  { words: ['newborn', 'baby', 'nomolood', 'نومولود', 'نوزائیدہ'], hub: ['Neonatology', 'Pediatrics & Child Health'], ids: ['pediatrics'] },
+  {
+    words: ['skin', 'jild', 'جلد', 'itch', 'kharish', 'خارش', 'rash', 'pimples', 'daane', 'دانے', 'acne'],
+    hub: ['Clinical Dermatology', 'Aesthetic Dermatology'],
+    ids: ['dermatology'],
+  },
+  { words: ['hair', 'baal', 'بال', 'ganja', 'گنج'], hub: ['Cutaneous Laser & Hair', 'Clinical Dermatology'], ids: ['dermatology'] },
+  {
+    words: ['eye', 'eyes', 'aankh', 'ankh', 'آنکھ', 'nazar', 'نظر', 'ainak', 'عینک', 'cataract', 'motia', 'موتیا'],
+    hub: ['Ophthalmology', 'Laser Eye Surgery'],
+    ids: ['ophthalmology'],
+  },
+  {
+    words: ['ear', 'nose', 'throat', 'kaan', 'kan', 'کان', 'naak', 'ناک', 'gala', 'گلا', 'tonsil', 'sinus'],
+    hub: ['ENT, Head & Neck'],
+    ids: ['ent'],
+  },
+  { words: ['teeth', 'tooth', 'daant', 'دانت', 'dentist', 'dant'], hub: ['Dental, Maxillofacial'], ids: ['oral-maxillofacial-surgery'] },
+  {
+    words: ['bone', 'bones', 'haddi', 'ہڈی', 'fracture', 'joint', 'joints', 'jor', 'جوڑ', 'knee', 'ghutna', 'گھٹنا'],
+    hub: ['Orthopedic Surgery', 'Trauma & Complex Fracture', 'Rheumatology'],
+    ids: ['orthopedics', 'trauma-limb-reconstruction', 'rheumatology'],
+  },
+  { words: ['back pain', 'kamar', 'کمر', 'spine', 'disc', 'sciatica'], hub: ['Spine & Disc', 'Orthopedic Surgery'], ids: ['spine-surgery', 'orthopedics'] },
+  {
+    words: ['stomach', 'pait', 'pet dard', 'پیٹ', 'maida', 'meda', 'معدہ', 'liver', 'jigar', 'جگر', 'diarrhoea', 'diarrhea', 'dast', 'دست', 'hepatitis', 'yarqan', 'یرقان', 'jaundice'],
+    hub: ['Gastroenterology'],
+    ids: ['gastroenterology'],
+  },
+  {
+    words: ['kidney', 'gurda', 'gurde', 'گردہ', 'گردے', 'stone', 'pathri', 'پتھری', 'dialysis', 'urine', 'peshab', 'پیشاب'],
+    hub: ['Nephrology', 'Urology'],
+    ids: ['nephrology', 'urology'],
+  },
+  {
+    words: ['sugar', 'diabetes', 'shugar', 'شوگر', 'ذیابیطس', 'thyroid', 'تھائیرائیڈ'],
+    hub: ['Diabetology', 'Endocrinology'],
+    ids: ['diabetology', 'endocrinology'],
+  },
+  {
+    words: ['fever', 'bukhar', 'بخار', 'dengue', 'ڈینگی', 'typhoid', 'ٹائیفائیڈ', 'malaria', 'ملیریا'],
+    hub: ['Infectious Diseases', 'Internal Medicine'],
+    ids: ['infectious-diseases', 'internal-medicine'],
+  },
+  {
+    words: ['cough', 'khansi', 'کھانسی', 'asthma', 'dama', 'دمہ', 'saans', 'سانس', 'breathing', 'tb', 'smog'],
+    hub: ['Pulmonology'],
+    ids: ['pulmonology'],
+  },
+  {
+    words: ['pregnancy', 'pregnant', 'hamal', 'حمل', 'delivery', 'zachgi', 'زچگی'],
+    hub: ['Obstetrics', 'Normal Delivery', 'Maternal & Fetal'],
+    ids: ['obstetrics-gynecology'],
+  },
+  {
+    words: ['women', 'lady doctor', 'periods', 'mahwari', 'ماہواری', 'gynae', 'zanana', 'زنانہ'],
+    hub: ['Gynaecology', 'Obstetrics'],
+    ids: ['obstetrics-gynecology'],
+  },
+  { words: ['infertility', 'aulad', 'اولاد', 'be aulad', 'بے اولاد'], hub: ['Infertility'], ids: ['obstetrics-gynecology'] },
+  {
+    words: ['headache', 'sar dard', 'سر درد', 'migraine', 'fits', 'mirgi', 'مرگی', 'stroke', 'falij', 'فالج'],
+    hub: ['Neurology'],
+    ids: ['neurology'],
+  },
+  {
+    words: ['depression', 'anxiety', 'stress', 'tension', 'neend', 'نیند', 'ذہنی', 'نفسیاتی'],
+    hub: ['Psychiatry'],
+    ids: ['psychiatry'],
+  },
+  { words: ['cancer', 'kansar', 'کینسر', 'tumour', 'tumor', 'رسولی', 'rasoli'], hub: ['Medical Oncology'], ids: ['oncology-supportive-care', 'surgical-oncology'] },
+  { words: ['elderly', 'old age', 'buzurg', 'بزرگ'], hub: ['Geriatric'], ids: ['geriatric-medicine'] },
+  {
+    words: ['emergency', 'accident', 'haadsa', 'حادثہ', 'ایمرجنسی', 'injury', 'chot', 'چوٹ'],
+    hub: ['Critical Care & Emergency', 'Trauma & Complex Fracture'],
+    ids: ['emergency-medicine', 'trauma-limb-reconstruction'],
+  },
+  { words: ['general', 'physician', 'gp', 'jinral', 'جنرل', 'flu', 'zukam', 'نزلہ', 'زکام'], hub: ['Internal Medicine'], ids: ['internal-medicine', 'family-medicine'] },
+  {
+    words: ['surgery', 'operation', 'opreshan', 'آپریشن', 'appendix', 'hernia', 'gallbladder', 'pitta', 'پتہ'],
+    hub: ['General & Laparoscopic'],
+    ids: ['general-surgery'],
+  },
+];
+
+/**
+ * The aliases a search matches. Whole words win; only when no whole word matches does the start of a
+ * word count (from 3 letters), so "kan" means ear, not the start of "kansar".
+ */
+export function matchAliases(query: string): SearchAlias[] {
+  const q = query.trim().toLowerCase();
+  if (q.length < 2) return [];
+  const tokens = q.split(/\s+/);
+  const exact = SEARCH_ALIASES.filter((a) =>
+    a.words.some((w) => (w.includes(' ') ? q.includes(w) : tokens.includes(w))),
+  );
+  if (exact.length) return exact;
+  return SEARCH_ALIASES.filter((a) =>
+    a.words.some((w) => (w.includes(' ') ? q.length >= 3 && w.startsWith(q) : tokens.some((t) => t.length >= 3 && w.startsWith(t)))),
+  );
+}
+
+/** True when a department name (main directory) is one the search's everyday words point to. */
+export function aliasMatchesDepartment(query: string, nameEn: string): boolean {
+  return matchAliases(query).some((a) => a.hub.some((h) => nameEn.startsWith(h)));
+}
+
+/** True when a sample clinician's departmentId is one the search's everyday words point to. */
+export function aliasMatchesDepartmentId(query: string, id: string): boolean {
+  return matchAliases(query).some((a) => a.ids.includes(id));
+}
+
+/**
+ * True when the search's everyday words point to this department of the one list
+ * (src/data/shafiDepartments.ts), via the clinician ids each alias names.
+ */
+export function aliasMatchesDepartmentKey(query: string, key: string): boolean {
+  return matchAliases(query).some((a) => a.ids.some((id) => EXTENDED_ID_TO_KEY[id] === key));
+}

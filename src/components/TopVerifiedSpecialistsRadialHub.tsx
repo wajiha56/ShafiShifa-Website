@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { aliasMatchesDepartment, aliasMatchesDepartmentKey } from '../data/searchAliases';
 import { DIRECTORY_SEARCH_EVENT } from '../lib/pageView';
 import {
   Search,
@@ -89,7 +90,9 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
         dept.medicalNameUr.includes(q) ||
         dept.scope.toLowerCase().includes(q) ||
         dept.symptoms.some((s) => s.toLowerCase().includes(q)) ||
-        dept.doctors.some((doc) => doc.name.toLowerCase().includes(q))
+        dept.doctors.some((doc) => doc.name.toLowerCase().includes(q)) ||
+        aliasMatchesDepartment(q, dept.medicalNameEn) ||
+        aliasMatchesDepartmentKey(q, dept.key)
       );
     });
   }, [filter, searchQuery, ALL_DEPARTMENTS]);
@@ -269,10 +272,10 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={
                   lang === 'ur'
-                    ? 'شعبہ، ڈاکٹر یا علامت تلاش کریں...'
-                    : 'Search department, doctor name, or symptom...'
+                    ? 'شعبہ، ڈاکٹر یا عام لفظ لکھیں: دل، بخار، بچہ'
+                    : 'Department, doctor, or an everyday word: heart, bukhar, bacha'
                 }
-                className="w-full ps-10 pe-4 py-2.5 rounded-lg bg-white border border-stone-300 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-emerald-800"
+                className="w-full min-h-12 ps-10 pe-4 py-2.5 rounded-lg bg-white border border-stone-300 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-emerald-800"
               />
             </label>
             <label className="md:col-span-6">
