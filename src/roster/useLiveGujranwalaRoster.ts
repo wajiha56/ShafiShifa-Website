@@ -15,6 +15,7 @@ import {
   rowToOverride,
   rowToShift,
 } from "./rosterRowMappers";
+import { getRosterCacheInfo, type RosterCacheInfo } from "../lib/supabase";
 
 export interface UseLiveGujranwalaRosterResult {
   doctors: DoctorProfile[];
@@ -23,6 +24,8 @@ export interface UseLiveGujranwalaRosterResult {
   overrides: LiveStatusOverride[];
   nightCoverStates: NightCoverStateInput[];
   lastSyncedAt: Date | null;
+  /** True when the roster on screen is the phone's saved copy (no signal). lastSyncedAt is then when it was saved. */
+  fromOfflineCopy: boolean;
   error: string | null;
   loading: boolean;
   refreshNow: () => Promise<void>;
@@ -39,8 +42,11 @@ const OVERRIDE_COLUMNS =
 export function useLiveGujranwalaRoster(params: {
   supabase: SupabaseClient;
   pollIntervalMs?: number;
+  /** Where to learn if the answer was the offline copy. Defaults to the shared browser client's record. */
+  cacheInfo?: () => RosterCacheInfo;
 }): UseLiveGujranwalaRosterResult {
-  const { supabase, pollIntervalMs = 60_000 } = params;
+  const { supabase, pollIntervalMs = 60_000, cacheInfo = getRosterCacheInfo } = params;
+  const [fromOfflineCopy, setFromOfflineCopy] = useState(false);
   const [doctors, setDoctors] = useState<DoctorProfile[]>([]);
   const [facilities, setFacilities] = useState<FacilityLocation[]>([]);
   const [shifts, setShifts] = useState<ShiftRule[]>([]);
@@ -86,7 +92,10 @@ export function useLiveGujranwalaRoster(params: {
       setShifts((shiftRes.data ?? []).map(rowToShift));
       setOverrides((ovrRes.data ?? []).map(rowToOverride));
       setNightCoverStates((nightRes.data ?? []).map(rowToNightState));
-      setLastSyncedAt(now);
+      // Honest timestamp: an offline answer shows when it was saved, not "now".
+      const info = cacheInfo();
+      setFromOfflineCopy(info.offline);
+      setLastSyncedAt(info.offline && info.cachedAt ? info.cachedAt : now);
       setError(null);
     } catch (err) {
       // Keep showing the last good data; just surface the error.
@@ -94,7 +103,7 @@ export function useLiveGujranwalaRoster(params: {
     } finally {
       setLoading(false);
     }
-  }, [supabase]);
+  }, [supabase, cacheInfo]);
 
   useEffect(() => {
     sync();
@@ -117,6 +126,7 @@ export function useLiveGujranwalaRoster(params: {
     overrides,
     nightCoverStates,
     lastSyncedAt,
+    fromOfflineCopy,
     error,
     loading,
     refreshNow: sync,

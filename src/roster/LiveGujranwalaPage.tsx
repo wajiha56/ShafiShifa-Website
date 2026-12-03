@@ -23,6 +23,7 @@ import { isMandatory24x7, medicalLabel, RosterLang, specialtyLabel } from "./spe
 import { buildMandatoryRelays, DepartmentRelay } from "./coverage24x7";
 import { formatMinutesTo12h } from "./DoctorDetailSheet";
 import { SpecialtyIcon } from "./specialtyIcons";
+import { useNetworkStatus } from "../lib/registerSw";
 
 export type LiveView = "departments" | "consultants";
 
@@ -78,6 +79,7 @@ const T = {
     map: "Map",
     lastSync: "Last updated",
     offline: "Can't reach the server. Showing the last update.",
+    offlineCopy: (time: string) => `No signal. This is the roster saved on this phone at ${time}. Call before you go.`,
     lang: "اردو",
     feedText: (f: LiveFeedItem) =>
       f.kind === "delayed"
@@ -139,6 +141,7 @@ const T = {
     map: "نقشہ",
     lastSync: "آخری اپڈیٹ",
     offline: "سرور سے رابطہ نہیں ہو رہا۔ آخری معلومات دکھائی جا رہی ہیں۔",
+    offlineCopy: (time: string) => `سگنل نہیں ہے۔ یہ اس فون پر ${time} بجے محفوظ کیا گیا روسٹر ہے۔ جانے سے پہلے کال کر لیں۔`,
     lang: "English",
     feedText: (f: LiveFeedItem) =>
       f.kind === "delayed"
@@ -300,6 +303,8 @@ export interface LiveGujranwalaViewProps {
   overrides: LiveStatusOverride[];
   nightCoverStates: NightCoverStateInput[];
   lastSyncedAt?: Date | null;
+  /** The roster shown is the phone's saved copy (no signal). */
+  fromOfflineCopy?: boolean;
   syncError?: string | null;
   loading?: boolean;
   initialLang?: RosterLang;
@@ -388,7 +393,11 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
             {t.sub}
             {props.lastSyncedAt && <> {t.lastSync}: {pktTime(props.lastSyncedAt)}</>}
           </p>
-          {props.syncError && <p className="ssl-error" role="status">{t.offline}</p>}
+          {props.fromOfflineCopy && props.lastSyncedAt ? (
+            <p className="ssl-error" role="status">{t.offlineCopy(pktTime(props.lastSyncedAt))}</p>
+          ) : (
+            props.syncError && <p className="ssl-error" role="status">{t.offline}</p>
+          )}
         </section>
 
         <section className={emergency.now.length ? "ssl-er" : "ssl-er ssl-er--gap"} aria-labelledby="ssl-er-title">
@@ -557,6 +566,7 @@ export function LiveGujranwalaPage(props: LiveGujranwalaPageProps) {
   });
   const [now, setNow] = useState(() => new Date());
   const [initial] = useState(readUrlParams);
+  const { isOffline } = useNetworkStatus();
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 30_000);
     return () => window.clearInterval(id);
@@ -571,6 +581,7 @@ export function LiveGujranwalaPage(props: LiveGujranwalaPageProps) {
       overrides={live.overrides}
       nightCoverStates={live.nightCoverStates}
       lastSyncedAt={live.lastSyncedAt}
+      fromOfflineCopy={live.fromOfflineCopy || isOffline}
       syncError={live.error}
       loading={live.loading}
       initialLang={props.initialLang}
