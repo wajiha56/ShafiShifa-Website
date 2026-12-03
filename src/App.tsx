@@ -40,6 +40,8 @@ import { FamilyKeepsake } from './gazette/FamilyKeepsake';
 import { HealthCalculators } from './gazette/HealthCalculators';
 import { TomorrowEdition } from './gazette/TomorrowEdition';
 import { RosterRoutes, isRosterRoute } from './roster/RosterRoutes';
+import { DoctorsLive24x7Section } from './roster/DoctorsLive24x7Section';
+import { supabase } from './lib/supabase';
 
 export function App() {
   const [lang, setLang] = useState<'en' | 'ur'>(() => {
@@ -367,6 +369,11 @@ export function App() {
             {/* This season's notice (smog, dengue, Ramadan or heat), above the directory */}
             <div data-view="care" hidden={!care} className="py-6">
               <SeasonalNotice lang={lang} />
+            </div>
+
+            {/* Doctors live 24/7: who covers each round-the-clock department now, and who is next */}
+            <div data-view="care" hidden={!care} className="pb-6">
+              <DoctorsLive24x7Section lang={lang} supabase={supabase} />
             </div>
 
             {/* II. 1893 The Register: the one doctor directory (40 departments, then area) */}
