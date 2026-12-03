@@ -139,7 +139,7 @@ describe("roster heartbeat", () => {
     const msg = heartbeatMessage(row("ovr_9", 150), "Dr. A");
     expect(msg.body).toMatch(/Usual hours, call to confirm/);
     expect(msg.body).toMatch(/کیا Dr\. A ابھی بھی بیٹھے ہیں/);
-    expect(msg.body).not.toMatch(/[ऀ-ॿ]/);
+    expect(msg.body).not.toMatch(/[\u0900-\u097F]/);
     for (const b of msg.buttons) expect(b.title.length).toBeLessThanOrEqual(20);
     const payload = buildButtonPayload("+92 300 1112222", msg.body, msg.buttons);
     expect(payload.to).toBe("923001112222");
