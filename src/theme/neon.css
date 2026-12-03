@@ -5,11 +5,50 @@
  * Spectrum (red → violet) matches NEON_SPECTRUM in src/theme/useTheme.ts and the Prism of Shifa.
  */
 
-:root {
-  --crest-field: #FAF7F0;
-  --crest-gold: #C5A059;
-  --crest-ink: #14532D;
+/* Theme tokens for Neon (moved from tokens.css so light-theme visitors never download them). */
+[data-theme='neon'],
+[data-theme='dark'] {
+  --bg-canvas: #000000;
+  --bg-surface: #0A0A12;
+  --bg-surface-alt: #11111C;
+  --bg-pill: #181826;
+  --text-primary: #EDEDF5;
+  --text-secondary: #C3C3D6;
+  --text-muted: #8C8CA6;
+  --accent-primary: #39FF14;
+  --accent-primary-fg: #050811;
+  --accent-primary-soft: rgba(57, 255, 20, 0.12);
+  --accent-gold: #FFE600;
+  --accent-gold-soft: rgba(255, 230, 0, 0.12);
+  --border-hairline: #26263A;
+  --border-subtle: #1D1D2E;
+  --danger: #FF2D55;
+  --danger-fg: #FFFFFF;
+  --whatsapp: #25D366;
+  --shadow-card: 0 0 20px rgba(0, 240, 255, 0.08);
+  --shadow-sheet: 0 -8px 30px rgba(0, 240, 255, 0.12);
+  --glow-primary: 0 0 14px rgba(57, 255, 20, 0.35);
+  --scrim: rgba(0, 0, 0, 0.72);
 }
+
+[data-theme='neon'],
+[data-theme='dark'] {
+  --paper: #0D0D12;
+  --brand-gold-ink: #F2D27A;
+  --brand-gold-ornament: #D4AF37;
+  --status-live-fg: #B8F5C8;
+  --status-live-bg: #0D0D12;
+  --status-fallback-fg: #FFE7A3;
+  --status-fallback-bg: #0D0D12;
+  --status-offline-fg: #E4E4EC;
+  --status-offline-bg: #0D0D12;
+  --status-emergency-fg: #FFC2C2;
+  --status-emergency-bg: #0D0D12;
+  --status-verified-fg: #C4DAFF;
+  --status-verified-bg: #0D0D12;
+}
+
+/* The crest colours for the Gazette theme live in src/styles/tokens.css (this file loads only for Neon). */
 
 [data-theme='neon'] {
   --neon-red: #FF2D55;

@@ -362,6 +362,8 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
   const [openCard, setOpenCard] = useState<EvaluatedRosterCard | null>(null);
   const [expanded, setExpanded] = useState(false);
   const t = T[lang];
+  // On the home page (compactInitialCount): no page header, 24-hour board or feed, just the roster itself.
+  const compact = Boolean(props.compactInitialCount);
   const aliasInfo = useMemo(() => resolveClinicalAliases(search), [search]);
   const voice = useClinicalVoiceSearch({ lang, onTranscript: (text) => setSearch(text) });
 
@@ -417,7 +419,7 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
     <div className="ssl-root" data-clinical-zone="true" lang={lang} dir={lang === "ur" ? "rtl" : "ltr"}>
       <div className="ssl-wrap">
         <DoorstepTruthBanner lang={lang} />
-        <header className="ssl-head">
+        {!compact && <header className="ssl-head">
           <div className="ssl-brand">
             <span className="ssl-brand-en">Shafi Shifa</span>
             <span className="ssl-brand-ur" lang="ur">شافی شفا</span>
@@ -429,7 +431,7 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
               {t.lang}
             </button>
           </div>
-        </header>
+        </header>}
 
         <section className="ssl-intro">
           <h1>{t.title}</h1>
@@ -477,7 +479,7 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
           )}
         </section>
 
-        {props.shifts.length > 0 && <RelayBoard relays={relays} t={t} lang={lang} />}
+        {!compact && props.shifts.length > 0 && <RelayBoard relays={relays} t={t} lang={lang} />}
 
         <section className="ssl-stats" aria-label="Summary">
           <div className="ssl-stat ssl-stat--now"><b>{stats.onDutyNow}</b><span>{t.onDuty}</span></div>
@@ -582,7 +584,7 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
             )}
           </section>
 
-          <aside className="ssl-feed" aria-label={t.feed}>
+          {!compact && <aside className="ssl-feed" aria-label={t.feed}>
             <div className="ssl-feed-head">
               <h2>{t.feed}</h2>
               <span>{t.streaming}</span>
@@ -600,7 +602,7 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
               ))}
             </ol>
             <p className="ssl-feed-foot">{t.feedFoot}</p>
-          </aside>
+          </aside>}
         </div>
       </div>
       <DoctorDetailSheet card={openCard} onClose={() => setOpenCard(null)} lang={lang} />

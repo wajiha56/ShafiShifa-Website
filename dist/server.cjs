@@ -878,7 +878,8 @@ function rowToDoctor(row) {
     primary_specialty: String(row.primary_specialty ?? "").toLowerCase(),
     secondary_specialties: secondary.length ? secondary : void 0,
     phone_public: String(row.phone_public ?? ""),
-    last_verified_at: String(row.last_verified_at ?? "")
+    last_verified_at: String(row.last_verified_at ?? ""),
+    ...optionalDoctorFacts(row)
   };
 }
 function rowToFacility(row) {
@@ -889,7 +890,8 @@ function rowToFacility(row) {
     city: String(row.city ?? "Gujranwala"),
     area_or_uc: String(row.area_or_uc ?? ""),
     maps_url: String(row.maps_url ?? ""),
-    supports_night_cover: Boolean(row.supports_night_cover)
+    supports_night_cover: Boolean(row.supports_night_cover),
+    ...optionalFacilityFacts(row)
   };
 }
 function rowToShift(row) {
@@ -915,6 +917,35 @@ function rowToSender(row) {
     allowedFacilityIds: facilities.length ? facilities : void 0,
     allowedDoctorIds: doctors.length ? doctors : void 0
   };
+}
+var optBool = (v) => typeof v === "boolean" ? v : void 0;
+var optNum = (v) => typeof v === "number" && Number.isFinite(v) ? v : void 0;
+function optionalDoctorFacts(row) {
+  const out = {};
+  const fee = optNum(row.fee_pkr);
+  if (fee !== void 0 && fee > 0) out.fee_pkr = fee;
+  const female = optBool(row.is_female_doctor);
+  if (female !== void 0) out.is_female_doctor = female;
+  if (typeof row.pmdc_number === "string" && row.pmdc_number.trim()) out.pmdc_number = row.pmdc_number.trim();
+  if (row.pmdc_verified === true && out.pmdc_number) out.pmdc_verified = true;
+  return out;
+}
+function optionalFacilityFacts(row) {
+  const out = {};
+  const fs4 = optBool(row.female_staff_available);
+  if (fs4 !== void 0) out.female_staff_available = fs4;
+  const g = optBool(row.ground_floor_accessible);
+  if (g !== void 0) out.ground_floor_accessible = g;
+  if (row.queue_mode === "walk_in" || row.queue_mode === "token") out.queue_mode = row.queue_mode;
+  const w = optNum(row.avg_wait_minutes);
+  if (w !== void 0 && w > 0) out.avg_wait_minutes = w;
+  const lat = optNum(row.lat);
+  const lng = optNum(row.lng);
+  if (lat !== void 0 && lng !== void 0) {
+    out.lat = lat;
+    out.lng = lng;
+  }
+  return out;
 }
 
 // src/roster/SupabaseRosterOverrideStore.ts

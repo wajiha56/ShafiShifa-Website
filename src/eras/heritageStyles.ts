@@ -6,7 +6,7 @@
 let pending: Promise<unknown> | null = null;
 
 export function loadHeritageStyles(): Promise<unknown> {
-  pending ??= Promise.all([import('../styles/fonts-heritage.css'), import('./eras.css')]);
+  pending ??= import('./HeritageBundle');
   return pending;
 }
 

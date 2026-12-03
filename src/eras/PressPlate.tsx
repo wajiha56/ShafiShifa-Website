@@ -1,17 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { NEON_SPECTRUM } from '../theme/useTheme';
 
-const KEY = 'ss_press_plate_seen';
+import { PRESS_PLATE_KEY as KEY } from './pressPlateSeen';
 
-/** Show the opening plate once per browser session, never with reduced motion. */
-export function shouldShowPressPlate(): boolean {
-  try {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
-    return sessionStorage.getItem(KEY) !== '1';
-  } catch {
-    return false;
-  }
-}
+export { shouldShowPressPlate } from './pressPlateSeen';
 
 /**
  * The opening press plate: ink on black, the masthead is rolled on like a fresh print, then the sheet lifts

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { loadNeonStyles } from './loadNeonStyles';
 
 export type ThemeName = 'gazette' | 'neon';
 /** The brief's names for the two themes: broadsheet is the Gazette paper, dark is Neon. */
@@ -34,7 +35,7 @@ export const NEON_SPECTRUM = [
   { key: 'violet', hex: '#BF5AF2' },
 ] as const;
 
-function initialTheme(): ThemeName {
+export function initialTheme(): ThemeName {
   const saved = readSavedTheme();
   if (saved) return saved;
   // First visit: follow the phone / Chromebook dark-mode setting.
@@ -42,6 +43,7 @@ function initialTheme(): ThemeName {
 }
 
 export function applyTheme(theme: ThemeName) {
+  if (theme === 'neon') void loadNeonStyles();
   const root = document.documentElement;
   root.dataset.theme = theme;
   // The brief's name, for styles and tools written against it (tokens.css answers to both).

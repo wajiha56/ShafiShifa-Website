@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { onAuthChange, addRecord, signInWithGoogle, signOutUser } from './lib/firebase';
 import { TopPrayerBanner } from './components/TopPrayerBanner';
@@ -8,38 +8,49 @@ import { Sheet } from './components/Sheet';
 import { readSavedView, saveView, revealSection, VIEW_EVENT, type PageView } from './lib/pageView';
 import { Header } from './components/Header';
 import { GatewayTicket } from './components/GatewayTicket';
-import { TopVerifiedSpecialistsRadialHub } from './components/TopVerifiedSpecialistsRadialHub';
-import { SparkPremiumGatewayConsole } from './components/SparkPremiumGatewayConsole';
-import { RegionalPresenceNodesSection } from './components/RegionalPresenceNodesSection';
-import { RegistrationPassesSection } from './components/RegistrationPassesSection';
-import { MedicalHeritageSection } from './components/MedicalHeritageSection';
-import {
-  DoctorBookingModal,
-  PharmacyDispatchModal,
-  CivilianRegistrationModal,
-  DoctorRegistrationModal,
-  MyHealthDashboardModal,
-  type CartItem,
-} from './components/EcosystemModals';
+import type { CartItem } from './components/EcosystemModals';
+import { LazyViewportSection } from './components/LazyViewportSection';
+import { ClinicianSearchPanel } from './components/ClinicianSearchPanel';
+import { LiveGujranwalaPage } from './roster/LiveGujranwalaPage';
+import { supabase } from './lib/supabase';
 import type { ClinicalDepartment, DoctorProfile, PharmacyProduct } from './data/departments';
 import { useHoneybee } from './honeybee/useHoneybee';
 import { HoneybeeLaunchBanner } from './components/HoneybeeLaunchBanner';
 import { useTheme } from './theme/useTheme';
-import { ShafiFarmShowcase } from './components/ShafiFarmShowcase';
 import { Edition } from './eras/Edition';
 import { EditionDial, useEditionScroll } from './eras/EditionDial';
-import { GamaComic } from './eras/GamaComic';
-import { PressPlate, shouldShowPressPlate } from './eras/PressPlate';
-import { RootsSpread } from './eras/RootsSpread';
+import { shouldShowPressPlate } from './eras/pressPlateSeen';
 import { BeeSign } from './components/BeeSign';
-import { TenDimensions } from './components/TenDimensions';
-import { SeasonalNotice } from './gazette/SeasonalNotice';
 import { YearStrip } from './gazette/YearStrip';
-import { RemediesColumn } from './gazette/RemediesColumn';
-import { FamilyKeepsake } from './gazette/FamilyKeepsake';
-import { HealthCalculators } from './gazette/HealthCalculators';
-import { TomorrowEdition } from './gazette/TomorrowEdition';
-import { RosterRoutes, isRosterRoute } from './roster/RosterRoutes';
+import { isRosterRoute } from './roster/rosterPaths';
+
+/** React.lazy for a named export. */
+function lazyNamed<M, K extends keyof M>(load: () => Promise<M>, name: K) {
+  return lazy(async () => ({ default: (await load())[name] as unknown as React.ComponentType<any> }));
+}
+
+// Below the first screen: each loads in its own chunk when it scrolls near (LazyViewportSection).
+const TopVerifiedSpecialistsRadialHub = lazyNamed(() => import('./components/TopVerifiedSpecialistsRadialHub'), 'TopVerifiedSpecialistsRadialHub');
+const SparkPremiumGatewayConsole = lazyNamed(() => import('./components/SparkPremiumGatewayConsole'), 'SparkPremiumGatewayConsole');
+const RegionalPresenceNodesSection = lazyNamed(() => import('./components/RegionalPresenceNodesSection'), 'RegionalPresenceNodesSection');
+const RegistrationPassesSection = lazyNamed(() => import('./components/RegistrationPassesSection'), 'RegistrationPassesSection');
+const ShafiFarmShowcase = lazyNamed(() => import('./components/ShafiFarmShowcase'), 'ShafiFarmShowcase');
+const TenDimensions = lazyNamed(() => import('./components/TenDimensions'), 'TenDimensions');
+const HealthCalculators = lazyNamed(() => import('./gazette/HealthCalculators'), 'HealthCalculators');
+const TomorrowEdition = lazyNamed(() => import('./gazette/TomorrowEdition'), 'TomorrowEdition');
+// The Gazette look: heritage fonts and eras.css come with this chunk (src/eras/HeritageBundle.tsx).
+const HeritageSections = lazyNamed(() => import('./eras/HeritageBundle'), 'HeritageSections');
+const SeasonalNotice = lazyNamed(() => import('./eras/HeritageBundle'), 'SeasonalNotice');
+const GamaComic = lazyNamed(() => import('./eras/HeritageBundle'), 'GamaComic');
+const RootsSpread = lazyNamed(() => import('./eras/HeritageBundle'), 'RootsSpread');
+const PressPlate = lazyNamed(() => import('./eras/HeritageBundle'), 'PressPlate');
+// Pop-ups load only when opened.
+const DoctorBookingModal = lazyNamed(() => import('./components/EcosystemModals'), 'DoctorBookingModal');
+const PharmacyDispatchModal = lazyNamed(() => import('./components/EcosystemModals'), 'PharmacyDispatchModal');
+const CivilianRegistrationModal = lazyNamed(() => import('./components/EcosystemModals'), 'CivilianRegistrationModal');
+const DoctorRegistrationModal = lazyNamed(() => import('./components/EcosystemModals'), 'DoctorRegistrationModal');
+const MyHealthDashboardModal = lazyNamed(() => import('./components/EcosystemModals'), 'MyHealthDashboardModal');
+const RosterRoutes = lazyNamed(() => import('./roster/RosterRoutes'), 'RosterRoutes');
 import { loadHeritageStylesAfterPaint } from './eras/heritageStyles';
 
 export function App() {
@@ -218,7 +229,12 @@ export function App() {
 
   // Live Gujranwala roster (/live-gujranwala, /live-gujranwala/departments, /tv, /admin/roster):
   // standalone pages with their own header, outside the Gazette layout.
-  if (isRosterRoute(route)) return <RosterRoutes route={route} lang={lang} />;
+  if (isRosterRoute(route))
+    return (
+      <Suspense fallback={null}>
+        <RosterRoutes route={route} lang={lang} />
+      </Suspense>
+    );
 
   return (
     <div className="min-h-dvh bg-[#F6F1E7] text-stone-900">
@@ -353,6 +369,16 @@ export function App() {
           </main>
         ) : (
           <main className={erasOn ? undefined : 'space-y-16 sm:space-y-20'}>
+            {/* First screen: find a doctor, and who is sitting where right now. Plain clinical styling,
+                outside the editions, in both views. Everything below loads as it scrolls near. */}
+            <div className="space-y-6 pt-6 pb-10" data-testid="triage-first">
+              <ClinicianSearchPanel lang={lang} sectionId="triage-search" />
+              {supabase && (
+                <section className="max-w-[1280px] mx-auto px-4 sm:px-8" aria-label={lang === 'ur' ? 'ابھی کون بیٹھا ہے' : 'Who is sitting now'}>
+                  <LiveGujranwalaPage supabase={supabase} compactInitialCount={6} initialLang={lang} />
+                </section>
+              )}
+            </div>
             {/* The Time-Press: the home page is printed as six editions, 1854 to today (src/eras/). */}
             {/* I. 1854 Colonial Broadsheet: hero, 10 dimensions of health, Gate of Gujranwala */}
             <Edition id="1854" lang={lang} enabled={erasOn} first>
@@ -372,12 +398,15 @@ export function App() {
 
             {/* This season's notice (smog, dengue, Ramadan or heat), above the directory */}
             <div data-view="care" hidden={!care} className="py-6">
-              <SeasonalNotice lang={lang} />
+              <LazyViewportSection minHeight={160} anchorId="seasonal-notice">
+                <SeasonalNotice lang={lang} />
+              </LazyViewportSection>
             </div>
 
             {/* II. 1893 The Register: the one doctor directory (40 departments, then area) */}
             <div data-view="care" hidden={!care}>
               <Edition id="1893" lang={lang} enabled={erasOn}>
+                <LazyViewportSection minHeight={900} anchorId="departments">
                 <TopVerifiedSpecialistsRadialHub
                   lang={lang}
                   onBookDoctor={requestBooking}
@@ -386,47 +415,63 @@ export function App() {
                   showExtendedSamples={honeybee.status.features.sampleProfiles}
                   banner={<HoneybeeLaunchBanner status={honeybee.status} lang={lang} />}
                 />
+                </LazyViewportSection>
               </Edition>
             </div>
 
             {/* III. 1934 The Pictorial: sourced medical heritage, plus the colour Gama comic */}
             <div data-view="heritage" hidden={care}>
-              <Edition id="1934" lang={lang} enabled={erasOn} supplement={<GamaComic lang={lang} />}>
-                <MedicalHeritageSection lang={lang} />
-                <div className="space-y-16 sm:space-y-20 pt-16 sm:pt-20">
-                  <RemediesColumn lang={lang} />
-                  <FamilyKeepsake lang={lang} />
-                </div>
+              <Edition
+                id="1934"
+                lang={lang}
+                enabled={erasOn}
+                supplement={
+                  <LazyViewportSection minHeight={600} anchorId="gama-comic">
+                    <GamaComic lang={lang} />
+                  </LazyViewportSection>
+                }
+              >
+                <LazyViewportSection minHeight={1200} anchorId="heritage">
+                  <HeritageSections lang={lang} />
+                </LazyViewportSection>
               </Edition>
             </div>
 
             {/* IV. 1947 The Independence Daily: services, ShafiPharm, Shafi Farm */}
             <div data-view="care" hidden={!care}>
             <Edition id="1947" lang={lang} enabled={erasOn}>
-              <SparkPremiumGatewayConsole
-                lang={lang}
-                activeGateway={activeGateway}
-                onSelectGateway={setActiveGateway}
-                onAddToCart={handleAddToCart}
-                onOpenPrescriptionModal={() => setShowCartModal(true)}
-                onBookDoctor={requestBooking}
-              />
-              <ShafiFarmShowcase lang={lang} />
+              <LazyViewportSection minHeight={900} anchorId="gateways">
+                <SparkPremiumGatewayConsole
+                  lang={lang}
+                  activeGateway={activeGateway}
+                  onSelectGateway={setActiveGateway}
+                  onAddToCart={handleAddToCart}
+                  onOpenPrescriptionModal={() => setShowCartModal(true)}
+                  onBookDoctor={requestBooking}
+                />
+              </LazyViewportSection>
+              <LazyViewportSection minHeight={900} anchorId="shafi-farm">
+                <ShafiFarmShowcase lang={lang} />
+              </LazyViewportSection>
             </Edition>
 
             {/* V. 1975 The Tabloid: Gujranwala's pilot areas, grouped by tehsil */}
             <Edition id="1975" lang={lang} enabled={erasOn}>
-              <RegionalPresenceNodesSection lang={lang} />
+              <LazyViewportSection minHeight={700} anchorId="nodes">
+                <RegionalPresenceNodesSection lang={lang} />
+              </LazyViewportSection>
             </Edition>
             </div>
 
             {/* Rooted here: 172 years of care in four sourced numbers, then the turn to Today */}
             <div data-view="heritage" hidden={care}>
-              <RootsSpread
-                lang={lang}
-                onFindDoctor={() => goTo('departments')}
-                onJoinAsDoctor={() => navigate('/for-doctors')}
-              />
+              <LazyViewportSection minHeight={700}>
+                <RootsSpread
+                  lang={lang}
+                  onFindDoctor={() => goTo('departments')}
+                  onJoinAsDoctor={() => navigate('/for-doctors')}
+                />
+              </LazyViewportSection>
             </div>
 
             {/* VI. Today: registration passes, endorsements, footer, in full colour */}
@@ -454,6 +499,7 @@ export function App() {
                       </p>
                     </div>
                     <div className="lg:col-span-6 flex justify-center min-w-0">
+                      <LazyViewportSection minHeight={420}>
                       <TenDimensions
                         lang={lang}
                         onExplore={(target) => {
@@ -461,43 +507,59 @@ export function App() {
                           goTo('gateways');
                         }}
                       />
+                      </LazyViewportSection>
                     </div>
                   </div>
                 </section>
               )}
               {erasOn && <BeeSign lang={lang} />}
-              <RegistrationPassesSection
-                lang={lang}
-                parts={['info']}
-                onOpenCivilianPass={() => setShowCivilianModal(true)}
-                onOpenDoctorPass={() => setShowDoctorModal(true)}
-                onNavigate={navigate}
-              />
-              </div>
-              <div data-view="care" hidden={!care} className="space-y-16 sm:space-y-20">
-                <HealthCalculators lang={lang} />
+              <LazyViewportSection minHeight={500} anchorId="info-gazette">
                 <RegistrationPassesSection
                   lang={lang}
-                  parts={['passes']}
-                  doctorCard="link"
+                  parts={['info']}
                   onOpenCivilianPass={() => setShowCivilianModal(true)}
                   onOpenDoctorPass={() => setShowDoctorModal(true)}
                   onNavigate={navigate}
                 />
+              </LazyViewportSection>
+              </div>
+              <div data-view="care" hidden={!care} className="space-y-16 sm:space-y-20">
+                <LazyViewportSection minHeight={600} anchorId="calculators">
+                  <HealthCalculators lang={lang} />
+                </LazyViewportSection>
+                <LazyViewportSection minHeight={600} anchorId="passes">
+                  <RegistrationPassesSection
+                    lang={lang}
+                    parts={['passes']}
+                    doctorCard="link"
+                    onOpenCivilianPass={() => setShowCivilianModal(true)}
+                    onOpenDoctorPass={() => setShowDoctorModal(true)}
+                    onNavigate={navigate}
+                  />
+                </LazyViewportSection>
               </div>
               <div className="py-16 sm:py-20">
-                <TomorrowEdition lang={lang} onFindDoctor={() => goTo('departments')} onJoin={() => navigate('/for-doctors')} />
+                <LazyViewportSection minHeight={400} anchorId="tomorrow">
+                  <TomorrowEdition lang={lang} onFindDoctor={() => goTo('departments')} onJoin={() => navigate('/for-doctors')} />
+                </LazyViewportSection>
               </div>
-              <RegistrationPassesSection
-                lang={lang}
-                parts={['footer']}
-                onOpenCivilianPass={() => setShowCivilianModal(true)}
-                onOpenDoctorPass={() => setShowDoctorModal(true)}
-                onNavigate={navigate}
-              />
+              <Suspense fallback={null}>
+                <RegistrationPassesSection
+                  lang={lang}
+                  parts={['footer']}
+                  onOpenCivilianPass={() => setShowCivilianModal(true)}
+                  onOpenDoctorPass={() => setShowDoctorModal(true)}
+                  onNavigate={navigate}
+                />
+              </Suspense>
             </Edition>
             {erasOn && <EditionDial current={currentEdition} lang={lang} />}
-            {erasOn && <PressPlate lang={lang} show={showPressPlate} />}
+            {/* The press-plate intro plays the first time the Gazette view opens, never over the doctor search. */}
+            {erasOn && !care && (
+              <Suspense fallback={null}>
+                <PressPlate lang={lang} show={showPressPlate} />
+              </Suspense>
+            )}
           </main>
         )}
       </div>
@@ -546,6 +608,7 @@ export function App() {
         </Sheet>
       )}
 
+      <Suspense fallback={null}>
       {bookingTarget && (
         <DoctorBookingModal
           doctor={bookingTarget.doctor}
@@ -585,6 +648,7 @@ export function App() {
           onSignInPrompt={handleSignIn}
         />
       )}
+      </Suspense>
     </div>
   );
 }

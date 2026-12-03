@@ -1,0 +1,1 @@
+import{j as o}from"./vendor-react-core-CVahHI1T.js";const s=({productId:r,className:t,title:a="Open on ShafiPharm",children:n})=>o.jsx("span",{className:t,title:"ShafiPharm opening soon",children:n});export{s as S};

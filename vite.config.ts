@@ -24,7 +24,7 @@ export default defineConfig(() => {
         injectManifest: {
           rollupFormat: 'iife',
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          globIgnores: ['**/assets/aistudio/**', '**/dashboard/**', '**/heritage/photos/README.md'],
+          globIgnores: ['**/assets/aistudio/**', '**/assets/firebase-lazy-*.js', '**/dashboard/**', '**/heritage/photos/README.md'],
         },
         // Single manifest source: /public/manifest.json (linked in index.html)
         manifest: false,
@@ -43,6 +43,7 @@ export default defineConfig(() => {
       rollupOptions: {
         output: {
           manualChunks(id) {
+            // Lazy screens (heritage, modals, extended departments) get their own chunks from their dynamic imports.
             if (id.includes('node_modules')) {
               if (id.includes('react') || id.includes('react-dom') || id.includes('motion')) {
                 return 'vendor-react-core';
@@ -54,7 +55,7 @@ export default defineConfig(() => {
                 return 'vendor-leaflet';
               }
               if (id.includes('firebase')) {
-                return 'vendor-firebase';
+                return 'firebase-lazy';
               }
             }
           },
