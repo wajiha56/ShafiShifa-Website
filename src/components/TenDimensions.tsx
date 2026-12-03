@@ -37,7 +37,7 @@ export const TenDimensions: React.FC<Props> = ({ lang, onExplore }) => {
         </h2>
         <p className="text-lg text-emerald-900" dir="rtl" lang="ar" style={{ fontFamily: "'Amiri Quran', 'Amiri', serif" }}>
           {AN_NAHL.keyPhrase}
-          <span className="text-xs text-stone-500 font-courier mx-2" dir="ltr">({AN_NAHL.keyPhraseRef})</span>
+          <span className="text-xs text-stone-600 font-courier mx-2" dir="ltr">({AN_NAHL.keyPhraseRef})</span>
         </p>
       </div>
 
@@ -125,7 +125,7 @@ export const TenDimensions: React.FC<Props> = ({ lang, onExplore }) => {
           <span className="font-semibold text-emerald-900">Clinical: </span>
           {dim.clinicalEn}
         </p>
-        <p className="text-[10px] text-stone-500 italic pt-1 border-t border-stone-200">{TRADITIONAL_WISDOM_NOTE}</p>
+        <p className="text-xs text-stone-600 italic pt-1 border-t border-stone-200">{TRADITIONAL_WISDOM_NOTE}</p>
       </div>
     </div>
   );

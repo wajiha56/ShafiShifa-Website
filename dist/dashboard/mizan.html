@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>میزان صحت پروفارما: صحت کی 10 اقسام</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f5ef;--card:#fff;--tx:#1f2a24;--mu:#5d6b62;--ac:#1d6b4f;--bd:#dcd8cc;--lo:#c0562f;--mid:#d9a21b;--hi:#1d6b4f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a17;--card:#1d2621;--tx:#e8efe9;--mu:#9fb0a5;--ac:#4cc08f;--bd:#33423a;--lo:#e07a50;--mid:#e6b840;--hi:#4cc08f}}
+:root[data-theme="dark"]{--bg:#141a17;--card:#1d2621;--tx:#e8efe9;--mu:#9fb0a5;--ac:#4cc08f;--bd:#33423a;--lo:#e07a50;--mid:#e6b840;--hi:#4cc08f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/2.1 'Noto Nastaliq Urdu','Jameel Noori Nastaleeq','Noto Naskh Arabic',serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.4rem;margin:.2em 0;line-height:1.8}p.sub{color:var(--mu);margin:0 0 10px;font-size:.92rem}
+.sec{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:14px 0}
+.sec h2{font-size:1.05rem;margin:0 0 6px;color:var(--ac);line-height:1.8}
+.q{padding:8px 0;border-top:1px solid var(--bd)}.q:first-of-type{border-top:0}.q p{margin:0 0 6px;font-size:.95rem;line-height:2}
+.opts{display:flex;gap:6px;direction:ltr}
+.opts button{flex:1;padding:9px 2px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px;font:inherit;font-size:.85rem;line-height:1.4;cursor:pointer}
+.opts button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.lab{display:flex;justify-content:space-between;font-size:.74rem;color:var(--mu);margin-top:2px;line-height:1.6}
+.ref{font:.72rem/1.4 system-ui,sans-serif;color:var(--mu);direction:ltr;text-align:left;margin-top:8px}
+#prog{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:4px 0;font-size:.85rem;color:var(--mu);z-index:5}
+#go{display:block;width:100%;padding:12px;margin-top:16px;background:var(--ac);color:#fff;border:0;border-radius:10px;font:inherit;font-size:1.05rem;cursor:pointer}
+#go:disabled{opacity:.5;cursor:not-allowed}
+#res{display:none;margin-top:24px}
+.bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.9rem}
+.bar span.n{width:36%;min-width:90px}.track{flex:1;height:14px;background:var(--bd);border-radius:7px;overflow:hidden;direction:ltr}
+.fill{height:100%;border-radius:7px}.bar b{width:44px;text-align:left;font-family:system-ui,sans-serif;direction:ltr}
+.st{font-size:.8rem;color:var(--mu);margin:0 0 6px}
+.note{color:var(--mu);font-size:.8rem;margin-top:18px;line-height:2}
+.s2r{margin-top:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);font-size:.9rem}
+.urg{border:2px solid var(--lo);background:var(--card);color:var(--lo);font-weight:600}
+.cb{margin-top:8px;padding:8px 14px;background:var(--ac);color:#fff;border:0;border-radius:8px;font:inherit;cursor:pointer}
+.cb:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<main>
+<h1>میزان صحت پروفارما</h1>
+<p class="sub">پچھلے ایک مہینے کو سامنے رکھ کر ہر سوال کا سچا جواب دیں۔ آپ کا جواب صرف آپ کے فون میں رہتا ہے، کہیں نہیں بھیجا جاتا۔ 1 = شاذ و نادر، 5 = تقریباً ہمیشہ۔</p>
+<div id="prog"></div>
+<div id="qs"></div>
+<button id="go" disabled>میرا نتیجہ دکھائیں</button>
+<section id="res"><h1>آپ کا توازن</h1><div id="bars"></div><div id="s2"></div>
+<button id="re" style="margin-top:10px;padding:8px 16px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;font:inherit;cursor:pointer">دوبارہ شروع کریں</button></section>
+<p class="note"><a href="/" style="color:var(--ac)">← shafishifa.com</a> · <a href="/dashboard/mizan-en.html" style="color:var(--ac)">English</a><br>یہ صرف خود جائزے کا ذریعہ ہے، بیماری کی تشخیص نہیں۔ ذہنی صحت کے 4 سوالات (PHQ-4) اور مرحلہ 2 کے سوالات (PHQ-9، GAD-7) مستند اسکریننگ ٹولز سے لیے گئے ہیں، مگر ان کے اردو الفاظ میرے عارضی ترجمے ہیں۔ باقی سوالات متعلقہ مستند پیمانوں کی بنیاد پر سادہ اردو میں بنائے گئے ہیں اور ابھی ان کی باقاعدہ جانچ (validation) نہیں ہوئی۔ اگر آپ مسلسل اداس، بے چین یا بیمار ہیں تو ڈاکٹر سے ملیں۔ اگر خود کو نقصان پہنچانے کے خیالات آئیں تو فوراً کسی قابل اعتماد شخص، ڈاکٹر یا ایمرجنسی (ریسکیو 1122) سے رابطہ کریں۔ امنگ ہیلپ لائن: 0311-7786264۔</p>
+</main>
+<script>
+var M=["بالکل نہیں","چند دن","آدھے سے زیادہ دن","تقریباً روزانہ"];
+var D=[
+{n:"1. جسمانی صحت",q:["میں ہفتے میں کم از کم 5 دن 30 منٹ چلتا/چلتی ہوں، ورزش یا جسمانی محنت کرتا/کرتی ہوں۔","مجھے رات کو کافی نیند ملتی ہے اور صبح نسبتاً تازہ دم اٹھتا/اٹھتی ہوں۔","مستقل تھکن، درد یا دوسری علامات کو نظرانداز نہیں کرتا/کرتی اور ضرورت پر ڈاکٹر سے ملتا/ملتی ہوں۔"],r:"WHO Guidelines on Physical Activity and Sedentary Behaviour, 2020; Buysse DJ et al., Psychiatry Res 1989;28:193 (PSQI). Item 3 adapted, not validated"},
+{n:"2. ذہنی صحت (PHQ-4)",m:1,q:["پچھلے 2 ہفتوں میں کتنی بار کاموں میں دلچسپی یا خوشی کم محسوس ہوئی؟","کتنی بار اداس، مایوس یا ناامید محسوس کیا؟","کتنی بار گھبراہٹ، بے چینی یا ٹینشن محسوس ہوئی؟","کتنی بار فکر کو روکنا یا قابو کرنا مشکل لگا؟"],r:"Kroenke K et al., Psychosomatics 2009;50:613 (PHQ-4); Löwe B et al., J Affect Disord 2010;122:86. Urdu PHQ-9/GAD-7 validation source: to be confirmed"},
+{n:"3. جذباتی صحت",q:["میں اپنے احساسات کو پہچان کر انہیں بیان کر سکتا/سکتی ہوں۔","پریشانی یا غصے میں اپنی سانس اور جسم کو پرسکون کر سکتا/سکتی ہوں۔","موبائل اور اسکرین پر میرا وقت میرے قابو میں ہے، اور کھانے، نماز اور سونے سے پہلے فون الگ رکھ سکتا/سکتی ہوں۔"],r:"Adapted from MAIA-2 (Mehling WE et al., PLoS ONE 2018;13:e0208034) and SAS-SV (Kwon M et al., PLoS ONE 2013;8:e83558). Not validated; reflection only"},
+{n:"4. روحانی صحت",q:["مجھے اللہ کی موجودگی اور قربت کا احساس رہتا ہے۔","میرا ایمان میرے روزمرہ فیصلوں اور زندگی کے مقصد کی بنیاد ہے۔"],r:"Koenig HG, Büssing A. Religions 2010;1:78 (Duke University Religion Index, DUREL)"},
+{n:"5. سماجی صحت",q:["مشکل وقت میں میرے پاس کوئی قابل اعتماد شخص ہے جس سے کھل کر بات کر سکوں۔","میں رشتہ داروں، دوستوں یا محلے والوں سے باقاعدہ رابطے میں رہتا/رہتی ہوں اور تنہائی محسوس نہیں کرتا/کرتی۔"],r:"Zimet GD et al., J Pers Assess 1988;52:30 (MSPSS); Hughes ME et al., Res Aging 2004;26:655 (UCLA 3-item)"},
+{n:"6. زچہ بچہ اور خاندانی صحت",q:["میرے گھر میں سب لوگ خود کو محفوظ اور قابلِ احترام محسوس کرتے ہیں۔","گھر کی خواتین کا حمل کے دوران باقاعدہ معائنہ ہوتا ہے اور زچگی تربیت یافتہ عملے کے ہاتھوں ہوتی ہے۔","گھر کے بچوں کو حفاظتی ٹیکے (EPI) وقت پر لگتے ہیں اور بیماری میں ڈاکٹر کو دکھایا جاتا ہے۔"],r:"No single validated scale. Items follow WHO recommendations on antenatal care, 2016 (at least 8 contacts) and the Pakistan EPI schedule. Reflection only"},
+{n:"7. مالی صحت",q:["میں اپنی آمدنی میں گزارا کر لیتا/لیتی ہوں اور مہینے کے آخر میں پیسوں کی فکر مجھے بے چین نہیں رکھتی۔","کسی ہنگامی ضرورت کے لیے میرے پاس کچھ بچت ہے۔"],r:"Consumer Financial Protection Bureau (US), Measuring Financial Well-Being, 2015 (CFPB Financial Well-Being Scale)"},
+{n:"8. ماحولیاتی صحت",q:["میرے گھر اور کام کی جگہ پر صاف پانی اور صاف ہوا میسر ہے۔","میرا گھر اور محلہ محفوظ اور صحت مند ہے۔"],r:"WHOQOL Group. Psychol Med 1998;28:551 (WHOQOL-BREF, environment domain)"},
+{n:"9. فکری صحت",q:["مجھے نئی باتیں سیکھنا اور سوچنا اچھا لگتا ہے۔","کوئی خبر یا معلومات آگے بھیجنے سے پہلے اس کا ذریعہ جانچ لیتا/لیتی ہوں۔"],r:"Cacioppo JT, Petty RE. J Pers Soc Psychol 1982;42:116 (Need for Cognition). No gold-standard scale exists; reflection only"},
+{n:"10. پیشہ ورانہ صحت",q:["کام کرتے ہوئے میں خود کو توانا محسوس کرتا/کرتی ہوں۔","مجھے اپنے کام پر فخر اور لگن ہے۔","کام کے دوران میں پوری طرح مگن ہو جاتا/جاتی ہوں۔"],r:"Schaufeli WB et al., Eur J Psychol Assess 2019;35:577 (UWES-3)"}
+];
+var A={},total=0,qs=document.getElementById('qs'),prog=document.getElementById('prog'),go=document.getElementById('go');
+D.forEach(function(d,i){total+=d.q.length;var s=document.createElement('div');s.className='sec';s.innerHTML='<h2>'+d.n+'</h2>';
+d.q.forEach(function(t,j){var k=i+'_'+j,q=document.createElement('div');q.className='q';q.innerHTML='<p>'+t+'</p><div class="opts"></div>'+(d.m?'':'<div class="lab"><span>تقریباً ہمیشہ</span><span>شاذ و نادر</span></div>');
+var o=q.querySelector('.opts'),vals=d.m?[0,1,2,3]:[1,2,3,4,5];
+vals.forEach(function(v,x){var b=document.createElement('button');b.textContent=d.m?M[x]:v;b.onclick=function(){A[k]=v;[].forEach.call(o.children,function(c){c.classList.remove('on')});b.classList.add('on');var n=Object.keys(A).length;prog.textContent=n+' / '+total+' سوالات مکمل';go.disabled=n<total;};o.appendChild(b);});
+s.appendChild(q);});
+s.insertAdjacentHTML('beforeend','<div class="ref">Ref: '+d.r+'</div>');qs.appendChild(s);});
+prog.textContent='0 / '+total+' سوالات مکمل';
+function col(p){return p<50?'var(--lo)':p<70?'var(--mid)':'var(--hi)';}
+go.onclick=function(){var h='';
+D.forEach(function(d,i){var p,lbl,st='';
+if(d.m){var a=A[i+'_0']+A[i+'_1'],g=A[i+'_2']+A[i+'_3'];p=(12-a-g)/12*100;lbl=(a+g)+'/12';window.fa=a>=3;window.fg=g>=3;st=(a>=3||g>=3)?'اسکریننگ مثبت: براہ کرم ڈاکٹر یا ماہرِ نفسیات سے مشورہ کریں (اداسی '+a+'/6، بے چینی '+g+'/6)۔':'کوئی اسکریننگ نشان نہیں (اداسی '+a+'/6، بے چینی '+g+'/6)۔';}
+else{var s=0;d.q.forEach(function(t,j){s+=A[i+'_'+j]});var av=s/d.q.length;p=av/5*100;lbl=av.toFixed(1)+'/5';st=av<2.5?'توجہ طلب':av<3.5?'درمیانہ':'اچھا';}
+h+='<div class="bar"><span class="n">'+d.n.replace(/ \(PHQ-4\)/,'')+'</span><div class="track"><div class="fill" style="width:'+p+'%;background:'+col(p)+'"></div></div><b>'+lbl+'</b></div><p class="st">'+st+'</p>';});
+document.getElementById('bars').innerHTML=h;step2();var r=document.getElementById('res');r.style.display='block';r.scrollIntoView({behavior:'smooth'});};
+var REFERRAL='ایمرجنسی: ریسکیو 1122۔ ذہنی صحت کی مفت ہیلپ لائن (امنگ، 24 گھنٹے): 0311-7786264۔ یا اپنے قریبی ڈاکٹر یا بنیادی مرکزِ صحت سے رابطہ کریں۔';
+var P9=['کاموں میں دلچسپی یا خوشی کم ہو جانا','اداس، مایوس یا ناامید محسوس کرنا','سونے میں دقت، بار بار آنکھ کھلنا یا بہت زیادہ سونا','تھکاوٹ یا طاقت کی کمی محسوس کرنا','بھوک کم لگنا یا ضرورت سے زیادہ کھانا','اپنے بارے میں برا محسوس کرنا، خود کو ناکام سمجھنا یا گھر والوں کو مایوس کرنے کا احساس','توجہ لگانے میں دشواری، مثلاً پڑھنے یا ٹی وی دیکھنے میں','اتنا سست چلنا یا بولنا کہ دوسرے محسوس کریں، یا اتنی بے چینی کہ معمول سے زیادہ بھاگ دوڑ','یہ خیال کہ مر جانا بہتر ہے، یا خود کو نقصان پہنچانے کے خیالات'];
+var G7=['گھبراہٹ، بے چینی یا اعصابی تناؤ محسوس کرنا','فکر کو روک نہ پانا یا قابو نہ کر پانا','مختلف باتوں کی ضرورت سے زیادہ فکر کرنا','آرام کرنے یا پرسکون ہونے میں دشواری','اتنی بے چینی کہ ایک جگہ بیٹھنا مشکل ہو','جلد چڑچڑا یا غصے میں آ جانا','ایسا خوف کہ جیسے کچھ برا ہونے والا ہے'];
+var B9=[[4,'کم سے کم'],[9,'ہلکا'],[14,'درمیانہ'],[19,'کافی شدید'],[27,'شدید']],BG=[[4,'کم سے کم'],[9,'ہلکا'],[14,'درمیانہ'],[21,'شدید']];
+function mk(par,title,items,bands,isP){var w=document.createElement('div');w.className='sec';w.innerHTML='<h2>'+title+'</h2>';var ans=[],n=items.length,out=document.createElement('div'),cb=document.createElement('button');cb.className='cb';cb.textContent='اس کا نتیجہ دیکھیں';cb.disabled=true;
+items.forEach(function(t,i){var q=document.createElement('div');q.className='q';q.innerHTML='<p>'+(i+1)+'. '+t+'</p><div class="opts"></div>';var o=q.querySelector('.opts');M.forEach(function(m,v){var b=document.createElement('button');b.textContent=m;b.onclick=function(){ans[i]=v;[].forEach.call(o.children,function(c){c.classList.remove('on')});b.classList.add('on');cb.disabled=ans.filter(function(x){return x!==undefined}).length<n;};o.appendChild(b);});w.appendChild(q);});
+cb.onclick=function(){var s=ans.reduce(function(a,b){return a+b},0),lb='';bands.some(function(b){if(s<=b[0]){lb=b[1];return true}});var h='<div class="s2r">کل سکور: '+s+' ('+lb+')<br>'+(s>=10?'سکور 10 یا اس سے زیادہ ہے: براہ کرم ڈاکٹر یا ماہرِ نفسیات سے ضرور ملیں۔<br>'+REFERRAL:'سکور 10 سے کم ہے۔ اگر علامات برقرار رہیں تو ڈاکٹر سے ملیں۔')+'</div>';if(isP&&ans[8]>0)h='<div class="s2r urg">آپ نے خود کو نقصان پہنچانے کے خیالات کا ذکر کیا ہے۔ آپ اکیلے نہیں ہیں۔ براہ کرم ابھی کسی قابل اعتماد شخص، ڈاکٹر یا قریبی ایمرجنسی سے رابطہ کریں اور اکیلے نہ رہیں۔<br>'+REFERRAL+'</div>'+h;out.innerHTML=h;};
+w.appendChild(cb);w.appendChild(out);par.appendChild(w);}
+function step2(){var s=document.getElementById('s2');s.innerHTML='';if(!window.fa&&!window.fg)return;var i=document.createElement('p');i.className='sub';i.textContent='مرحلہ 2: آپ کے ابتدائی جواب کی بنیاد پر مزید سوالات۔ پچھلے 2 ہفتوں کو سامنے رکھ کر جواب دیں۔ (اردو الفاظ عارضی ترجمہ ہیں؛ باقاعدہ استعمال کے لیے مستند اردو PHQ-9/GAD-7 سے بدلیں۔)';s.appendChild(i);if(window.fa)mk(s,'PHQ-9: اداسی کا تفصیلی جائزہ',P9,B9,true);if(window.fg)mk(s,'GAD-7: بے چینی کا تفصیلی جائزہ',G7,BG,false);}
+document.getElementById('re').onclick=function(){location.reload();};
+</script>
+</body>
+</html>

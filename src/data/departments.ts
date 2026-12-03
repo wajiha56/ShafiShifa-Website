@@ -215,12 +215,12 @@ export const SHAFIPHARM_CATALOG: PharmacyProduct[] = [
   },
   {
     id: 'med-dengue-kit',
-    nameEn: 'DRAP Verified Dengue & Hydration Care Pack',
+    nameEn: 'Dengue & Hydration Care Pack',
     nameUr: 'ڈینگی اور بخار کیئر کٹ',
     category: 'medicine',
     originalPricePkr: 900,
     subsidizedPricePkr: 450,
-    badge: 'DRAP Verified • Free Delivery: Model Town first',
+    badge: '50% ShafiPharm Subsidy',
     description: 'Oral rehydration salts, paracetamol tabs, and digital fever thermometer.',
   },
 ];

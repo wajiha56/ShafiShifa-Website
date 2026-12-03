@@ -1,0 +1,67 @@
+{
+  "name": "Shafi Shifa Medical Gazette",
+  "short_name": "Shafi Shifa",
+  "description": "Find doctors across 40 departments in Gujranwala Division and read health guides in English and Urdu. Every doctor is PMDC-checked before listing. In an emergency, call Rescue 1122.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F1E7",
+  "theme_color": "#F6F1E7",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Find a doctor",
+      "short_name": "Doctors",
+      "url": "/#departments",
+      "icons": [
+        {
+          "src": "/logo-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "For doctors and clinics",
+      "short_name": "For doctors",
+      "url": "/for-doctors",
+      "icons": [
+        {
+          "src": "/logo-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Emergency: Rescue 1122",
+      "short_name": "Rescue 1122",
+      "url": "tel:1122",
+      "icons": [
+        {
+          "src": "/logo-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

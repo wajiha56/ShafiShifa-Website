@@ -161,7 +161,7 @@ export const ShafiFarmShowcase: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => 
               <div>
                 <h3 className="font-gazette font-bold text-lg text-stone-900 leading-tight">{k.name}</h3>
                 <div className="font-urdu text-sm text-emerald-900" dir="rtl">{k.nameUr}</div>
-                <p className="text-xs text-stone-500 mt-1">{k.forWhom}</p>
+                <p className="text-xs text-stone-600 mt-1">{k.forWhom}</p>
               </div>
               <ul className="space-y-1.5">
                 {k.items.map((id) => {
