@@ -164,7 +164,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className={`text-[11px] font-courier font-bold ${active ? 'text-amber-300' : 'text-stone-400'}`}>
+                <span className={`text-[11px] font-courier font-bold ${active ? 'text-amber-300' : 'text-stone-600'}`}>
                   {gw.num}
                 </span>
                 <Icon className={`w-4 h-4 ${active ? 'text-amber-300' : 'text-emerald-800'}`} />
@@ -235,7 +235,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                   </div>
                   <div className="flex items-center justify-between pt-3 border-t border-stone-200">
                     <ShafiPharmLink productId={item.id} className="hover:underline" title="Buy on ShafiPharm">
-                      <span className="text-xs line-through text-stone-400 mr-2 tabular-nums">
+                      <span className="text-xs line-through text-stone-600 mr-2 tabular-nums">
                         Rs. {item.originalPricePkr.toLocaleString()}
                       </span>
                       <span className="font-courier font-bold text-emerald-900 text-base tabular-nums">

@@ -5,7 +5,7 @@ import fs from 'fs';
 import { createServer as createViteServer } from 'vite';
 import nodemailer from 'nodemailer';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { firestoreDb, FieldValue, Timestamp } from './server/firestoreAdmin.ts';
 import firebaseConfig from './firebase-applet-config.json' with { type: 'json' };
 
@@ -291,7 +291,7 @@ async function startServer() {
    const geminiSummarizeLimiter = rateLimit({
      windowMs: 15 * 60 * 1000,
      max: 20,
-     keyGenerator: (req: any) => req.user?.uid || req.ip || 'gemini-user',
+     keyGenerator: (req: any) => req.user?.uid || (req.ip ? ipKeyGenerator(req.ip) : 'gemini-user'),
      message: { success: false, error: 'Too many consultation summary requests. Please wait a few minutes.' },
      standardHeaders: true,
      legacyHeaders: false,
@@ -2233,7 +2233,7 @@ app.post('/api/providers/apply', requireAppCheck, requireFirebaseAuth, imageRout
   const geminiChatLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 20,
-    keyGenerator: (req: any) => req.user?.uid || req.ip || 'gemini-chat-user',
+    keyGenerator: (req: any) => req.user?.uid || (req.ip ? ipKeyGenerator(req.ip) : 'gemini-chat-user'),
     message: { success: false, error: 'Too many chat requests. Please wait a few minutes.' },
     standardHeaders: true,
     legacyHeaders: false,
@@ -2685,7 +2685,7 @@ app.post('/api/providers/apply', requireAppCheck, requireFirebaseAuth, imageRout
     } else if (role === 'pharmacy-fintech') {
       res.json({
         theme: 'supply-chain',
-        flat_delivery_rate: 'Flat Rs. 100 Doorstep Delivery across 166 UCs',
+        flat_delivery_rate: 'Free doorstep delivery, starting in Model Town',
         bnpl_credit_lines: {
           partner_pharmacies: 114,
           working_capital_available_pkr: 15000000,

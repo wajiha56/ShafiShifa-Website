@@ -179,7 +179,7 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
                   <Icon className="w-4 h-4 text-emerald-800 shrink-0" />
                   <div className="min-w-0">
                     <div className="text-xs font-bold text-stone-900 truncate">{gw.label}</div>
-                    <div className="text-[11px] text-stone-500 truncate">{gw.meta}</div>
+                    <div className="text-[11px] text-stone-600 truncate">{gw.meta}</div>
                   </div>
                 </button>
               );
