@@ -21,9 +21,17 @@ import {
 } from "./buildLiveCityView";
 import { isMandatory24x7, medicalLabel, RosterLang, specialtyLabel } from "./specialtyLabels";
 import { buildMandatoryRelays, DepartmentRelay } from "./coverage24x7";
-import { formatMinutesTo12h } from "./DoctorDetailSheet";
+import { formatMinutesTo12h } from "./formatTime";
 import { SpecialtyIcon } from "./specialtyIcons";
 import { useNetworkStatus } from "../lib/registerSw";
+import { ClinicalStatusBadge, statusKindForCard } from "./ClinicalStatusBadge";
+import { EmergencyCircuitBreaker, resolveNearestFallbackDoctors } from "./TriageSafetyGuards";
+import { DoctorDetailSheet } from "./DoctorDetailSheet";
+import { DoorstepTruthBanner } from "./DoorstepTruthBanner";
+import { PreVisitPredictabilityBadges } from "./PreVisitPredictabilityBadges";
+import { recordDoorstepIntent } from "../lib/doorstepTruth";
+import { resolveClinicalAliases } from "../data/searchAliases";
+import { useClinicalVoiceSearch } from "../hooks/useClinicalVoiceSearch";
 
 export type LiveView = "departments" | "consultants";
 
@@ -32,7 +40,7 @@ const T = {
     live: "LIVE",
     title: "Who is sitting where in Gujranwala, right now",
     sub: "Updated by clinic desks over WhatsApp.",
-    onDuty: "consultants on duty now",
+    onDuty: "listed for now (usual hours or confirmed)",
     arriving: "arriving within 3 hours",
     late: "running late or replaced",
     areas: "areas covered",
@@ -81,6 +89,14 @@ const T = {
     offline: "Can't reach the server. Showing the last update.",
     offlineCopy: (time: string) => `No signal. This is the roster saved on this phone at ${time}. Call before you go.`,
     lang: "اردو",
+    soonUsual: (m: number) => (m >= 60 ? `Usual hours: in ${Math.floor(m / 60)} h ${m % 60} min` : `Usual hours: in ${m} min`),
+    nearestTitle: "Nobody is listed in this area right now. Confirmed nearby:",
+    nearestNone: "Nobody nearby is confirmed right now either. In an emergency call 1122.",
+    km: (k: number) => `${k.toFixed(1)} km`,
+    voice: "Speak",
+    listening: "Listening…",
+    showAll: (n: number) => `Show all ${n}`,
+    details: "Details",
     feedText: (f: LiveFeedItem) =>
       f.kind === "delayed"
         ? `${f.doctorName} running ${f.delayMinutes} min late`
@@ -94,7 +110,7 @@ const T = {
     live: "لائیو",
     title: "گوجرانوالہ میں اس وقت کون کہاں بیٹھا ہے",
     sub: "کلینک ریسیپشن واٹس ایپ کے ذریعے اپڈیٹ کرتا ہے۔",
-    onDuty: "کنسلٹنٹ اس وقت ڈیوٹی پر",
+    onDuty: "اس وقت کے لیے درج (معمول یا تصدیق شدہ)",
     arriving: "تین گھنٹوں میں آ رہے ہیں",
     late: "تاخیر یا متبادل ڈاکٹر",
     areas: "علاقے",
@@ -143,6 +159,14 @@ const T = {
     offline: "سرور سے رابطہ نہیں ہو رہا۔ آخری معلومات دکھائی جا رہی ہیں۔",
     offlineCopy: (time: string) => `سگنل نہیں ہے۔ یہ اس فون پر ${time} بجے محفوظ کیا گیا روسٹر ہے۔ جانے سے پہلے کال کر لیں۔`,
     lang: "English",
+    soonUsual: (m: number) => (m >= 60 ? `معمول کے اوقات: ${Math.floor(m / 60)} گھنٹے ${m % 60} منٹ میں` : `معمول کے اوقات: ${m} منٹ میں`),
+    nearestTitle: "اس علاقے میں اس وقت کوئی درج نہیں۔ قریب تصدیق شدہ:",
+    nearestNone: "قریب بھی اس وقت کوئی تصدیق شدہ نہیں۔ ایمرجنسی میں 1122 پر کال کریں۔",
+    km: (k: number) => `${k.toFixed(1)} کلومیٹر`,
+    voice: "بول کر تلاش",
+    listening: "سن رہا ہے…",
+    showAll: (n: number) => `سب ${n} دکھائیں`,
+    details: "تفصیل",
     feedText: (f: LiveFeedItem) =>
       f.kind === "delayed"
         ? `${f.doctorName} ${f.delayMinutes} منٹ تاخیر سے`
@@ -176,28 +200,37 @@ function pktDate(d: Date): string {
 
 const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
 
-function badgeFor(c: EvaluatedRosterCard, t: Strings) {
-  if (c.is_delayed) return { cls: "ssl-badge ssl-badge--late", text: t.delayed(c.delay_minutes) };
-  if (c.roster_state === "arriving_soon") return { cls: "ssl-badge ssl-badge--soon", text: t.inMin(c.minutes_until_start) };
-  if (c.roster_state === "night_early_am_cover") return { cls: "ssl-badge ssl-badge--night", text: t.night };
-  return { cls: "ssl-badge ssl-badge--now", text: t.sitting };
+/**
+ * Honest status: only a desk confirmation today is "live". A sitting that only the usual timetable predicts
+ * shows "Usual Hours — Call to Confirm", never "Live" or "Open now".
+ */
+function StatusBadge({ c, t, lang }: { c: EvaluatedRosterCard; t: Strings; lang: RosterLang }) {
+  const kind = statusKindForCard(c);
+  let label: string | undefined;
+  if (c.is_delayed) label = t.delayed(c.delay_minutes);
+  else if (c.roster_state === "arriving_soon") label = t.soonUsual(c.minutes_until_start);
+  else if (kind === "emergency") label = t.night;
+  return <ClinicalStatusBadge kind={c.is_delayed ? "live" : kind} lang={lang} label={label} updatedAt={kind === "live" || c.is_delayed ? c.confirmed_at : undefined} />;
 }
 
 const windowText = (c: EvaluatedRosterCard) =>
   `${formatMinutesTo12h(c.effective_start_minutes)} – ${formatMinutesTo12h(c.effective_end_minutes)}`;
 
-function Actions({ c, t }: { c: EvaluatedRosterCard; t: Strings }) {
+const intent = (c: EvaluatedRosterCard, action: "call" | "directions") =>
+  recordDoorstepIntent({ shiftId: c.shift_id, doctorId: c.doctor.doctor_id, doctorName: c.doctor.full_name, facilityId: c.facility.facility_id, action });
+
+function Actions({ c, t, onOpen }: { c: EvaluatedRosterCard; t: Strings; onOpen?: (c: EvaluatedRosterCard) => void }) {
   return (
     <div className="ssl-doc-actions">
-      <a href={telHref(c.doctor.phone_public)}>{t.call}</a>
-      <a href={c.facility.maps_url} target="_blank" rel="noopener noreferrer">{t.map}</a>
+      <a href={telHref(c.doctor.phone_public)} onClick={() => intent(c, "call")}>{t.call}</a>
+      <a href={c.facility.maps_url} target="_blank" rel="noopener noreferrer" onClick={() => intent(c, "directions")}>{t.map}</a>
+      {onOpen && <button type="button" onClick={() => onOpen(c)}>{t.details}</button>}
     </div>
   );
 }
 
 /** One row inside a department panel. */
-function DepartmentRow({ c, t }: { c: EvaluatedRosterCard; t: Strings }) {
-  const b = badgeFor(c, t);
+function DepartmentRow({ c, t, lang, onOpen }: { c: EvaluatedRosterCard; t: Strings; lang: RosterLang; onOpen: (c: EvaluatedRosterCard) => void }) {
   return (
     <li className="ssl-doc">
       <div className="ssl-doc-top">
@@ -208,17 +241,17 @@ function DepartmentRow({ c, t }: { c: EvaluatedRosterCard; t: Strings }) {
           {c.is_reliever_covering && c.relieved_doctor_name && (
             <span className="ssl-doc-meta">{t.covering(c.relieved_doctor_name)}</span>
           )}
+          <PreVisitPredictabilityBadges doctor={c.doctor} facility={c.facility} lang={lang} />
         </div>
-        <span className={b.cls}>{b.text}</span>
+        <StatusBadge c={c} t={t} lang={lang} />
       </div>
-      <Actions c={c} t={t} />
+      <Actions c={c} t={t} onOpen={onOpen} />
     </li>
   );
 }
 
 /** One card in the consultant view. */
-function ConsultantCard({ c, t, lang }: { c: EvaluatedRosterCard; t: Strings; lang: RosterLang }) {
-  const b = badgeFor(c, t);
+function ConsultantCard({ c, t, lang, onOpen }: { c: EvaluatedRosterCard; t: Strings; lang: RosterLang; onOpen: (c: EvaluatedRosterCard) => void }) {
   return (
     <li className="ssl-cons">
       <div className="ssl-doc-top">
@@ -228,14 +261,15 @@ function ConsultantCard({ c, t, lang }: { c: EvaluatedRosterCard; t: Strings; la
           <span className="ssl-doc-meta">{c.doctor.credentials.join(", ")}</span>
           <span className="ssl-cons-spec">{specialtyLabel(c.specialty, lang)}</span>
         </div>
-        <span className={b.cls}>{b.text}</span>
+        <StatusBadge c={c} t={t} lang={lang} />
       </div>
       <div className="ssl-cons-where">
         <span>{c.facility.facility_name} · {c.facility.area_or_uc}</span>
         <span className="ssl-cons-time">{windowText(c)}</span>
         {c.is_reliever_covering && c.relieved_doctor_name && <span>{t.covering(c.relieved_doctor_name)}</span>}
       </div>
-      <Actions c={c} t={t} />
+      <PreVisitPredictabilityBadges doctor={c.doctor} facility={c.facility} lang={lang} />
+      <Actions c={c} t={t} onOpen={onOpen} />
     </li>
   );
 }
@@ -313,6 +347,8 @@ export interface LiveGujranwalaViewProps {
   initialView?: LiveView;
   /** Called when the visitor switches view (e.g. to keep ?view= in the URL). */
   onViewChange?: (view: LiveView) => void;
+  /** On the home page: show only this many consultants, with a "Show all" button. */
+  compactInitialCount?: number;
 }
 
 /** Pure view: no data fetching. Use this for tests, previews or SSR. */
@@ -323,7 +359,11 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
   const [area, setArea] = useState<string | null>(null);
   const [onlyNow, setOnlyNow] = useState(false);
   const [view, setView] = useState<LiveView>(props.initialView ?? "departments");
+  const [openCard, setOpenCard] = useState<EvaluatedRosterCard | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const t = T[lang];
+  const aliasInfo = useMemo(() => resolveClinicalAliases(search), [search]);
+  const voice = useClinicalVoiceSearch({ lang, onTranscript: (text) => setSearch(text) });
 
   const grouped = useMemo(
     () =>
@@ -351,7 +391,10 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
       }),
     [props.now, props.shifts, props.doctors, props.facilities, props.overrides]
   );
-  const visibleCards = filterRosterCards(grouped, { search, specialty, area, onlyNow });
+  const visibleCards = filterRosterCards(grouped, { search, specialty, area, onlyNow, aliasSpecialties: aliasInfo.specialties });
+  const nearest =
+    area && visibleCards.length === 0 ? resolveNearestFallbackDoctors({ cards: allCards, area, specialty }) : [];
+  const compactLimit = props.compactInitialCount && !expanded ? props.compactInitialCount : Infinity;
   const departments = groupCardsByDepartment(visibleCards);
   const consultants = listConsultants(visibleCards);
   const specialties = groupCardsByDepartment(allCards)
@@ -371,8 +414,9 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
   };
 
   return (
-    <div className="ssl-root" lang={lang} dir={lang === "ur" ? "rtl" : "ltr"}>
+    <div className="ssl-root" data-clinical-zone="true" lang={lang} dir={lang === "ur" ? "rtl" : "ltr"}>
       <div className="ssl-wrap">
+        <DoorstepTruthBanner lang={lang} />
         <header className="ssl-head">
           <div className="ssl-brand">
             <span className="ssl-brand-en">Shafi Shifa</span>
@@ -456,6 +500,11 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
             {t.search}
             <input type="search" value={search} placeholder={t.searchPh} onChange={(e) => setSearch(e.target.value)} />
           </label>
+          {voice.supported && (
+            <button type="button" className="ssl-chip" aria-pressed={voice.listening} onClick={voice.listening ? voice.stop : voice.start}>
+              🎙 {voice.listening ? t.listening : t.voice}
+            </button>
+          )}
           <label className="ssl-select">
             {t.area}
             <select value={area ?? ""} onChange={(e) => setArea(e.target.value || null)}>
@@ -475,14 +524,37 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
           </div>
         </section>
 
+        <EmergencyCircuitBreaker active={aliasInfo.urgentRedFlag} lang={lang} onShowEmergencyCover={() => { setSpecialty("emergency_night"); setSearch(""); }} />
+
         <div className="ssl-main">
           <section className="ssl-areas" role="tabpanel" aria-label={view === "departments" ? t.viewDepartments : t.viewConsultants}>
             {visibleCards.length === 0 && (
               <p className="ssl-empty" role="status">{props.loading ? t.loading : t.empty}</p>
             )}
+            {visibleCards.length === 0 && area && !props.loading && (
+              <div className="ssl-nearest" data-testid="nearest-fallback">
+                <p><b>{nearest.length ? t.nearestTitle : t.nearestNone}</b></p>
+                {nearest.length > 0 && (
+                  <ul className="ssl-cons-grid">
+                    {nearest.map((n) => (
+                      <li key={n.card.shift_id} className="ssl-cons">
+                        <div className="ssl-doc-top">
+                          <div className="ssl-doc-who">
+                            <span className="ssl-cons-name">{n.card.doctor.full_name}</span>
+                            <span className="ssl-doc-meta">{specialtyLabel(n.card.specialty, lang)} · {n.card.facility.facility_name} · {n.card.facility.area_or_uc} · {t.km(n.distanceKm)}</span>
+                          </div>
+                          <StatusBadge c={n.card} t={t} lang={lang} />
+                        </div>
+                        <Actions c={n.card} t={t} onOpen={setOpenCard} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
 
             {view === "departments" &&
-              departments.map((g) => (
+              departments.slice(0, compactLimit === Infinity ? undefined : Math.max(1, Math.ceil(compactLimit / 2))).map((g) => (
                 <article key={g.specialty} className="ssl-area">
                   <h2 className="ssl-dept-head">
                     <SpecialtyIcon specialty={g.specialty} className="ssl-icon" />
@@ -496,14 +568,17 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
                     </span>
                     <span className="ssl-dept-count">{t.consultants(g.cards.length)}</span>
                   </h2>
-                  <ul>{g.cards.map((c) => <DepartmentRow key={c.shift_id} c={c} t={t} />)}</ul>
+                  <ul>{g.cards.map((c) => <DepartmentRow key={c.shift_id} c={c} t={t} lang={lang} onOpen={setOpenCard} />)}</ul>
                 </article>
               ))}
 
             {view === "consultants" && consultants.length > 0 && (
               <ul className="ssl-cons-grid">
-                {consultants.map((c) => <ConsultantCard key={c.shift_id} c={c} t={t} lang={lang} />)}
+                {consultants.slice(0, compactLimit).map((c) => <ConsultantCard key={c.shift_id} c={c} t={t} lang={lang} onOpen={setOpenCard} />)}
               </ul>
+            )}
+            {compactLimit !== Infinity && visibleCards.length > compactLimit && (
+              <button type="button" className="ssl-chip" onClick={() => setExpanded(true)}>{t.showAll(visibleCards.length)}</button>
             )}
           </section>
 
@@ -528,6 +603,7 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
           </aside>
         </div>
       </div>
+      <DoctorDetailSheet card={openCard} onClose={() => setOpenCard(null)} lang={lang} />
     </div>
   );
 }
@@ -541,6 +617,7 @@ export interface LiveGujranwalaPageProps {
   shifts?: ShiftRule[];
   initialLang?: RosterLang;
   pollIntervalMs?: number;
+  compactInitialCount?: number;
 }
 
 function readUrlParams(): { specialty: string | null; view: LiveView } {
@@ -588,6 +665,7 @@ export function LiveGujranwalaPage(props: LiveGujranwalaPageProps) {
       initialSpecialty={initial.specialty}
       initialView={initial.view}
       onViewChange={writeViewToUrl}
+      compactInitialCount={props.compactInitialCount}
     />
   );
 }

@@ -13,7 +13,7 @@ import { useLiveGujranwalaRoster } from "./useLiveGujranwalaRoster";
 import { buildLiveFeed, filterRosterCards } from "./buildLiveCityView";
 import { buildTvTiles, coverageSummary, paginateTvTiles, tvSpecialtyLabel, TvTile } from "./tvChannel";
 import { specialtyLabel } from "./specialtyLabels";
-import { formatMinutesTo12h } from "./DoctorDetailSheet";
+import { formatMinutesTo12h } from "./formatTime";
 import { SpecialtyIcon } from "./specialtyIcons";
 
 function pkt(d: Date, opts: Intl.DateTimeFormatOptions) {

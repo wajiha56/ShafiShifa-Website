@@ -64,11 +64,12 @@ export function useLiveGujranwalaRoster(params: {
       const [docRes, facRes, shiftRes, ovrRes, nightRes] = await Promise.all([
         supabase
           .from("roster_doctors")
-          .select("doctor_id, full_name, credentials, primary_specialty, secondary_specialties, phone_public, last_verified_at")
+          // "*": works before and after the 20261203 migration adds the optional visit-fact columns.
+          .select("*")
           .eq("is_active", true),
         supabase
           .from("roster_facilities")
-          .select("facility_id, facility_name, facility_type, city, area_or_uc, maps_url, supports_night_cover")
+          .select("*")
           .eq("is_active", true),
         supabase
           .from("roster_shifts")
