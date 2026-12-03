@@ -408,7 +408,7 @@ export function App() {
               <ShafiFarmShowcase lang={lang} />
             </Edition>
 
-            {/* V. 1975 The Tabloid: Gujranwala's 36 areas, grouped by tehsil */}
+            {/* V. 1975 The Tabloid: Gujranwala's pilot areas, grouped by tehsil */}
             <Edition id="1975" lang={lang} enabled={erasOn}>
               <RegionalPresenceNodesSection lang={lang} />
             </Edition>

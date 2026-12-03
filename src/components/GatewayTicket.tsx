@@ -9,6 +9,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { TenDimensions } from './TenDimensions';
+import { PILOT_ZONE_COUNT } from '../data/pilotZones';
 
 interface HeroCorridorProps {
   lang: 'en' | 'ur';
@@ -90,22 +91,18 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
 
             <p className="text-base text-stone-600 leading-relaxed max-w-2xl">
               {lang === 'ur'
-                ? 'گوجرانوالہ کے 40 کلینیکل شعبہ جات، 240 تصدیق شدہ ڈاکٹرز، 36 سٹی نوڈز اور شفا فارم کی مستند خدمات کا جامع طبی گزٹ۔'
-                : 'Connecting families across Gujranwala, Wazirabad, Kamoke, Daska, and 166 Union Councils with doctors who are PMDC-checked before listing, clear consultation fees, and 50%-subsidized diagnostics.'}
+                ? `گوجرانوالہ، کاموکی، ڈسکہ اور ${PILOT_ZONE_COUNT} علاقوں کے خاندانوں کو ایسے ڈاکٹروں سے جوڑنا جن کی PMDC رجسٹریشن فہرست میں شامل کرنے سے پہلے جانچی جاتی ہے، واضح فیس کے ساتھ۔`
+                : 'Connecting families across Gujranwala, Kamoke, Daska, and 166 Union Councils with doctors who are PMDC-checked before listing, clear consultation fees, and 50%-subsidized diagnostics.'}
             </p>
 
             {/* Operational Metrics Row */}
-            <div className="grid grid-cols-3 gap-4 py-4 border-y border-stone-200 text-stone-900">
+            <div className="grid grid-cols-2 gap-4 py-4 border-y border-stone-200 text-stone-900">
               <div>
                 <div className="font-gazette text-2xl font-bold text-emerald-900 tabular-nums">40</div>
                 <div className="text-xs text-stone-600">Clinical Departments</div>
               </div>
               <div>
-                <div className="font-gazette text-2xl font-bold text-emerald-900 tabular-nums">240</div>
-                <div className="text-xs text-stone-600">Featured Consultants</div>
-              </div>
-              <div>
-                <div className="font-gazette text-2xl font-bold text-amber-800 tabular-nums">36</div>
+                <div className="font-gazette text-2xl font-bold text-amber-800 tabular-nums">{PILOT_ZONE_COUNT}</div>
                 <div className="text-xs text-stone-600">City &amp; UC Nodes</div>
               </div>
             </div>
