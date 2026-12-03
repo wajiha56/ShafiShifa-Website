@@ -5,7 +5,8 @@
  * so they switch with the theme on their own. Older components keep their classes, remapped by theme/neon.css.
  */
 :root,
-[data-theme='gazette'] {
+[data-theme='gazette'],
+[data-theme='broadsheet'] {
   --bg-canvas: #F6F1E7;
   --bg-surface: #FFFFFF;
   --bg-surface-alt: #FAF7F0;
@@ -29,7 +30,8 @@
   --scrim: rgba(12, 10, 9, 0.5);
 }
 
-[data-theme='neon'] {
+[data-theme='neon'],
+[data-theme='dark'] {
   --bg-canvas: #000000;
   --bg-surface: #0A0A12;
   --bg-surface-alt: #11111C;
@@ -61,3 +63,63 @@
 .ss-text-muted { color: var(--text-secondary); }
 .ss-btn-primary { background-color: var(--accent-primary); color: var(--accent-primary-fg); box-shadow: var(--glow-primary); }
 .ss-btn-danger { background-color: var(--danger); color: var(--danger-fg); }
+
+/* ------------------------------------------------------------------ clinical tokens
+ * Gold: #D4AF37 is only 1.98:1 on paper, so it is for hairlines and ornaments only. Text in gold uses the ink.
+ * Status colours reach 7:1 (WCAG AAA) on their own background in both themes, and every status also has a
+ * border style and a glyph, so it reads without colour (see src/roster/ClinicalStatusBadge.tsx). */
+:root,
+[data-theme='gazette'],
+[data-theme='broadsheet'] {
+  --paper: #FBF8F0;
+  --brand-gold-ink: #6A4F00; /* 7.2:1 on paper (the brief's #6E5200 is 6.9:1) */
+  --brand-gold-ornament: #D4AF37;
+  --status-live-fg: #0B3D1F;
+  --status-live-bg: #E3F1E7;
+  --status-fallback-fg: #4A3700;
+  --status-fallback-bg: #FBF3D9;
+  --status-offline-fg: #2E2A26;
+  --status-offline-bg: #ECE8E1;
+  --status-emergency-fg: #6B0F0F;
+  --status-emergency-bg: #FBE4E4;
+  --status-verified-fg: #0C2E5C;
+  --status-verified-bg: #E3ECF8;
+  --neon-glow-opacity: 1;
+}
+
+[data-theme='neon'],
+[data-theme='dark'] {
+  --paper: #0D0D12;
+  --brand-gold-ink: #F2D27A;
+  --brand-gold-ornament: #D4AF37;
+  --status-live-fg: #B8F5C8;
+  --status-live-bg: #0D0D12;
+  --status-fallback-fg: #FFE7A3;
+  --status-fallback-bg: #0D0D12;
+  --status-offline-fg: #E4E4EC;
+  --status-offline-bg: #0D0D12;
+  --status-emergency-fg: #FFC2C2;
+  --status-emergency-bg: #0D0D12;
+  --status-verified-fg: #C4DAFF;
+  --status-verified-bg: #0D0D12;
+}
+
+.text-gold-ink { color: var(--brand-gold-ink); }
+.border-gold-ornament { border-color: var(--brand-gold-ornament); }
+
+/* Clinical zone: search, roster, doctor details and emergency strips. No glow, no decorative faces,
+ * numbers in columns, and Urdu with room to breathe. */
+[data-clinical-zone='true'] {
+  --neon-glow-opacity: 0;
+  --glow-primary: none;
+  font-family: 'Plus Jakarta Sans', 'Noto Nastaliq Urdu', 'Nastaliq Fallback', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+[data-clinical-zone='true'] :is(h1, h2, h3, h4, .font-gazette, .font-courier) {
+  font-family: 'Plus Jakarta Sans', 'Noto Nastaliq Urdu', 'Nastaliq Fallback', system-ui, sans-serif;
+}
+[data-clinical-zone='true'] :is([lang='ur'], .font-urdu, [dir='rtl']) {
+  font-family: 'Noto Nastaliq Urdu', 'Nastaliq Fallback', serif;
+  line-height: 2.25;
+}
+[data-clinical-zone='true'] * { text-shadow: none; }

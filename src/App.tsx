@@ -40,6 +40,7 @@ import { FamilyKeepsake } from './gazette/FamilyKeepsake';
 import { HealthCalculators } from './gazette/HealthCalculators';
 import { TomorrowEdition } from './gazette/TomorrowEdition';
 import { RosterRoutes, isRosterRoute } from './roster/RosterRoutes';
+import { loadHeritageStylesAfterPaint } from './eras/heritageStyles';
 
 export function App() {
   const [lang, setLang] = useState<'en' | 'ur'>(() => {
@@ -101,6 +102,11 @@ export function App() {
   const [delIdentifier, setDelIdentifier] = useState('');
   const [delReason, setDelReason] = useState('');
   const [delStatus, setDelStatus] = useState<string | null>(null);
+
+  // The Gazette look and heritage fonts arrive after the first screen is drawn (src/eras/heritageStyles.ts).
+  useEffect(() => {
+    loadHeritageStylesAfterPaint();
+  }, []);
 
   useEffect(() => {
     const unsub = onAuthChange((u) => setUser(u));

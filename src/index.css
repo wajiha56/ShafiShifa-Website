@@ -1,8 +1,5 @@
-@import "./styles/fonts.css";
-@import "./styles/tokens.css";
 @import "tailwindcss";
 @import "./theme/neon.css";
-@import "./eras/eras.css";
 
 /* Shafi Shifa Medical Gazette design tokens (Tailwind v4).
    Use as bg-parchment, text-ink, border-gold, font-gazette, font-courier, etc. */
@@ -20,7 +17,7 @@
 
   --font-gazette: "Playfair Display", "Newsreader", Georgia, serif;
   --font-news: "Newsreader", Georgia, serif;
-  --font-urdu: "Noto Nastaliq Urdu", serif;
+  --font-urdu: "Noto Nastaliq Urdu", "Nastaliq Fallback", serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-courier: "Courier Prime", ui-monospace, monospace;
 }
@@ -68,7 +65,7 @@
 
 /* Existing helpers: kept for backwards compatibility */
 .font-urdu {
-  font-family: 'Noto Nastaliq Urdu', serif;
+  font-family: 'Noto Nastaliq Urdu', 'Nastaliq Fallback', serif;
   line-height: 2.1;
   word-spacing: 0.04em;
 }

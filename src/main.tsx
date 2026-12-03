@@ -2,6 +2,8 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import './styles/tokens.css';
+import './styles/fonts-clinical.css';
 import './index.css';
 import './roster/live-gujranwala.css';
 import './roster/tv-channel.css';

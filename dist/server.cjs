@@ -85,10 +85,6 @@ var zones_default = [
   { id: "gw-uc-node-26", slug: "rahwali-cantt-north", nameEn: "Rahwali", nameUr: "\u0631\u0627\u06C1\u0648\u0627\u0644\u06CC", tehsil: "Nandipur", segment: "North", lat: 32.2442, lng: 74.1784, verified: true },
   { id: "gw-uc-node-27", slug: "nandipur-north", nameEn: "Nandipur", nameUr: "\u0646\u0646\u062F\u06CC \u067E\u0648\u0631", tehsil: "Nandipur", segment: "North", lat: 32.2634, lng: 74.2442, verified: true },
   { id: "gw-uc-node-28", slug: "aroop-town-north", nameEn: "Aroop Town", nameUr: "\u0627\u0631\u0648\u067E \u0679\u0627\u0624\u0646", tehsil: "Aroop", segment: "North", lat: 32.2178, lng: 74.2435, verified: true },
-  { id: "gw-uc-node-29", slug: "ghakhar-mandi-north", nameEn: "Ghakhar Mandi", nameUr: "\u06AF\u06BE\u06A9\u06BE\u0691 \u0645\u0646\u0688\u06CC", tehsil: "Wazirabad", segment: "North", lat: 32.3025, lng: 74.1464, verified: true },
-  { id: "gw-uc-node-30", slug: "wazirabad-north", nameEn: "Wazirabad", nameUr: "\u0648\u0632\u06CC\u0631 \u0622\u0628\u0627\u062F", tehsil: "Wazirabad", segment: "North", lat: 32.4432, lng: 74.12, verified: true },
-  { id: "gw-uc-node-31", slug: "alipur-chattha-north", nameEn: "Alipur Chattha", nameUr: "\u0639\u0644\u06CC \u067E\u0648\u0631 \u0686\u0679\u06BE\u06C1", tehsil: "Wazirabad", segment: "North", lat: 32.2683, lng: 73.8161, verified: true },
-  { id: "gw-uc-node-32", slug: "sohdra-north", nameEn: "Sohdra", nameUr: "\u0633\u0648\u06C1\u062F\u0631\u06C1", tehsil: "Wazirabad", segment: "North", lat: 32.4631, lng: 74.1856, verified: true },
   { id: "gw-uc-node-33", slug: "daska-corridor", nameEn: "Daska Corridor", nameUr: "\u0688\u0633\u06A9\u06C1 \u06A9\u0648\u0631\u06CC\u0688\u0648\u0631", tehsil: "Daska (Neighbor)", segment: "North", lat: 32.3292, lng: 74.3497, verified: true },
   { id: "gw-uc-node-34", slug: "pasrur-corridor", nameEn: "Pasrur Corridor", nameUr: "\u067E\u0633\u0631\u0648\u0631 \u06A9\u0648\u0631\u06CC\u0688\u0648\u0631", tehsil: "Pasrur (Neighbor)", segment: "North", lat: 32.2628, lng: 74.6633, verified: true },
   { id: "gw-uc-node-35", slug: "sialkot-corridor", nameEn: "Sialkot Corridor", nameUr: "\u0633\u06CC\u0627\u0644\u06A9\u0648\u0679 \u06A9\u0648\u0631\u06CC\u0688\u0648\u0631", tehsil: "Sialkot (Neighbor)", segment: "North", lat: 32.4945, lng: 74.5229, verified: true },
@@ -4010,7 +4006,7 @@ Sitemap: ${baseUrl}/sitemap.xml
     } else if (role === "pharmacy-fintech") {
       res.json({
         theme: "supply-chain",
-        flat_delivery_rate: "Flat Rs. 100 Doorstep Delivery across 166 UCs",
+        flat_delivery_rate: "Free doorstep delivery, starting in Model Town",
         bnpl_credit_lines: {
           partner_pharmacies: 114,
           working_capital_available_pkr: 15e6,
