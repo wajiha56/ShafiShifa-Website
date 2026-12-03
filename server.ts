@@ -2685,7 +2685,7 @@ app.post('/api/providers/apply', requireAppCheck, requireFirebaseAuth, imageRout
     } else if (role === 'pharmacy-fintech') {
       res.json({
         theme: 'supply-chain',
-        flat_delivery_rate: 'Flat Rs. 100 Doorstep Delivery across 166 UCs',
+        flat_delivery_rate: 'Free doorstep delivery, starting in Model Town',
         bnpl_credit_lines: {
           partner_pharmacies: 114,
           working_capital_available_pkr: 15000000,
