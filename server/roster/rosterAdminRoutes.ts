@@ -73,6 +73,8 @@ export function createRosterAdminRouter(params: {
 
   // Everything the admin panel lists, senders included (never exposed to the public site).
   router.get("/directory", async (_req: Request, res: Response) => {
+    // Holds staff phone numbers: never stored by browsers, proxies or the service worker.
+    res.set("Cache-Control", "no-store");
     const tables = ["roster_doctors", "roster_facilities", "roster_shifts", "roster_authorized_senders"];
     const results = await Promise.all(tables.map((t) => params.supabaseAdmin.from(t).select("*")));
     const err = results.find((r) => r.error)?.error;
