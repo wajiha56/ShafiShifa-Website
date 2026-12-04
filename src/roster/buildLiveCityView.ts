@@ -35,6 +35,8 @@ export interface LiveCityFilter {
   specialty?: string | null;
   area?: string | null;
   onlyNow?: boolean;
+  /** Roster specialties that everyday words point to (resolveClinicalAliases), e.g. "dil" → cardiology. */
+  aliasSpecialties?: string[];
 }
 
 const STATE_PRIORITY: Record<RosterDisplayState, number> = {
@@ -56,6 +58,7 @@ export function filterRosterCards(
     .filter((c) => !filter.onlyNow || c.roster_state !== "arriving_soon")
     .filter((c) => {
       if (!q) return true;
+      if (filter.aliasSpecialties?.includes(c.specialty)) return true;
       const hay = [
         c.doctor.full_name,
         c.facility.facility_name,

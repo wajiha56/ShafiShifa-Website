@@ -1,0 +1,1 @@
+const o="/products/",t={"hw-accu-chek":"glucometer","hw-omron-bp":"bp-monitor","hw-littmann":"stethoscope","hw-oximeter":"pulse-oximeter","hw-nebulizer":"nebulizer","med-dengue-kit":"dengue-pack"},c=e=>`${o}${t[e]??e}.webp`,s=e=>`${o}kit-${e}.webp`,n=e=>t[e]?c(e):null,a=e=>`${o}doctor-${e}.webp`;export{c as a,s as k,n as p,a as s};

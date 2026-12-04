@@ -24,6 +24,26 @@ const list = (v: unknown): string[] =>
     .map((x) => String(x).trim())
     .filter(Boolean);
 
+const has = (body: Input, k: string) => Object.prototype.hasOwnProperty.call(body, k);
+const isBlank = (v: unknown) => v === null || v === "";
+
+/** A whole number in [min, max], or null to clear. Only keys the admin sent are written. */
+function optInt(body: Input, k: string, min: number, max: number, errors: string[], out: Input) {
+  if (!has(body, k)) return;
+  const v = body[k];
+  if (isBlank(v)) return void (out[k] = null);
+  const n = typeof v === "number" ? v : Number(str(v));
+  if (!Number.isInteger(n) || n < min || n > max) errors.push(`${k}: whole number ${min}–${max}, or empty`);
+  else out[k] = n;
+}
+function optBool(body: Input, k: string, errors: string[], out: Input) {
+  if (!has(body, k)) return;
+  const v = body[k];
+  if (isBlank(v)) return void (out[k] = null);
+  if (typeof v !== "boolean") errors.push(`${k}: true, false or empty`);
+  else out[k] = v;
+}
+
 function done<T>(errors: string[], value: T): AdminResult<T> {
   return errors.length ? { ok: false, errors } : { ok: true, value };
 }
@@ -55,7 +75,22 @@ export function validateDoctorInput(body: Input) {
   if (digits.length < 10 || digits.length > 13) errors.push("phone_public: 10–13 digits");
   if (credentials.length > 10) errors.push("credentials: at most 10");
 
+  // Optional visit facts (migration 20261203). Left out = unchanged; empty = cleared. Never defaulted.
+  const facts: Input = {};
+  optInt(body, "fee_pkr", 1, 100000, errors, facts);
+  optBool(body, "is_female_doctor", errors, facts);
+  if (has(body, "pmdc_number")) {
+    const n = str(body.pmdc_number);
+    if (n && !/^[A-Za-z0-9-]{3,20}$/.test(n)) errors.push("pmdc_number: 3–20 letters, digits or -");
+    else facts.pmdc_number = n || null;
+  }
+  if (has(body, "pmdc_verified")) {
+    if (body.pmdc_verified === true && !str(body.pmdc_number)) errors.push("pmdc_verified: needs pmdc_number in the same request");
+    else facts.pmdc_verified = body.pmdc_verified === true;
+  }
+
   return done(errors, {
+    ...facts,
     doctor_id,
     full_name,
     credentials,
@@ -82,7 +117,28 @@ export function validateFacilityInput(body: Input) {
   if (!area_or_uc || area_or_uc.length > 80) errors.push("area_or_uc: required, max 80 characters");
   if (!isSafeHttpsUrl(maps_url)) errors.push("maps_url: must be an https:// link");
 
+  const facts: Input = {};
+  optBool(body, "female_staff_available", errors, facts);
+  optBool(body, "ground_floor_accessible", errors, facts);
+  optInt(body, "avg_wait_minutes", 1, 600, errors, facts);
+  if (has(body, "queue_mode")) {
+    const q = str(body.queue_mode);
+    if (q && q !== "walk_in" && q !== "token") errors.push("queue_mode: walk_in, token or empty");
+    else facts.queue_mode = q || null;
+  }
+  for (const [k, lim] of [["lat", 90], ["lng", 180]] as const) {
+    if (!has(body, k)) continue;
+    const v = body[k];
+    if (isBlank(v)) facts[k] = null;
+    else {
+      const n = typeof v === "number" ? v : Number(str(v));
+      if (!Number.isFinite(n) || Math.abs(n) > lim) errors.push(`${k}: a number between -${lim} and ${lim}, or empty`);
+      else facts[k] = n;
+    }
+  }
+
   return done(errors, {
+    ...facts,
     facility_id,
     facility_name,
     facility_type,

@@ -39,9 +39,18 @@ export const motionOff = () =>
 const smooth = () => !motionOff();
 
 /** Show the section with this id (switching view if it is hidden), then scroll to it. */
-export function revealSection(id: string): boolean {
+export function revealSection(id: string, retry = true): boolean {
+  // Sections that load on scroll (LazyViewportSection) mount first, so their content is there to scroll to.
+  window.dispatchEvent(new CustomEvent<string>('ss:lazy-mount', { detail: id }));
   const el = document.getElementById(id);
-  if (!el) return false;
+  if (!el) {
+    if (retry) {
+      // The id lives inside a section that hasn't loaded yet: load them all, then try once more.
+      window.dispatchEvent(new CustomEvent('ss:lazy-mount'));
+      window.setTimeout(() => revealSection(id, false), 400);
+    }
+    return false;
+  }
   const view = viewOf(el);
   const scroll = () =>
     document.getElementById(id)?.scrollIntoView({ behavior: smooth() ? 'smooth' : 'auto', block: 'start' });

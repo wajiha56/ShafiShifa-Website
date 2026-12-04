@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { MapPin, Compass } from 'lucide-react';
 import zonesData from '../data/zones.json';
+import { PILOT_ZONE_COUNT } from '../data/pilotZones';
 
 interface ZoneNode {
   id: string;
@@ -24,7 +25,7 @@ export const RegionalPresenceNodesSection: React.FC<{ lang: 'en' | 'ur' }> = ({ 
     return list.filter((z) => z.segment === segment);
   }, [segment]);
 
-  // The 36 areas, grouped by tehsil (or town) as folding lists instead of one long grid of boxes.
+  // The pilot areas, grouped by tehsil (or town) as folding lists instead of one long grid of boxes.
   const groups = useMemo(() => {
     const map = new Map<string, ZoneNode[]>();
     for (const z of filteredZones) map.set(z.tehsil, [...(map.get(z.tehsil) ?? []), z]);
@@ -56,7 +57,7 @@ export const RegionalPresenceNodesSection: React.FC<{ lang: 'en' | 'ur' }> = ({ 
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-emerald-800">
             <Compass className="w-4 h-4" />
-            <span>36 City Nodes · 166 Union Councils · Neighbor Corridors</span>
+            <span>{PILOT_ZONE_COUNT} City Nodes · 166 Union Councils · Neighbor Corridors</span>
           </div>
           <h2 className="font-gazette text-2xl sm:text-4xl font-bold text-stone-900">
             {lang === 'ur' ? (
@@ -80,7 +81,7 @@ export const RegionalPresenceNodesSection: React.FC<{ lang: 'en' | 'ur' }> = ({ 
                   : 'text-stone-600 hover:text-stone-900'
               }`}
             >
-              {seg === 'All' ? 'All 36 Nodes' : `${seg} Segment`}
+              {seg === 'All' ? `All ${PILOT_ZONE_COUNT} Nodes` : `${seg} Segment`}
             </button>
           ))}
         </div>

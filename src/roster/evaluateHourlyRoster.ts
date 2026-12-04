@@ -17,6 +17,11 @@ export interface DoctorProfile {
   secondary_specialties?: string[];
   phone_public: string;
   last_verified_at: string;
+  /** Optional visit facts (see src/shared/doctorFields.ts). Never defaulted. */
+  fee_pkr?: number | null;
+  is_female_doctor?: boolean | null;
+  pmdc_verified?: boolean | null;
+  pmdc_number?: string | null;
 }
 
 export interface FacilityLocation {
@@ -27,6 +32,13 @@ export interface FacilityLocation {
   area_or_uc: string;
   maps_url: string;
   supports_night_cover: boolean;
+  female_staff_available?: boolean | null;
+  ground_floor_accessible?: boolean | null;
+  queue_mode?: "walk_in" | "token" | null;
+  avg_wait_minutes?: number | null;
+  /** Optional map pin, used to find the nearest cover when an area has nobody listed. */
+  lat?: number | null;
+  lng?: number | null;
 }
 
 export interface ShiftRule {
@@ -87,6 +99,14 @@ export interface EvaluatedRosterCard {
   is_reliever_covering: boolean;
   relieved_doctor_name?: string;
   status_note?: string;
+  /**
+   * True only when the clinic desk confirmed this sitting today (a SITTING or DELAYED update over WhatsApp).
+   * Without it, "sitting now" only means the usual hours say so: show "Usual hours, call to confirm".
+   */
+  confirmed_live: boolean;
+  /** When that confirmation was sent (ISO), for the badge's "updated 10:42". */
+  confirmed_at?: string;
+  coverage_mode: CoverageMode;
 }
 
 export interface KarachiClockParts {
@@ -307,6 +327,12 @@ export function evaluateHourlyRoster(params: {
       is_reliever_covering: best.reliever,
       relieved_doctor_name: best.reliever ? baseDoctor.full_name : undefined,
       status_note: best.override?.status_note,
+      confirmed_live:
+        best.override?.status === "sitting_now" ||
+        best.override?.status === "delayed" ||
+        (best.reliever && Boolean(best.override)),
+      confirmed_at: best.override?.updated_at,
+      coverage_mode: shift.coverage_mode,
     });
   }
 

@@ -51,6 +51,7 @@ export function rowToDoctor(row: Row): DoctorProfile {
     secondary_specialties: secondary.length ? secondary : undefined,
     phone_public: String(row.phone_public ?? ""),
     last_verified_at: String(row.last_verified_at ?? ""),
+    ...optionalDoctorFacts(row),
   };
 }
 
@@ -63,6 +64,7 @@ export function rowToFacility(row: Row): FacilityLocation {
     area_or_uc: String(row.area_or_uc ?? ""),
     maps_url: String(row.maps_url ?? ""),
     supports_night_cover: Boolean(row.supports_night_cover),
+    ...optionalFacilityFacts(row),
   };
 }
 
@@ -90,4 +92,37 @@ export function rowToSender(row: Row): AuthorizedSenderRule {
     allowedFacilityIds: facilities.length ? facilities : undefined,
     allowedDoctorIds: doctors.length ? doctors : undefined,
   };
+}
+
+const optBool = (v: unknown): boolean | undefined => (typeof v === "boolean" ? v : undefined);
+const optNum = (v: unknown): number | undefined => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
+
+/** Optional columns (migration 20261203): copied only when the row has a real value. */
+export function optionalDoctorFacts(row: Row): Partial<DoctorProfile> {
+  const out: Partial<DoctorProfile> = {};
+  const fee = optNum(row.fee_pkr);
+  if (fee !== undefined && fee > 0) out.fee_pkr = fee;
+  const female = optBool(row.is_female_doctor);
+  if (female !== undefined) out.is_female_doctor = female;
+  if (typeof row.pmdc_number === "string" && row.pmdc_number.trim()) out.pmdc_number = row.pmdc_number.trim();
+  if (row.pmdc_verified === true && out.pmdc_number) out.pmdc_verified = true;
+  return out;
+}
+
+export function optionalFacilityFacts(row: Row): Partial<FacilityLocation> {
+  const out: Partial<FacilityLocation> = {};
+  const fs = optBool(row.female_staff_available);
+  if (fs !== undefined) out.female_staff_available = fs;
+  const g = optBool(row.ground_floor_accessible);
+  if (g !== undefined) out.ground_floor_accessible = g;
+  if (row.queue_mode === "walk_in" || row.queue_mode === "token") out.queue_mode = row.queue_mode;
+  const w = optNum(row.avg_wait_minutes);
+  if (w !== undefined && w > 0) out.avg_wait_minutes = w;
+  const lat = optNum(row.lat);
+  const lng = optNum(row.lng);
+  if (lat !== undefined && lng !== undefined) {
+    out.lat = lat;
+    out.lng = lng;
+  }
+  return out;
 }

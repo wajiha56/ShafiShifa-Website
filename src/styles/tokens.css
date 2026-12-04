@@ -5,7 +5,8 @@
  * so they switch with the theme on their own. Older components keep their classes, remapped by theme/neon.css.
  */
 :root,
-[data-theme='gazette'] {
+[data-theme='gazette'],
+[data-theme='broadsheet'] {
   --bg-canvas: #F6F1E7;
   --bg-surface: #FFFFFF;
   --bg-surface-alt: #FAF7F0;
@@ -29,29 +30,8 @@
   --scrim: rgba(12, 10, 9, 0.5);
 }
 
-[data-theme='neon'] {
-  --bg-canvas: #000000;
-  --bg-surface: #0A0A12;
-  --bg-surface-alt: #11111C;
-  --bg-pill: #181826;
-  --text-primary: #EDEDF5;
-  --text-secondary: #C3C3D6;
-  --text-muted: #8C8CA6;
-  --accent-primary: #39FF14;
-  --accent-primary-fg: #050811;
-  --accent-primary-soft: rgba(57, 255, 20, 0.12);
-  --accent-gold: #FFE600;
-  --accent-gold-soft: rgba(255, 230, 0, 0.12);
-  --border-hairline: #26263A;
-  --border-subtle: #1D1D2E;
-  --danger: #FF2D55;
-  --danger-fg: #FFFFFF;
-  --whatsapp: #25D366;
-  --shadow-card: 0 0 20px rgba(0, 240, 255, 0.08);
-  --shadow-sheet: 0 -8px 30px rgba(0, 240, 255, 0.12);
-  --glow-primary: 0 0 14px rgba(57, 255, 20, 0.35);
-  --scrim: rgba(0, 0, 0, 0.72);
-}
+
+/* The Neon / dark values of these tokens are in src/theme/neon.css, which loads only for that theme. */
 
 /* Shared semantic helpers */
 .ss-canvas { background-color: var(--bg-canvas); color: var(--text-primary); }
@@ -61,3 +41,54 @@
 .ss-text-muted { color: var(--text-secondary); }
 .ss-btn-primary { background-color: var(--accent-primary); color: var(--accent-primary-fg); box-shadow: var(--glow-primary); }
 .ss-btn-danger { background-color: var(--danger); color: var(--danger-fg); }
+
+/* ------------------------------------------------------------------ clinical tokens
+ * Gold: #D4AF37 is only 1.98:1 on paper, so it is for hairlines and ornaments only. Text in gold uses the ink.
+ * Status colours reach 7:1 (WCAG AAA) on their own background in both themes, and every status also has a
+ * border style and a glyph, so it reads without colour (see src/roster/ClinicalStatusBadge.tsx). */
+:root,
+[data-theme='gazette'],
+[data-theme='broadsheet'] {
+  --paper: #FBF8F0;
+  --brand-gold-ink: #6A4F00; /* 7.2:1 on paper (the brief's #6E5200 is 6.9:1) */
+  --brand-gold-ornament: #D4AF37;
+  --status-live-fg: #0B3D1F;
+  --status-live-bg: #E3F1E7;
+  --status-fallback-fg: #4A3700;
+  --status-fallback-bg: #FBF3D9;
+  --status-offline-fg: #2E2A26;
+  --status-offline-bg: #ECE8E1;
+  --status-emergency-fg: #6B0F0F;
+  --status-emergency-bg: #FBE4E4;
+  --status-verified-fg: #0C2E5C;
+  --status-verified-bg: #E3ECF8;
+  --neon-glow-opacity: 1;
+}
+
+
+.text-gold-ink { color: var(--brand-gold-ink); }
+.border-gold-ornament { border-color: var(--brand-gold-ornament); }
+
+/* Clinical zone: search, roster, doctor details and emergency strips. No glow, no decorative faces,
+ * numbers in columns, and Urdu with room to breathe. */
+[data-clinical-zone='true'] {
+  --neon-glow-opacity: 0;
+  --glow-primary: none;
+  font-family: 'Plus Jakarta Sans', 'Noto Nastaliq Urdu', 'Nastaliq Fallback', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+[data-clinical-zone='true'] :is(h1, h2, h3, h4, .font-gazette, .font-courier) {
+  font-family: 'Plus Jakarta Sans', 'Noto Nastaliq Urdu', 'Nastaliq Fallback', system-ui, sans-serif;
+}
+[data-clinical-zone='true'] :is([lang='ur'], .font-urdu, [dir='rtl']) {
+  font-family: 'Noto Nastaliq Urdu', 'Nastaliq Fallback', serif;
+  line-height: 2.25;
+}
+[data-clinical-zone='true'] * { text-shadow: none; }
+
+/* Crest colours (Gazette); neon.css overrides them under [data-theme='neon']. */
+:root {
+  --crest-field: #FAF7F0;
+  --crest-gold: #C5A059;
+  --crest-ink: #14532D;
+}

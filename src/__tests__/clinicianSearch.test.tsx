@@ -24,17 +24,19 @@ describe('40-department sample registry', () => {
     }
   });
 
-  it('labels every card as a sample and filters by search', () => {
+  it('labels every card as a sample and filters by search', async () => {
     render(<ClinicianSearchPanel lang="en" />);
     expect(screen.getByRole('note').textContent).toMatch(/not real doctors/);
+    await screen.findByRole('option', { name: /Urology/ });
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'urology' } });
     const cards = screen.getByTestId('clinician-results').querySelectorAll('li');
     expect(cards.length).toBe(2);
     cards.forEach((c) => expect(c.textContent).toMatch(/Sample/));
   });
 
-  it('shows an empty state with the emergency number when nothing matches', () => {
+  it('shows an empty state with the emergency number when nothing matches', async () => {
     render(<ClinicianSearchPanel lang="en" />);
+    await screen.findAllByText('Sample');
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzzz-no-such-doctor' } });
     const status = screen.getByRole('status');
     expect(status.textContent).toMatch(/No match/);

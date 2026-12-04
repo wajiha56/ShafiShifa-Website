@@ -1,4 +1,4 @@
--- Shafi Shifa (شفیع شفا) · Live Gujranwala roster
+-- Shafi Shifa (شافی شفا) · Live Gujranwala roster
 -- Run once in the Supabase SQL editor. Safe to re-run.
 -- Browser (anon key): read-only, and only the columns the public page needs.
 -- Express server (service_role key): all writes. service_role bypasses RLS.

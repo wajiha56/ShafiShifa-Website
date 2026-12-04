@@ -1,21 +1,28 @@
 import React, { useEffect } from "react";
 import { EvaluatedRosterCard } from "./evaluateHourlyRoster";
+import { formatMinutesTo12h } from "./formatTime";
+import { ClinicalZone } from "../theme/ClinicalZone";
+import { ClinicalStatusBadge, statusKindForCard } from "./ClinicalStatusBadge";
+import { PreVisitPredictabilityBadges } from "./PreVisitPredictabilityBadges";
+import { FamilyTriageShareCard } from "./FamilyTriageShareCard";
+import { ContextualCareKitCard } from "./ContextualCareKitCard";
+import { recordDoorstepIntent } from "../lib/doorstepTruth";
+import { specialtyLabel } from "./specialtyLabels";
+
+export { formatMinutesTo12h };
 
 interface DoctorDetailSheetProps {
   card: EvaluatedRosterCard | null;
   onClose: () => void;
+  lang?: "en" | "ur";
 }
 
-export function formatMinutesTo12h(totalMinutes: number): string {
-  const wrapped = ((totalMinutes % 1440) + 1440) % 1440;
-  const h24 = Math.floor(wrapped / 60);
-  const m = wrapped % 60;
-  const suffix = h24 >= 12 ? "PM" : "AM";
-  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-  return `${h12}:${String(m).padStart(2, "0")} ${suffix}`;
-}
+const T = {
+  en: { close: "Close", facility: "Clinic", area: "Area", window: "Timing", delay: "Running late", call: "Call reception", map: "Directions", covering: (n: string) => `Covering for ${n}`, mins: (m: number) => `+${m} min` },
+  ur: { close: "بند کریں", facility: "کلینک", area: "علاقہ", window: "اوقات", delay: "تاخیر", call: "ریسیپشن کو کال", map: "راستہ", covering: (n: string) => `${n} کی جگہ`, mins: (m: number) => `${m} منٹ` },
+};
 
-export const DoctorDetailSheet: React.FC<DoctorDetailSheetProps> = ({ card, onClose }) => {
+export const DoctorDetailSheet: React.FC<DoctorDetailSheetProps> = ({ card, onClose, lang = "en" }) => {
   useEffect(() => {
     if (!card) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -26,108 +33,79 @@ export const DoctorDetailSheet: React.FC<DoctorDetailSheetProps> = ({ card, onCl
   }, [card, onClose]);
 
   if (!card) return null;
-
+  const t = T[lang];
+  const kind = statusKindForCard(card);
   const startLabel = formatMinutesTo12h(card.effective_start_minutes);
   const endLabel = formatMinutesTo12h(card.effective_end_minutes);
-  const whatsappShareText = encodeURIComponent(
-    `Shafi Shifa (شافی شفا) Gujranwala Roster:\n` +
-      `${card.doctor.full_name} (${card.doctor.credentials.join(", ")})\n` +
-      `Facility: ${card.facility.facility_name}, ${card.facility.area_or_uc}\n` +
-      `Timing: ${startLabel} – ${endLabel}\n` +
-      `Map: ${card.facility.maps_url}`
-  );
+  const intent = (action: "call" | "directions") =>
+    recordDoorstepIntent({ shiftId: card.shift_id, doctorId: card.doctor.doctor_id, doctorName: card.doctor.full_name, facilityId: card.facility.facility_id, action });
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={card.doctor.full_name}
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
-    >
-      <div
+    <div role="dialog" aria-modal="true" aria-label={card.doctor.full_name} onClick={onClose}
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4">
+      <ClinicalZone
         onClick={(e) => e.stopPropagation()}
-        className="bg-roster-surface border-roster-rule-strong w-full max-w-lg rounded-t-3xl border p-5 shadow-xl sm:rounded-2xl"
+        dir={lang === "ur" ? "rtl" : "ltr"}
+        className="bg-roster-surface border-roster-rule-strong w-full max-w-lg rounded-t-3xl border p-5 shadow-xl sm:rounded-2xl space-y-4 max-h-[92dvh] overflow-y-auto"
       >
         <div className="flex items-start justify-between gap-3">
-          <div>
-            <span className="bg-roster-elevated text-roster-secondary border-roster-rule rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize">
-              {card.specialty.replaceAll("_", " ")}
+          <div className="space-y-1.5">
+            <span className="bg-roster-elevated text-roster-secondary border-roster-rule rounded-full border px-2.5 py-0.5 text-[11px] font-semibold">
+              {specialtyLabel(card.specialty, lang)}
             </span>
-            <h2 className="font-broadsheet text-roster-primary mt-2 text-xl font-bold">
-              {card.doctor.full_name}
-            </h2>
+            <h2 className="text-roster-primary text-xl font-bold">{card.doctor.full_name}</h2>
             <p className="text-roster-secondary text-xs">{card.doctor.credentials.join(" · ")}</p>
+            <ClinicalStatusBadge kind={kind} lang={lang} updatedAt={kind === "live" ? card.confirmed_at : undefined} />
+            {card.doctor.pmdc_verified && card.doctor.pmdc_number && (
+              <div><ClinicalStatusBadge kind="verified" lang={lang} label={`PMDC ${card.doctor.pmdc_number}`} /></div>
+            )}
             {card.is_reliever_covering && card.relieved_doctor_name && (
-              <p className="text-roster-muted mt-1 text-[11px]">
-                Covering for {card.relieved_doctor_name}
-              </p>
+              <p className="text-roster-muted text-[11px]">{t.covering(card.relieved_doctor_name)}</p>
             )}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="bg-roster-elevated text-roster-primary border-roster-rule-strong rounded-xl border px-3 py-1.5 text-xs font-semibold"
-          >
-            Close
+          <button type="button" onClick={onClose}
+            className="bg-roster-elevated text-roster-primary border-roster-rule-strong rounded-xl border px-3 py-1.5 text-xs font-semibold">
+            {t.close}
           </button>
         </div>
 
-        <div className="bg-roster-elevated border-roster-rule mt-4 space-y-2 rounded-2xl border p-3.5 text-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-roster-muted font-medium">Facility</span>
+        <PreVisitPredictabilityBadges doctor={card.doctor} facility={card.facility} lang={lang} />
+
+        <div className="bg-roster-elevated border-roster-rule space-y-2 rounded-2xl border p-3.5 text-xs">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-roster-muted font-medium">{t.facility}</span>
             <span className="text-roster-primary font-semibold">{card.facility.facility_name}</span>
           </div>
-          <div className="flex items-center justify-between">
-            <span className="text-roster-muted font-medium">Area / UC</span>
-            <span className="text-roster-primary font-semibold">
-              {card.facility.area_or_uc}, {card.facility.city}
-            </span>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-roster-muted font-medium">{t.area}</span>
+            <span className="text-roster-primary font-semibold">{card.facility.area_or_uc}, {card.facility.city}</span>
           </div>
-          <div className="flex items-center justify-between">
-            <span className="text-roster-muted font-medium">Effective Window</span>
-            <span className="text-roster-primary font-semibold tabular-nums">
-              {startLabel} – {endLabel} PKT
-            </span>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-roster-muted font-medium">{t.window}</span>
+            <span className="text-roster-primary font-semibold tabular-nums" dir="ltr">{startLabel} – {endLabel} PKT</span>
           </div>
           {card.is_delayed && (
-            <div className="flex items-center justify-between">
-              <span className="text-roster-muted font-medium">Delay Status</span>
-              <span className="text-delayed-fg font-semibold tabular-nums">
-                Delayed +{card.delay_minutes} mins
-              </span>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-roster-muted font-medium">{t.delay}</span>
+              <span className="text-delayed-fg font-semibold tabular-nums">{t.mins(card.delay_minutes)}</span>
             </div>
-          )}
-          {card.status_note && (
-            <p className="border-roster-rule text-roster-secondary border-t pt-2">{card.status_note}</p>
           )}
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          <a
-            href={`tel:${card.doctor.phone_public.replace(/[^\d+]/g, "")}`}
-            className="bg-now-bg text-now-fg border-now-border rounded-xl border px-3 py-2.5 text-center text-xs font-bold"
-          >
-            Call Reception
+        <div className="grid grid-cols-2 gap-2.5">
+          <a href={`tel:${card.doctor.phone_public.replace(/[^\d+]/g, "")}`} onClick={() => intent("call")}
+            className="bg-now-bg text-now-fg border-now-border rounded-xl border px-3 py-2.5 text-center text-sm font-bold min-h-11">
+            {t.call}
           </a>
-          <a
-            href={card.facility.maps_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-roster-elevated text-roster-primary border-roster-rule-strong rounded-xl border px-3 py-2.5 text-center text-xs font-bold"
-          >
-            Open Maps
-          </a>
-          <a
-            href={`https://wa.me/?text=${whatsappShareText}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-roster-elevated text-roster-primary border-roster-rule-strong rounded-xl border px-3 py-2.5 text-center text-xs font-bold"
-          >
-            Share to Family
+          <a href={card.facility.maps_url} target="_blank" rel="noopener noreferrer" onClick={() => intent("directions")}
+            className="bg-roster-elevated text-roster-primary border-roster-rule-strong rounded-xl border px-3 py-2.5 text-center text-sm font-bold min-h-11">
+            {t.map}
           </a>
         </div>
-      </div>
+
+        <FamilyTriageShareCard card={card} lang={lang} />
+        <ContextualCareKitCard specialty={card.specialty} doctorName={card.doctor.full_name} facilityName={card.facility.facility_name} lang={lang} />
+      </ClinicalZone>
     </div>
   );
 };

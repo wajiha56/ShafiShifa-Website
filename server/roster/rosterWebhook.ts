@@ -4,9 +4,12 @@ import {
   isRosterCommand,
 } from "../../src/roster/createGujranwalaWebhook";
 import { SupabaseRosterOverrideStore } from "../../src/roster/SupabaseRosterOverrideStore";
-import { createWhatsAppRosterRouter, extractTextMessages } from "../../src/roster/whatsappRosterRoute";
+import { createWhatsAppRosterRouter, extractButtonReplies, extractTextMessages } from "../../src/roster/whatsappRosterRoute";
 import { sendWhatsAppCloudReply } from "../../src/roster/sendWhatsAppCloudReply";
 import { SupabaseRosterDirectory } from "./SupabaseRosterDirectory";
+import { SupabaseHeartbeatAdapter } from "./SupabaseHeartbeatAdapter";
+import { handleHeartbeatButton, type HeartbeatButton, type HeartbeatStoreAdapter } from "./rosterHeartbeat";
+import { sendWhatsAppButtons } from "./sendWhatsAppButtons";
 
 export { isRosterCommand };
 
@@ -22,6 +25,8 @@ export function readRosterEnv(env: NodeJS.ProcessEnv = process.env) {
     phoneNumberId: pick("META_PHONE_NUMBER_ID", "PHONE_NUMBER_ID", "WHATSAPP_PHONE_NUMBER_ID"),
     graphApiVersion: pick("WHATSAPP_GRAPH_API_VERSION") || "v21.0",
     adminSecret: pick("ROSTER_ADMIN_SECRET"),
+    cronSecret: pick("ROSTER_CRON_SECRET"),
+    doorstepSalt: pick("DOORSTEP_HASH_SALT", "ROSTER_CRON_SECRET"),
   };
 }
 
@@ -44,8 +49,23 @@ export function createRosterServices(params: {
       phoneNumberId: params.phoneNumberId,
       graphApiVersion: params.graphApiVersion,
     });
-  return { directory, handleCommand, reply };
+  const heartbeat = new SupabaseHeartbeatAdapter(params.supabaseAdmin, async () => (await directory.load()).authorizedSenders);
+  const sendButtons = (toPhone: string, body: string, buttons: HeartbeatButton[]) =>
+    sendWhatsAppButtons({
+      toPhone,
+      body,
+      buttons,
+      accessToken: params.accessToken,
+      phoneNumberId: params.phoneNumberId,
+      graphApiVersion: params.graphApiVersion,
+    });
+  return { directory, handleCommand, reply, heartbeat, sendButtons };
 }
+
+/** The parts of the roster services that tryHandleRosterPayload uses (lets tests pass fakes). */
+export type RosterPayloadServices = Pick<ReturnType<typeof createRosterServices>, "handleCommand" | "reply"> & {
+  heartbeat?: HeartbeatStoreAdapter;
+};
 
 /**
  * Option A: its own webhook URL, mounted at /api/whatsapp/roster.
@@ -74,7 +94,7 @@ export function createRosterWebhookRouter(params: {
  * Returns true if the message was a roster command and has been handled.
  */
 export async function tryHandleRosterMessage(
-  services: ReturnType<typeof createRosterServices>,
+  services: RosterPayloadServices,
   msg: { from: string; text: string }
 ): Promise<boolean> {
   if (!isRosterCommand(msg.text)) return false;
@@ -90,12 +110,25 @@ export async function tryHandleRosterMessage(
  * onboarding bot can skip the payload; mixed payloads still go to the bot.
  */
 export async function tryHandleRosterPayload(
-  services: ReturnType<typeof createRosterServices>,
+  services: RosterPayloadServices,
   body: unknown
 ): Promise<boolean> {
+  // Heartbeat button taps first: they carry no text, so the text parser would never see them.
+  const buttons = services.heartbeat ? extractButtonReplies(body) : [];
   const texts = extractTextMessages(body);
-  if (texts.length === 0) return false;
+  if (texts.length === 0 && buttons.length === 0) return false;
   let handled = 0;
+  for (const b of buttons) {
+    try {
+      const replyText = await handleHeartbeatButton({ store: services.heartbeat!, fromPhone: b.from, buttonId: b.buttonId });
+      if (replyText === null) continue; // someone else's button: leave it to the onboarding bot
+      handled += 1;
+      await services.reply(b.from, replyText);
+    } catch (err) {
+      console.error("[Shafi Shifa Roster] heartbeat button failed", err);
+      handled += 1;
+    }
+  }
   for (const m of texts) {
     try {
       if (await tryHandleRosterMessage(services, { from: m.from, text: m.body })) handled += 1;
@@ -104,5 +137,5 @@ export async function tryHandleRosterPayload(
       handled += isRosterCommand(m.body) ? 1 : 0;
     }
   }
-  return handled === texts.length;
+  return handled === texts.length + buttons.length;
 }

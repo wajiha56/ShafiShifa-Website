@@ -28,6 +28,31 @@ export function extractTextMessages(body: unknown): IncomingText[] {
   return out;
 }
 
+export interface IncomingButtonReply {
+  id: string;
+  from: string;
+  buttonId: string;
+}
+
+/** Taps on interactive reply buttons (type "interactive", interactive.type "button_reply"). */
+export function extractButtonReplies(body: unknown): IncomingButtonReply[] {
+  const out: IncomingButtonReply[] = [];
+  const entries = (body as { entry?: unknown[] })?.entry ?? [];
+  for (const entry of entries as { changes?: { value?: { messages?: unknown[] } }[] }[]) {
+    for (const change of entry.changes ?? []) {
+      for (const m of (change.value?.messages ?? []) as {
+        id?: string; from?: string; type?: string; interactive?: { type?: string; button_reply?: { id?: string } };
+      }[]) {
+        const buttonId = m.interactive?.button_reply?.id;
+        if (m.type === "interactive" && m.interactive?.type === "button_reply" && m.from && buttonId) {
+          out.push({ id: m.id ?? "", from: m.from, buttonId });
+        }
+      }
+    }
+  }
+  return out;
+}
+
 export function createWhatsAppRosterRouter(params: {
   handleCommand: Handler;
   verifyToken: string;

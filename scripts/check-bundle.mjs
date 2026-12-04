@@ -1,49 +1,70 @@
 #!/usr/bin/env node
 /**
- * First-load size check. Reads dist/index.html, finds every script and stylesheet the browser fetches
- * before the page can run (the entry module, its modulepreloads and CSS), and gzips each one.
- * Fails when the total JavaScript goes over the budget. Measured on 2 Dec 2026: 321 KB gzipped, then
- * 170 KB once Firebase moved out of the first download (src/lib/firebase.ts). The budget is that plus
- * room to grow. Lower it as more lazy-loading lands; never raise it to hide a regression.
+ * First-load and script-purity check, run in CI after `vite build` (.github/workflows/build-and-test.yml).
+ *
+ * Fails when:
+ *  - dist/index.html loads a lazy chunk on first paint (heritage, gazette, eras, modals, Firebase);
+ *  - the entry script is over 75 KB gzipped, or the entry stylesheet over 14 KB;
+ *  - all first-load JavaScript is over 130 KB (measured 112 KB on 3 Dec 2026, after Phase 4);
+ *  - any built text file contains Devanagari: Urdu here is Nastaliq only.
+ * Lower the budgets as more lazy-loading lands; never raise them to hide a regression.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
+import { budgetFailures, findDevanagari, firstLoadAssets, forbiddenFirstLoad } from './bundleChecks.mjs';
 
-const JS_BUDGET_KB = Number(process.env.JS_BUDGET_KB || 200);
-const CSS_BUDGET_KB = Number(process.env.CSS_BUDGET_KB || 30);
+const BUDGETS = {
+  entryJs: Number(process.env.ENTRY_JS_BUDGET_KB || 75),
+  entryCss: Number(process.env.ENTRY_CSS_BUDGET_KB || 14),
+  totalJs: Number(process.env.JS_BUDGET_KB || 130),
+  totalCss: Number(process.env.CSS_BUDGET_KB || 30),
+};
+const TEXT_FILE = /\.(js|mjs|css|html|json|webmanifest|txt|svg|xml)$/;
+
 const dist = process.argv[2] || 'dist';
 const html = readFileSync(join(dist, 'index.html'), 'utf8');
-
-const js = [
-  ...html.matchAll(/<script[^>]*type="module"[^>]*src="(\/assets\/[^"]+\.js)"/g),
-  ...html.matchAll(/<link[^>]*rel="modulepreload"[^>]*href="(\/assets\/[^"]+\.js)"/g),
-].map((m) => m[1]);
-const css = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"/g)].map((m) => m[1]);
-
+const { entry, preloads, css } = firstLoadAssets(html);
 const size = (p) => gzipSync(readFileSync(join(dist, p))).length / 1024;
-const rows = [...new Set(js)].map((p) => [p, size(p)]);
-const cssRows = [...new Set(css)].map((p) => [p, size(p)]);
-const jsTotal = rows.reduce((t, [, s]) => t + s, 0);
-const cssTotal = cssRows.reduce((t, [, s]) => t + s, 0);
+const sum = (list) => list.reduce((t, p) => t + size(p), 0);
+
+const failures = [];
+if (entry.length === 0) failures.push('No entry script found in dist/index.html.');
+
+const sizes = {
+  entryJs: sum(entry),
+  entryCss: css.filter((p) => /\/index-[^/]+\.css$/.test(p)).reduce((t, p) => t + size(p), 0),
+  totalJs: sum([...entry, ...preloads]),
+  totalCss: sum(css),
+};
 
 const lines = ['| First-load file | gzipped |', '|---|---:|'];
-for (const [p, s] of [...rows, ...cssRows]) lines.push(`| ${p} | ${s.toFixed(1)} KB |`);
-lines.push(`| **JavaScript total** | **${jsTotal.toFixed(1)} KB** (budget ${JS_BUDGET_KB} KB) |`);
-lines.push(`| **CSS total** | **${cssTotal.toFixed(1)} KB** (budget ${CSS_BUDGET_KB} KB) |`);
-console.log(lines.join('\n'));
+for (const p of [...entry, ...preloads, ...css]) lines.push(`| ${p} | ${size(p).toFixed(1)} KB |`);
+lines.push(`| **Entry JavaScript** | **${sizes.entryJs.toFixed(1)} KB** (budget ${BUDGETS.entryJs} KB) |`);
+lines.push(`| **Entry CSS** | **${sizes.entryCss.toFixed(1)} KB** (budget ${BUDGETS.entryCss} KB) |`);
+lines.push(`| **JavaScript total** | **${sizes.totalJs.toFixed(1)} KB** (budget ${BUDGETS.totalJs} KB) |`);
+lines.push(`| **CSS total** | **${sizes.totalCss.toFixed(1)} KB** (budget ${BUDGETS.totalCss} KB) |`);
 
-if (rows.length === 0) {
-  console.error('No entry script found in dist/index.html.');
+failures.push(...budgetFailures(sizes, BUDGETS));
+for (const p of forbiddenFirstLoad([...entry, ...preloads, ...css])) {
+  failures.push(`dist/index.html loads ${p} on first paint; it must stay lazy.`);
+}
+
+function* walk(dir) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) yield* walk(p);
+    else if (TEXT_FILE.test(name)) yield p;
+  }
+}
+for (const file of walk(dist)) {
+  const hits = findDevanagari(readFileSync(file, 'utf8'));
+  if (hits.length) failures.push(`Devanagari "${hits[0].char}" in ${relative(dist, file)} (line ${hits[0].line}). Use Urdu in Nastaliq.`);
+}
+
+console.log(lines.join('\n'));
+if (failures.length) {
+  console.error(`\nFAIL\n- ${failures.join('\n- ')}`);
   process.exit(1);
 }
-let failed = false;
-if (jsTotal > JS_BUDGET_KB) {
-  console.error(`First-load JavaScript is ${jsTotal.toFixed(1)} KB gzipped, over the ${JS_BUDGET_KB} KB budget.`);
-  failed = true;
-}
-if (cssTotal > CSS_BUDGET_KB) {
-  console.error(`First-load CSS is ${cssTotal.toFixed(1)} KB gzipped, over the ${CSS_BUDGET_KB} KB budget.`);
-  failed = true;
-}
-process.exit(failed ? 1 : 0);
+console.log('\nPASS');
