@@ -76,7 +76,7 @@ export const ClinicianSearchPanel: React.FC<{
               </div>
               <p className="text-xs font-semibold text-emerald-800">{departmentLabel(d.departmentId)}</p>
               <p className={`text-sm text-stone-700${uf}`}>{ur ? d.subspecialty.ur : d.subspecialty.en}</p>
-              <p className="text-xs text-stone-500">
+              <p className="text-xs text-[color:var(--text-muted)]">
                 {d.qualifications.join(', ')} · {ur ? `${d.experienceYears} سال` : `${d.experienceYears} yrs`}
               </p>
               <p className={`text-xs text-stone-600${uf}`}>{ur ? d.opdSchedule.ur : d.opdSchedule.en}</p>
@@ -144,7 +144,7 @@ export const ClinicianSearchPanel: React.FC<{
         <div className="flex flex-col sm:flex-row gap-3">
           <label className="relative flex-1">
             <span className="sr-only">{ur ? 'تلاش' : 'Search'}</span>
-            <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 text-stone-400" aria-hidden="true" />
+            <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 text-[color:var(--text-muted)]" aria-hidden="true" />
             <input
               type="search"
               value={query}

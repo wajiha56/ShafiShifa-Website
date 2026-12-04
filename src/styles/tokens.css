@@ -13,7 +13,7 @@
   --bg-pill: #EFEADF;
   --text-primary: #1C1917;
   --text-secondary: #57534E;
-  --text-muted: #78716C;
+  --text-muted: #68615B; /* 5.1:1 on the palest surface (#EFEADF); was #78716C at 4.26:1, below AA */
   --accent-primary: #14532D;
   --accent-primary-fg: #FFFFFF;
   --accent-primary-soft: rgba(20, 83, 45, 0.08);
@@ -76,6 +76,12 @@
   --glow-primary: none;
   font-family: 'Plus Jakarta Sans', 'Noto Nastaliq Urdu', 'Nastaliq Fallback', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
+  /* Secondary details (qualifications, years) still meet AAA 7:1 inside clinical views. */
+  --text-muted: #4F4A45; /* 7.3:1 on #EFEADF, 8.8:1 on white */
+}
+[data-theme='neon'] [data-clinical-zone='true'],
+[data-theme='dark'] [data-clinical-zone='true'] {
+  --text-muted: #A9A9BD; /* 8.1:1 on the darkest Neon surface */
 }
 [data-clinical-zone='true'] :is(h1, h2, h3, h4, .font-gazette, .font-courier) {
   font-family: 'Plus Jakarta Sans', 'Noto Nastaliq Urdu', 'Nastaliq Fallback', system-ui, sans-serif;
