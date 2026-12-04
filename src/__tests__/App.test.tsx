@@ -29,15 +29,16 @@ afterEach(cleanup);
 /** Sections below the first screen load in their own chunks, so wait until every skeleton has been replaced. */
 async function renderReady() {
   const r = render(<App />);
-  await waitFor(() => expect(screen.queryAllByTestId('lazy-skeleton')).toHaveLength(0), { timeout: 5000 });
+  await waitFor(() => expect(screen.queryAllByTestId('lazy-skeleton')).toHaveLength(0), { timeout: 12000 });
   return r;
 }
 
 describe('App', () => {
+  // The first render compiles every lazy chunk, so it gets more time than the tests after it.
   it('renders the home page without crashing', async () => {
     await renderReady();
     expect(screen.getAllByRole('button', { name: /Issue Civilian Pass/i }).length).toBeGreaterThan(0);
-  });
+  }, 15000);
 
   it('prints the home page as six editions, 1854 to today, with the colour comic', async () => {
     await renderReady();
