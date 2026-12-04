@@ -15,24 +15,16 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
+        // src/sw.ts is our own worker (roster offline copy with saved-at stamps); src/lib/registerSw.ts registers it.
+        strategies: 'injectManifest',
+        srcDir: 'src',
+        filename: 'sw.ts',
+        injectRegister: false,
         includeAssets: ['logo-192.png', 'logo-512.png'],
-        workbox: {
-          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MiB
-          // Large design references and standalone pages are fetched on demand, never pre-cached on install.
-          // Pages the server or /public serve on their own (area pages, dashboards, API) must not get the app shell.
-          navigateFallbackDenylist: [/^\/api\//, /^\/uc\//, /^\/dashboard\//, /^\/assets\/aistudio\//, /^\/\.well-known\//, /^\/(robots\.txt|sitemap\.xml)$/],
-          globIgnores: ['**/assets/aistudio/**', '**/dashboard/**', '**/heritage/photos/README.md'],
-          // Self-hosted fonts are cached the first time a page uses them, so they work offline afterwards.
-          runtimeCaching: [
-            {
-              urlPattern: ({ url }) => url.pathname.startsWith('/fonts/'),
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'ss-fonts',
-                expiration: { maxEntries: 60, maxAgeSeconds: 365 * 24 * 60 * 60 },
-              },
-            },
-          ],
+        injectManifest: {
+          rollupFormat: 'iife',
+          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          globIgnores: ['**/assets/aistudio/**', '**/assets/firebase-lazy-*.js', '**/dashboard/**', '**/heritage/photos/README.md'],
         },
         // Single manifest source: /public/manifest.json (linked in index.html)
         manifest: false,
@@ -51,6 +43,7 @@ export default defineConfig(() => {
       rollupOptions: {
         output: {
           manualChunks(id) {
+            // Lazy screens (heritage, modals, extended departments) get their own chunks from their dynamic imports.
             if (id.includes('node_modules')) {
               if (id.includes('react') || id.includes('react-dom') || id.includes('motion')) {
                 return 'vendor-react-core';
@@ -62,7 +55,7 @@ export default defineConfig(() => {
                 return 'vendor-leaflet';
               }
               if (id.includes('firebase')) {
-                return 'vendor-firebase';
+                return 'firebase-lazy';
               }
             }
           },

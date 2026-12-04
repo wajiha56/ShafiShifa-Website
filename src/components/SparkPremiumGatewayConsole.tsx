@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PILOT_ZONE_COUNT } from '../data/pilotZones';
 import {
   Pill,
   Activity,
@@ -77,7 +78,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
     { id: 'shafipharm', num: '01', label: 'ShafiPharm Express', icon: Pill },
     { id: 'allied', num: '02', label: 'Allied Health', icon: Activity },
     { id: 'flow', num: '03', label: '6-Stage Flow', icon: GitBranch },
-    { id: 'nodes', num: '04', label: '36 City Nodes', icon: MapPin },
+    { id: 'nodes', num: '04', label: `${PILOT_ZONE_COUNT} City Nodes`, icon: MapPin },
     { id: 'directory', num: '05', label: 'Specialist Roster', icon: Users },
     { id: 'matchmaker', num: '06', label: 'AI Matchmaker', icon: Sparkles },
   ];
@@ -165,7 +166,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className={`text-[11px] font-courier font-bold ${active ? 'text-amber-300' : 'text-stone-400'}`}>
+                <span className={`text-[11px] font-courier font-bold ${active ? 'text-amber-300' : 'text-stone-600'}`}>
                   {gw.num}
                 </span>
                 <Icon className={`w-4 h-4 ${active ? 'text-amber-300' : 'text-emerald-800'}`} />
@@ -236,7 +237,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                   </div>
                   <div className="flex items-center justify-between pt-3 border-t border-stone-200">
                     <ShafiPharmLink productId={item.id} className="hover:underline" title="Buy on ShafiPharm">
-                      <span className="text-xs line-through text-stone-400 mr-2 tabular-nums">
+                      <span className="text-xs line-through text-stone-600 mr-2 tabular-nums">
                         Rs. {item.originalPricePkr.toLocaleString()}
                       </span>
                       <span className="font-courier font-bold text-emerald-900 text-base tabular-nums">
@@ -328,7 +329,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <h3 className="font-gazette text-xl font-bold text-stone-900">
-                36 City Nodes Across East, West &amp; North Gujranwala
+                {PILOT_ZONE_COUNT} City Nodes Across East, West &amp; North Gujranwala
               </h3>
               <p className="text-sm text-stone-600">
                 Explore Union Council areas and neighboring corridors (Daska, Pasrur, Sialkot, Hafizabad) below.

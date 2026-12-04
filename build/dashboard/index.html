@@ -1,0 +1,2841 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl" data-theme="broadsheet">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="broadsheet">
+  <title>شافی شفا — گوجرانوالہ ہیلتھ کیئر ایکو سسٹم اور پرزم راؤٹنگ پورٹل</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="/dashboard/vendor/lucide.min.js"></script>
+  <script src="/dashboard/vendor/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Broadsheet (1950s Desi Heritage) tokens */
+      --background: #f7f3eb;
+      --surface-container-low: #efe8da;
+      --surface-container: #e6ddcc;
+      --surface-container-high: #ddd2be;
+
+      --on-surface: #1a1817;
+      --on-surface-variant: #4d4845;
+
+      --outline: #33302e;
+      --outline-variant: #cdc3b2;
+
+      --primary: #990f3d;
+      --on-primary: #ffffff;
+      --primary-container: #f4dce2;
+      --on-primary-container: #6b0a2a;
+      --secondary: #0d7680;
+      --tertiary: #0f5499;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      --data-1: #990f3d;
+      --data-2: #0d7680;
+      --data-3: #0f5499;
+      --data-4: #9a6312;
+      --data-context: #bfb5a4;
+
+      --font-headline: 'Noto Naskh Arabic', serif;
+      --font-body: 'Noto Naskh Arabic', serif;
+      --font-label: 'Noto Sans Arabic', 'IBM Plex Mono', monospace;
+      --font-mono: 'IBM Plex Mono', 'Noto Sans Arabic', monospace;
+
+      --rounded: 0px;
+      --rounded-lg: 0px;
+      --rounded-full: 0px;
+
+      --rule-masthead: 3px double var(--on-surface);
+      --rule-ink: 1px solid var(--on-surface);
+      --rule-section: 2px solid var(--outline);
+      --rule-column: 1px solid var(--outline-variant);
+      --card-border: 1px solid var(--outline-variant);
+      --card-shadow: none;
+      --status-bar-width: 0px;
+      --top-bar: 0px solid transparent;
+
+      /* 2. Shared semantic & heritage motif tokens */
+      --positive: #1d5e3a;
+      --warning: #9a6312;
+      --focus: #990f3d;
+      --gold-accent: #8f5c10;
+
+      /* Type scale (Dashboard) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.6rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+      --body-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.05rem);
+      --label-size: 0.78rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Modern Clinical Directory Theme Override */
+    html[data-theme="clinical"] {
+      --background: #ffffff;
+      --surface-container-low: #f1f7f8;
+      --surface-container: #e3f1f3;
+      --surface-container-high: #d5e9ec;
+
+      --on-surface: #141f24;
+      --on-surface-variant: #46585f;
+
+      --outline: #7b9198;
+      --outline-variant: #d5e3e5;
+
+      --primary: #0f7c8a;
+      --on-primary: #ffffff;
+      --primary-container: #e3f1f3;
+      --on-primary-container: #0a5560;
+      --secondary: #1d5e3a;
+      --tertiary: #2e7d4f;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      --data-1: #0f7c8a;
+      --data-2: #2e7d4f;
+      --data-3: #8a6418;
+      --data-4: #5c5fb0;
+      --data-context: #b8c7ca;
+
+      --font-headline: 'Noto Sans Arabic', sans-serif;
+      --font-body: 'Noto Sans Arabic', sans-serif;
+      --font-label: 'Noto Sans Arabic', 'IBM Plex Mono', monospace;
+
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+
+      --rule-masthead: 1px solid var(--outline-variant);
+      --rule-ink: 1px solid var(--outline-variant);
+      --rule-section: 2px solid var(--primary);
+      --rule-column: 1px solid var(--outline-variant);
+      --card-border: 1px solid var(--outline-variant);
+      --card-shadow: 0 1px 2px rgb(20 31 36 / 0.05), 0 6px 16px rgb(20 31 36 / 0.05);
+      --status-bar-width: 4px;
+      --top-bar: 6px solid var(--primary);
+
+      --focus: #0f7c8a;
+      --gold-accent: #8a6418;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      transition: background-color var(--dur-short) var(--ease-in-out), color var(--dur-short) var(--ease-in-out);
+    }
+
+    html[data-theme="clinical"] body {
+      background-color: var(--surface-container-low);
+      border-top: var(--top-bar);
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography helpers */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      margin: 0;
+      letter-spacing: 0;
+      color: var(--on-surface);
+    }
+    h1 {
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.25;
+    }
+    h2 {
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.3;
+    }
+    h3 {
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.35;
+    }
+    p {
+      margin: 0;
+      max-width: 68ch;
+    }
+
+    .mono-code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      font-weight: 600;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+
+    .tabular {
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    /* Masthead */
+    .masthead {
+      border-bottom: var(--rule-ink);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    html[data-theme="clinical"] .masthead {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-shadow);
+    }
+
+    .masthead-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      border-bottom: var(--rule-masthead);
+      padding-bottom: var(--space-sm);
+    }
+
+    .edition-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .edition-badge {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .theme-toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+    }
+
+    .theme-btn:hover {
+      background: var(--surface-container-high);
+    }
+
+    .theme-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .masthead-main {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .masthead-lede {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      line-height: 1.7;
+      max-width: 72ch;
+    }
+
+    /* Navigation & Global Search Strip */
+    .control-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.7fr);
+      gap: var(--space-lg);
+      align-items: end;
+      padding-top: var(--space-sm);
+      border-top: var(--rule-column);
+    }
+
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .select-input {
+      padding-inline-end: var(--space-xl);
+    }
+
+    .text-input:focus, .select-input:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--primary);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+      border-radius: var(--rounded);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-link:hover {
+      background: var(--surface-container-low);
+      text-decoration-thickness: 2px;
+    }
+
+    html[data-theme="clinical"] .nav-link {
+      text-decoration: none;
+      background: var(--surface-container-low);
+      color: var(--on-primary-container);
+      padding: var(--space-xs) var(--space-md);
+    }
+    html[data-theme="clinical"] .nav-link:hover {
+      background: var(--surface-container);
+    }
+
+    /* Global Search Quick Results Banner */
+    .global-search-panel {
+      background: var(--surface-container-low);
+      border: var(--rule-ink);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .global-search-panel[hidden] {
+      display: none;
+    }
+    .search-hit-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .search-hit-btn {
+      text-align: start;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .search-hit-btn:hover {
+      background: var(--primary-container);
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+    }
+
+    .kpi-item {
+      padding: var(--space-md) var(--space-lg);
+      border-inline-start: var(--rule-column);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .kpi-item:first-child {
+      border-inline-start: 0;
+      padding-inline-start: 0;
+    }
+
+    html[data-theme="clinical"] .kpi-grid {
+      gap: var(--space-md);
+      border: 0;
+    }
+    html[data-theme="clinical"] .kpi-item {
+      background: var(--background);
+      border: var(--card-border);
+      border-inline-start: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--card-shadow);
+    }
+    html[data-theme="clinical"] .kpi-item[data-status="ok"] {
+      border-inline-start-color: var(--tertiary);
+    }
+    html[data-theme="clinical"] .kpi-item[data-status="gold"] {
+      border-inline-start-color: var(--gold-accent);
+    }
+
+    .kpi-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: clamp(1.6rem, 1.3rem + 1vw, 2.2rem);
+      line-height: 1.15;
+      color: var(--primary);
+    }
+
+    .kpi-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--secondary);
+    }
+
+    /* Section framing */
+    .section-block {
+      border-top: var(--rule-section);
+      padding-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    html[data-theme="clinical"] .section-block {
+      background: var(--background);
+      border: var(--card-border);
+      border-top: var(--rule-section);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-shadow);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    .section-kicker {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--primary);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    .section-lede {
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    /* Tags & Chips (Broadsheet = bare teal text; Clinical = pill chips) */
+    .tag {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: transparent;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    html[data-theme="clinical"] .tag {
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    html[data-theme="clinical"] .tag[data-tone="ok"] {
+      background: color-mix(in srgb, var(--tertiary) 14%, var(--background));
+      color: var(--secondary);
+    }
+    html[data-theme="clinical"] .tag[data-tone="gold"] {
+      background: color-mix(in srgb, var(--gold-accent) 14%, var(--background));
+      color: var(--gold-accent);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover {
+      background: var(--surface-container-high);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+    }
+
+    .btn-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* UC Explorer Split Layout (Table + Chart/Inspector) */
+    .uc-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .table-wrap {
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+      overflow-x: auto;
+      background: var(--background);
+    }
+    html[data-theme="clinical"] .table-wrap {
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+
+    table.ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    table.ledger-table thead th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-align: start;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule-ink);
+      white-space: nowrap;
+    }
+
+    table.ledger-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule-column);
+      vertical-align: middle;
+    }
+
+    table.ledger-table tbody tr {
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    table.ledger-table tbody tr:hover {
+      background: var(--surface-container-low);
+    }
+
+    table.ledger-table tbody tr[aria-selected="true"] {
+      background: var(--primary-container);
+    }
+
+    .pagination-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+    }
+
+    .side-stack {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .inspector-box {
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-inline-start: 3px solid var(--primary);
+      border-radius: var(--rounded-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    html[data-theme="clinical"] .inspector-box {
+      background: var(--background);
+      border-inline-start-width: var(--status-bar-width);
+      box-shadow: var(--card-shadow);
+    }
+
+    .chart-card {
+      padding: var(--space-md);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--background);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      min-height: 230px;
+      width: 100%;
+    }
+
+    /* Prism Nodes Map & Grid */
+    .prism-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .topology-panel {
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--background);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .topology-svg {
+      width: 100%;
+      height: auto;
+      min-height: 320px;
+      display: block;
+    }
+
+    .svg-node-btn {
+      cursor: pointer;
+    }
+    .svg-node-btn:hover rect,
+    .svg-node-btn:hover circle {
+      stroke-width: 3;
+    }
+
+    .nodes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(135px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .node-tile {
+      text-align: start;
+      padding: var(--space-sm);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--background);
+      cursor: pointer;
+      display: grid;
+      gap: 2px;
+      min-height: 68px;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .node-tile:hover {
+      background: var(--surface-container-low);
+    }
+    .node-tile[aria-pressed="true"] {
+      background: var(--primary-container);
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+
+    .hotspot-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .hotspot-card {
+      padding: var(--space-sm) var(--space-md);
+      border-inline-start: 3px solid var(--primary);
+      border-bottom: var(--rule-column);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      display: grid;
+      gap: 2px;
+    }
+
+    /* Core O2O Modules */
+    .modules-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .module-tabs {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .module-tab-btn {
+      text-align: start;
+      padding: var(--space-md);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--background);
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .module-tab-btn:hover {
+      background: var(--surface-container-low);
+    }
+    .module-tab-btn[aria-selected="true"] {
+      background: var(--primary-container);
+      border-inline-start: 4px solid var(--primary);
+    }
+
+    .module-detail-panel {
+      padding: var(--space-lg);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      display: grid;
+      gap: var(--space-md);
+    }
+    html[data-theme="clinical"] .module-detail-panel {
+      background: var(--background);
+      border-inline-start: var(--status-bar-width) solid var(--primary);
+      box-shadow: var(--card-shadow);
+    }
+
+    /* Specialties & Model Projects Card Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .card-wrapper {
+      container-type: inline-size;
+    }
+
+    .editorial-card {
+      padding: var(--space-md) 0;
+      border-top: var(--rule-ink);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+
+    html[data-theme="clinical"] .editorial-card {
+      padding: var(--space-md) var(--space-lg);
+      border: var(--card-border);
+      border-inline-start: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      background: var(--background);
+      box-shadow: var(--card-shadow);
+    }
+
+    @container (min-width: 420px) {
+      .card-split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-md);
+      }
+    }
+
+    /* 5-Stage Hospital Flow Strip */
+    .flow-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .flow-step {
+      padding: var(--space-sm) var(--space-md);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--background);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Onboarding Box */
+    .onboarding-callout {
+      padding: var(--space-lg);
+      background: var(--surface-container);
+      border: var(--rule-ink);
+      border-radius: var(--rounded-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+    html[data-theme="clinical"] .onboarding-callout {
+      background: var(--primary-container);
+      border-color: var(--outline-variant);
+      color: var(--on-primary-container);
+    }
+
+    .checklist-grid {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    /* 10 Dimensions of Health */
+    .dimensions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .dimension-card {
+      padding: var(--space-md);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--background);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    html[data-theme="clinical"] .dimension-card {
+      border-inline-start: var(--status-bar-width) solid var(--tertiary);
+      box-shadow: var(--card-shadow);
+    }
+
+    /* Scriptural & Hadith Reflection Cards (Serene, uncluttered) */
+    .reflection-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .reflection-card {
+      padding: var(--space-lg);
+      background: var(--surface-container-low);
+      border-top: 2px solid var(--gold-accent);
+      border-bottom: var(--rule-column);
+      border-radius: var(--rounded-lg);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: space-between;
+    }
+    html[data-theme="clinical"] .reflection-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-top: 3px solid var(--gold-accent);
+      box-shadow: var(--card-shadow);
+    }
+
+    /* Visual Portal Plates (16:9 and 4:3) */
+    .portal-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .visual-plate {
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--background);
+      overflow: hidden;
+      display: grid;
+      gap: 0;
+    }
+
+    .plate-frame-16-9 {
+      aspect-ratio: 16 / 9;
+      background: var(--surface-container-low);
+      border-bottom: var(--rule-column);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-sm);
+    }
+
+    .plate-frame-4-3 {
+      aspect-ratio: 4 / 3;
+      background: var(--surface-container-low);
+      border-bottom: var(--rule-column);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-sm);
+    }
+
+    .plate-caption {
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .caption-en {
+      font-size: 0.86rem;
+      color: var(--on-surface-variant);
+      direction: ltr;
+      text-align: left;
+    }
+
+    /* Footer */
+    .portal-footer {
+      border-top: var(--rule-masthead);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .status-msg {
+      font-family: var(--font-label);
+      font-weight: 700;
+      color: var(--positive);
+      font-size: var(--label-size);
+    }
+
+    /* Responsive Media Query */
+    @media (max-width: 900px) {
+      .control-strip,
+      .uc-workspace,
+      .prism-layout,
+      .modules-layout,
+      .onboarding-callout,
+      .portal-gallery {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-item {
+        border-inline-start: 0;
+        border-bottom: var(--rule-column);
+        padding: var(--space-md) 0;
+      }
+      .flow-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-lg);
+      }
+      .kpi-grid,
+      .flow-strip {
+        grid-template-columns: 1fr;
+      }
+      .theme-toggle-group {
+        width: 100%;
+      }
+      .theme-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+<div role="alert" dir="rtl" style="background:#b91c1c;color:#fff;padding:10px 16px;text-align:center;font-weight:700;font-family:inherit">ایمرجنسی میں فوراً ریسکیو <bdi dir="ltr">1122</bdi> پر کال کریں۔ یہ ڈیش بورڈ طبی مشورہ نہیں ہے۔ <span dir="ltr">Emergency? Call Rescue 1122. This dashboard is not medical advice.</span></div>
+  <div class="page-grid">
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-top-bar">
+        <div class="edition-meta">
+          <span class="edition-badge">شافی شفا (Shafi Shifa)</span>
+          <span>•</span>
+          <span>گوجرانوالہ ڈویژن، پنجاب، پاکستان</span>
+          <span>•</span>
+          <span class="mono-code">www.ShafiShifa.com</span>
+          <span>•</span>
+          <span>ٹیکنالوجی پارٹنر: ہنی بی کوڈ اسٹوڈیو (<span class="mono-code">www.HoneyBeeCodeStudio.com</span>)</span>
+        </div>
+
+        <div class="theme-toggle-group" role="group" aria-label="تھیم کا انتخاب">
+          <button type="button" id="btn-theme-broadsheet" class="theme-btn" aria-pressed="true" onclick="setTheme('broadsheet')">
+            <i data-lucide="newspaper" aria-hidden="true" width="16" height="16"></i>
+            <span>1950 دیسی ورثہ براڈ شیٹ</span>
+          </button>
+          <button type="button" id="btn-theme-clinical" class="theme-btn" aria-pressed="false" onclick="setTheme('clinical')">
+            <i data-lucide="stethoscope" aria-hidden="true" width="16" height="16"></i>
+            <span>جدید کلینیکل ڈائریکٹری</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="masthead-main">
+        <h1>شافی شفا — گوجرانوالہ ہیلتھ کیئر ایکو سسٹم اور پرزم راؤٹنگ پورٹل</h1>
+        <p class="masthead-lede">
+          شہر کی <bdi dir="ltr">UC 01</bdi> (شمس آباد) سے <bdi dir="ltr">UC 73</bdi> (ابو رائے) اور دیہی گوجرانوالہ کی <bdi dir="ltr">UC 01</bdi> (ونجو والی) سے <bdi dir="ltr">UC 93</bdi> (مٹو بھائیکے) تک، 36 پرزم نوڈز کے ذریعے مستند طبی رہنمائی اور ایمرجنسی رابطہ حاصل کریں۔
+        </p>
+      </div>
+
+      <div class="control-strip">
+        <div class="field-group">
+          <label for="global-search-input" class="field-label">عالمی تلاش (یونین کونسل، پرزم نوڈ، ماہرِ امراض، یا صحت کی جہت)</label>
+          <input id="global-search-input" type="search" class="text-input" oninput="handleGlobalSearch(this.value)" placeholder="مثال: شمس آباد، کامونکے، Node 25، shafi_jasad، گاما پہلوان...">
+        </div>
+
+        <nav class="nav-strip" aria-label="سیکشن نیویگیشن">
+          <a class="nav-link" href="#ucs-explorer">166 یونین کونسلز</a>
+          <a class="nav-link" href="#prism-grid">36 پرزم نوڈز</a>
+          <a class="nav-link" href="#modules-specialties">O2O ماڈیولز و ماہرین</a>
+          <a class="nav-link" href="#dimensions-reflections">صحت کی 10 جہتیں و تفکر</a>
+          <a class="nav-link" href="#visual-portal">بصری پورٹل</a>
+        </nav>
+      </div>
+
+      <div id="global-search-results" class="global-search-panel" hidden>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+          <strong id="global-search-summary" class="field-label">تلاش کے نتائج</strong>
+          <button type="button" class="btn" onclick="clearGlobalSearch()">تلاش صاف کریں</button>
+        </div>
+        <div id="global-search-hits" class="search-hit-list"></div>
+      </div>
+    </header>
+
+    <!-- KPI SUMMARY STRIP -->
+    <section id="overview" aria-label="اہم اعداد و شمار">
+      <div class="kpi-grid">
+        <div class="kpi-item" data-status="info">
+          <span class="kpi-label">کل یونین کونسلز (گوجرانوالہ)</span>
+          <span class="kpi-value tabular">166</span>
+          <span class="kpi-sub">73 شہری (MCG) • 93 دیہی (ضلع کونسل)</span>
+        </div>
+        <div class="kpi-item" data-status="ok">
+          <span class="kpi-label">پرزم کلینیکل و ایمرجنسی نیٹ ورک</span>
+          <span class="kpi-value tabular">36 نوڈز</span>
+          <span class="kpi-sub">12 انفلوکس ہاٹ اسپاٹس • 6 گیٹ وے • 6 ایج</span>
+        </div>
+        <div class="kpi-item" data-status="info">
+          <span class="kpi-label">بنیادی O2O ہیلتھ کیئر ماڈیولز</span>
+          <span class="kpi-value tabular">5 ماڈیولز</span>
+          <span class="kpi-sub">0% کمیشن ڈائریکٹری تا ہاسپٹل ایٹ ہوم</span>
+        </div>
+        <div class="kpi-item" data-status="gold">
+          <span class="kpi-label">شافی فارم ادویات ترسیل</span>
+          <span class="kpi-value tabular"><bdi dir="ltr">Rs. 100</bdi></span>
+          <span class="kpi-sub">ڈیلیوری فیس کا پائلٹ ہدف</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: 166 UNION COUNCILS EXPLORER -->
+    <section id="ucs-explorer" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">اداری و جغرافیائی لیجر — 166 یونین کونسلز</span>
+          <h2>166 یونین کونسلز کا قابلِ تلاش و فلٹر لیجر</h2>
+          <p class="section-lede">
+            شہری میٹروپولیٹن کارپوریشن گوجرانوالہ (<bdi dir="ltr">UC 01</bdi> شمس آباد تا <bdi dir="ltr">UC 73</bdi> ابو رائے) اور ضلع کونسل گوجرانوالہ کی دیہی تحصیلیں: صدر (38)، کامونکے (27)، نوشہرہ ورکاں (28)۔
+          </p>
+        </div>
+        <div class="filter-pills">
+          <button type="button" id="btn-uc-pin-filter" class="btn" aria-pressed="false" onclick="togglePinnedOnlyFilter()">
+            <i data-lucide="bookmark" aria-hidden="true" width="16" height="16"></i>
+            <span>محفوظ کردہ یو سیز (<span id="pinned-count" class="tabular">0</span>)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="field-group">
+          <label for="uc-ledger-select" class="field-label">لیجر کی قسم</label>
+          <select id="uc-ledger-select" class="select-input" onchange="applyUcFilters()">
+            <option value="all">تمام یونین کونسلز (166)</option>
+            <option value="urban">شہری لیجر — MCG (73)</option>
+            <option value="rural">دیہی لیجر — ضلع کونسل (93)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="uc-tehsil-select" class="field-label">تحصیل / ٹاؤن دائرہ کار</label>
+          <select id="uc-tehsil-select" class="select-input" onchange="applyUcFilters()">
+            <option value="all">تمام تحصیلیں و ٹاؤنز</option>
+            <option value="Gujranwala City">گوجرانوالہ سٹی (73 شہری: کھیالی، نندی پور، عروپ)</option>
+            <option value="Gujranwala Saddar">گوجرانوالہ صدر (38 دیہی)</option>
+            <option value="Kamoke">کامونکے (27 دیہی)</option>
+            <option value="Nowshera Virkan">نوشہرہ ورکاں (28 دیہی)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="uc-tier-select" class="field-label">پرزم راؤٹنگ ٹائر</label>
+          <select id="uc-tier-select" class="select-input" onchange="applyUcFilters()">
+            <option value="all">تمام 36 پرزم نوڈز</option>
+            <option value="hotspot">12 ہائی انٹینسٹی ہاٹ اسپاٹس (نوڈز 01–12)</option>
+            <option value="central">سینٹرل و پیری اربن سیکٹرز (نوڈز 13–24)</option>
+            <option value="gateway">ریجنل گیٹ وے نوڈز (نوڈز 25–30)</option>
+            <option value="edge">مغربی ایج نوڈز (نوڈز 31–36)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="uc-search-input" class="field-label">یو سی نمبر یا مقام تلاش کریں</label>
+          <input id="uc-search-input" type="search" class="text-input" oninput="applyUcFilters()" placeholder="مثلاً UC 01، شمس آباد، ونجو والی، مٹو بھائیکے">
+        </div>
+      </div>
+
+      <div class="uc-workspace">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-sm); flex-wrap:wrap; gap:var(--space-sm);">
+            <span id="uc-count-status" class="field-label tabular">166 یونین کونسلز میں سے 166 دکھائی جا رہی ہیں</span>
+            <span class="tag">ترسیل (پائلٹ): Rs. 100</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="ledger-table" aria-label="166 یونین کونسلز کی فہرست">
+              <thead>
+                <tr>
+                  <th>کوڈ</th>
+                  <th>یونین کونسل / بیچ</th>
+                  <th>لیجر و تحصیل</th>
+                  <th>پرزم نوڈ</th>
+                  <th>محفوظ</th>
+                </tr>
+              </thead>
+              <tbody id="uc-table-body"></tbody>
+            </table>
+          </div>
+
+          <div id="uc-empty-state" class="inspector-box" hidden style="margin-top:var(--space-md);">
+            <strong>کوئی یونین کونسل نہیں ملی</strong>
+            <p>موجودہ فلٹرز یا تلاش کے مطابق کوئی یونین کونسل موجود نہیں۔ فلٹرز صاف کر کے دوبارہ کوشش کریں۔</p>
+            <button type="button" class="btn" onclick="resetUcFilters()">تمام فلٹرز صاف کریں</button>
+          </div>
+
+          <div class="pagination-row">
+            <div style="display:flex; gap:var(--space-xs); align-items:center;">
+              <button type="button" id="btn-uc-prev" class="btn" onclick="changeUcPage(-1)">پچھلا صفحہ</button>
+              <span id="uc-page-indicator" class="field-label tabular">صفحہ 1</span>
+              <button type="button" id="btn-uc-next" class="btn" onclick="changeUcPage(1)">اگلا صفحہ</button>
+            </div>
+            <div class="field-group" style="min-width:140px;">
+              <label for="uc-page-size" class="field-label">فی صفحہ تعداد</label>
+              <select id="uc-page-size" class="select-input" onchange="changeUcPageSize(this.value)">
+                <option value="12" selected>12 یونین کونسلز</option>
+                <option value="24">24 یونین کونسلز</option>
+                <option value="166">تمام 166</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-stack">
+          <div id="uc-inspector" class="inspector-box" aria-live="polite"></div>
+
+          <div class="chart-card">
+            <h3>تحصیل و لیجر کے لحاظ سے 166 یونین کونسلز کی تقسیم</h3>
+            <p class="field-label">گوجرانوالہ سٹی (73)، صدر (38)، نوشہرہ ورکاں (28)، کامونکے (27)</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="uc-distribution-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: 36 PRISM NODES EMERGENCY & CLINICAL ROUTING GRID -->
+    <section id="prism-grid" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">کلینیکل و ایمرجنسی راؤٹنگ نیٹ ورک — shafi_jasad</span>
+          <h2>36 پرزم نوڈز اور 12 ہائی انٹینسٹی انفلوکس ہاٹ اسپاٹس</h2>
+          <p class="section-lede">
+            166 یونین کونسل مائیکرو اسٹیشنز براہِ راست 36 پرزم نوڈز سے منسلک ہیں: 24 شہری سیکٹرز 12 ہاٹ اسپاٹس میں، جنوبی دیہی علاقے گیٹ وے نوڈز (25–30) میں اور مغربی دیہی علاقے ایج نوڈز (31–36) میں ضم ہوتے ہیں۔
+          </p>
+        </div>
+      </div>
+
+      <div class="filter-pills" role="group" aria-label="پرزم نوڈ کلستر فلٹر">
+        <button type="button" class="btn btn-active" data-cluster="all" onclick="filterPrismCluster('all', this)">تمام 36 نوڈز</button>
+        <button type="button" class="btn" data-cluster="urban-early" onclick="filterPrismCluster('urban-early', this)">شہری کلستر (01–06)</button>
+        <button type="button" class="btn" data-cluster="hotspot" onclick="filterPrismCluster('hotspot', this)">کور ہاٹ اسپاٹس (07–12)</button>
+        <button type="button" class="btn" data-cluster="central" onclick="filterPrismCluster('central', this)">سینٹرل و ٹاؤنز (13–18)</button>
+        <button type="button" class="btn" data-cluster="peri" onclick="filterPrismCluster('peri', this)">پیری اربن (19–24)</button>
+        <button type="button" class="btn" data-cluster="gateway" onclick="filterPrismCluster('gateway', this)">ریجنل گیٹ وے (25–30)</button>
+        <button type="button" class="btn" data-cluster="edge" onclick="filterPrismCluster('edge', this)">مغربی ایج (31–36)</button>
+      </div>
+
+      <div class="prism-layout">
+        <div class="topology-panel">
+          <h3>گوجرانوالہ ڈویژن پرزم راؤٹنگ ٹوپولوجی (کلک کر کے کلستر منتخب کریں)</h3>
+          <svg class="topology-svg" viewBox="0 0 640 380" role="img" aria-label="گوجرانوالہ ڈویژن کے 36 پرزم نوڈز اور 166 یونین کونسلز کا ویکٹر راؤٹنگ نقشہ">
+            <!-- Corridor Background Rings -->
+            <rect x="12" y="12" width="616" height="356" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1.5" />
+            <!-- Regional Corridors -->
+            <line x1="360" y1="170" x2="540" y2="55" stroke="var(--outline)" stroke-width="1.5" stroke-dasharray="5 4" />
+            <line x1="360" y1="170" x2="360" y2="45" stroke="var(--outline)" stroke-width="1.5" stroke-dasharray="5 4" />
+            <text x="545" y="48" fill="var(--on-surface-variant)" font-size="12" font-weight="700" text-anchor="middle">سیالکوٹ کوریڈور</text>
+            <text x="360" y="34" fill="var(--on-surface-variant)" font-size="12" font-weight="700" text-anchor="middle">وزیرآباد کوریڈور</text>
+
+            <!-- Routing Links -->
+            <line x1="125" y1="185" x2="290" y2="175" stroke="var(--secondary)" stroke-width="2.5" />
+            <line x1="360" y1="295" x2="360" y2="215" stroke="var(--gold-accent)" stroke-width="2.5" />
+            <line x1="210" y1="265" x2="310" y2="200" stroke="var(--primary)" stroke-width="2" />
+
+            <!-- Peri-urban ring -->
+            <circle cx="360" cy="175" r="102" fill="none" stroke="var(--outline-variant)" stroke-width="2" stroke-dasharray="6 4" />
+
+            <!-- Western Edge Nodes 31-36 (Nowshera Virkan 28 UCs) -->
+            <g class="svg-node-btn" onclick="selectClusterFromMap('edge')" tabindex="0" role="button" aria-label="مغربی ایج نوڈز 31 تا 36 — نوشہرہ ورکاں">
+              <rect x="34" y="138" width="160" height="92" fill="var(--background)" stroke="var(--secondary)" stroke-width="2" />
+              <text x="114" y="166" fill="var(--secondary)" font-size="13" font-weight="700" text-anchor="middle">مغربی ایج نوڈز (31–36)</text>
+              <text x="114" y="188" fill="var(--on-surface)" font-size="12" text-anchor="middle">تحصیل نوشہرہ ورکاں (28 UC)</text>
+              <text x="114" y="210" fill="var(--on-surface-variant)" font-size="11" text-anchor="middle">بیرونی دیہی راؤٹنگ و ترسیل</text>
+            </g>
+
+            <!-- Regional Gateway Nodes 25-30 (Southern Rural: Saddar & Kamoke) -->
+            <g class="svg-node-btn" onclick="selectClusterFromMap('gateway')" tabindex="0" role="button" aria-label="ریجنل گیٹ وے نوڈز 25 تا 30 — کامونکے و صدر">
+              <rect x="250" y="280" width="220" height="74" fill="var(--background)" stroke="var(--gold-accent)" stroke-width="2" />
+              <text x="360" y="305" fill="var(--gold-accent)" font-size="13" font-weight="700" text-anchor="middle">ریجنل گیٹ وے نوڈز (25–30)</text>
+              <text x="360" y="325" fill="var(--on-surface)" font-size="12" text-anchor="middle">کامونکے (27 UC) • گوجرانوالہ صدر (38 UC)</text>
+              <text x="360" y="344" fill="var(--on-surface-variant)" font-size="11" text-anchor="middle">UC 01 ونجو والی تا UC 93 مٹو بھائیکے</text>
+            </g>
+
+            <!-- Central & Peri-Urban Nodes 13-24 -->
+            <g class="svg-node-btn" onclick="selectClusterFromMap('peri')" tabindex="0" role="button" aria-label="سینٹرل اور پیری اربن نوڈز 13 تا 24">
+              <rect x="475" y="128" width="136" height="90" fill="var(--background)" stroke="var(--tertiary)" stroke-width="2" />
+              <text x="543" y="156" fill="var(--tertiary)" font-size="13" font-weight="700" text-anchor="middle">نوڈز 13–24</text>
+              <text x="543" y="177" fill="var(--on-surface)" font-size="11.5" text-anchor="middle">سینٹرل ٹاؤنز و صدر رنگ</text>
+              <text x="543" y="198" fill="var(--on-surface-variant)" font-size="11" text-anchor="middle">نندی پور • کھیالی • عروپ</text>
+            </g>
+
+            <!-- Urban Hub: 12 High-Intensity Influx Hotspots (Nodes 01-12) -->
+            <g class="svg-node-btn" onclick="selectClusterFromMap('hotspot')" tabindex="0" role="button" aria-label="12 ہائی انٹینسٹی انفلوکس ہاٹ اسپاٹس اور شہری نوڈز 01 تا 12">
+              <circle cx="350" cy="172" r="74" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2.5" />
+              <text x="350" y="152" fill="var(--on-primary-container)" font-size="13.5" font-weight="800" text-anchor="middle">12 انفلوکس ہاٹ اسپاٹس</text>
+              <text x="350" y="173" fill="var(--on-primary-container)" font-size="12" font-weight="700" text-anchor="middle">نوڈز 01–12 • 24 شہری سیکٹرز</text>
+              <text x="350" y="194" fill="var(--on-primary-container)" font-size="11" text-anchor="middle">UC 01 شمس آباد تا UC 73 ابو رائے</text>
+              <text x="350" y="213" fill="var(--primary)" font-size="11" font-weight="700" text-anchor="middle">shafi_jasad ٹراما و آپریشن تھیٹر</text>
+            </g>
+          </svg>
+          <p class="field-label">نقشے پر کسی بھی زون پر کلک کریں تاکہ اس کے متعلقہ پرزم نوڈز اور راؤٹنگ کی تفصیل کھل جائے۔</p>
+
+          <div id="prism-node-inspector" class="inspector-box" aria-live="polite"></div>
+        </div>
+
+        <div class="side-stack">
+          <div>
+            <h3 style="margin-bottom:var(--space-sm);">36 پرزم نوڈز انٹرایکٹو گرڈ (<span id="prism-visible-count" class="tabular">36</span> نوڈز)</h3>
+            <div id="prism-nodes-grid" class="nodes-grid"></div>
+          </div>
+
+          <div>
+            <h3 style="margin-bottom:var(--space-sm);">12 ہائی انٹینسٹی انفلوکس ہاٹ اسپاٹس (24 شہری سیکٹرز کا مرکز)</h3>
+            <div id="hotspots-grid" class="hotspot-strip"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: 5 CORE O2O MODULES, 6 SPECIALTIES & 5 MODEL PROJECTS -->
+    <section id="modules-specialties" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">آن لائن ٹو آف لائن (O2O) ہیلتھ کیئر ایکو سسٹم</span>
+          <h2>5 بنیادی ماڈیولز، 6 طبی شعبہ جات اور 5 ماڈل پراجیکٹس</h2>
+          <p class="section-lede">
+            ڈیجیٹل تلاش سے لے کر کلینک وزٹ، ادویات کی ترسیل، ایمرجنسی ٹراما لوکیٹر اور گھر پر علاج تک مکمل مربوط نظام۔
+          </p>
+        </div>
+      </div>
+
+      <!-- 5 Core O2O Modules Interactive Switcher -->
+      <div class="modules-layout">
+        <div class="module-tabs" role="tablist" aria-label="بنیادی O2O ماڈیولز">
+          <button type="button" class="module-tab-btn" role="tab" aria-selected="true" data-mod="mod_directory" onclick="selectModule('mod_directory', this)">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+              <strong>1. شافی شفا میڈیکل ڈائریکٹری</strong>
+              <span class="mono-code">/directory</span>
+            </div>
+            <span class="tag">0% کمیشن • مستند ماہرین</span>
+          </button>
+
+          <button type="button" class="module-tab-btn" role="tab" aria-selected="false" data-mod="mod_emergency_jasad" onclick="selectModule('mod_emergency_jasad', this)">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+              <strong>2. ایمرجنسی ہسپتال و ٹراما لوکیٹر</strong>
+              <span class="mono-code">shafi_jasad</span>
+            </div>
+            <span class="tag">ٹراما بیڈز • آپریشن تھیٹر ریڈینس</span>
+          </button>
+
+          <button type="button" class="module-tab-btn" role="tab" aria-selected="false" data-mod="mod_shafi_pharm" onclick="selectModule('mod_shafi_pharm', this)">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+              <strong>3. شافی فارم — ادویات کی ترسیل</strong>
+              <span class="mono-code">/dispatch</span>
+            </div>
+            <span class="tag">Rs. 100 (پائلٹ) • نایاب ادویات</span>
+          </button>
+
+          <button type="button" class="module-tab-btn" role="tab" aria-selected="false" data-mod="mod_shifa_grow" onclick="selectModule('mod_shifa_grow', this)">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+              <strong>4. شفا گرو — کلینک انکیوبیٹر</strong>
+              <span class="mono-code">/shifa-grow</span>
+            </div>
+            <span class="tag">مقامی SEO • گوگل بزنس پروفائل</span>
+          </button>
+
+          <button type="button" class="module-tab-btn" role="tab" aria-selected="false" data-mod="mod_hospital_home" onclick="selectModule('mod_hospital_home', this)">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+              <strong>5. ہاسپٹل ایٹ ہوم و ریموٹ مانیٹرنگ</strong>
+              <span class="mono-code">/hospital-at-home</span>
+            </div>
+            <span class="tag">دہلیز پر تشخیص • IoT وائٹلز</span>
+          </button>
+        </div>
+
+        <div id="module-detail-panel" class="module-detail-panel" aria-live="polite"></div>
+      </div>
+
+      <!-- 6 Medical Specialties -->
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+          <h3>6 بنیادی طبی شعبہ جات اور ماہرینِ امراض</h3>
+          <div class="field-group" style="min-width:240px;">
+            <label for="specialty-filter-input" class="field-label">شعبہ یا ڈاکٹر تلاش کریں</label>
+            <input id="specialty-filter-input" type="search" class="text-input" oninput="filterSpecialties(this.value)" placeholder="مثلاً کارڈیالوجی، چوہان، نیوروسرجری">
+          </div>
+        </div>
+        <div id="specialties-grid" class="card-grid"></div>
+      </div>
+
+      <!-- 5 Flagship Model Projects + Five-Stage Hospital Flow -->
+      <div>
+        <h3 style="margin-bottom:var(--space-md);">5 نمائندہ ماڈل پراجیکٹس اور ایکو سسٹم پروگرامز</h3>
+        <div id="projects-grid" class="card-grid"></div>
+
+        <div style="margin-top:var(--space-lg);">
+          <h3 style="margin-bottom:var(--space-sm);">پانچ مرحلہ وار ہسپتال فلو (Five-Stage Hospital Flow — رفیق ہسپتال ماڈل)</h3>
+          <div class="flow-strip">
+            <div class="flow-step">
+              <span class="tag">مرحلہ 01</span>
+              <strong>ڈسکور و ٹرایاج</strong>
+              <span>ڈیجیٹل علامات کی رہنمائی اور قریبی پرزم نوڈ سے ربط</span>
+            </div>
+            <div class="flow-step">
+              <span class="tag">مرحلہ 02</span>
+              <strong>کلینک و ایمرجنسی آمد</strong>
+              <span><bdi dir="ltr">shafi_jasad</bdi> کے ذریعے ٹراما بے یا ماہرِ امراض کا انتخاب</span>
+            </div>
+            <div class="flow-step">
+              <span class="tag">مرحلہ 03</span>
+              <strong>تشخیص و آپریشن</strong>
+              <span>مستند لیب ٹیسٹ، فعال تھیٹرز اور معیاری علاج</span>
+            </div>
+            <div class="flow-step">
+              <span class="tag">مرحلہ 04</span>
+              <strong>شافی فارم ادویات</strong>
+              <span>نسخے کی تصدیق اور <bdi dir="ltr">Rs. 100</bdi> (پائلٹ) کولڈ چین ترسیل</span>
+            </div>
+            <div class="flow-step">
+              <span class="tag">مرحلہ 05</span>
+              <strong>ہاسپٹل ایٹ ہوم نگرانی</strong>
+              <span>آپریشن کے بعد گھریلو بحالی اور ریموٹ وائٹلز مانیٹرنگ</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zero-Commission Clinic Onboarding & Shifa Grow Readiness Checklist -->
+      <div class="onboarding-callout">
+        <div style="display:grid; gap:var(--space-sm);">
+          <span class="section-kicker">ڈاکٹرز اور کلینکس کے لیے — شفا گرو (Shifa Grow)</span>
+          <h3>بغیر کمیشن کلینک رجسٹریشن اور ڈیجیٹل اپائنٹمنٹ نظام</h3>
+          <p>
+            شافی شفا (<span class="mono-code">www.ShafiShifa.com</span>) پر بغیر کمیشن کے اپنا کلینک یا پریکٹس رجسٹر کریں، گوجرانوالہ میں مقامی رسائی بڑھائیں اور ہنی بی کوڈ اسٹوڈیو (<span class="mono-code">www.HoneyBeeCodeStudio.com</span>) کی ڈیجیٹل سہولیات سے فائدہ اٹھائیں۔
+          </p>
+        </div>
+
+        <div class="checklist-grid" role="group" aria-label="کلینک آن بورڈنگ معیار چیک لسٹ">
+          <strong class="field-label">شفا گرو و آف لائن ریڈینس چیک لسٹ (<span id="checklist-progress" class="tabular">0/4</span>)</strong>
+          <label class="check-item"><input type="checkbox" data-check="gbp" onchange="toggleOnboardingCheck('gbp', this.checked)"> گوگل بزنس پروفائل (GBP) و بیرونی کلینک تصویر کی تصدیق</label>
+          <label class="check-item"><input type="checkbox" data-check="bilingual" onchange="toggleOnboardingCheck('bilingual', this.checked)"> انگریزی اور اردو (شافی شفا) دو لسانی کیپشن و آلٹ ٹیکسٹ</label>
+          <label class="check-item"><input type="checkbox" data-check="offline" onchange="toggleOnboardingCheck('offline', this.checked)"> بجلی/انٹرنیٹ تعطل کے لیے ہلکے کیشڈ PWA/TWA اثاثے</label>
+          <label class="check-item"><input type="checkbox" data-check="swarm" onchange="toggleOnboardingCheck('swarm', this.checked)"> ہنی بی سوارم کیئر اپائنٹمنٹ و رابطہ ورک فلو</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: 10 DIMENSIONS OF HEALTH & SCRIPTURAL REFLECTION CARDS -->
+    <section id="dimensions-reflections" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">تاریخی، ثقافتی و روحانی ورثہ — گوجرانوالہ</span>
+          <h2>صحت کی 10 جہتیں اور قرآنی و نبوی فکری کارڈز</h2>
+          <p class="section-lede">
+            گوجرانوالہ کی تاریخی و علمی شخصیات کے حوالے سے صحت کا ہمہ جہت تصور اور دل و دماغ کے سکون کے لیے مستند دینی رہنمائی۔
+          </p>
+        </div>
+
+        <div class="field-group" style="min-width:250px;">
+          <label for="dimension-search-input" class="field-label">صحت کی جہت یا تاریخی شخصیت تلاش کریں</label>
+          <input id="dimension-search-input" type="search" class="text-input" oninput="filterDimensions(this.value)" placeholder="مثلاً گاما پہلوان، سلطان راہی، ن م راشد">
+        </div>
+      </div>
+
+      <div id="dimensions-grid" class="dimensions-grid"></div>
+
+      <div style="margin-top:var(--space-md);">
+        <h3 style="margin-bottom:var(--space-md);">فکری و روحانی تسکین کے مستند کارڈز (قرآن و حدیث)</h3>
+        <div id="reflections-grid" class="reflection-grid"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: DUAL-VIEW VISUAL PORTAL & BROADSHEET ART PLATES -->
+    <section id="visual-portal" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">بصری آرکائیو و دوہرا اندازِ نظر (Dual-View UI)</span>
+          <h2>بصری پورٹل: 1950 دیسی ورثہ بمقابلہ جدید کلینیکل جمالیات</h2>
+          <p class="section-lede">
+            بائیں جانب 1950ء کی دہائی کا کاغذی اخبار، پیتل کا ملائی لسی گلاس، مٹی کا چراغ، اکھاڑہ اور جگنو؛ اور دائیں جانب سفید، میٹ بلیک اور کلینیکل ٹیل میں جدید طبی ڈائریکٹری۔ اوپر دیے گئے تھیم ٹوگل سے پورے پورٹل کا رنگ و آہنگ بدلیں۔
+          </p>
+        </div>
+      </div>
+
+      <div class="portal-gallery">
+        <!-- Plate 1: 16:9 Dual Heritage vs Clinical -->
+        <figure class="visual-plate" style="margin:0;">
+          <div class="plate-frame-16-9">
+            <svg viewBox="0 0 640 360" width="100%" height="100%" role="img" aria-label="1950 دیسی ورثہ پورٹل بمقابلہ جدید کلینیکل ڈائریکٹری کا تقابلی بصری منظر">
+              <!-- Left Heritage Half -->
+              <rect x="0" y="0" width="318" height="360" fill="var(--surface-container-low)" />
+              <line x1="320" y1="0" x2="320" y2="360" stroke="var(--outline)" stroke-width="3" />
+              <!-- Oil Lamp & Brass Tumbler Motif -->
+              <path d="M90 250 L145 250 L135 280 L100 280 Z" fill="none" stroke="var(--gold-accent)" stroke-width="2.5" />
+              <path d="M117 220 Q126 235 117 248 Q108 235 117 220 Z" fill="var(--primary)" />
+              <!-- Brass Lassi Tumbler -->
+              <polygon points="185,180 235,180 227,280 193,280" fill="none" stroke="var(--outline)" stroke-width="2.5" />
+              <ellipse cx="210" cy="180" rx="25" ry="7" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="2" />
+              <!-- Fireflies (Jugnu) -->
+              <circle cx="72" cy="110" r="4" fill="var(--gold-accent)" />
+              <circle cx="255" cy="95" r="3.5" fill="var(--gold-accent)" />
+              <circle cx="155" cy="80" r="3" fill="var(--primary)" />
+              <text x="160" y="325" fill="var(--on-surface)" font-size="14" font-weight="700" text-anchor="middle">1950ء دیسی ورثہ (لسی، چراغ، اکھاڑہ)</text>
+
+              <!-- Right Clinical Half -->
+              <rect x="322" y="0" width="318" height="360" fill="var(--background)" />
+              <rect x="355" y="55" width="250" height="210" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="2" />
+              <line x1="380" y1="95" x2="580" y2="95" stroke="var(--secondary)" stroke-width="2" />
+              <rect x="380" y="118" width="90" height="55" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1.5" />
+              <rect x="490" y="118" width="90" height="55" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1.5" />
+              <path d="M380 215 L425 215 L440 195 L455 235 L470 205 L485 215 L580 215" fill="none" stroke="var(--primary)" stroke-width="2.5" />
+              <text x="480" y="325" fill="var(--secondary)" font-size="14" font-weight="700" text-anchor="middle">جدید کلینیکل ڈائریکٹری (/directory)</text>
+            </svg>
+          </div>
+          <figcaption class="plate-caption">
+            <span class="tag">16:9 دوہرا پورٹل ڈیزائن</span>
+            <strong>دیسی ورثہ پورٹل بمقابلہ پریمیم کلینیکل ڈائریکٹری</strong>
+            <p>قدیم گوجرانوالہ کی روایتی طاقت اور مہمان نوازی کو جدید مستند طبی رہنمائی اور <bdi dir="ltr">0%</bdi> کمیشن ڈائریکٹری سے جوڑتا بصری فریم۔</p>
+            <span class="caption-en">Zero-commission specialist and hospital discovery across Gujranwala Division—bridging heritage roots and clinical precision.</span>
+          </figcaption>
+        </figure>
+
+        <!-- Plate 2: 4:3 Shafi Pharm Dispatch -->
+        <figure class="visual-plate" style="margin:0;">
+          <div class="plate-frame-4-3">
+            <svg viewBox="0 0 480 360" width="100%" height="100%" role="img" aria-label="شافی فارم: پیتل کی ترازو اور نسخے سے 100 روپے (پائلٹ) ادویات کی ترسیل">
+              <rect x="0" y="0" width="480" height="360" fill="var(--surface-container-low)" />
+              <!-- Apothecary Scale -->
+              <line x1="135" y1="85" x2="135" y2="255" stroke="var(--outline)" stroke-width="3" />
+              <line x1="65" y1="115" x2="205" y2="115" stroke="var(--gold-accent)" stroke-width="3" />
+              <path d="M65 115 L45 180 L85 180 Z" fill="none" stroke="var(--outline)" stroke-width="2" />
+              <path d="M205 115 L185 180 L225 180 Z" fill="none" stroke="var(--outline)" stroke-width="2" />
+              <rect x="95" y="255" width="80" height="14" fill="var(--outline)" />
+              <!-- Arrow to Cold-Chain Parcel -->
+              <line x1="230" y1="180" x2="275" y2="180" stroke="var(--primary)" stroke-width="3" />
+              <polygon points="275,173 290,180 275,187" fill="var(--primary)" />
+              <!-- Cold-chain Dispatch Box -->
+              <rect x="305" y="120" width="130" height="115" fill="var(--background)" stroke="var(--secondary)" stroke-width="2.5" />
+              <line x1="370" y1="145" x2="370" y2="185" stroke="var(--primary)" stroke-width="4" />
+              <line x1="350" y1="165" x2="390" y2="165" stroke="var(--primary)" stroke-width="4" />
+              <text x="370" y="218" fill="var(--secondary)" font-size="13" font-weight="700" text-anchor="middle">Rs. 100 (پائلٹ)</text>
+              <text x="240" y="318" fill="var(--on-surface)" font-size="14" font-weight="700" text-anchor="middle">شافی فارم (/dispatch) — شہری و دیہی کولڈ چین ترسیل</text>
+            </svg>
+          </div>
+          <figcaption class="plate-caption">
+            <span class="tag">4:3 کیٹلاگ کارڈ فریم</span>
+            <strong>شافی فارم — ادویات اور نایاب دواؤں کی ترسیل</strong>
+            <p>روایتی نسخے کی حفاظت سے جدید کولڈ چین ڈسپیچ تک—گوجرانوالہ کی تمام 166 یونین کونسلز میں 100 روپے (پائلٹ) ڈیلیوری۔</p>
+            <span class="caption-en">Localized medicine logistics and rare medicine discovery with a planned Rs. 100 pilot delivery fee across urban and rural Union Councils.</span>
+          </figcaption>
+        </figure>
+
+        <!-- Plate 3: 16:9 Hospital-at-Home & Remote Vitals -->
+        <figure class="visual-plate" style="margin:0; grid-column: 1 / -1;">
+          <div class="plate-frame-16-9" style="max-height:260px; width:100%;">
+            <svg viewBox="0 0 720 260" width="100%" height="100%" role="img" aria-label="ہاسپٹل ایٹ ہوم: گھریلو نگہداشت، دہلیز پر تشخیص اور ریموٹ وائٹلز مانیٹرنگ">
+              <rect x="0" y="0" width="720" height="260" fill="var(--surface-container-low)" />
+              <!-- Courtyard Arch / Home Shelter -->
+              <path d="M80 220 L80 110 Q160 40 240 110 L240 220" fill="var(--background)" stroke="var(--outline)" stroke-width="2.5" />
+              <line x1="60" y1="220" x2="260" y2="220" stroke="var(--outline)" stroke-width="3" />
+              <circle cx="160" cy="145" r="24" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2" />
+              <!-- IoT Vital Pulse Stream -->
+              <path d="M270 140 L330 140 L345 100 L365 180 L385 120 L400 140 L455 140" fill="none" stroke="var(--secondary)" stroke-width="3" />
+              <!-- Remote Monitor Tablet -->
+              <rect x="470" y="68" width="185" height="130" fill="var(--background)" stroke="var(--outline)" stroke-width="2.5" />
+              <text x="562" y="108" fill="var(--secondary)" font-size="14" font-weight="700" text-anchor="middle">ریموٹ وائٹلز مانیٹر</text>
+              <text x="562" y="135" fill="var(--on-surface)" font-size="12" text-anchor="middle">آپریشن کے بعد گھریلو بحالی</text>
+              <text x="562" y="162" fill="var(--primary)" font-size="12" font-weight="700" text-anchor="middle">میڈ ہوم • /hospital-at-home</text>
+            </svg>
+          </div>
+          <figcaption class="plate-caption">
+            <span class="tag">16:9 فیچر بینر</span>
+            <strong>ہاسپٹل ایٹ ہوم اور میڈ ہوم انیشی ایٹو</strong>
+            <p>بزرگوں اور مریضوں کے لیے گھر کے پرسکون ماحول میں دہلیز پر تشخیصی ٹیسٹ، پہننے کے قابل سینسرز اور مرحلہ وار طبی نگرانی۔</p>
+            <span class="caption-en">Home-based clinical care, doorstep diagnostics, and post-operative step-down or remote monitoring across Gujranwala Division.</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="portal-footer">
+      <div>
+        <strong>مآخذ و نظام:</strong> شافی شفا (<span class="mono-code">www.ShafiShifa.com</span>) • ٹیکنالوجی و انکیوبیٹر پارٹنر: ہنی بی کوڈ اسٹوڈیو (<span class="mono-code">www.HoneyBeeCodeStudio.com</span>) • گوجرانوالہ ڈویژن، پنجاب، پاکستان۔
+      </div>
+
+      <div class="footer-actions">
+        <span id="footer-status-msg" class="status-msg" aria-live="polite"></span>
+        <button type="button" class="btn" onclick="exportSavedData()">
+          <i data-lucide="download" aria-hidden="true" width="16" height="16"></i>
+          <span>محفوظ کردہ لیجر برآمد کریں (CSV)</span>
+        </button>
+        <button type="button" id="btn-reset-state" class="btn" onclick="resetAppState(this)">ترتیبات ری سیٹ کریں</button>
+      </div>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DATA: 100% grounded in Shafi Shifa Gujranwala Division source material
+    // =========================================================================
+
+    const URBAN_BATCHES = [
+      { start: 1, end: 6, node: 1, town: `Khiali Shah Pur`, desc: `گوجرانوالہ کے ابتدائی شہری سیکٹرز (UC 01 شمس آباد سے آغاز) — بنیادی ڈائریکٹری اور پرزم راؤٹنگ۔` },
+      { start: 7, end: 12, node: 4, town: `Khiali Shah Pur`, desc: `ابتدائی شہری یونین کونسلز جو ہائی انٹینسٹی انفلوکس ہاٹ اسپاٹس اور پرزم نوڈز سے منسلک ہیں۔` },
+      { start: 13, end: 18, node: 7, town: `Nandipur`, desc: `مرکزی شہری یونین کونسلز — ماہرینِ امراض کی تلاش، کلینک اپائنٹمنٹس اور شافی فارم ترسیل۔` },
+      { start: 19, end: 24, node: 9, town: `Nandipur`, desc: `زیادہ طلب والے اسپیشلسٹ مراکز اور ایمرجنسی ٹراما آگاہی سے منسلک شہری حلقے۔` },
+      { start: 25, end: 30, node: 11, town: `Aroop Town`, desc: `درمیانے شہری لیجر کے حلقے جو مقامی کلینکس، تشخیصی لیبز اور فارمیسی راؤٹس کو جوڑتے ہیں۔` },
+      { start: 31, end: 36, node: 13, town: `Aroop Town`, desc: `مرکزی و گردونواح کے شہری سیکٹرز میں مربوط طبی رہنمائی۔` },
+      { start: 37, end: 42, node: 15, town: `Khiali Shah Pur`, desc: `کمیونٹی کلینکس کو پرزم نوڈز اور اسپیشلسٹ ریفرل راستوں سے منسلک کرنے والے سیکٹرز۔` },
+      { start: 43, end: 48, node: 17, town: `Nandipur`, desc: `آؤٹ پیشنٹ ڈائریکٹری، شفا گرو کلینک آن بورڈنگ اور دہلیز پر ادویات کی فراہمی۔` },
+      { start: 49, end: 54, node: 19, town: `Aroop Town`, desc: `علاقائی ہاٹ اسپاٹس، زچہ بچہ کی صحت اور ایمرجنسی لوکیٹر سے مربوط شہری حلقے۔` },
+      { start: 55, end: 60, node: 21, town: `Nandipur`, desc: `شہر کے ترقی پذیر بیرونی شہری حلقے جو شافی شفا راؤٹنگ گرڈ سے جڑے ہیں۔` },
+      { start: 61, end: 66, node: 23, town: `Aroop Town`, desc: `بالائی شہری یونین کونسلز جو شہریوں کو مستند ماہرین اور ایمرجنسی ہبز تک پہنچاتی ہیں۔` },
+      { start: 67, end: 73, node: 12, town: `Aroop Town`, desc: `شہری لیجر کا اختتامی مرحلہ جو UC 73 ابو رائے پر مکمل ہوتا ہے۔` }
+    ];
+
+    const RURAL_BATCHES = [
+      { start: 1, end: 8, node: 25, desc: `دیہی لیجر کا آغاز (UC 01 ونجو والی) — ہلکے کیشڈ ڈیٹا اور علاقائی گیٹ وے سے منسلک۔` },
+      { start: 9, end: 16, node: 26, desc: `دیہی مائیکرو اسٹیشنز جو دیہاتی آبادیوں کو گیٹ وے نوڈز، ماہر کلینکس اور ادویات سے جوڑتے ہیں۔` },
+      { start: 17, end: 24, node: 27, desc: `زرعی آبادیاں جو علاقائی صحت کی سہولیات اور ایمرجنسی آگاہی کے راستوں سے جڑی ہیں۔` },
+      { start: 25, end: 32, node: 28, desc: `دور دراز دیہی حلقے جو ریجنل کلینیکل گیٹ ویز اور فارمیسی لاجسٹکس سے منسلک ہیں۔` },
+      { start: 33, end: 40, node: 29, desc: `تحصیل کوریڈورز کے ذریعے اسپیشلسٹ ہبز اور ہاسپٹل ایٹ ہوم آگاہی تک رسائی۔` },
+      { start: 41, end: 48, node: 30, desc: `درمیانے دیہی حلقے جو ایمرجنسی لوکیٹر اور ادویات ترسیل کی معاونت سے منسلک ہیں۔` },
+      { start: 49, end: 56, node: 31, desc: `جنوبی اور مغربی کوریڈورز میں طبی رہنمائی اور فوری رابطہ فراہم کرنے والے دیہی حلقے۔` },
+      { start: 57, end: 64, node: 32, desc: `مقامی بستیوں کو گیٹ وے اور ایج نوڈز کے راستوں سے جوڑنے والے حلقے۔` },
+      { start: 65, end: 72, node: 33, desc: `ماہرینِ امراض، ٹراما رہنمائی اور ادویات ترسیل کو مضبوط بنانے والے دیہی حلقے۔` },
+      { start: 73, end: 80, node: 34, desc: `بالائی دیہی یونین کونسلز جو بیرونی دیہات کو گیٹ وے نوڈز سے جوڑتی ہیں۔` },
+      { start: 81, end: 86, node: 35, desc: `بیرونی دیہی حلقے جو شہریوں کو ڈائریکٹری، ایمرجنسی اور فارمیسی خدمات سے جوڑتے ہیں۔` },
+      { start: 87, end: 93, node: 36, desc: `دیہی لیجر کا اختتامی مرحلہ جو UC 93 مٹو بھائیکے پر مکمل ہوتا ہے۔` }
+    ];
+
+    const TOWN_URDU = {
+      'Khiali Shah Pur': `کھیالی شاہ پور ٹاؤن`,
+      'Nandipur': `نندی پور ٹاؤن`,
+      'Aroop Town': `عروپ ٹاؤن`,
+      'Gujranwala Saddar': `تحصیل گوجرانوالہ صدر`,
+      'Kamoke': `تحصیل کامونکے`,
+      'Nowshera Virkan': `تحصیل نوشہرہ ورکاں`
+    };
+
+    // Build all 166 Union Councils faithfully from source bounds & exact tehsil counts (73 Urban + 38 Saddar + 27 Kamoke + 28 Nowshera Virkan = 166)
+    const ALL_UCS = [];
+
+    for (let i = 1; i <= 73; i++) {
+      const code = `UC-${String(i).padStart(2, '0')}`;
+      const batch = URBAN_BATCHES.find(b => i >= b.start && i <= b.end) || URBAN_BATCHES[0];
+      let titleUr = `شہری یو سی ${String(i).padStart(2, '0')} (${TOWN_URDU[batch.town]})`;
+      let titleEn = `Urban UC ${String(i).padStart(2, '0')} (${batch.town})`;
+      if (i === 1) {
+        titleUr = `یو سی 01 — شمس آباد (شہری آغاز)`;
+        titleEn = `UC 01 Shamas Abad`;
+      } else if (i === 73) {
+        titleUr = `یو سی 73 — ابو رائے (شہری اختتام)`;
+        titleEn = `UC 73 Abu Rai`;
+      }
+      const tier = batch.node <= 12 ? `hotspot` : `central`;
+      ALL_UCS.push({
+        id: `U-${String(i).padStart(2, '0')}`,
+        num: i,
+        code: code,
+        ledger: `urban`,
+        ledgerUr: `شہری (MCG)`,
+        tehsil: `Gujranwala City`,
+        tehsilUr: `گوجرانوالہ سٹی • ${TOWN_URDU[batch.town]}`,
+        titleUr: titleUr,
+        titleEn: titleEn,
+        batchLabel: `شہری بیچ ${String(batch.start).padStart(2, '0')}–${String(batch.end).padStart(2, '0')}`,
+        node: batch.node,
+        tier: tier,
+        descUr: batch.desc
+      });
+    }
+
+    for (let j = 1; j <= 93; j++) {
+      const code = `RUC-${String(j).padStart(2, '0')}`;
+      const batch = RURAL_BATCHES.find(b => j >= b.start && j <= b.end) || RURAL_BATCHES[0];
+      // Exact tehsil distribution: 1-38 Saddar (38 UCs), 39-65 Kamoke (27 UCs), 66-93 Nowshera Virkan (28 UCs)
+      let tehsil = `Gujranwala Saddar`;
+      let tier = `gateway`;
+      let nodeNum = batch.node;
+      if (j > 38 && j <= 65) {
+        tehsil = `Kamoke`;
+        tier = `gateway`;
+        nodeNum = Math.min(30, Math.max(25, batch.node));
+      } else if (j > 65) {
+        tehsil = `Nowshera Virkan`;
+        tier = `edge`;
+        nodeNum = Math.min(36, Math.max(31, batch.node));
+      } else {
+        tehsil = `Gujranwala Saddar`;
+        tier = batch.node <= 24 ? `central` : `gateway`;
+      }
+
+      let titleUr = `دیہی یو سی ${String(j).padStart(2, '0')} (${TOWN_URDU[tehsil]})`;
+      let titleEn = `Rural UC ${String(j).padStart(2, '0')} (${tehsil})`;
+      if (j === 1) {
+        titleUr = `یو سی 01 — ونجو والی (دیہی آغاز)`;
+        titleEn = `UC 01 Wanjo Wali`;
+      } else if (j === 93) {
+        titleUr = `یو سی 93 — مٹو بھائیکے (دیہی اختتام)`;
+        titleEn = `UC 93 Mattu Bhaikey`;
+      }
+
+      ALL_UCS.push({
+        id: `R-${String(j).padStart(2, '0')}`,
+        num: j,
+        code: code,
+        ledger: `rural`,
+        ledgerUr: `دیہی (ضلع کونسل)`,
+        tehsil: tehsil,
+        tehsilUr: TOWN_URDU[tehsil],
+        titleUr: titleUr,
+        titleEn: titleEn,
+        batchLabel: `دیہی بیچ ${String(batch.start).padStart(2, '0')}–${String(batch.end).padStart(2, '0')}`,
+        node: nodeNum,
+        tier: tier,
+        descUr: batch.desc
+      });
+    }
+
+    const PRISM_NODES = [
+      { id: 1, cluster: `urban-early`, tierUr: `ابتدائی شہری نوڈ`, ucs: `UC 01–06 (شمس آباد سیکٹر)`, roleUr: `ڈائریکٹری تلاش، ایمرجنسی رہنمائی اور فارمیسی ڈسپیچ کے لیے شہری مائیکرو اسٹیشنز کا ربط۔`, roleEn: `Maps early urban UC micro-stations for directory discovery, emergency routing, and pharmacy dispatch.` },
+      { id: 2, cluster: `urban-early`, tierUr: `ابتدائی شہری نوڈ`, ucs: `UC 01–06 / 07–12`, roleUr: `محلہ جاتی یونین کونسل اسٹیشنز کو ماہر ڈاکٹروں اور ایمرجنسی تیاری سے جوڑنا۔`, roleEn: `Connects neighborhood UC stations for specialist access and emergency readiness.` },
+      { id: 3, cluster: `urban-early`, tierUr: `ابتدائی شہری نوڈ`, ucs: `UC 01–12 شہری`, roleUr: `مقامی اسٹیشنز کو مستند کلینکس اور ڈسپیچ ہبز سے منسلک کرنے والا شہری راؤٹنگ نوڈ۔`, roleEn: `Links local stations to verified clinics and dispatch hubs.` },
+      { id: 4, cluster: `urban-early`, tierUr: `ابتدائی شہری نوڈ`, ucs: `UC 07–12 شہری`, roleUr: `مقامی صحت کی تلاش کو ہاٹ اسپاٹس اور اسپیشلسٹ راستوں تک پہنچانے والا پل۔`, roleEn: `Bridges local care discovery into hotspot and specialist pathways.` },
+      { id: 5, cluster: `urban-early`, tierUr: `ابتدائی شہری نوڈ`, ucs: `UC 07–12 شہری`, roleUr: `محلہ جاتی کلینکس کی تلاش اور شافی فارم ادویات لاجسٹکس کی معاونت۔`, roleEn: `Supports neighborhood clinic discovery and Shafi Pharm medicine delivery.` },
+      { id: 6, cluster: `urban-early`, tierUr: `ابتدائی شہری نوڈ`, ucs: `UC 01–12 تکمیل`, roleUr: `گوجرانوالہ میں ابتدائی 6 شہری نوڈ کلستر کی تکمیل اور فوری طبی رسائی۔`, roleEn: `Completes the initial six-node urban cluster across Gujranwala.` },
+      { id: 7, cluster: `hotspot`, tierUr: `کور ہاٹ اسپاٹ نوڈ`, ucs: `UC 13–18 (نندی پور)`, roleUr: `ہائی انٹینسٹی شہری راؤٹنگ برائے فوری ماہرین و ایمرجنسی لوکیٹر۔`, roleEn: `High-intensity routing for rapid clinical and emergency care.` },
+      { id: 8, cluster: `hotspot`, tierUr: `کور ہاٹ اسپاٹ نوڈ`, ucs: `UC 13–24 گنجان آباد`, roleUr: `گنجان آباد شہری سیکٹرز کو مستند علاج اور ادویات کی رسائی سے جوڑنا۔`, roleEn: `Connects dense city sectors to specialist and medicine access.` },
+      { id: 9, cluster: `hotspot`, tierUr: `کور ہاٹ اسپاٹ نوڈ`, ucs: `UC 19–24 (نندی پور)`, roleUr: `اسپیشلسٹ ریفرلز، ایمرجنسی، اور ہوم کیئر کی رہنمائی کا شہری ہاٹ اسپاٹ نوڈ۔`, roleEn: `Facilitates specialty referrals, emergency, and home-care discovery.` },
+      { id: 10, cluster: `hotspot`, tierUr: `کور ہاٹ اسپاٹ نوڈ`, ucs: `UC 19–30 شہری`, roleUr: `مقامی کلینکس اور تشخیصی و فارمیسی خدمات کے درمیان رابطہ۔`, roleEn: `Bridges local clinics and diagnostic/pharmacy services.` },
+      { id: 11, cluster: `hotspot`, tierUr: `کور ہاٹ اسپاٹ نوڈ`, ucs: `UC 25–30 (عروپ ٹاؤن)`, roleUr: `شہری سیکٹرز میں ایمرجنسی اور اسپیشلسٹ راستوں کے لیے ہائی انٹینسٹی راؤٹنگ۔`, roleEn: `High-intensity routing for emergency and specialist pathways.` },
+      { id: 12, cluster: `hotspot`, tierUr: `کور ہاٹ اسپاٹ نوڈ`, ucs: `UC 67–73 (ابو رائے)`, roleUr: `12 ہائی انٹینسٹی انفلوکس ہاٹ اسپاٹس سیگمنٹ کی تکمیل۔`, roleEn: `Completes the 12 High-Intensity Influx Hotspot routing segment.` },
+      { id: 13, cluster: `central`, tierUr: `سینٹرل و ٹاؤن نوڈ`, ucs: `UC 31–36 (عروپ ٹاؤن)`, roleUr: `شہری یونین کونسلز کو اسپیشلسٹ ڈائریکٹری اور ایمرجنسی راؤٹنگ سے جوڑنا۔`, roleEn: `Links city UCs to specialist directories and emergency routing.` },
+      { id: 14, cluster: `central`, tierUr: `سینٹرل و ٹاؤن نوڈ`, ucs: `UC 31–42 مرکزی`, roleUr: `کلینکس کی تلاش اور مقامی ادویات کی برقت ترسیل کی ہم آہنگی۔`, roleEn: `Coordinates clinic discovery and localized medicine dispatch.` },
+      { id: 15, cluster: `central`, tierUr: `سینٹرل و ٹاؤن نوڈ`, ucs: `UC 37–42 (کھیالی)`, roleUr: `محلہ جاتی مریضوں کو مستند ماہرینِ امراض سے منسلک کرنے والا نوڈ۔`, roleEn: `Connects neighborhood care seekers with verified specialists.` },
+      { id: 16, cluster: `central`, tierUr: `سینٹرل و ٹاؤن نوڈ`, ucs: `UC 37–48 مرکزی`, roleUr: `ڈائریکٹری اور ایمرجنسی آگاہی کے لیے مقامی اسٹیشنز کا رابطہ۔`, roleEn: `Supports directory and emergency guidance across central city tehsil.` },
+      { id: 17, cluster: `central`, tierUr: `سینٹرل و ٹاؤن نوڈ`, ucs: `UC 43–48 (نندی پور)`, roleUr: `شہری اور پیری اربن یونین کونسلز کو علاج کے راستوں سے جوڑنا۔`, roleEn: `Links urban and peri-urban UCs into care pathways.` },
+      { id: 18, cluster: `central`, tierUr: `سینٹرل و ٹاؤن نوڈ`, ucs: `UC 43–54 مرکزی`, roleUr: `سینٹرل نوڈ سیگمنٹ کی تکمیل برائے اسپیشلسٹ اور ہاسپٹل ایٹ ہوم۔`, roleEn: `Completes central node segment for specialist and home-care routing.` },
+      { id: 19, cluster: `peri`, tierUr: `پیری اربن ٹرانزیشن نوڈ`, ucs: `UC 49–54 (عروپ ٹاؤن)`, roleUr: `گردونواح کی یونین کونسلز کو اسپیشلسٹ اور ایمرجنسی ہبز سے جوڑنا۔`, roleEn: `Bridges surrounding UCs into specialist and emergency hubs.` },
+      { id: 20, cluster: `peri`, tierUr: `پیری اربن ٹرانزیشن نوڈ`, ucs: `UC 49–60 پیری اربن`, roleUr: `کلینک ڈسکوری اور ادویات ڈسپیچ کی پیری اربن ہم آہنگی۔`, roleEn: `Coordinates care routing and medicine delivery across peri-urban zones.` },
+      { id: 21, cluster: `peri`, tierUr: `پیری اربن ٹرانزیشن نوڈ`, ucs: `UC 55–60 (نندی پور)`, roleUr: `قریبی دیہی یونین کونسلز کو علاقائی طبی راستوں سے منسلک کرنا۔`, roleEn: `Connects rural UCs into regional clinical pathways.` },
+      { id: 22, cluster: `peri`, tierUr: `پیری اربن ٹرانزیشن نوڈ`, ucs: `UC 55–66 پیری اربن`, roleUr: `برقت علاج اور فارمیسی معاونت کے لیے پیری اربن راؤٹنگ۔`, roleEn: `Facilitates routing for timely care and pharmacy support.` },
+      { id: 23, cluster: `peri`, tierUr: `پیری اربن ٹرانزیشن نوڈ`, ucs: `UC 61–66 (عروپ ٹاؤن)`, roleUr: `دیہی اور شہری یونین کونسلز کی صحت کی تلاش کو کلینیکل ہبز سے جوڑنا۔`, roleEn: `Links rural and urban UC care discovery with clinical hubs.` },
+      { id: 24, cluster: `peri`, tierUr: `پیری اربن ٹرانزیشن نوڈ`, ucs: `UC 61–73 اختتام`, roleUr: `گیٹ وے نوڈز 25–30 سے قبل 24 شہری و عبوری نوڈز کی تکمیل۔`, roleEn: `Completes Nodes 01–24 before Regional Gateway Nodes 25–30.` },
+      { id: 25, cluster: `gateway`, tierUr: `ریجنل گیٹ وے نوڈ`, ucs: `دیہی UC 01–08 (ونجو والی)`, roleUr: `جنوبی دیہی یونین کونسلز کو کلینیکل و ایمرجنسی راستوں سے جوڑنے والا پہلا گیٹ وے۔`, roleEn: `First node in Gateway Nodes 25–30 bridging southern rural UCs.` },
+      { id: 26, cluster: `gateway`, tierUr: `ریجنل گیٹ وے نوڈ`, ucs: `دیہی UC 09–16 (صدر/کامونکے)`, roleUr: `دیہی مائیکرو اسٹیشنز کو ماہرین اور ایمرجنسی مراکز سے منسلک کرنا۔`, roleEn: `Connects rural UCs into regional care hubs and emergency care.` },
+      { id: 27, cluster: `gateway`, tierUr: `ریجنل گیٹ وے نوڈ`, ucs: `دیہی UC 17–24 (کامونکے کوریڈور)`, roleUr: `جنوبی دیہی راؤٹنگ برائے اسپیشلسٹ اور شافی فارم ادویات ترسیل۔`, roleEn: `Facilitates southern rural routing for specialist and medicine access.` },
+      { id: 28, cluster: `gateway`, tierUr: `ریجنل گیٹ وے نوڈ`, ucs: `دیہی UC 25–32 (ضلع کونسل)`, roleUr: `گوجرانوالہ کے دیہی لیجر میں کلینیکل و ڈسپیچ ہم آہنگی۔`, roleEn: `Supports clinical and dispatch coordination across the rural ledger.` },
+      { id: 29, cluster: `gateway`, tierUr: `ریجنل گیٹ وے نوڈ`, ucs: `دیہی UC 33–40 (صدر/کامونکے)`, roleUr: `دیہی مائیکرو اسٹیشنز کو علاقائی ہیلتھ کیئر ہبز سے جوڑنے والا گیٹ وے۔`, roleEn: `Bridges rural micro-stations into regional healthcare hubs.` },
+      { id: 30, cluster: `gateway`, tierUr: `ریجنل گیٹ وے نوڈ`, ucs: `دیہی UC 41–48 تکمیل`, roleUr: `مغربی ایج نوڈز 31–36 سے پہلے ریجنل گیٹ وے نوڈز کی تکمیل۔`, roleEn: `Completes Regional Gateway Nodes 25–30 before Edge Nodes 31–36.` },
+      { id: 31, cluster: `edge`, tierUr: `مغربی ایج نوڈ`, ucs: `دیہی UC 49–56 (نوشہرہ ورکاں)`, roleUr: `مغربی دیہی یونین کونسلز تک ڈائریکٹری، ایمرجنسی آگاہی اور ادویات کی توسیع۔`, roleEn: `Extends directory, emergency awareness, and dispatch to western rural UCs.` },
+      { id: 32, cluster: `edge`, tierUr: `مغربی ایج نوڈ`, ucs: `دیہی UC 57–64 (مغربی زرعی حلقے)`, roleUr: `بیرونی دیہی یونین کونسلز میں صحت کی تلاش اور ترسیل کی معاونت۔`, roleEn: `Supports western rural UC discovery and dispatch.` },
+      { id: 33, cluster: `edge`, tierUr: `مغربی ایج نوڈ`, ucs: `دیہی UC 65–72 (نوشہرہ ورکاں)`, roleUr: `بیرونی یونین کونسل اسٹیشنز کو شافی شفا کے ورک فلو سے جوڑنا۔`, roleEn: `Connects outer UC stations into Shafi Shifa workflows.` },
+      { id: 34, cluster: `edge`, tierUr: `مغربی ایج نوڈ`, ucs: `دیہی UC 73–80 (مغربی کوریڈور)`, roleUr: `مغربی دیہی علاقوں میں کم بینڈوتھ کے مطابق تیز طبی راؤٹنگ۔`, roleEn: `Facilitates western rural routing with outage-ready cached assets.` },
+      { id: 35, cluster: `edge`, tierUr: `مغربی ایج نوڈ`, ucs: `دیہی UC 81–86 (بیرونی دیہات)`, roleUr: `بیرونی یونین کونسلز کو ڈائریکٹری، ایمرجنسی اور فارمیسی خدمات سے جوڑنا۔`, roleEn: `Bridges outer UCs for care discovery and medicine dispatch.` },
+      { id: 36, cluster: `edge`, tierUr: `مغربی ایج نوڈ`, ucs: `دیہی UC 87–93 (مٹو بھائیکے)`, roleUr: `گوجرانوالہ ڈویژن کے تمام 36 پرزم نوڈز کے نیٹ ورک کی تکمیل۔`, roleEn: `Completes all 36 Prism nodes across Gujranwala Division.` }
+    ];
+
+    const CORE_MODULES = {
+      mod_directory: {
+        route: `/directory`,
+        titleUr: `شافی شفا میڈیکل ڈائریکٹری`,
+        titleEn: `Shafi Shifa Medical Directory`,
+        captionUr: `شافی شفا میڈیکل ڈائریکٹری — بغیر کمیشن کے مستند ماہرینِ امراض اور ہسپتالوں تک رسائی، گوجرانوالہ ڈویژن کے شہری (<bdi dir="ltr">UC 01</bdi> شمس آباد تا <bdi dir="ltr">UC 73</bdi> ابو رائے) اور دیہی علاقوں کے لیے۔`,
+        captionEn: `Zero-commission specialist and hospital discovery across Gujranwala Division—connecting patients with verified care from UC 01 (Shamas Abad) to UC 73 (Abu Rai) and rural Union Councils.`,
+        featuresUr: [
+          `ڈاکٹرز اور کلینکس کے لیے صفر کمیشن (Zero-Commission) آن بورڈنگ`,
+          `اسپیشلسٹ اور ایمرجنسی معلومات (منصوبہ بندی میں)`,
+          `166 یونین کونسلز اور 36 پرزم نوڈز کے مطابق فلٹرنگ`,
+          `بصری معیار: 16:9 ہیرو بینر اور 4:3 ڈائریکٹری کارڈز`
+        ]
+      },
+      mod_emergency_jasad: {
+        route: `/emergency/shafi-jasad`,
+        titleUr: `ایمرجنسی ہسپتال و ٹراما لوکیٹر (shafi_jasad)`,
+        titleEn: `Accident Emergency Finder (shafi_jasad)`,
+        captionUr: `ایمرجنسی ہسپتال و ٹراما لوکیٹر (<bdi dir="ltr">shafi_jasad</bdi>) — گوجرانوالہ میں ٹراما بیڈز، فعال آپریشن تھیٹرز اور ایمرجنسی طبی سہولیات کی 36 پرزم نوڈز کے ذریعے فوری رہنمائی۔`,
+        captionEn: `Planned emergency and trauma locator. Hospital readiness will appear here once hospitals share data. Always call before you go, and call Rescue 1122 in an emergency.`,
+        featuresUr: [
+          `ٹراما بیڈز اور فعال آپریشن تھیٹرز کی دستیابی کی نگرانی`,
+          `12 ہائی انٹینسٹی انفلوکس ہاٹ اسپاٹس سے براہِ راست ربط`,
+          `شہری و دیہی حادثاتی ایمرجنسی کے لیے تیز ترین راؤٹنگ`,
+          `بصری معیار: 16:9 لوکیٹر ہیڈر اور 1:1 کوئیک اسٹیٹس ٹائل`
+        ]
+      },
+      mod_shafi_pharm: {
+        route: `/dispatch`,
+        titleUr: `شافی فارم — ادویات کی ترسیل`,
+        titleEn: `Shafi Pharm & Cold-Chain Dispatch`,
+        captionUr: `شافی فارم — گوجرانوالہ کی تمام شہری و دیہی یونین کونسلز میں مقامی ادویات اور نایاب دواؤں کی فراہمی، <bdi dir="ltr">Rs. 100</bdi> (پائلٹ) روپے ڈیلیوری کے ساتھ۔`,
+        captionEn: `Localized medicine logistics and rare medicine discovery with a planned Rs. 100 pilot delivery fee across urban and rural Union Councils of Gujranwala Division.`,
+        featuresUr: [
+          `تمام 166 یونین کونسلز میں 100 روپے (پائلٹ) ڈیلیوری چارجز`,
+          `نایاب ادویات کی تلاش (Rare Medicine Discovery)`,
+          `جدید کولڈ چین ڈسپیچ اور محفوظ پارسل ٹریکنگ`,
+          `بصری معیار: 4:3 کیٹلاگ کارڈ اور 1:1 موبائل ٹائل`
+        ]
+      },
+      mod_shifa_grow: {
+        route: `/shifa-grow`,
+        titleUr: `شفا گرو — کلینک انکیوبیٹر`,
+        titleEn: `Shifa Grow — Clinic Incubator`,
+        captionUr: `شفا گرو — ہنی بی کوڈ اسٹوڈیو کے تعاون سے مقامی ڈاکٹرز اور کلینکس کے لیے مقامی سرچ (SEO)، گوگل بزنس پروفائل اور ڈیجیٹل اپائنٹمنٹ نظام۔`,
+        captionEn: `Clinic incubator and digital growth workflows powered by Honeybee Code Studio—helping practices strengthen local search visibility, Google Business Profile presence, and appointment flow.`,
+        featuresUr: [
+          `مقامی SEO اور گوگل بزنس پروفائل (GBP) کی تصدیق`,
+          `کلینک ریسپشن سے منظم ڈیجیٹل بکنگ ورک فلو`,
+          `B2B کلینک SaaS اور مقامی مریضوں کا اعتماد`,
+          `بصری معیار: 16:9 شوکیس بینر اور 4:3 فیچر کارڈ`
+        ]
+      },
+      mod_hospital_home: {
+        route: `/hospital-at-home`,
+        titleUr: `ہاسپٹل ایٹ ہوم اور ریموٹ مانیٹرنگ`,
+        titleEn: `Hospital-at-Home & Remote Monitoring`,
+        captionUr: `ہاسپٹل ایٹ ہوم — گھر پر طبی نگہداشت، دہلیز پر تشخیصی سہولیات (Doorstep Diagnostics) اور آپریشن کے بعد مرحلہ وار ریموٹ نگرانی۔`,
+        captionEn: `Home-based clinical care, doorstep diagnostics, and post-operative step-down or remote monitoring supporting families across Gujranwala Division.`,
+        featuresUr: [
+          `میڈ ہوم انیشی ایٹو کے تحت گھر پر کلینیکل وزٹ`,
+          `پہننے کے قابل سینسرز سے وائٹلز کی نگرانی (منصوبہ)`,
+          `آپریشن کے بعد گھریلو بحالی (Post-Op Step-Down)`,
+          `بصری معیار: 4:3 سروس کارڈ اور 16:9 فیچر بینر`
+        ]
+      }
+    };
+
+    const SPECIALTIES = [
+      {
+        titleUr: `امراضِ اطفال و نوزائیدہ نگہداشت (Pediatrics & NICU)`,
+        doctorUr: `ڈاکٹر طیب عارف بٹ`,
+        captionUr: `گوجرانوالہ ڈویژن میں بچوں کے علاج اور نوزائیدہ بچوں کی نگہداشت (NICU) کی مستند سہولیات اور ماہرینِ اطفال تک رسائی۔`,
+        captionEn: `Pediatric consultation and neonatal intensive care support across Gujranwala Division.`
+      },
+      {
+        titleUr: `آرتھوپیڈکس اور ٹراما سرجری (Orthopedics & Trauma)`,
+        doctorUr: `ڈاکٹر وجاہت سلیم`,
+        captionUr: `گوجرانوالہ میں ہڈیوں، جوڑوں اور چوٹوں (آرتھوپیڈکس و ٹراما) کے علاج اور فوری جراحی رہنمائی کا مربوط نظام۔`,
+        captionEn: `Musculoskeletal, fracture, and trauma care routing across Gujranwala.`
+      },
+      {
+        titleUr: `گائناکالوجی اور زچہ بچہ کی صحت (Gynecology & Maternal Care)`,
+        doctorUr: `پروفیسر ڈاکٹر ارشد چوہان`,
+        captionUr: `خواتین و زچہ بچہ کی صحت کی مستند خدمات، قبل از پیدائش رہنمائی، محفوظ زچگی اور ACCSS سرجیکل جدت۔`,
+        captionEn: `Maternal and women's health services, safe delivery care, and ACCSS surgical innovation.`
+      },
+      {
+        titleUr: `کارڈیالوجی اور خاندانی طب (Cardiology & Family Medicine)`,
+        doctorUr: `ڈاکٹر زبیر`,
+        captionUr: `امراضِ قلب کی تشخیص اور گوجرانوالہ کے خاندانوں کے لیے مستقل پرائمری و خاندانی طب کی سہولیات۔`,
+        captionEn: `Heart health evaluation and ongoing primary family care across Gujranwala.`
+      },
+      {
+        titleUr: `یورولوجی اور جنرل سرجری (Urology & General Surgery)`,
+        doctorUr: `ڈاکٹر احمد`,
+        captionUr: `جنرل سرجری اور یورولوجی کے ماہرین تک بروقت مشاورت اور جراحی علاج کی آسان رسائی۔`,
+        captionEn: `Surgical and urological care pathways for timely consultation and treatment.`
+      },
+      {
+        titleUr: `نیوروسرجری اور اعصابی امراض (Neurosurgery)`,
+        doctorUr: `ڈاکٹر عقیل نت`,
+        captionUr: `گوجرانوالہ ڈویژن میں دماغ اور ریڑھ کی ہڈی کے اعصابی امراض اور نیوروسرجری کے ماہرین کی تلاش۔`,
+        captionEn: `Neurological and neurosurgical care discovery for brain and spine needs.`
+      }
+    ];
+
+    const MODEL_PROJECTS = [
+      {
+        titleUr: `رفیق ہسپتال کلینیکل پراجیکٹ`,
+        tagUr: `ہسپتال ورک فلو ماڈل`,
+        captionUr: `شافی شفا ایکو سسٹم کے تحت طبی نگہداشت اور پانچ مرحلہ وار ہسپتال نظام کا عملی ماڈل۔`,
+        captionEn: `Clinical care and hospital workflow modeling within the Shafi Shifa ecosystem.`
+      },
+      {
+        titleUr: `میڈ ہوم انیشی ایٹو (Med Home)`,
+        tagUr: `دہلیز پر تشخیص`,
+        captionUr: `گوجرانوالہ ڈویژن کے گھروں میں طبی نگہداشت، معائنہ اور دہلیز پر تشخیصی ٹیسٹ کی سہولیات۔`,
+        captionEn: `Home-based clinical care and doorstep diagnostic services across Gujranwala Division.`
+      },
+      {
+        titleUr: `شافی فارم (Shafi Pharm)`,
+        tagUr: `Rs. 100 (پائلٹ) ترسیل`,
+        captionUr: `گوجرانوالہ کی 166 یونین کونسلز میں مقامی اور نایاب ادویات کی 100 روپے (پائلٹ) میں فراہمی۔`,
+        captionEn: `Localized medicine supply and rare medicine support with a planned Rs. 100 pilot delivery fee.`
+      },
+      {
+        titleUr: `ہنی بی سوارم کیئر (Honeybee Swarm Care)`,
+        tagUr: `ڈیجیٹل آٹومیشن`,
+        captionUr: `ہنی بی کوڈ اسٹوڈیو کے ذریعے کلینکس اور ہسپتالوں کے ڈیجیٹل ورک فلو اور مریض رابطہ نظام کی خودکاری۔`,
+        captionEn: `Clinic and hospital digital workflow and communication automation powered by Honeybee Code Studio.`
+      },
+      {
+        titleUr: `سندس فاؤنڈیشن (Sundas Foundation) — منظوری زیرِ التوا`,
+        tagUr: `فلاحی و کمیونٹی تعاون`,
+        captionUr: `شافی شفا علاقائی طبی نیٹ ورک کے اندر سندس فاؤنڈیشن کے ساتھ مریضوں اور کمیونٹی کی معاونت۔`,
+        captionEn: `Community and patient support alignment with Sundas Foundation.`
+      }
+    ];
+
+    const TEN_DIMENSIONS = [
+      { num: `01`, dimUr: `جسمانی صحت`, dimEn: `Physical Health`, anchorUr: `رستمِ زماں گاما پہلوان`, anchorEn: `Gama Pehlwan`, focusUr: `قدرتی نظم و ضبط، اکھاڑے کی مشقت، قوتِ برداشت اور جسمانی طاقت (ہمراہ انعام بٹ، جھارا، بھولو، نوح دستگیر، طلحہ طالب)۔ گاما امرتسر میں پیدا ہوئے؛ ان کا گوجرانوالہ سے رشتہ رحیم بخش سلطانی والا سے مقابلہ ہے۔` },
+      { num: `02`, dimUr: `ذہنی صحت`, dimEn: `Mental Health`, anchorUr: `ڈاکٹر محمد یونس بٹ`, anchorEn: `Dr. Muhammad Younis Butt`, focusUr: `مزاح، مثبت نقطہ نظر اور روزمرہ کے ذہنی تناؤ سے نجات۔` },
+      { num: `03`, dimUr: `جذباتی صحت`, dimEn: `Emotional Health`, anchorUr: `سہیل احمد "عزیزی"`, anchorEn: `Sohail Ahmed "Azizi"`, focusUr: `ہمدردی، انسانی گرمجوشی اور جذباتی استقامت (ہمراہ منور ظریف، امان اللہ، ببو برال، مستانہ)۔` },
+      { num: `04`, dimUr: `روحانی صحت`, dimEn: `Spiritual Health`, anchorUr: `پیر سید فیض الحسن شاہ`, anchorEn: `Pir Faiz-ul-Hassan Shah`, focusUr: `ایمان، عقیدت اور باطنی سکونِ قلب۔ (آلو مہار، ضلع سیالکوٹ — گوجرانوالہ ڈویژن)` },
+      { num: `05`, dimUr: `سماجی صحت و انصاف`, dimEn: `Social Health & Justice`, anchorUr: `سلطان راہی`, anchorEn: `Sultan Rahi`, focusUr: `سماجی مساوات، جرات اور کمزور و محروم طبقات کی داد رسی۔ (سہارنپور میں پیدا ہوئے؛ 1996ء میں گوجرانوالہ کے قریب جی ٹی روڈ پر شہید ہوئے)` },
+      { num: `06`, dimUr: `زچہ بچہ اور خاندانی صحت`, dimEn: `Maternal & Family Health`, anchorUr: `پروفیسر ڈاکٹر ارشد چوہان (رضامندی زیرِ التوا)`, anchorEn: `Prof. Dr. Arshad Chohan (consent pending)`, focusUr: `زچہ بچہ کی محفوظ نگہداشت اور ACCSS سرجیکل جدت۔` },
+      { num: `07`, dimUr: `مالی صحت`, dimEn: `Financial Health`, anchorUr: `گوجرانوالہ کے ہنرمند اور دیوان ساون مل`, anchorEn: `Gujranwala Artisans & Diwan Sawan Mal`, focusUr: `دیانتدارانہ تجارت، مقامی معیشت اور خود انحصاری۔` },
+      { num: `08`, dimUr: `ماحولیاتی صحت`, dimEn: `Environmental Health`, anchorUr: `سردار ہری سنگھ نلوہ اور چناب کے کسان`, anchorEn: `Hari Singh Nalwa & Chenab Farmers`, focusUr: `سرسبز کھیت، صاف فضا اور دریائے چناب کے آبی وسائل کا تحفظ۔` },
+      { num: `09`, dimUr: `فکری و علمی صحت`, dimEn: `Intellectual Health`, anchorUr: `ن م راشد اور امرتا پریتم`, anchorEn: `N.M. Rashed & Amrita Pritam`, focusUr: `آزاد فکر، ادب، شعر و سخن اور علمی جستجو (ہمراہ ڈاکٹر فقیر محمد فقیر)۔` },
+      { num: `10`, dimUr: `پیشہ ورانہ صحت`, dimEn: `Occupational Health`, anchorUr: `گوجرانوالہ کے دستکار اور محنت کش`, anchorEn: `Gujranwala's Craftsmen & Workers`, focusUr: `محنت کا وقار، فیکٹری مزدوروں کی سلامتی اور پیشہ ورانہ دیانتداری۔` }
+    ];
+
+    const REFLECTIONS = [
+      {
+        id: `ref-baqarah`,
+        refUr: `سورۃ البقرۃ (2:153)`,
+        refEn: `Surah Al-Baqarah (2:153)`,
+        themeUr: `آزمائش اور بیماری کے وقت صبر اور نماز کے ذریعے تسلی اور قوت حاصل کرنا۔`,
+        themeEn: `Seeking comfort and strength in patience and prayer during trials.`
+      },
+      {
+        id: `ref-rad`,
+        refUr: `سورۃ الرعد (13:28)`,
+        refEn: `Surah Ar-Ra'd (13:28)`,
+        themeUr: `اللہ کے ذکر سے دلوں کا اطمینان، اضطراب کا خاتمہ اور قلبی سکون۔`,
+        themeEn: `Tranquility and comfort of the heart through the remembrance of Allah.`
+      },
+      {
+        id: `ref-bukhari-6114`,
+        refUr: `صحیح بخاری 6114؛ صحیح مسلم 2609a`,
+        refEn: `Sahih al-Bukhari 6114; Sahih Muslim 2609a`,
+        themeUr: `حقیقی طاقت غصے کی حالت میں خود پر قابو پانے اور جذباتی توازن برقرار رکھنے میں ہے۔`,
+        themeEn: `Self-control in anger as true strength.`
+      },
+      {
+        id: `ref-bukhari-6346`,
+        refUr: `صحیح بخاری 6346؛ صحیح مسلم 2730a`,
+        refEn: `Sahih al-Bukhari 6346; Sahih Muslim 2730a`,
+        themeUr: `کرب، تکلیف اور آزمائش کے لمحات میں مسنون نبوی دعا اور رجوع الی اللہ۔`,
+        themeEn: `Prophetic supplication during times of distress.`
+      }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE (persisted via window.notebookAppApi)
+    // =========================================================================
+
+    let appState = {
+      theme: `broadsheet`,
+      ucLedger: `all`,
+      ucTehsil: `all`,
+      ucTier: `all`,
+      ucQuery: ``,
+      ucPinnedOnly: false,
+      ucPage: 1,
+      ucPageSize: 12,
+      selectedUcId: `U-01`,
+      pinnedUcs: [`U-01`, `R-01`],
+      activeCluster: `all`,
+      selectedNodeId: 1,
+      activeModule: `mod_directory`,
+      checklist: { gbp: false, bilingual: false, offline: false, swarm: false },
+      savedReflections: []
+    };
+
+    let ucChartInstance = null;
+
+    // =========================================================================
+    // PERSISTENCE HELPERS
+    // =========================================================================
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        // Safe fallback inside sandbox
+      }
+    }
+
+    // =========================================================================
+    // THEME TOGGLE (Broadsheet 1950s vs. Modern Clinical)
+    // =========================================================================
+
+    function setTheme(themeName, skipSave) {
+      const normalized = themeName === `clinical` ? `clinical` : `broadsheet`;
+      appState.theme = normalized;
+      document.documentElement.setAttribute(`data-theme`, normalized);
+
+      const btnBroadsheet = document.getElementById(`btn-theme-broadsheet`);
+      const btnClinical = document.getElementById(`btn-theme-clinical`);
+      if (btnBroadsheet) btnBroadsheet.setAttribute(`aria-pressed`, normalized === `broadsheet` ? `true` : `false`);
+      if (btnClinical) btnClinical.setAttribute(`aria-pressed`, normalized === `clinical` ? `true` : `false`);
+
+      renderUcChart();
+      if (!skipSave) persistState();
+    }
+
+    // =========================================================================
+    // GLOBAL SEARCH
+    // =========================================================================
+
+    function handleGlobalSearch(rawQuery) {
+      const q = (rawQuery || ``).trim().toLowerCase();
+      const panel = document.getElementById(`global-search-results`);
+      const hitsEl = document.getElementById(`global-search-hits`);
+      const summaryEl = document.getElementById(`global-search-summary`);
+      if (!panel || !hitsEl || !summaryEl) return;
+
+      if (q.length < 2) {
+        panel.hidden = true;
+        hitsEl.innerHTML = ``;
+        return;
+      }
+
+      const hits = [];
+
+      ALL_UCS.forEach(uc => {
+        const hay = `${uc.code} ${uc.titleUr} ${uc.titleEn} ${uc.tehsilUr} ${uc.tehsil} ${uc.descUr}`.toLowerCase();
+        if (hay.includes(q) && hits.length < 12) {
+          hits.push({
+            type: `یونین کونسل`,
+            title: uc.titleUr,
+            sub: `${uc.tehsilUr} • پرزم نوڈ ${String(uc.node).padStart(2, '0')}`,
+            action: `jumpToUc('${uc.id}')`
+          });
+        }
+      });
+
+      PRISM_NODES.forEach(n => {
+        const hay = `node ${n.id} نوڈ ${n.id} ${n.tierUr} ${n.ucs} ${n.roleUr} ${n.roleEn}`.toLowerCase();
+        if (hay.includes(q) && hits.length < 14) {
+          hits.push({
+            type: `پرزم نوڈ`,
+            title: `پرزم نوڈ ${String(n.id).padStart(2, '0')} — ${n.tierUr}`,
+            sub: n.ucs,
+            action: `jumpToNode(${n.id})`
+          });
+        }
+      });
+
+      Object.keys(CORE_MODULES).forEach(k => {
+        const m = CORE_MODULES[k];
+        const hay = `${m.route} ${m.titleUr} ${m.titleEn} ${m.captionUr}`.toLowerCase();
+        if (hay.includes(q)) {
+          hits.push({
+            type: `O2O ماڈیول`,
+            title: m.titleUr,
+            sub: m.route,
+            action: `jumpToModule('${k}')`
+          });
+        }
+      });
+
+      SPECIALTIES.forEach(s => {
+        const hay = `${s.titleUr} ${s.doctorUr} ${s.captionUr}`.toLowerCase();
+        if (hay.includes(q)) {
+          hits.push({
+            type: `طبی شعبہ`,
+            title: s.titleUr,
+            sub: s.doctorUr,
+            action: `jumpToSection('modules-specialties')`
+          });
+        }
+      });
+
+      TEN_DIMENSIONS.forEach(d => {
+        const hay = `${d.dimUr} ${d.dimEn} ${d.anchorUr} ${d.anchorEn} ${d.focusUr}`.toLowerCase();
+        if (hay.includes(q)) {
+          hits.push({
+            type: `صحت کی جہت`,
+            title: `${d.dimUr} — ${d.anchorUr}`,
+            sub: d.dimEn,
+            action: `jumpToSection('dimensions-reflections')`
+          });
+        }
+      });
+
+      summaryEl.textContent = `"${rawQuery}" کے لیے ${hits.length} نتائج ملے`;
+      panel.hidden = false;
+
+      if (hits.length === 0) {
+        hitsEl.innerHTML = `<p class="field-label">کوئی براہِ راست نتیجہ نہیں ملا۔ انگریزی یا اردو کلیدی لفظ آزمائیں (مثلاً: کامونکے، شمس آباد، گاما، shafi_jasad)۔</p>`;
+        return;
+      }
+
+      hitsEl.innerHTML = hits.slice(0, 8).map(h => `
+        <button type="button" class="search-hit-btn" onclick="${h.action}">
+          <span class="tag">${h.type}</span>
+          <strong>${h.title}</strong>
+          <span class="field-label">${h.sub}</span>
+        </button>
+      `).join(``);
+    }
+
+    function clearGlobalSearch() {
+      const inp = document.getElementById(`global-search-input`);
+      const panel = document.getElementById(`global-search-results`);
+      if (inp) inp.value = ``;
+      if (panel) panel.hidden = true;
+    }
+
+    function jumpToUc(ucId) {
+      appState.selectedUcId = ucId;
+      appState.ucLedger = `all`;
+      appState.ucTehsil = `all`;
+      appState.ucTier = `all`;
+      appState.ucPinnedOnly = false;
+      const idx = ALL_UCS.findIndex(u => u.id === ucId);
+      if (idx >= 0) {
+        appState.ucPage = Math.floor(idx / appState.ucPageSize) + 1;
+      }
+      syncFilterInputsFromState();
+      renderUcTable();
+      renderUcInspector();
+      const target = document.getElementById(`ucs-explorer`);
+      if (target) target.scrollIntoView({ behavior: `smooth` });
+      persistState();
+    }
+
+    function jumpToNode(nodeId) {
+      selectPrismNode(nodeId);
+      const target = document.getElementById(`prism-grid`);
+      if (target) target.scrollIntoView({ behavior: `smooth` });
+    }
+
+    function jumpToModule(modKey) {
+      const btn = document.querySelector(`.module-tab-btn[data-mod="${modKey}"]`);
+      selectModule(modKey, btn);
+      const target = document.getElementById(`modules-specialties`);
+      if (target) target.scrollIntoView({ behavior: `smooth` });
+    }
+
+    function jumpToSection(secId) {
+      const target = document.getElementById(secId);
+      if (target) target.scrollIntoView({ behavior: `smooth` });
+    }
+
+    // =========================================================================
+    // SECTION 1: 166 UNION COUNCILS EXPLORER & CHART
+    // =========================================================================
+
+    function syncFilterInputsFromState() {
+      const l = document.getElementById(`uc-ledger-select`);
+      const t = document.getElementById(`uc-tehsil-select`);
+      const r = document.getElementById(`uc-tier-select`);
+      const q = document.getElementById(`uc-search-input`);
+      const ps = document.getElementById(`uc-page-size`);
+      const pb = document.getElementById(`btn-uc-pin-filter`);
+      if (l) l.value = appState.ucLedger;
+      if (t) t.value = appState.ucTehsil;
+      if (r) r.value = appState.ucTier;
+      if (q) q.value = appState.ucQuery;
+      if (ps) ps.value = String(appState.ucPageSize);
+      if (pb) pb.setAttribute(`aria-pressed`, appState.ucPinnedOnly ? `true` : `false`);
+    }
+
+    function getFilteredUcs() {
+      const q = (appState.ucQuery || ``).trim().toLowerCase();
+      return ALL_UCS.filter(uc => {
+        if (appState.ucLedger !== `all` && uc.ledger !== appState.ucLedger) return false;
+        if (appState.ucTehsil !== `all` && uc.tehsil !== appState.ucTehsil) return false;
+        if (appState.ucTier !== `all` && uc.tier !== appState.ucTier) return false;
+        if (appState.ucPinnedOnly && !appState.pinnedUcs.includes(uc.id)) return false;
+        if (q) {
+          const hay = `${uc.code} ${uc.num} ${uc.titleUr} ${uc.titleEn} ${uc.tehsilUr} ${uc.tehsil} ${uc.batchLabel} node ${uc.node}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function applyUcFilters() {
+      const l = document.getElementById(`uc-ledger-select`);
+      const t = document.getElementById(`uc-tehsil-select`);
+      const r = document.getElementById(`uc-tier-select`);
+      const q = document.getElementById(`uc-search-input`);
+      appState.ucLedger = l ? l.value : `all`;
+      appState.ucTehsil = t ? t.value : `all`;
+      appState.ucTier = r ? r.value : `all`;
+      appState.ucQuery = q ? q.value : ``;
+      appState.ucPage = 1;
+      renderUcTable();
+      persistState();
+    }
+
+    function resetUcFilters() {
+      appState.ucLedger = `all`;
+      appState.ucTehsil = `all`;
+      appState.ucTier = `all`;
+      appState.ucQuery = ``;
+      appState.ucPinnedOnly = false;
+      appState.ucPage = 1;
+      syncFilterInputsFromState();
+      renderUcTable();
+      persistState();
+    }
+
+    function togglePinnedOnlyFilter() {
+      appState.ucPinnedOnly = !appState.ucPinnedOnly;
+      appState.ucPage = 1;
+      const pb = document.getElementById(`btn-uc-pin-filter`);
+      if (pb) pb.setAttribute(`aria-pressed`, appState.ucPinnedOnly ? `true` : `false`);
+      renderUcTable();
+      persistState();
+    }
+
+    function changeUcPage(delta) {
+      const filtered = getFilteredUcs();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / appState.ucPageSize));
+      appState.ucPage = Math.min(totalPages, Math.max(1, appState.ucPage + delta));
+      renderUcTable();
+      persistState();
+    }
+
+    function changeUcPageSize(val) {
+      appState.ucPageSize = parseInt(val, 10) || 12;
+      appState.ucPage = 1;
+      renderUcTable();
+      persistState();
+    }
+
+    function selectUc(ucId) {
+      appState.selectedUcId = ucId;
+      renderUcTable();
+      renderUcInspector();
+      persistState();
+    }
+
+    function togglePinUc(ucId, event) {
+      if (event && typeof event.stopPropagation === `function`) event.stopPropagation();
+      const idx = appState.pinnedUcs.indexOf(ucId);
+      if (idx >= 0) {
+        appState.pinnedUcs.splice(idx, 1);
+      } else {
+        appState.pinnedUcs.push(ucId);
+      }
+      renderUcTable();
+      renderUcInspector();
+      persistState();
+    }
+
+    function renderUcTable() {
+      const tbody = document.getElementById(`uc-table-body`);
+      const countEl = document.getElementById(`uc-count-status`);
+      const emptyEl = document.getElementById(`uc-empty-state`);
+      const pageEl = document.getElementById(`uc-page-indicator`);
+      const prevBtn = document.getElementById(`btn-uc-prev`);
+      const nextBtn = document.getElementById(`btn-uc-next`);
+      const pinCountEl = document.getElementById(`pinned-count`);
+
+      if (pinCountEl) pinCountEl.textContent = String(appState.pinnedUcs.length);
+
+      const filtered = getFilteredUcs();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / appState.ucPageSize));
+      if (appState.ucPage > totalPages) appState.ucPage = totalPages;
+
+      if (countEl) {
+        countEl.textContent = `کل 166 یونین کونسلز میں سے ${filtered.length} نتائج دستیاب ہیں`;
+      }
+      if (pageEl) {
+        pageEl.textContent = `صفحہ ${appState.ucPage} از ${totalPages}`;
+      }
+      if (prevBtn) prevBtn.disabled = appState.ucPage <= 1;
+      if (nextBtn) nextBtn.disabled = appState.ucPage >= totalPages;
+
+      if (!tbody) return;
+      if (filtered.length === 0) {
+        tbody.innerHTML = ``;
+        if (emptyEl) emptyEl.hidden = false;
+        return;
+      }
+      if (emptyEl) emptyEl.hidden = true;
+
+      const startIdx = (appState.ucPage - 1) * appState.ucPageSize;
+      const slice = filtered.slice(startIdx, startIdx + appState.ucPageSize);
+
+      tbody.innerHTML = slice.map(uc => {
+        const isSelected = uc.id === appState.selectedUcId;
+        const isPinned = appState.pinnedUcs.includes(uc.id);
+        return `
+          <tr aria-selected="${isSelected ? `true` : `false`}" onclick="selectUc('${uc.id}')">
+            <td><span class="mono-code">${uc.code}</span></td>
+            <td>
+              <strong>${uc.titleUr}</strong>
+              <div class="field-label">${uc.batchLabel}</div>
+            </td>
+            <td>
+              <span>${uc.ledgerUr}</span>
+              <div class="field-label">${uc.tehsilUr}</div>
+            </td>
+            <td><span class="tag">نوڈ ${String(uc.node).padStart(2, '0')}</span></td>
+            <td>
+              <button type="button" class="btn" style="min-height:36px; padding:4px 10px;" aria-pressed="${isPinned ? `true` : `false`}" onclick="togglePinUc('${uc.id}', event)">
+                ${isPinned ? `محفوظ ✓` : `محفوظ کریں`}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join(``);
+    }
+
+    function renderUcInspector() {
+      const box = document.getElementById(`uc-inspector`);
+      if (!box) return;
+      const uc = ALL_UCS.find(u => u.id === appState.selectedUcId) || ALL_UCS[0];
+      const node = PRISM_NODES.find(n => n.id === uc.node) || PRISM_NODES[0];
+      const isPinned = appState.pinnedUcs.includes(uc.id);
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
+          <span class="tag" data-tone="ok">${uc.ledgerUr} • <bdi dir="ltr">${uc.code}</bdi></span>
+          <button type="button" class="btn" onclick="togglePinUc('${uc.id}')">${isPinned ? `بک مارک ہٹائیں` : `یو سی محفوظ کریں`}</button>
+        </div>
+        <h3>${uc.titleUr}</h3>
+        <p class="field-label"><bdi dir="ltr">${uc.titleEn}</bdi> • ${uc.tehsilUr}</p>
+        <p>${uc.descUr}</p>
+        <div style="border-top:var(--rule-column); padding-top:var(--space-sm); display:grid; gap:4px;">
+          <strong>منسلک پرزم راؤٹنگ: نوڈ ${String(node.id).padStart(2, '0')} (${node.tierUr})</strong>
+          <span class="field-label">${node.roleUr}</span>
+          <span class="tag" data-tone="gold">شافی فارم ترسیل (پائلٹ): Rs. 100</span>
+        </div>
+        <div>
+          <button type="button" class="btn btn-primary" onclick="jumpToNode(${node.id})">متعلقہ پرزم نوڈ ${String(node.id).padStart(2, '0')} دیکھیں</button>
+        </div>
+      `;
+    }
+
+    function renderUcChart() {
+      const canvas = document.getElementById(`uc-distribution-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const styles = getComputedStyle(document.documentElement);
+      const data1 = styles.getPropertyValue(`--data-1`).trim();
+      const data2 = styles.getPropertyValue(`--data-2`).trim();
+      const data3 = styles.getPropertyValue(`--data-3`).trim();
+      const data4 = styles.getPropertyValue(`--data-4`).trim();
+      const textColor = styles.getPropertyValue(`--on-surface`).trim();
+      const gridColor = styles.getPropertyValue(`--outline-variant`).trim();
+
+      if (ucChartInstance) {
+        ucChartInstance.destroy();
+        ucChartInstance = null;
+      }
+
+      ucChartInstance = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: [
+            `گوجرانوالہ سٹی (شہری MCG)`,
+            `گوجرانوالہ صدر (دیہی)`,
+            `نوشہرہ ورکاں (دیہی)`,
+            `کامونکے (دیہی)`
+          ],
+          datasets: [{
+            label: `یونین کونسلز کی تعداد`,
+            data: [73, 38, 28, 27],
+            backgroundColor: [data1, data2, data3, data4],
+            borderRadius: appState.theme === `clinical` ? 4 : 0
+          }]
+        },
+        options: {
+          indexAxis: `y`,
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { rtl: true }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              max: 80,
+              grid: { color: gridColor },
+              ticks: { color: textColor }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: textColor, font: { weight: `700` } }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // SECTION 2: 36 PRISM NODES & 12 INFLUX HOTSPOTS
+    // =========================================================================
+
+    function filterPrismCluster(cluster, btn) {
+      appState.activeCluster = cluster;
+      document.querySelectorAll(`[data-cluster]`).forEach(el => {
+        el.classList.remove(`btn-active`);
+      });
+      if (btn) btn.classList.add(`btn-active`);
+
+      const filtered = PRISM_NODES.filter(n => cluster === `all` || n.cluster === cluster);
+      if (filtered.length > 0 && !filtered.some(n => n.id === appState.selectedNodeId)) {
+        appState.selectedNodeId = filtered[0].id;
+      }
+
+      renderPrismNodes();
+      renderPrismNodeInspector();
+      persistState();
+    }
+
+    function selectClusterFromMap(cluster) {
+      const btn = document.querySelector(`[data-cluster="${cluster}"]`);
+      filterPrismCluster(cluster, btn);
+    }
+
+    function selectPrismNode(nodeId) {
+      appState.selectedNodeId = nodeId;
+      renderPrismNodes();
+      renderPrismNodeInspector();
+      persistState();
+    }
+
+    function renderPrismNodes() {
+      const grid = document.getElementById(`prism-nodes-grid`);
+      const countEl = document.getElementById(`prism-visible-count`);
+      if (!grid) return;
+
+      const list = PRISM_NODES.filter(n => appState.activeCluster === `all` || n.cluster === appState.activeCluster);
+      if (countEl) countEl.textContent = String(list.length);
+
+      grid.innerHTML = list.map(n => {
+        const isSelected = n.id === appState.selectedNodeId;
+        return `
+          <button type="button" class="node-tile" aria-pressed="${isSelected ? `true` : `false`}" onclick="selectPrismNode(${n.id})">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong class="mono-code">Node ${String(n.id).padStart(2, '0')}</strong>
+              <span class="tag">${n.id <= 12 ? `ہاٹ اسپاٹ` : n.id <= 24 ? `شہری/عبوری` : n.id <= 30 ? `گیٹ وے` : `ایج`}</span>
+            </div>
+            <span class="field-label">${n.ucs}</span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function renderPrismNodeInspector() {
+      const box = document.getElementById(`prism-node-inspector`);
+      if (!box) return;
+      const n = PRISM_NODES.find(item => item.id === appState.selectedNodeId) || PRISM_NODES[0];
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+          <span class="tag" data-tone="ok">${n.tierUr}</span>
+          <span class="mono-code">Prism Node ${String(n.id).padStart(2, '0')} / 36</span>
+        </div>
+        <h3>پرزم نوڈ ${String(n.id).padStart(2, '0')} — ${n.ucs}</h3>
+        <p>${n.roleUr}</p>
+        <p class="caption-en">${n.roleEn}</p>
+        <div style="border-top:var(--rule-column); padding-top:var(--space-xs); display:flex; flex-wrap:wrap; gap:var(--space-md);">
+          <span class="tag">فعال خدمات: /directory</span>
+          <span class="tag">ٹراما: shafi_jasad</span>
+          <span class="tag">ادویات: /dispatch (Rs. 100)</span>
+        </div>
+      `;
+    }
+
+    function renderHotspots() {
+      const grid = document.getElementById(`hotspots-grid`);
+      if (!grid) return;
+      const hotspots = [];
+      for (let h = 1; h <= 12; h++) {
+        const s1 = (h * 2) - 1;
+        const s2 = h * 2;
+        hotspots.push({
+          num: String(h).padStart(2, '0'),
+          sectors: `شہری سیکٹر ${String(s1).padStart(2, '0')} و ${String(s2).padStart(2, '0')}`,
+          node: h
+        });
+      }
+      grid.innerHTML = hotspots.map(h => `
+        <div class="hotspot-card">
+          <span class="tag">انفلوکس ہاٹ اسپاٹ ${h.num}</span>
+          <strong>${h.sectors}</strong>
+          <span class="field-label">پرزم نوڈ ${h.num} • ایمرجنسی و ماہرین مرکز</span>
+        </div>
+      `).join(``);
+    }
+
+    // =========================================================================
+    // SECTION 3: MODULES, SPECIALTIES, MODEL PROJECTS & CHECKLIST
+    // =========================================================================
+
+    function selectModule(modKey, tabBtn) {
+      appState.activeModule = modKey;
+      document.querySelectorAll(`.module-tab-btn`).forEach(el => {
+        el.setAttribute(`aria-selected`, `false`);
+      });
+      if (tabBtn) tabBtn.setAttribute(`aria-selected`, `true`);
+      renderModuleDetail();
+      persistState();
+    }
+
+    function renderModuleDetail() {
+      const panel = document.getElementById(`module-detail-panel`);
+      if (!panel) return;
+      const m = CORE_MODULES[appState.activeModule] || CORE_MODULES.mod_directory;
+      panel.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+          <span class="tag" data-tone="ok">بنیادی O2O ماڈیول</span>
+          <span class="mono-code">${m.route}</span>
+        </div>
+        <h3>${m.titleUr}</h3>
+        <p>${m.captionUr}</p>
+        <p class="caption-en">${m.captionEn}</p>
+        <ul style="margin:0; padding-inline-start:1.25rem; display:grid; gap:var(--space-xs);">
+          ${m.featuresUr.map(f => `<li>${f}</li>`).join(``)}
+        </ul>
+      `;
+    }
+
+    function filterSpecialties(query) {
+      renderSpecialties(query);
+    }
+
+    function renderSpecialties(query) {
+      const grid = document.getElementById(`specialties-grid`);
+      if (!grid) return;
+      const q = (query || ``).trim().toLowerCase();
+      const filtered = SPECIALTIES.filter(s => {
+        if (!q) return true;
+        return `${s.titleUr} ${s.doctorUr} ${s.captionUr} ${s.captionEn}`.toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="field-label">تلاش کے مطابق کوئی طبی شعبہ یا ماہر ڈاکٹر نہیں ملا۔</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(s => `
+        <div class="card-wrapper">
+          <article class="editorial-card">
+            <span class="tag">${s.doctorUr}</span>
+            <h3>${s.titleUr}</h3>
+            <p>${s.captionUr}</p>
+            <span class="caption-en">${s.captionEn}</span>
+          </article>
+        </div>
+      `).join(``);
+    }
+
+    function renderProjects() {
+      const grid = document.getElementById(`projects-grid`);
+      if (!grid) return;
+      grid.innerHTML = MODEL_PROJECTS.map(p => `
+        <div class="card-wrapper">
+          <article class="editorial-card">
+            <span class="tag" data-tone="gold">${p.tagUr}</span>
+            <h3>${p.titleUr}</h3>
+            <p>${p.captionUr}</p>
+            <span class="caption-en">${p.captionEn}</span>
+          </article>
+        </div>
+      `).join(``);
+    }
+
+    function toggleOnboardingCheck(key, checked) {
+      appState.checklist[key] = Boolean(checked);
+      updateChecklistUi();
+      persistState();
+    }
+
+    function updateChecklistUi() {
+      const keys = [`gbp`, `bilingual`, `offline`, `swarm`];
+      let done = 0;
+      keys.forEach(k => {
+        const cb = document.querySelector(`input[data-check="${k}"]`);
+        if (cb) cb.checked = Boolean(appState.checklist[k]);
+        if (appState.checklist[k]) done++;
+      });
+      const prog = document.getElementById(`checklist-progress`);
+      if (prog) prog.textContent = `${done}/4`;
+    }
+
+    // =========================================================================
+    // SECTION 4: 10 DIMENSIONS OF HEALTH & SCRIPTURAL REFLECTION CARDS
+    // =========================================================================
+
+    function filterDimensions(query) {
+      renderDimensions(query);
+    }
+
+    function renderDimensions(query) {
+      const grid = document.getElementById(`dimensions-grid`);
+      if (!grid) return;
+      const q = (query || ``).trim().toLowerCase();
+      const filtered = TEN_DIMENSIONS.filter(d => {
+        if (!q) return true;
+        return `${d.dimUr} ${d.dimEn} ${d.anchorUr} ${d.anchorEn} ${d.focusUr}`.toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="field-label">تلاش کے مطابق صحت کی کوئی جہت یا شخصیت نہیں ملی۔</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(d => `
+        <article class="dimension-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="tag">جہت ${d.num}</span>
+            <span class="field-label"><bdi dir="ltr">${d.dimEn}</bdi></span>
+          </div>
+          <h3>${d.dimUr}</h3>
+          <strong style="color:var(--primary);">${d.anchorUr} (<bdi dir="ltr">${d.anchorEn}</bdi>)</strong>
+          <p>${d.focusUr}</p>
+        </article>
+      `).join(``);
+    }
+
+    function toggleReflectionSave(refId) {
+      const idx = appState.savedReflections.indexOf(refId);
+      if (idx >= 0) {
+        appState.savedReflections.splice(idx, 1);
+      } else {
+        appState.savedReflections.push(refId);
+      }
+      renderReflections();
+      persistState();
+    }
+
+    function renderReflections() {
+      const grid = document.getElementById(`reflections-grid`);
+      if (!grid) return;
+      grid.innerHTML = REFLECTIONS.map(r => {
+        const isSaved = appState.savedReflections.includes(r.id);
+        return `
+          <article class="reflection-card">
+            <div style="display:grid; gap:var(--space-xs);">
+              <span class="tag" data-tone="gold">${r.refUr}</span>
+              <p style="font-size:var(--subhead-size); line-height:1.8;">${r.themeUr}</p>
+              <span class="caption-en">${r.refEn} — ${r.themeEn}</span>
+            </div>
+            <div>
+              <button type="button" class="btn" aria-pressed="${isSaved ? `true` : `false`}" onclick="toggleReflectionSave('${r.id}')">
+                ${isSaved ? `فکری کارڈ محفوظ ہے ✓` : `دل کی تسکین کے لیے محفوظ کریں`}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    // =========================================================================
+    // EXPORT & TWO-STEP RESET (No alert/confirm/prompt)
+    // =========================================================================
+
+    function exportSavedData() {
+      const statusEl = document.getElementById(`footer-status-msg`);
+      const rows = [`Code,Title,Tehsil,PrismNode,Pinned`];
+      const exportList = appState.pinnedUcs.length > 0
+        ? ALL_UCS.filter(u => appState.pinnedUcs.includes(u.id))
+        : ALL_UCS.slice(0, 12);
+
+      exportList.forEach(u => {
+        const pinnedFlag = appState.pinnedUcs.includes(u.id) ? `Yes` : `No`;
+        rows.push(`"${u.code}","${u.titleEn}","${u.tehsil}","Node ${u.node}","${pinnedFlag}"`);
+      });
+
+      const csvContent = rows.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `shafi-shifa-gujranwala-ucs.csv`
+        });
+        if (statusEl) statusEl.textContent = `محفوظ کردہ ${exportList.length} یونین کونسلز CSV میں برآمد کر دی گئیں۔`;
+      } else if (statusEl) {
+        statusEl.textContent = `${exportList.length} یونین کونسلز برآمد کے لیے تیار ہیں۔`;
+      }
+    }
+
+    function resetAppState(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `تصدیق کے لیے دوبارہ کلک کریں`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `ترتیبات ری سیٹ کریں`;
+
+      appState = {
+        theme: `broadsheet`,
+        ucLedger: `all`,
+        ucTehsil: `all`,
+        ucTier: `all`,
+        ucQuery: ``,
+        ucPinnedOnly: false,
+        ucPage: 1,
+        ucPageSize: 12,
+        selectedUcId: `U-01`,
+        pinnedUcs: [`U-01`, `R-01`],
+        activeCluster: `all`,
+        selectedNodeId: 1,
+        activeModule: `mod_directory`,
+        checklist: { gbp: false, bilingual: false, offline: false, swarm: false },
+        savedReflections: []
+      };
+
+      setTheme(`broadsheet`, true);
+      syncFilterInputsFromState();
+      renderAllSections();
+      persistState();
+
+      const statusEl = document.getElementById(`footer-status-msg`);
+      if (statusEl) statusEl.textContent = `تمام ترتیبات ابتدائی حالت پر بحال کر دی گئیں۔`;
+    }
+
+    function renderAllSections() {
+      renderUcTable();
+      renderUcInspector();
+      renderUcChart();
+      renderPrismNodes();
+      renderPrismNodeInspector();
+      renderHotspots();
+      renderModuleDetail();
+      renderSpecialties(``);
+      renderProjects();
+      updateChecklistUi();
+      renderDimensions(``);
+      renderReflections();
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign({}, appState, saved);
+            if (!Array.isArray(appState.pinnedUcs)) appState.pinnedUcs = [`U-01`, `R-01`];
+            if (!Array.isArray(appState.savedReflections)) appState.savedReflections = [];
+            if (!appState.checklist || typeof appState.checklist !== `object`) {
+              appState.checklist = { gbp: false, bilingual: false, offline: false, swarm: false };
+            }
+          }
+        }
+      } catch (err) {
+        // Proceed with defaults
+      }
+
+      setTheme(appState.theme, true);
+      syncFilterInputsFromState();
+
+      const activeClusterBtn = document.querySelector(`[data-cluster="${appState.activeCluster}"]`);
+      if (activeClusterBtn) {
+        document.querySelectorAll(`[data-cluster]`).forEach(el => el.classList.remove(`btn-active`));
+        activeClusterBtn.classList.add(`btn-active`);
+      }
+
+      const activeModBtn = document.querySelector(`.module-tab-btn[data-mod="${appState.activeModule}"]`);
+      if (activeModBtn) {
+        document.querySelectorAll(`.module-tab-btn`).forEach(el => el.setAttribute(`aria-selected`, `false`));
+        activeModBtn.setAttribute(`aria-selected`, `true`);
+      }
+
+      renderAllSections();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>

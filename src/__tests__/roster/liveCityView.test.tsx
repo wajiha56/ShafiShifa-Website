@@ -77,7 +77,7 @@ describe("Live Gujranwala view", () => {
     assert.match(en, /Who is sitting where in Gujranwala/);
     assert.match(en, /Dr\. Nasir Mahmood/);
     assert.match(en, /Delayed \+15 min/);
-    assert.match(en, /In 2 h 45 min/);
+    assert.match(en, /Usual hours: in 2 h 45 min/);
 
     const ur = renderToStaticMarkup(<LiveGujranwalaView {...props} initialLang="ur" />);
     assert.match(ur, /dir="rtl"/);

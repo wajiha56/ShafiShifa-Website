@@ -1,7 +1,10 @@
-import React, { useMemo, useState } from 'react';
-import { aliasMatchesDepartmentId } from '../data/searchAliases';
-import { Search, Video } from 'lucide-react';
-import { EXTENDED_CLINICIANS, EXTENDED_DEPARTMENT_KEYS, departmentKeyFor, departmentLabel } from '../data/departmentsExtended';
+import React, { useEffect, useMemo, useState } from 'react';
+import { aliasMatchesDepartmentId, resolveClinicalAliases } from '../data/searchAliases';
+import { Mic, Search, Video } from 'lucide-react';
+import { loadDepartmentExtended, type DepartmentExtendedModule } from '../data/loadDepartmentExtended';
+import { ClinicalZone } from '../theme/ClinicalZone';
+import { EmergencyCircuitBreaker } from '../roster/TriageSafetyGuards';
+import { useClinicalVoiceSearch } from '../hooks/useClinicalVoiceSearch';
 import { medicalLabel, specialtyLabel } from '../roster/specialtyLabels';
 import { SpecialtyIcon } from '../roster/specialtyIcons';
 
@@ -15,16 +18,31 @@ export const ClinicianSearchPanel: React.FC<{
   /** Inside the doctor directory: the directory's search box drives this list, shown as a folding list. */
   embedded?: boolean;
   query?: string;
-}> = ({ lang, embedded = false, query: sharedQuery }) => {
+  /** id of the standalone section (the embedded one is always #clinician-search). */
+  sectionId?: string;
+}> = ({ lang, embedded = false, query: sharedQuery, sectionId = 'clinician-search' }) => {
   const ur = lang === 'ur';
   const uf = ur ? ' font-urdu' : '';
   const [ownQuery, setQuery] = useState('');
   const query = embedded ? sharedQuery ?? '' : ownQuery;
   const [dept, setDept] = useState('all');
+  // The registry loads on demand (src/data/loadDepartmentExtended.ts) so the first screen stays light.
+  const [mod, setMod] = useState<DepartmentExtendedModule | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void loadDepartmentExtended().then((m) => alive && setMod(m));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const departmentLabel = (id: string, l: 'en' | 'ur' = 'en') => mod?.departmentLabel(id, l) ?? id;
+  const departmentKeyFor = (id: string) => mod?.departmentKeyFor(id) ?? id.replace(/-/g, '_');
+  const redFlag = useMemo(() => resolveClinicalAliases(query).urgentRedFlag, [query]);
+  const voice = useClinicalVoiceSearch({ lang, onTranscript: (text) => setQuery(text) });
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return EXTENDED_CLINICIANS.filter((d) => {
+    return (mod?.EXTENDED_CLINICIANS ?? []).filter((d) => {
       if (dept !== 'all' && departmentKeyFor(d.departmentId) !== dept) return false;
       if (!q) return true;
       const key = departmentKeyFor(d.departmentId);
@@ -34,11 +52,14 @@ export const ClinicianSearchPanel: React.FC<{
         ) || aliasMatchesDepartmentId(q, d.departmentId)
       );
     });
-  }, [query, dept]);
+  }, [query, dept, mod]);
 
   const results = (
     <>
-        {filtered.length === 0 && (
+        {!mod && (
+          <p role="status" className={`text-sm text-stone-700${uf}`}>{ur ? 'لوڈ ہو رہا ہے…' : 'Loading…'}</p>
+        )}
+        {mod && filtered.length === 0 && (
           <p role="status" className={`rounded-lg border border-stone-200 bg-stone-50 px-4 py-6 text-center text-sm text-stone-700${uf}`}>
             {ur ? 'کوئی نتیجہ نہیں ملا۔ کوئی اور شعبہ آزمائیں، یا ہنگامی صورت میں ' : 'No match. Try another department or word, or in an emergency call '}
             <a href="tel:1122" className="font-bold text-red-800 underline">
@@ -62,7 +83,7 @@ export const ClinicianSearchPanel: React.FC<{
                 {departmentLabel(d.departmentId, lang)}
               </p>
               <p className={`text-sm text-stone-700${uf}`}>{ur ? d.subspecialty.ur : d.subspecialty.en}</p>
-              <p className="text-xs text-stone-500">
+              <p className="text-xs text-[color:var(--text-muted)]">
                 {d.qualifications.join(', ')} · {ur ? `${d.experienceYears} سال` : `${d.experienceYears} yrs`}
               </p>
               <p className={`text-xs text-stone-600${uf}`}>{ur ? d.opdSchedule.ur : d.opdSchedule.en}</p>
@@ -97,14 +118,16 @@ export const ClinicianSearchPanel: React.FC<{
             ? 'یہ نمونہ اندراجات ہیں، حقیقی ڈاکٹر نہیں۔ ہنگامی صورت میں ریسکیو 1122 پر کال کریں۔'
             : 'These are sample listings, not real doctors. In an emergency, call Rescue 1122.'}
         </p>
+        <EmergencyCircuitBreaker active={redFlag} lang={lang} />
         {results}
       </details>
     );
   }
 
   return (
-    <section
-      id="clinician-search"
+    <ClinicalZone
+      as="section"
+      id={sectionId}
       className="max-w-[1280px] mx-auto px-4 sm:px-8"
       dir={ur ? 'rtl' : 'ltr'}
       aria-label={ur ? 'شعبہ اور ڈاکٹر تلاش کریں' : 'Search departments and doctors'}
@@ -128,7 +151,7 @@ export const ClinicianSearchPanel: React.FC<{
         <div className="flex flex-col sm:flex-row gap-3">
           <label className="relative flex-1">
             <span className="sr-only">{ur ? 'تلاش' : 'Search'}</span>
-            <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 text-stone-400" aria-hidden="true" />
+            <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 text-[color:var(--text-muted)]" aria-hidden="true" />
             <input
               type="search"
               value={query}
@@ -137,6 +160,17 @@ export const ClinicianSearchPanel: React.FC<{
               className={`w-full rounded-lg border border-stone-300 bg-white py-2.5 ps-9 pe-3 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-700${uf}`}
             />
           </label>
+          {voice.supported && (
+            <button
+              type="button"
+              onClick={voice.listening ? voice.stop : voice.start}
+              aria-pressed={voice.listening}
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm font-semibold text-stone-900 min-h-11"
+            >
+              <Mic className="w-4 h-4" aria-hidden="true" />
+              <span className={ur ? 'font-urdu' : ''}>{voice.listening ? (ur ? 'سن رہا ہے…' : 'Listening…') : ur ? 'بول کر تلاش' : 'Speak'}</span>
+            </button>
+          )}
           <label className="sm:w-72">
             <span className="sr-only">{ur ? 'شعبہ' : 'Department'}</span>
             <select
@@ -145,7 +179,7 @@ export const ClinicianSearchPanel: React.FC<{
               className="w-full rounded-lg border border-stone-300 bg-white py-2.5 px-3 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-700"
             >
               <option value="all">{ur ? 'تمام 40 شعبے' : 'All 40 departments'}</option>
-              {EXTENDED_DEPARTMENT_KEYS.map((key) => (
+              {(mod?.EXTENDED_DEPARTMENT_KEYS ?? []).map((key) => (
                 <option key={key} value={key}>
                   {specialtyLabel(key, lang)}
                 </option>
@@ -154,12 +188,21 @@ export const ClinicianSearchPanel: React.FC<{
           </label>
         </div>
 
-        <p className="text-xs text-stone-500" aria-live="polite">
+        <EmergencyCircuitBreaker
+          active={redFlag}
+          lang={lang}
+          onShowEmergencyCover={() => {
+            setQuery('');
+            setDept('emergency-medicine');
+          }}
+        />
+
+        <p className="text-xs text-stone-600" aria-live="polite">
           {ur ? `${filtered.length} نمونہ اندراجات` : `${filtered.length} sample listings`}
         </p>
 
         {results}
       </div>
-    </section>
+    </ClinicalZone>
   );
 };

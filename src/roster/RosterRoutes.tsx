@@ -1,4 +1,6 @@
 import React from 'react';
+import './roster-site.css';
+import './live-gujranwala-full.css';
 import { supabase } from '../lib/supabase';
 import { LiveGujranwalaPage } from './LiveGujranwalaPage';
 import { DepartmentsPage } from './DepartmentsPage';
@@ -6,16 +8,10 @@ import { TvChannelPage } from './TvChannelPage';
 import { RosterAdminPanel } from './RosterAdminPanel';
 import type { RosterLang } from './specialtyLabels';
 
-/** Pages of the live Gujranwala roster. Each one has its own header. */
-export const ROSTER_PATHS = ['/live-gujranwala', '/live-gujranwala/departments', '/tv', '/admin/roster'];
-
-export function isRosterRoute(route: string): boolean {
-  const path = route.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
-  return ROSTER_PATHS.includes(path);
-}
+export { ROSTER_PATHS, isRosterRoute } from './rosterPaths';
 
 const NAV = [
-  { href: '/live-gujranwala', en: 'Live now', ur: 'ابھی' },
+  { href: '/live-gujranwala', en: 'Roster now', ur: 'ابھی' },
   { href: '/live-gujranwala/departments', en: '40 departments', ur: 'شعبے' },
   { href: '/tv', en: 'TV channel', ur: 'ٹی وی' },
 ];

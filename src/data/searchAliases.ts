@@ -12,6 +12,8 @@ export interface SearchAlias {
   words: string[];
   hub: string[];
   ids: string[];
+  /** Roster specialty slugs (public/specialty-icons/<slug>.webp) for these words. */
+  icons?: string[];
 }
 
 export const SEARCH_ALIASES: SearchAlias[] = [
@@ -143,4 +145,54 @@ export function aliasMatchesDepartmentId(query: string, id: string): boolean {
  */
 export function aliasMatchesDepartmentKey(query: string, key: string): boolean {
   return matchAliases(query).some((a) => a.ids.some((id) => EXTENDED_ID_TO_KEY[id] === key));
+}
+
+/** Roster specialty slugs per sample-registry department id, for icons and the live roster filter. */
+const ID_TO_SLUG: Record<string, string> = {
+  cardiology: 'cardiology', pediatrics: 'pediatrics', 'pediatric-surgery': 'pediatric_surgery', dermatology: 'dermatology',
+  ophthalmology: 'ophthalmology', ent: 'ent', 'oral-maxillofacial-surgery': 'oral_maxillofacial', orthopedics: 'orthopedics',
+  'trauma-limb-reconstruction': 'trauma_surgery', rheumatology: 'rheumatology', 'spine-surgery': 'neurosurgery',
+  gastroenterology: 'gastroenterology', nephrology: 'nephrology', urology: 'urology', diabetology: 'endocrinology',
+  endocrinology: 'endocrinology', 'infectious-diseases': 'infectious_diseases', 'internal-medicine': 'general_medicine',
+  pulmonology: 'pulmonology', 'obstetrics-gynecology': 'gynecology', neurology: 'neurology', psychiatry: 'psychiatry',
+  'oncology-supportive-care': 'oncology', 'surgical-oncology': 'surgical_oncology', 'geriatric-medicine': 'geriatrics',
+  'emergency-medicine': 'trauma_surgery', 'family-medicine': 'general_medicine', 'general-surgery': 'general_surgery',
+};
+
+/**
+ * Words that can mean an emergency is happening now: chest pain, stroke signs, not breathing, fainting.
+ * They do not diagnose anything. They only move Rescue 1122 and 24-hour emergency cover to the top,
+ * above routine clinic listings, in case it is urgent.
+ */
+export const RED_FLAG_WORDS: string[] = [
+  'chest pain', 'seene mein dard', 'seene me dard', 'سینے میں درد', 'سینے میں تکلیف',
+  'heart attack', 'dil ka dora', 'دل کا دورہ',
+  'stroke', 'falij', 'فالج', 'munh terha', 'منہ ٹیڑھا', 'lakwa', 'لقوہ',
+  'cannot breathe', "can't breathe", 'saans nahi', 'سانس نہیں', 'saans band', 'سانس بند', 'سانس پھول',
+  'unconscious', 'behosh', 'behoshi', 'بے ہوش', 'بے ہوشی',
+  'bleeding', 'khoon beh', 'خون بہہ',
+];
+
+export interface ClinicalAliasResult {
+  aliases: SearchAlias[];
+  /** Roster specialty slugs the words point to, without repeats. */
+  specialties: string[];
+  /** True when the words can mean an emergency now (see RED_FLAG_WORDS). */
+  urgentRedFlag: boolean;
+}
+
+/** Everyday words to departments, roster specialties and an emergency flag. Never a diagnosis. */
+export function resolveClinicalAliases(query: string): ClinicalAliasResult {
+  const q = query.trim().toLowerCase();
+  const aliases = matchAliases(q);
+  const specialties = [
+    ...new Set(aliases.flatMap((a) => a.icons ?? a.ids.map((id) => ID_TO_SLUG[id]).filter(Boolean))),
+  ];
+  const urgentRedFlag = q.length >= 3 && RED_FLAG_WORDS.some((w) => q.includes(w));
+  return { aliases, specialties, urgentRedFlag };
+}
+
+/** The icon for a roster specialty slug, or null. */
+export function specialtyIconPath(slug: string): string {
+  return `/specialty-icons/${slug}.webp`;
 }

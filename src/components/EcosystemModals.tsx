@@ -185,8 +185,8 @@ export const PharmacyDispatchModal: React.FC<{
   const [loading, setLoading] = useState(false);
 
   const subtotal = cart.reduce((acc, c) => acc + c.product.subsidizedPricePkr * c.quantity, 0);
-  const delivery = cart.length > 0 ? 100 : 0;
-  const total = subtotal + delivery;
+  // Delivery is free (owner's decision, 3 Dec 2026), matching every 'free doorstep delivery' line on the site.
+  const total = subtotal;
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -336,7 +336,7 @@ export const PharmacyDispatchModal: React.FC<{
         />
 
         <div className="flex justify-between text-xs font-courier text-stone-700 pt-2 border-t border-stone-200 tabular-nums">
-          <span>Subtotal: Rs. {subtotal.toLocaleString()} + Delivery: Rs. {delivery}</span>
+          <span>Subtotal: Rs. {subtotal.toLocaleString()} + Delivery: Free</span>
           <span className="text-emerald-900 font-bold">Total: Rs. {total.toLocaleString()}</span>
         </div>
 
