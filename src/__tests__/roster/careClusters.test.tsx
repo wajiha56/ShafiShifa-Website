@@ -34,7 +34,7 @@ describe("Care groups", () => {
   it("have Urdu names in Urdu script only", () => {
     for (const c of CARE_CLUSTERS) {
       assert.match(c.ur, /^[؀-ۿ\s،]+$/);
-      assert.doesNotMatch(c.ur + c.en, /[ऀ-ॿ]/);
+      assert.doesNotMatch(c.ur + c.en, /[\u0900-\u097F]/);
     }
   });
 });
