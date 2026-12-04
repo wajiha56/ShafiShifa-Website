@@ -23,6 +23,7 @@ import { shouldShowPressPlate } from './eras/pressPlateSeen';
 import { BeeSign } from './components/BeeSign';
 import { YearStrip } from './gazette/YearStrip';
 import { isRosterRoute } from './roster/rosterPaths';
+import { DoctorsLive24x7Section } from './roster/DoctorsLive24x7Section';
 
 /** React.lazy for a named export. */
 function lazyNamed<M, K extends keyof M>(load: () => Promise<M>, name: K) {
@@ -401,6 +402,11 @@ export function App() {
               <LazyViewportSection minHeight={160} anchorId="seasonal-notice">
                 <SeasonalNotice lang={lang} />
               </LazyViewportSection>
+            </div>
+
+            {/* Doctors live 24/7: who covers each round-the-clock department now, and who is next */}
+            <div data-view="care" hidden={!care} className="pb-6">
+              <DoctorsLive24x7Section lang={lang} supabase={supabase} />
             </div>
 
             {/* II. 1893 The Register: the one doctor directory (40 departments, then area) */}

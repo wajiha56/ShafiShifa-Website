@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { aliasMatchesDepartment } from '../data/searchAliases';
+import { aliasMatchesDepartment, aliasMatchesDepartmentKey } from '../data/searchAliases';
 import { DIRECTORY_SEARCH_EVENT } from '../lib/pageView';
 import {
   Search,
@@ -11,6 +11,7 @@ import {
   CalendarCheck,
   MapPin,
 } from 'lucide-react';
+import { SpecialtyIcon } from '../roster/specialtyIcons';
 import { ALL_DEPARTMENTS as STATIC_DEPARTMENTS, type ClinicalDepartment, type DoctorProfile } from '../data/departments';
 import { sampleDoctorImage } from '../data/productImages';
 import type { CertifiedProfile } from '../honeybee/useHoneybee';
@@ -48,7 +49,10 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
   const ALL_DEPARTMENTS = useMemo<ClinicalDepartment[]>(
     () =>
       STATIC_DEPARTMENTS.map((dept) => {
-        const certified = certifiedProfiles.filter((p) => p.departmentSlug === dept.slug);
+        // Old certificates may carry a slug from the previous department list.
+        const certified = certifiedProfiles.filter(
+          (p) => p.departmentSlug === dept.slug || dept.legacySlugs.includes(p.departmentSlug)
+        );
         const samples = showSamples ? dept.doctors : [];
         return { ...dept, doctors: [...certified, ...samples] };
       }),
@@ -82,10 +86,13 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
       return (
         dept.nameEn.toLowerCase().includes(q) ||
         dept.nameUr.includes(q) ||
+        dept.medicalNameEn.toLowerCase().includes(q) ||
+        dept.medicalNameUr.includes(q) ||
         dept.scope.toLowerCase().includes(q) ||
         dept.symptoms.some((s) => s.toLowerCase().includes(q)) ||
         dept.doctors.some((doc) => doc.name.toLowerCase().includes(q)) ||
-        aliasMatchesDepartment(q, dept.nameEn)
+        aliasMatchesDepartment(q, dept.medicalNameEn) ||
+        aliasMatchesDepartmentKey(q, dept.key)
       );
     });
   }, [filter, searchQuery, ALL_DEPARTMENTS]);
@@ -113,7 +120,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
     // Certified profiles take the featured slots first; samples fill the rest (when allowed).
     const picks: { doctor: DoctorProfile; dept: ClinicalDepartment }[] = [];
     for (const p of certifiedProfiles) {
-      const dept = ALL_DEPARTMENTS.find((d) => d.slug === p.departmentSlug);
+      const dept = ALL_DEPARTMENTS.find((d) => d.slug === p.departmentSlug || d.legacySlugs.includes(p.departmentSlug));
       if (dept && picks.length < 3) picks.push({ doctor: p, dept });
     }
     const fallback: [number, number][] = [[0, 0], [4, 1], [20, 1]];
@@ -280,7 +287,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
               >
                 {filteredDepartments.map((d) => (
                   <option key={d.id} value={d.id}>
-                    {d.id}. {d.nameEn} ({d.nameUr})
+                    {d.id}. {d.nameEn}{d.is24x7 ? ' · 24/7' : ''} · {d.nameUr}
                   </option>
                 ))}
               </select>
@@ -319,9 +326,20 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
               <span aria-hidden="true"> · </span>
               <span className="tabular-nums">Department {activeDept.id} of 40</span>
             </div>
-            <h3 className="font-gazette text-2xl font-bold text-stone-900">{activeDept.nameEn}</h3>
-            <div className="font-urdu text-base text-emerald-900" dir="rtl">
-              {activeDept.nameUr}
+            <div className="flex items-center gap-3">
+              <SpecialtyIcon specialty={activeDept.key} className="w-14 h-14 rounded-xl shrink-0 object-cover" />
+              <div>
+                <h3 className="font-gazette text-2xl font-bold text-stone-900">
+                  {activeDept.nameEn}
+                  {activeDept.is24x7 && (
+                    <span className="ms-2 align-middle rounded-md bg-stone-900 px-1.5 py-0.5 text-[11px] font-extrabold text-amber-400">24/7</span>
+                  )}
+                </h3>
+                <div className="text-xs text-stone-500">{activeDept.medicalNameEn}</div>
+                <div className="font-urdu text-base text-emerald-900" dir="rtl">
+                  {activeDept.nameUr}
+                </div>
+              </div>
             </div>
             <p className="text-sm text-stone-600 max-w-2xl">{activeDept.scope}</p>
           </div>

@@ -27,7 +27,8 @@ describe('40-department sample registry', () => {
   it('labels every card as a sample and filters by search', async () => {
     render(<ClinicianSearchPanel lang="en" />);
     expect(screen.getByRole('note').textContent).toMatch(/not real doctors/);
-    await screen.findByRole('option', { name: /Urology/ });
+    // Everyday name from the one department list (urology = "Kidney stones & urine problems").
+    await screen.findByRole('option', { name: /Kidney stones/ });
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'urology' } });
     const cards = screen.getByTestId('clinician-results').querySelectorAll('li');
     expect(cards.length).toBe(2);

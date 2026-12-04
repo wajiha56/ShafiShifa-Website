@@ -1,3 +1,5 @@
+import { EXTENDED_ID_TO_KEY } from './shafiDepartments';
+
 /**
  * Everyday words patients actually type, in English, Urdu and Roman Urdu, mapped to the departments
  * that see them. "dil" or "دل" finds Cardiology, "bukhar" finds fevers, "bacha" finds child doctors.
@@ -135,6 +137,14 @@ export function aliasMatchesDepartment(query: string, nameEn: string): boolean {
 /** True when a sample clinician's departmentId is one the search's everyday words point to. */
 export function aliasMatchesDepartmentId(query: string, id: string): boolean {
   return matchAliases(query).some((a) => a.ids.includes(id));
+}
+
+/**
+ * True when the search's everyday words point to this department of the one list
+ * (src/data/shafiDepartments.ts), via the clinician ids each alias names.
+ */
+export function aliasMatchesDepartmentKey(query: string, key: string): boolean {
+  return matchAliases(query).some((a) => a.ids.some((id) => EXTENDED_ID_TO_KEY[id] === key));
 }
 
 /** Roster specialty slugs per sample-registry department id, for icons and the live roster filter. */

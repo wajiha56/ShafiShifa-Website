@@ -1,4 +1,8 @@
-@import "tailwindcss";
+/* Scan only the app source for class names. dist/ and build/ are committed, and their old minified
+ * bundles (plus docs/) kept retired classes alive, so the entry CSS could only grow. */
+@import "tailwindcss" source(none);
+@source "../src";
+@source "../index.html";
 
 /* Shafi Shifa Medical Gazette design tokens (Tailwind v4).
    Use as bg-parchment, text-ink, border-gold, font-gazette, font-courier, etc. */

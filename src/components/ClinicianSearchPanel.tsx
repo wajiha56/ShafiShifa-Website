@@ -5,6 +5,8 @@ import { loadDepartmentExtended, type DepartmentExtendedModule } from '../data/l
 import { ClinicalZone } from '../theme/ClinicalZone';
 import { EmergencyCircuitBreaker } from '../roster/TriageSafetyGuards';
 import { useClinicalVoiceSearch } from '../hooks/useClinicalVoiceSearch';
+import { medicalLabel, specialtyLabel } from '../roster/specialtyLabels';
+import { SpecialtyIcon } from '../roster/specialtyIcons';
 
 /**
  * Search across the 40-department sample registry (80 records). Every card says plainly that it is a sample,
@@ -33,17 +35,19 @@ export const ClinicianSearchPanel: React.FC<{
       alive = false;
     };
   }, []);
-  const departmentLabel = (id: string) => mod?.departmentLabel(id) ?? id;
+  const departmentLabel = (id: string, l: 'en' | 'ur' = 'en') => mod?.departmentLabel(id, l) ?? id;
+  const departmentKeyFor = (id: string) => mod?.departmentKeyFor(id) ?? id.replace(/-/g, '_');
   const redFlag = useMemo(() => resolveClinicalAliases(query).urgentRedFlag, [query]);
   const voice = useClinicalVoiceSearch({ lang, onTranscript: (text) => setQuery(text) });
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (mod?.EXTENDED_CLINICIANS ?? []).filter((d) => {
-      if (dept !== 'all' && d.departmentId !== dept) return false;
+      if (dept !== 'all' && departmentKeyFor(d.departmentId) !== dept) return false;
       if (!q) return true;
+      const key = departmentKeyFor(d.departmentId);
       return (
-        [d.name.en, d.name.ur, d.subspecialty.en, d.subspecialty.ur, departmentLabel(d.departmentId)].some((t) =>
+        [d.name.en, d.name.ur, d.subspecialty.en, d.subspecialty.ur, departmentLabel(d.departmentId, 'en'), departmentLabel(d.departmentId, 'ur'), medicalLabel(key, 'en')].some((t) =>
           t.toLowerCase().includes(q),
         ) || aliasMatchesDepartmentId(q, d.departmentId)
       );
@@ -74,7 +78,10 @@ export const ClinicianSearchPanel: React.FC<{
                   {ur ? 'نمونہ' : 'Sample'}
                 </span>
               </div>
-              <p className="text-xs font-semibold text-emerald-800">{departmentLabel(d.departmentId)}</p>
+              <p className={`flex items-center gap-2 text-xs font-semibold text-emerald-800${uf}`}>
+                <SpecialtyIcon specialty={departmentKeyFor(d.departmentId)} className="w-7 h-7 rounded-md shrink-0 object-cover" />
+                {departmentLabel(d.departmentId, lang)}
+              </p>
               <p className={`text-sm text-stone-700${uf}`}>{ur ? d.subspecialty.ur : d.subspecialty.en}</p>
               <p className="text-xs text-[color:var(--text-muted)]">
                 {d.qualifications.join(', ')} · {ur ? `${d.experienceYears} سال` : `${d.experienceYears} yrs`}
@@ -172,9 +179,9 @@ export const ClinicianSearchPanel: React.FC<{
               className="w-full rounded-lg border border-stone-300 bg-white py-2.5 px-3 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-700"
             >
               <option value="all">{ur ? 'تمام 40 شعبے' : 'All 40 departments'}</option>
-              {(mod?.EXTENDED_DEPARTMENT_IDS ?? []).map((id) => (
-                <option key={id} value={id}>
-                  {departmentLabel(id)}
+              {(mod?.EXTENDED_DEPARTMENT_KEYS ?? []).map((key) => (
+                <option key={key} value={key}>
+                  {specialtyLabel(key, lang)}
                 </option>
               ))}
             </select>
