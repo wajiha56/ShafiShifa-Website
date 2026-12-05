@@ -4,6 +4,7 @@ import { firestoreDb } from '../firestoreAdmin.ts';
 import { findUcBySlug, renderUcStaticPage } from '../ucPages.ts';
 import { generateSitemapXml } from '../scripts/generateSitemap.ts';
 import type { ServerContext } from '../serverContext.ts';
+import { toPublicProviderResponse } from './publicProviderFields.ts';
 
 /**
  * Public provider details, prerendered /uc/:slug pages and doctor profile deep links.
@@ -40,26 +41,8 @@ export function mountDirectory(app: Express, ctx: ServerContext) {
         return res.status(404).json({ success: false, error: 'Public provider record not found.' });
       }
 
-      const publicFieldsOnly = {
-        id: foundRecord.id,
-        fullName: foundRecord.fullName || foundRecord.name,
-        role: foundRecord.role || 'doctor',
-        gender: foundRecord.gender || 'other',
-        specialty: foundRecord.specialty || 'General Practitioner',
-        zoneId: foundRecord.zoneId || 'gw-uc-node-1',
-        lat: foundRecord.lat ?? null,
-        lng: foundRecord.lng ?? null,
-        whatsappPhone: foundRecord.whatsappPhone || foundRecord.phone || '',
-        languages: foundRecord.languages || ['Urdu', 'English'],
-        feeRange: foundRecord.feeRange || 'PKR 1000 - 2000',
-        status: foundRecord.status === 'ONLINE' ? 'ONLINE' : 'OFFLINE',
-        weeklySchedule: foundRecord.weeklySchedule || 'Mon - Sat: 9 AM - 2 PM',
-        verifiedAt: foundRecord.verifiedAt || null,
-        licenseNumber: foundRecord.licenseNumber || 'PMDC-VERIFIED',
-        homeVisitAvailable: Boolean(foundRecord.homeVisitAvailable),
-        availableAtMyPlace: Boolean(foundRecord.availableAtMyPlace),
-        isDemo: Boolean(foundRecord.isDemo),
-      };
+      // Only what the record really holds; legacy placeholder values come back as null (PROMPT 0 rule 5).
+      const publicFieldsOnly = toPublicProviderResponse(foundRecord);
 
       res.json({ success: true, provider: publicFieldsOnly });
     } catch (err: any) {

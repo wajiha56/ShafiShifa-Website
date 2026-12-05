@@ -1,8 +1,8 @@
 import type { Express } from 'express';
 import { firestoreDb, FieldValue } from '../firestoreAdmin.ts';
-import zonesData from '../../src/data/zones.json' with { type: 'json' };
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import type { ServerContext } from '../serverContext.ts';
+import { buildPublicProviderFields, resolveZone } from '../directory/publicProviderFields.ts';
 
 /**
  * Admin: custom claims, provider verification and status, audit logs, admin notifications.
@@ -225,10 +225,9 @@ export function mountAdmin(app: Express, ctx: ServerContext) {
       const timestamp = new Date().toISOString();
 
       if (action === 'approve') {
-        const targetZoneId = providerData.zoneId || providerData.district || 'gw-uc-node-1';
-        const matchedZone = (zonesData as Array<{ id: string; nameEn: string; lat: number | null; lng: number | null; verified: boolean }>).find(
-          (z) => z.id === targetZoneId || z.nameEn === targetZoneId
-        );
+        // Only real values go public; a missing zone, licence, fee or schedule stays null (PROMPT 0 rule 5).
+        const fields = buildPublicProviderFields(providerData);
+        const matchedZone = resolveZone(fields.zoneId);
 
         if (matchedZone && (!matchedZone.verified || matchedZone.lat === null || matchedZone.lng === null)) {
           return res.status(400).json({
@@ -237,9 +236,7 @@ export function mountAdmin(app: Express, ctx: ServerContext) {
           });
         }
 
-        const publicLat = matchedZone?.lat ?? providerData.lat ?? 32.1877;
-        const publicLng = matchedZone?.lng ?? providerData.lng ?? 74.1945;
-        const licenseNumber = providerData.licenseNumber || providerData.pmdcNumber || providerData.licenseNo || 'PMDC-VERIFIED';
+        const licenseNumber = fields.licenseNumber;
         const statusExpiresAt = new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString();
 
         const batch = firestoreDb.batch();
@@ -259,44 +256,21 @@ export function mountAdmin(app: Express, ctx: ServerContext) {
 
         if (!pubSnap.empty) {
           batch.update(pubSnap.docs[0].ref, {
-            fullName: docName,
+            ...fields,
             role,
-            specialty: providerData.specialty || 'General Practitioner',
-            zoneId: targetZoneId,
-            lat: publicLat,
-            lng: publicLng,
-            whatsappPhone: providerData.whatsappPhone || providerData.phone || '',
-            languages: providerData.languages || ['Urdu', 'English'],
-            feeRange: providerData.feeRange || 'PKR 1000 - 2000',
-            homeVisitAvailable: Boolean(providerData.homeVisitAvailable),
-            availableAtMyPlace: Boolean(providerData.availableAtMyPlace),
             status: 'ONLINE',
             statusExpiresAt,
-            weeklySchedule: providerData.weeklySchedule || 'Mon - Sat: 9 AM - 2 PM',
             verifiedAt: timestamp,
-            licenseNumber,
             isDemo: false,
           });
         } else {
           const newPubDoc = firestoreDb.collection(publicColl).doc();
           batch.set(newPubDoc, {
-            fullName: docName,
+            ...fields,
             role,
-            gender: providerData.gender || 'other',
-            specialty: providerData.specialty || 'General Practitioner',
-            zoneId: targetZoneId,
-            lat: publicLat,
-            lng: publicLng,
-            whatsappPhone: providerData.whatsappPhone || providerData.phone || '',
-            languages: providerData.languages || ['Urdu', 'English'],
-            feeRange: providerData.feeRange || 'PKR 1000 - 2000',
-            homeVisitAvailable: Boolean(providerData.homeVisitAvailable),
-            availableAtMyPlace: Boolean(providerData.availableAtMyPlace),
             status: 'ONLINE',
             statusExpiresAt,
-            weeklySchedule: providerData.weeklySchedule || 'Mon - Sat: 9 AM - 2 PM',
             verifiedAt: timestamp,
-            licenseNumber,
             isDemo: false,
             originalProviderId: targetId,
           });
@@ -307,7 +281,7 @@ export function mountAdmin(app: Express, ctx: ServerContext) {
         batch.set(auditRef, {
           action: `Approved Provider: ${docName}`,
           performed_by: adminEmail,
-          details: `Verified license #${licenseNumber} against official registry. Note: ${reason || 'Approved by admin.'}`,
+          details: `${licenseNumber ? `Verified license #${licenseNumber} against official registry.` : 'No licence number on file.'} Note: ${reason || 'Approved by admin.'}`,
           timestamp,
           targetId,
           targetType: role,
@@ -429,27 +403,14 @@ export function mountAdmin(app: Express, ctx: ServerContext) {
         });
       } else if (isOnline) {
         const newPubRef = firestoreDb.collection(publicColl).doc();
-        const targetZoneId = privData.zoneId || privData.district || 'gw-uc-node-1';
-        const matchedZone = (zonesData as any[]).find((z) => z.id === targetZoneId || z.nameEn === targetZoneId);
+        const fields = buildPublicProviderFields(privData, { languages, feeRange, weeklySchedule, homeVisitAvailable, availableAtMyPlace });
 
         batch.set(newPubRef, {
-          fullName: privData.fullName || privData.name,
+          ...fields,
           role,
-          gender: privData.gender || 'other',
-          specialty: privData.specialty || 'General Practitioner',
-          zoneId: targetZoneId,
-          lat: matchedZone?.lat ?? privData.lat ?? 32.1877,
-          lng: matchedZone?.lng ?? privData.lng ?? 74.1945,
-          whatsappPhone: privData.whatsappPhone || privData.phone || '',
-          languages: languages || privData.languages || ['Urdu', 'English'],
-          feeRange: feeRange || privData.feeRange || 'PKR 1000 - 2000',
-          homeVisitAvailable: Boolean(homeVisitAvailable ?? privData.homeVisitAvailable),
-          availableAtMyPlace: Boolean(availableAtMyPlace ?? privData.availableAtMyPlace),
           status: 'ONLINE',
           statusExpiresAt,
-          weeklySchedule: weeklySchedule || privData.weeklySchedule || 'Mon - Sat: 9 AM - 2 PM',
           verifiedAt: privData.verifiedAt || timestamp,
-          licenseNumber: privData.licenseNumber || privData.pmdcNumber || 'PMDC-VERIFIED',
           isDemo: false,
           originalProviderId: providerId,
         });
