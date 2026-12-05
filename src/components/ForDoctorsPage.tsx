@@ -16,7 +16,7 @@ export const ForDoctorsPage: React.FC<{
   const uf = ur ? ' font-urdu' : '';
   const onboarding = honeybeeOnboardingUrl();
   return (
-    <main className="max-w-4xl mx-auto px-4 sm:px-8 py-12 space-y-8" dir={ur ? 'rtl' : 'ltr'} aria-labelledby="for-doctors-title">
+    <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-4 sm:px-8 py-12 space-y-8" dir={ur ? 'rtl' : 'ltr'} aria-labelledby="for-doctors-title">
       <button onClick={() => onNavigate('/')} className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:underline">
         <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" aria-hidden="true" />
         <span className={uf}>{ur ? 'مریضوں کے صفحے پر واپس' : 'Back to the patient page'}</span>

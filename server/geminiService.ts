@@ -48,6 +48,53 @@ export class GeminiApiError extends Error {
   }
 }
 
+
+/**
+ * Daily spending cap on Gemini (GAP-17). Per-IP rate limits stop one abuser, but bots rotating IPs could
+ * still run up a large bill overnight. After GEMINI_DAILY_CALL_LIMIT calls in a Pakistan day (default 1500)
+ * every AI feature falls back to its safe non-AI answer until midnight PKT.
+ * Counted per server instance: with N instances the real ceiling is N × the limit.
+ */
+const DEFAULT_GEMINI_DAILY_CALL_LIMIT = 1500;
+const geminiBudget = { day: '', used: 0 };
+
+export function geminiDailyLimit(env: NodeJS.ProcessEnv = process.env): number {
+  const n = Number(env.GEMINI_DAILY_CALL_LIMIT);
+  return Number.isInteger(n) && n > 0 ? n : DEFAULT_GEMINI_DAILY_CALL_LIMIT;
+}
+
+/** Pakistan date (UTC+5, no daylight saving) so the budget resets at local midnight. */
+function pktDay(now: Date): string {
+  return new Date(now.getTime() + 5 * 3600_000).toISOString().slice(0, 10);
+}
+
+/** Uses one call from today's budget; false when the budget is spent. */
+export function takeGeminiBudget(now: Date = new Date(), limit: number = geminiDailyLimit()): boolean {
+  const day = pktDay(now);
+  if (geminiBudget.day !== day) {
+    geminiBudget.day = day;
+    geminiBudget.used = 0;
+  }
+  if (geminiBudget.used >= limit) return false;
+  geminiBudget.used += 1;
+  return true;
+}
+
+/** For tests only. */
+export function resetGeminiBudgetForTests(): void {
+  geminiBudget.day = '';
+  geminiBudget.used = 0;
+}
+
+function assertGeminiBudget(): void {
+  if (!takeGeminiBudget()) {
+    throw new GeminiApiError(
+      "The AI assistant has reached today's limit. Please use doctor search, or try again tomorrow. For emergencies in Gujranwala, dial Rescue 1122.",
+      503
+    );
+  }
+}
+
 function getAiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return null;
@@ -80,6 +127,7 @@ export async function chatWithGemini(
       503
     );
   }
+  assertGeminiBudget();
 
   const safeRole = sanitizeRoleContext(roleContext);
   const contents = messages.slice(-12).map((m) => ({
@@ -149,6 +197,7 @@ export async function summarizeConsultationWithGemini(input: {
   if (!ai) {
     throw new GeminiApiError('Consultation summarization requires GEMINI_API_KEY to be configured.', 503);
   }
+  assertGeminiBudget();
 
   const safeSpecialty = String(input.specialty || 'General').trim().slice(0, 80);
   const safeStage = String(input.stage || 'OPD').trim().slice(0, 40);
@@ -247,6 +296,7 @@ export async function extractPrescriptionWithGemini(input: {
   if (!ai) {
     throw new GeminiApiError('Prescription OCR requires GEMINI_API_KEY to be configured.', 503);
   }
+  assertGeminiBudget();
 
   let apiErr: unknown = null;
   const response = await withTimeout<{ text?: string }>(
@@ -369,6 +419,7 @@ export async function runHoneycombTriageWithGemini(input: {
       503
     );
   }
+  assertGeminiBudget();
 
   const langRule =
     input.language === 'ur'
@@ -485,6 +536,7 @@ export async function validateOnboardingWithGemini(input: {
       503
     );
   }
+  assertGeminiBudget();
 
   const langRule =
     input.language === 'ur'

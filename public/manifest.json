@@ -53,9 +53,9 @@
       ]
     },
     {
-      "name": "Emergency: Rescue 1122",
-      "short_name": "Rescue 1122",
-      "url": "tel:1122",
+      "name": "Emergency: open now and Rescue 1122",
+      "short_name": "Emergency",
+      "url": "/live-gujranwala#ssl-er-title",
       "icons": [
         {
           "src": "/logo-192.png",

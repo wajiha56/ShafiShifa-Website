@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { EvaluatedRosterCard } from "./evaluateHourlyRoster";
 import { formatMinutesTo12h } from "./formatTime";
 import { ClinicalZone } from "../theme/ClinicalZone";
@@ -9,6 +9,8 @@ import { ContextualCareKitCard } from "./ContextualCareKitCard";
 import { recordDoorstepIntent } from "../lib/doorstepTruth";
 import { specialtyLabel } from "./specialtyLabels";
 import { pickVisitFacts } from "../shared/doctorFields";
+import { ReportWrongInfo } from "./ReportWrongInfo";
+import { useDialogFocus } from "../lib/useDialogFocus";
 
 export { formatMinutesTo12h };
 
@@ -24,6 +26,9 @@ const T = {
 };
 
 export const DoctorDetailSheet: React.FC<DoctorDetailSheetProps> = ({ card, onClose, lang = "en" }) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  // Focus in, Tab stays inside, focus back to the card that opened it (GAP-16).
+  useDialogFocus(dialogRef, Boolean(card));
   useEffect(() => {
     if (!card) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -45,7 +50,7 @@ export const DoctorDetailSheet: React.FC<DoctorDetailSheetProps> = ({ card, onCl
     recordDoorstepIntent({ shiftId: card.shift_id, doctorId: card.doctor.doctor_id, doctorName: card.doctor.full_name, facilityId: card.facility.facility_id, action });
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={card.doctor.full_name} onClick={onClose}
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={card.doctor.full_name} onClick={onClose}
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4">
       <ClinicalZone
         onClick={(e) => e.stopPropagation()}
@@ -119,6 +124,7 @@ export const DoctorDetailSheet: React.FC<DoctorDetailSheetProps> = ({ card, onCl
         </div>
 
         <FamilyTriageShareCard card={card} lang={lang} />
+        <ReportWrongInfo lang={lang} doctorName={card.doctor.full_name} facilityName={card.facility.facility_name} shiftId={card.shift_id} />
         <ContextualCareKitCard specialty={card.specialty} doctorName={card.doctor.full_name} facilityName={card.facility.facility_name} lang={lang} />
       </ClinicalZone>
     </div>
