@@ -1,0 +1,293 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import {
+  buildSampleTop6,
+  HONEYCOMB_36_NODES,
+  tierColorForFacilityTier,
+  type FacilityTier,
+  type HoneycombNode,
+  type Top6DirectoryEntry,
+} from '../data/honeycombNodes';
+
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+
+/**
+ * Safe browser Supabase client for the Shafi Shifa 36-Node Honeycomb network.
+ * Falls back cleanly to the local 36-node sample dataset whenever env vars are absent.
+ */
+export const supabaseClient: SupabaseClient | null =
+  url && anonKey
+    ? createClient(url, anonKey, { auth: { persistSession: false } })
+    : null;
+
+export const isSupabaseLive = Boolean(supabaseClient);
+
+export interface HomeShifaBookingInput {
+  node_id: number;
+  patient_phone: string;
+  service_type: string;
+  preferred_slot: string;
+  triage_urgency?: string;
+}
+
+export interface HomeShifaBookingResult {
+  id: string;
+  mode: 'live' | 'sample';
+  created_at: string;
+  node_id: number;
+  service_type: string;
+  preferred_slot: string;
+  triage_urgency: string;
+  status: string;
+}
+
+export interface HbcsOnboardingInput {
+  onboarding_category: 'Gateway_UC' | 'Allied_Health' | 'Pharmacy_HBCS';
+  node_id: number;
+  entity_name: string;
+  contact_whatsapp: string;
+  license_or_council_id: string;
+  cold_chain_available?: boolean;
+  hbcs_sync_ready?: boolean;
+}
+
+export interface HbcsOnboardingResult {
+  id: string;
+  mode: 'live' | 'sample';
+  created_at: string;
+  verification_status: string;
+}
+
+export async function fetchHoneycombNodes(): Promise<{ nodes: HoneycombNode[]; mode: 'live' | 'sample' }> {
+  if (!supabaseClient) {
+    return { nodes: HONEYCOMB_36_NODES, mode: 'sample' };
+  }
+  try {
+    const { data, error } = await supabaseClient
+      .from('honeycomb_nodes')
+      .select('node_id, tehsil, uc_code, area_en, area_ur, facility_tier')
+      .order('node_id', { ascending: true });
+
+    if (error || !data || data.length === 0) {
+      return { nodes: HONEYCOMB_36_NODES, mode: 'sample' };
+    }
+
+    const mapped: HoneycombNode[] = data.map((row: any) => {
+      const tier: FacilityTier =
+        row.facility_tier === 'Central Hub' || row.facility_tier === 'Tehsil Hub'
+          ? row.facility_tier
+          : 'Peripheral UC';
+      return {
+        node_id: Number(row.node_id),
+        tehsil: String(row.tehsil || ''),
+        uc_code: String(row.uc_code || ''),
+        area_en: String(row.area_en || ''),
+        area_ur: String(row.area_ur || ''),
+        facility_tier: tier,
+        tier_color: tierColorForFacilityTier(tier),
+        status: 'Live Supabase Node',
+      };
+    });
+    return { nodes: mapped, mode: 'live' };
+  } catch {
+    return { nodes: HONEYCOMB_36_NODES, mode: 'sample' };
+  }
+}
+
+export async function fetchTop6Directory(
+  nodeId: number,
+  specialty: string
+): Promise<{
+  specialists: Top6DirectoryEntry[];
+  facilities: Top6DirectoryEntry[];
+  mode: 'live' | 'sample';
+}> {
+  if (supabaseClient) {
+    try {
+      const [specRes, facRes] = await Promise.all([
+        supabaseClient
+          .from('top6_directory')
+          .select('*')
+          .eq('node_id', nodeId)
+          .eq('specialty', specialty)
+          .eq('entity_type', 'Specialist')
+          .eq('is_verified', true)
+          .order('rank_position', { ascending: true })
+          .limit(6),
+        supabaseClient
+          .from('top6_directory')
+          .select('*')
+          .eq('node_id', nodeId)
+          .eq('specialty', specialty)
+          .eq('entity_type', 'Facility')
+          .eq('is_verified', true)
+          .order('rank_position', { ascending: true })
+          .limit(6),
+      ]);
+
+      const specs = (specRes.data ?? []) as Top6DirectoryEntry[];
+      const facs = (facRes.data ?? []) as Top6DirectoryEntry[];
+      if (!specRes.error && !facRes.error && (specs.length > 0 || facs.length > 0)) {
+        return {
+          specialists: specs.slice(0, 6),
+          facilities: facs.slice(0, 6),
+          mode: 'live',
+        };
+      }
+    } catch {
+      // fall through to API / sample fallback
+    }
+  }
+
+  // Try backend /api/top6/:nodeId/:specialty, then local sample builder
+  try {
+    const res = await fetch(`/api/top6/${encodeURIComponent(String(nodeId))}/${encodeURIComponent(specialty)}`);
+    if (res.ok) {
+      const body = await res.json();
+      if (Array.isArray(body?.top_6_specialists) && Array.isArray(body?.top_6_facilities)) {
+        return {
+          specialists: body.top_6_specialists.slice(0, 6),
+          facilities: body.top_6_facilities.slice(0, 6),
+          mode: body.mode === 'live' ? 'live' : 'sample',
+        };
+      }
+    }
+  } catch {
+    // offline fallback
+  }
+
+  const fallback = buildSampleTop6(nodeId, specialty);
+  return { ...fallback, mode: 'sample' };
+}
+
+export async function createHomeShifaBooking(
+  input: HomeShifaBookingInput
+): Promise<HomeShifaBookingResult> {
+  const payload = {
+    node_id: input.node_id,
+    patient_phone: input.patient_phone.trim(),
+    service_type: input.service_type.trim(),
+    preferred_slot: input.preferred_slot.trim(),
+    triage_urgency: input.triage_urgency || 'Routine',
+  };
+
+  if (supabaseClient) {
+    try {
+      const { data, error } = await supabaseClient
+        .from('home_shifa_bookings')
+        .insert(payload)
+        .select('id, created_at, status')
+        .single();
+      if (!error && data) {
+        return {
+          id: String(data.id),
+          mode: 'live',
+          created_at: String(data.created_at || new Date().toISOString()),
+          node_id: payload.node_id,
+          service_type: payload.service_type,
+          preferred_slot: payload.preferred_slot,
+          triage_urgency: payload.triage_urgency,
+          status: String(data.status || 'Pending_Dispatch'),
+        };
+      }
+    } catch {
+      // fall through to backend route
+    }
+  }
+
+  try {
+    const res = await fetch('/api/home-shifa', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      const body = await res.json();
+      const row = Array.isArray(body?.booking) ? body.booking[0] : body?.booking;
+      return {
+        id: String(row?.id || `HS-${Date.now().toString(36).toUpperCase()}`),
+        mode: body?.mode === 'live' ? 'live' : 'sample',
+        created_at: String(row?.created_at || new Date().toISOString()),
+        node_id: payload.node_id,
+        service_type: payload.service_type,
+        preferred_slot: payload.preferred_slot,
+        triage_urgency: payload.triage_urgency,
+        status: String(row?.status || 'Pending_Dispatch'),
+      };
+    }
+  } catch {
+    // offline sample ticket
+  }
+
+  return {
+    id: `HS-${payload.node_id}-${Date.now().toString(36).toUpperCase()}`,
+    mode: 'sample',
+    created_at: new Date().toISOString(),
+    node_id: payload.node_id,
+    service_type: payload.service_type,
+    preferred_slot: payload.preferred_slot,
+    triage_urgency: payload.triage_urgency,
+    status: 'Pending_Dispatch',
+  };
+}
+
+export async function submitHbcsOnboarding(
+  input: HbcsOnboardingInput
+): Promise<HbcsOnboardingResult> {
+  const payload = {
+    onboarding_category: input.onboarding_category,
+    node_id: input.node_id,
+    entity_name: input.entity_name.trim(),
+    contact_whatsapp: input.contact_whatsapp.trim(),
+    license_or_council_id: input.license_or_council_id.trim(),
+    cold_chain_available: Boolean(input.cold_chain_available),
+    hbcs_sync_ready: Boolean(input.hbcs_sync_ready),
+  };
+
+  if (supabaseClient) {
+    try {
+      const { data, error } = await supabaseClient
+        .from('hbcs_onboarding_queue')
+        .insert(payload)
+        .select('id, created_at, verification_status')
+        .single();
+      if (!error && data) {
+        return {
+          id: String(data.id),
+          mode: 'live',
+          created_at: String(data.created_at || new Date().toISOString()),
+          verification_status: String(data.verification_status || 'Pending_HBCS_Audit'),
+        };
+      }
+    } catch {
+      // fall through to backend route
+    }
+  }
+
+  try {
+    const res = await fetch('/api/onboarding', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      const body = await res.json();
+      const row = Array.isArray(body?.record) ? body.record[0] : body?.record;
+      return {
+        id: String(row?.id || `HBCS-${Date.now().toString(36).toUpperCase()}`),
+        mode: body?.mode === 'live' ? 'live' : 'sample',
+        created_at: String(row?.created_at || new Date().toISOString()),
+        verification_status: String(row?.verification_status || 'Pending_HBCS_Audit'),
+      };
+    }
+  } catch {
+    // offline sample confirmation
+  }
+
+  return {
+    id: `HBCS-${payload.node_id}-${Date.now().toString(36).toUpperCase()}`,
+    mode: 'sample',
+    created_at: new Date().toISOString(),
+    verification_status: 'Pending_HBCS_Audit',
+  };
+}

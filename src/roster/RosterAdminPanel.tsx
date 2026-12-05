@@ -140,6 +140,7 @@ export function RosterAdminPanel() {
             {field(doctor, setDoctor, "credentials", "Credentials (comma separated)")}
             {specialtySelect(doctor, setDoctor, "primary_specialty")}
             {field(doctor, setDoctor, "phone_public", "Public reception phone", { required: true, inputMode: "tel" })}
+            {field(doctor, setDoctor, "firestore_doctor_id", "Firestore doctor ID (optional, links the verified profile)", { pattern: "[A-Za-z0-9_-]{1,128}" })}
             {check(doctor, setDoctor, "is_active", "Show on live page")}
             <button type="submit" className="ssl-lang" disabled={!token || busy}>Save doctor</button>
           </form>

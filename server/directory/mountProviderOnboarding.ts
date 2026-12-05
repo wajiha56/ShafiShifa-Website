@@ -3,7 +3,7 @@ import { firestoreDb, FieldValue } from '../firestoreAdmin.ts';
 import { verifyDoctorRegistrationBackend } from '../doctorVerification.ts';
 import { splitDoctorFields } from '../../src/shared/doctorFields.ts';
 import { sendMetaWhatsAppAlert } from '../metaWhatsAppNotification.ts';
-import { applyAndIncrementPromoCode } from '../../src/routes/promo.js';
+import { applyAndIncrementPromoCode } from '../site/promo.ts';
 import type { ServerContext } from '../serverContext.ts';
 
 /**
@@ -204,13 +204,6 @@ app.post('/api/providers/apply', requireAppCheck, requireFirebaseAuth, imageRout
       qualifications,
     } = restBody;
 
-    if (!role || !['doctor', 'pharmacy', 'lab'].includes(role)) {
-      return res.status(400).json({
-        success: false,
-        error: 'Invalid or missing provider role. Must be one of: doctor, pharmacy, lab.',
-      });
-    }
-
     if (!fullName || typeof fullName !== 'string' || !fullName.trim()) {
       return res.status(400).json({ success: false, error: 'Full name is required.' });
     }
@@ -270,18 +263,18 @@ app.post('/api/providers/apply', requireAppCheck, requireFirebaseAuth, imageRout
       }
     }
 
-    const collectionName = role === 'pharmacy' ? 'pharmacies' : role === 'lab' ? 'labs' : 'doctors';
+    const collectionName = role === 'pharmacy' ? 'pharmacies' : 'labs';
 
     const providerPayload = {
       userId: req.user.uid,
       id: typeof id === 'string' && /^[A-Za-z0-9_-]{6,100}$/.test(id.trim()) ? id.trim() : `SS-${role.toUpperCase()}-${Date.now()}`,
       role,
       fullName: cleanFullName,
-      gender: typeof gender === 'string' && gender.length <= 30 ? gender.trim() : 'other',
+      gender: typeof gender === 'string' && gender.trim() && gender.length <= 30 ? gender.trim() : null,
       category: typeof category === 'string' ? category.trim() : '',
       cnicNumber: typeof cnicNumber === 'string' ? cnicNumber.trim() : '',
-      licenseNumber: typeof licenseNumber === 'string' ? licenseNumber.trim() : 'N/A',
-      pmdcNumber: typeof pmdcNumber === 'string' ? pmdcNumber.trim() : 'N/A',
+      licenseNumber: typeof licenseNumber === 'string' && licenseNumber.trim() ? licenseNumber.trim() : null,
+      pmdcNumber: typeof pmdcNumber === 'string' && pmdcNumber.trim() ? pmdcNumber.trim() : null,
       specialty: typeof specialty === 'string' ? specialty.trim() : '',
       zoneId: typeof zoneId === 'string' ? zoneId.trim() : '',
       zoneNameEn: typeof zoneNameEn === 'string' && zoneNameEn.length <= 150 ? zoneNameEn.trim() : '',
@@ -301,36 +294,6 @@ app.post('/api/providers/apply', requireAppCheck, requireFirebaseAuth, imageRout
       createdAt: new Date().toISOString(),
       serverTimestamp: FieldValue.serverTimestamp(),
     };
-
-    if (role === 'doctor') {
-      const doctorRef = firestoreDb.collection('doctors').doc();
-      const docId = doctorRef.id;
-      const doctorPrivateRef = firestoreDb.collection('doctor_private').doc(docId);
-
-      const { publicData, privateData } = splitDoctorFields(providerPayload);
-
-      const batch = firestoreDb.batch();
-      batch.create(doctorRef, {
-        ...publicData,
-        userId: req.user.uid,
-        status: 'pending',
-        verificationStatus: 'pending',
-        isDemo: false,
-      });
-      batch.create(doctorPrivateRef, {
-        ...privateData,
-        userId: req.user.uid,
-      });
-
-      await batch.commit();
-
-      return res.json({
-        success: true,
-        id: docId,
-        applicationId: providerPayload.id,
-        message: 'Provider application received successfully and pending verification.',
-      });
-    }
 
     const docRef = await firestoreDb.collection(collectionName).add(providerPayload);
 

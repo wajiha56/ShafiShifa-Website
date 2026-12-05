@@ -1,6 +1,12 @@
 import type { Express } from 'express';
 import { firestoreDb, FieldValue } from '../firestoreAdmin.ts';
 import type { ServerContext } from '../serverContext.ts';
+import { SHAFIPHARM_CATALOG } from '../../src/data/departments.ts';
+import { extractPrescriptionWithGemini, GeminiApiError } from '../geminiService.ts';
+
+const CATALOG_BY_ID = new Map(SHAFIPHARM_CATALOG.map((item) => [item.id, item]));
+const ALLOWED_PAYMENT_METHODS = new Set(['cash_on_delivery', 'wallet']);
+const ALLOWED_RX_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
 
 /**
  * Patients, orders, prescriptions, wallets and appointments (Firebase Auth + App Check).
@@ -12,20 +18,28 @@ export function mountPatientRecords(app: Express, ctx: ServerContext) {
     try {
       const userId = req.user.uid;
       const { fullName, patientId, phone, gender, age, city, district, bloodGroup, emergencyContact } = req.body || {};
-      if (!fullName) {
+      if (!fullName || typeof fullName !== 'string' || !fullName.trim()) {
         return res.status(400).json({
           success: false,
           error: 'Patient full name is required.',
         });
       }
 
+      const parsedAge = age !== undefined && age !== null && age !== '' ? Number(age) : null;
+      if (parsedAge !== null && (!Number.isFinite(parsedAge) || parsedAge < 0 || parsedAge > 130)) {
+        return res.status(400).json({
+          success: false,
+          error: 'Age must be between 0 and 130.',
+        });
+      }
+
       const cleanRecord: Record<string, any> = {
         userId,
-        patientId: String(patientId || `PAT-${Date.now()}`),
-        fullName: String(fullName).trim().slice(0, 150),
+        patientId: String(patientId || `PAT-${Date.now()}`).slice(0, 64),
+        fullName: fullName.trim().slice(0, 150),
         phone: phone ? String(phone).trim().slice(0, 30) : null,
         gender: gender ? String(gender).trim().slice(0, 20) : null,
-        age: age ? Number(age) : null,
+        age: parsedAge,
         city: city ? String(city).trim().slice(0, 100) : null,
         district: district ? String(district).trim().slice(0, 100) : null,
         bloodGroup: bloodGroup ? String(bloodGroup).trim().slice(0, 10) : null,
@@ -53,11 +67,11 @@ export function mountPatientRecords(app: Express, ctx: ServerContext) {
     }
   });
 
-  // API: Backend Secure Order Creation (Protected with requireAppCheck & requireFirebaseAuth)
+  // API: Backend Secure Order Creation (Server-authoritative catalog pricing)
   app.post('/api/orders/create', requireAppCheck, requireFirebaseAuth, async (req: any, res) => {
     try {
       const userId = req.user.uid;
-      const { orderId, items, totalAmount, deliveryAddress, paymentMethod, notes, contactPhone, customer } = req.body || {};
+      const { orderId, items, deliveryAddress, paymentMethod, notes, contactPhone, customer } = req.body || {};
       if (!items || !Array.isArray(items) || items.length === 0) {
         return res.status(400).json({
           success: false,
@@ -65,22 +79,58 @@ export function mountPatientRecords(app: Express, ctx: ServerContext) {
         });
       }
 
-      const cleanItems = items.slice(0, 50).map((it: any) => ({
-        id: String(it.id || ''),
-        name: String(it.name || '').slice(0, 150),
-        quantity: Number(it.quantity) || 1,
-        price: Number(it.price) || 0,
-      }));
+      const cleanAddress = typeof deliveryAddress === 'string' ? deliveryAddress.trim().slice(0, 300) : '';
+      const cleanPhone = typeof contactPhone === 'string' ? contactPhone.trim().slice(0, 30) : '';
+      if (!cleanAddress || !cleanPhone) {
+        return res.status(400).json({
+          success: false,
+          error: 'Delivery address and contact phone are required.',
+        });
+      }
+
+      const cleanItems: Array<{ id: string; name: string; quantity: number; price: number }> = [];
+      let computedTotal = 0;
+
+      for (const rawItem of items.slice(0, 50)) {
+        const itemId = typeof rawItem?.id === 'string' ? rawItem.id.trim() : '';
+        const catalogProduct = CATALOG_BY_ID.get(itemId);
+        if (!catalogProduct) {
+          return res.status(400).json({
+            success: false,
+            error: `Unknown catalog item "${itemId}". Orders must reference valid ShafiPharm catalog items.`,
+          });
+        }
+        const qty = Number(rawItem?.quantity);
+        if (!Number.isInteger(qty) || qty < 1 || qty > 50) {
+          return res.status(400).json({
+            success: false,
+            error: `Invalid quantity for "${catalogProduct.nameEn}". Must be an integer between 1 and 50.`,
+          });
+        }
+        const canonicalPrice = catalogProduct.subsidizedPricePkr;
+        cleanItems.push({
+          id: catalogProduct.id,
+          name: catalogProduct.nameEn,
+          quantity: qty,
+          price: canonicalPrice,
+        });
+        computedTotal += canonicalPrice * qty;
+      }
+
+      const safePaymentMethod =
+        typeof paymentMethod === 'string' && ALLOWED_PAYMENT_METHODS.has(paymentMethod.trim())
+          ? paymentMethod.trim()
+          : 'cash_on_delivery';
 
       const cleanRecord: Record<string, any> = {
         userId,
-        orderId: String(orderId || `ORD-${Date.now()}`),
+        orderId: String(orderId || `ORD-${Date.now()}`).slice(0, 64),
         items: cleanItems,
-        totalAmount: Number(totalAmount) || 0,
-        deliveryAddress: deliveryAddress ? String(deliveryAddress).trim().slice(0, 300) : null,
-        paymentMethod: paymentMethod ? String(paymentMethod).trim().slice(0, 50) : 'cash_on_delivery',
+        totalAmount: computedTotal,
+        deliveryAddress: cleanAddress,
+        paymentMethod: safePaymentMethod,
         notes: notes ? String(notes).trim().slice(0, 500) : null,
-        contactPhone: contactPhone ? String(contactPhone).trim().slice(0, 30) : null,
+        contactPhone: cleanPhone,
         customerName: customer?.name ? String(customer.name).trim().slice(0, 150) : null,
       };
 
@@ -95,6 +145,7 @@ export function mountPatientRecords(app: Express, ctx: ServerContext) {
         success: true,
         orderDocId: docRef.id,
         orderId: cleanRecord.orderId,
+        totalAmount: computedTotal,
         message: 'Order created successfully.',
       });
     } catch (err: any) {
@@ -174,7 +225,7 @@ export function mountPatientRecords(app: Express, ctx: ServerContext) {
 
       const cleanRecord: Record<string, any> = {
         userId,
-        prescriptionId: String(prescriptionId || `RX-${Date.now()}`),
+        prescriptionId: String(prescriptionId || `RX-${Date.now()}`).slice(0, 64),
         fileUrl: typeof fileUrl === 'string' && !fileUrl.startsWith('data:') ? fileUrl.slice(0, 1000) : null,
         fileName: fileName ? String(fileName).trim().slice(0, 150) : null,
         patientNotes: patientNotes ? String(patientNotes).trim().slice(0, 500) : null,
@@ -189,6 +240,19 @@ export function mountPatientRecords(app: Express, ctx: ServerContext) {
         prescribedMedicines: Array.isArray(prescribedMedicines) ? sanitizeMedicineList(prescribedMedicines) : [],
         detectedMedicines: Array.isArray(detectedMedicines) ? sanitizeMedicineList(detectedMedicines) : [],
       };
+
+      if (
+        !cleanRecord.fileName &&
+        !cleanRecord.fileUrl &&
+        !cleanRecord.patientNotes &&
+        cleanRecord.detectedMedicines.length === 0 &&
+        cleanRecord.prescribedMedicines.length === 0
+      ) {
+        return res.status(400).json({
+          success: false,
+          error: 'Provide a prescription attachment, extracted medicines, or patient notes.',
+        });
+      }
 
       const docRef = await firestoreDb.collection('prescriptions').add({
         ...cleanRecord,
@@ -212,11 +276,11 @@ export function mountPatientRecords(app: Express, ctx: ServerContext) {
     }
   });
 
-  // API: Backend Secure Health Wallet Save (Protected with requireAppCheck & requireFirebaseAuth)
+  // API: Backend Secure Health Wallet Preferences Save (balancePkr is strictly server-controlled)
   app.post('/api/wallets/save', requireAppCheck, requireFirebaseAuth, async (req: any, res) => {
     try {
       const uid = req.user.uid; // derived strictly from verified Firebase token
-      const { monthlyPkr, balancePkr, members, externalInsurance } = req.body || {};
+      const { monthlyPkr, members, externalInsurance } = req.body || {};
       if (!uid) {
         return res.status(400).json({
           success: false,
@@ -224,19 +288,44 @@ export function mountPatientRecords(app: Express, ctx: ServerContext) {
         });
       }
 
+      const parsedMonthly = Number(monthlyPkr);
+      const parsedMembers = Number(members);
+      if (!Number.isFinite(parsedMonthly) || parsedMonthly < 0 || parsedMonthly > 500000) {
+        return res.status(400).json({
+          success: false,
+          error: 'monthlyPkr must be a number between 0 and 500,000.',
+        });
+      }
+      if (!Number.isInteger(parsedMembers) || parsedMembers < 1 || parsedMembers > 20) {
+        return res.status(400).json({
+          success: false,
+          error: 'members must be an integer between 1 and 20.',
+        });
+      }
+
       const walletRef = firestoreDb.collection('wallets').doc(uid);
-      await walletRef.set({
-        monthlyPkr: Number(monthlyPkr) || 0,
-        balancePkr: Number(balancePkr) || 0,
-        members: Number(members) || 1,
-        externalInsurance: externalInsurance ? String(externalInsurance).trim() : null,
-        updatedAt: new Date().toISOString(),
-        serverTimestamp: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      const existingSnap = await walletRef.get();
+      const existingBalance = existingSnap.exists ? Number(existingSnap.data()?.balancePkr) || 0 : 0;
+
+      await walletRef.set(
+        {
+          userId: uid,
+          monthlyPkr: Math.round(parsedMonthly),
+          balancePkr: existingBalance, // Never trust client-supplied balancePkr
+          members: parsedMembers,
+          externalInsurance: externalInsurance ? String(externalInsurance).trim().slice(0, 150) : null,
+          updatedAt: new Date().toISOString(),
+          serverTimestamp: FieldValue.serverTimestamp(),
+        },
+        { merge: true }
+      );
 
       res.json({
         success: true,
-        message: 'Health wallet saved successfully.',
+        balancePkr: existingBalance,
+        monthlyPkr: Math.round(parsedMonthly),
+        members: parsedMembers,
+        message: 'Health wallet preferences saved successfully.',
       });
     } catch (err: any) {
       console.error('Wallet save backend error:', err);
@@ -247,36 +336,84 @@ export function mountPatientRecords(app: Express, ctx: ServerContext) {
     }
   });
 
-  // API: Backend Appointment Booking (Protected with requireAppCheck & requireFirebaseAuth)
+  // API: Backend Appointment Booking (Slot validation + conflict check)
   app.post('/api/appointments/book', requireAppCheck, requireFirebaseAuth, async (req: any, res) => {
     try {
       const userId = req.user.uid;
       const { doctorId, doctorName, appointmentDate, appointmentTime, specialty, consultationFee, mode, patientName, patientPhone, notes } = req.body || {};
-      if (!doctorName) {
+      if (!doctorName || typeof doctorName !== 'string' || !doctorName.trim()) {
         return res.status(400).json({
           success: false,
           error: 'Doctor name is required for appointment booking.',
         });
       }
 
+      const cleanPatientName = typeof patientName === 'string' ? patientName.trim().slice(0, 150) : '';
+      const cleanPatientPhone = typeof patientPhone === 'string' ? patientPhone.trim().slice(0, 30) : '';
+      if (!cleanPatientName || !cleanPatientPhone) {
+        return res.status(400).json({
+          success: false,
+          error: 'Patient name and contact phone are required.',
+        });
+      }
+
+      const cleanDate = appointmentDate ? String(appointmentDate).trim().slice(0, 50) : new Date().toISOString().slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDate)) {
+        return res.status(400).json({
+          success: false,
+          error: 'appointmentDate must use YYYY-MM-DD format.',
+        });
+      }
+      const todayIso = new Date().toISOString().slice(0, 10);
+      if (cleanDate < todayIso) {
+        return res.status(400).json({
+          success: false,
+          error: 'Cannot book an appointment in the past.',
+        });
+      }
+
+      const cleanDoctorId = doctorId ? String(doctorId).trim().slice(0, 100) : 'general-doctor';
+      const cleanTime = appointmentTime ? String(appointmentTime).trim().slice(0, 50) : 'Morning';
+      const cleanFee = Math.min(Math.max(Number(consultationFee) || 0, 0), 50000);
+      const cleanMode = mode ? String(mode).trim().slice(0, 50) : 'telehealth';
+
+      // Prevent duplicate active booking by the same patient for the same doctor and date
+      const dupSnap = await firestoreDb
+        .collection('appointments')
+        .where('userId', '==', userId)
+        .where('doctorId', '==', cleanDoctorId)
+        .where('appointmentDate', '==', cleanDate)
+        .limit(5)
+        .get();
+      const hasActiveDuplicate = dupSnap.docs.some((d) => {
+        const data = d.data();
+        return (data.status === 'scheduled' || data.status === 'pending') && data.appointmentTime === cleanTime;
+      });
+      if (hasActiveDuplicate) {
+        return res.status(409).json({
+          success: false,
+          error: 'You already have an active appointment with this doctor for the selected date and slot.',
+        });
+      }
+
       const cleanRecord: Record<string, any> = {
         userId,
-        doctorId: doctorId ? String(doctorId).trim().slice(0, 100) : 'general-doctor',
-        doctorName: String(doctorName).trim().slice(0, 150),
-        appointmentDate: appointmentDate ? String(appointmentDate).trim().slice(0, 50) : new Date().toISOString().slice(0, 10),
-        appointmentTime: appointmentTime ? String(appointmentTime).trim().slice(0, 50) : 'Morning',
+        doctorId: cleanDoctorId,
+        doctorName: doctorName.trim().slice(0, 150),
+        appointmentDate: cleanDate,
+        appointmentTime: cleanTime,
         specialty: specialty ? String(specialty).trim().slice(0, 100) : 'General Practice',
-        consultationFee: Number(consultationFee) || 0,
-        mode: mode ? String(mode).trim().slice(0, 50) : 'telehealth',
-        patientName: patientName ? String(patientName).trim().slice(0, 150) : 'Patient',
-        patientPhone: patientPhone ? String(patientPhone).trim().slice(0, 30) : null,
+        consultationFee: cleanFee,
+        mode: cleanMode,
+        patientName: cleanPatientName,
+        patientPhone: cleanPatientPhone,
         notes: notes ? String(notes).trim().slice(0, 500) : null,
       };
 
       const docRef = await firestoreDb.collection('appointments').add({
         ...cleanRecord,
         status: 'scheduled',
-        paymentStatus: 'free_telehealth_pass',
+        paymentStatus: cleanFee === 0 ? 'free_telehealth_pass' : 'unpaid',
         serverTimestamp: FieldValue.serverTimestamp(),
         createdAt: new Date().toISOString(),
       });
@@ -295,19 +432,38 @@ export function mountPatientRecords(app: Express, ctx: ServerContext) {
     }
   });
 
-  app.post('/api/notifications/welcome-patient', async (req, res) => {
-    return res.status(501).json({ success: false, error: 'Not implemented' });
-  });
-
-  app.post('/api/prescriptions/extract', imageRouteLimiter, async (req, res) => {
-    return res.status(501).json({ success: false, error: 'Not implemented' });
-  });
-
-  app.get('/api/pharmacy/expiry-alerts', async (req, res) => {
+  // API: Gemini Multimodal Prescription OCR Extraction (Protected)
+  app.post('/api/prescriptions/extract', requireAppCheck, requireFirebaseAuth, imageRouteLimiter, async (req: any, res) => {
     try {
-      res.json({ success: true, count: 0, alertThresholdDays: 60, alerts: [] });
+      const { imageBase64, mimeType } = req.body || {};
+      if (typeof imageBase64 !== 'string' || !imageBase64.trim()) {
+        return res.status(400).json({ success: false, error: 'imageBase64 is required.' });
+      }
+      if (typeof mimeType !== 'string' || !ALLOWED_RX_MIME_TYPES.has(mimeType.trim())) {
+        return res.status(400).json({
+          success: false,
+          error: 'Unsupported file type. Upload a JPG, PNG, WebP image, or PDF.',
+        });
+      }
+      // Strip optional data URL prefix if present
+      const cleanBase64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64.trim();
+      if (cleanBase64.length > 5_000_000) {
+        return res.status(413).json({ success: false, error: 'Prescription file is too large (max ~3.5 MB).' });
+      }
+
+      const extracted = await extractPrescriptionWithGemini({
+        base64Data: cleanBase64,
+        mimeType: mimeType.trim(),
+      });
+
+      return res.json({ success: true, extracted });
     } catch (err: any) {
-      res.status(500).json({ success: false, error: err?.message });
+      console.error('[Prescription OCR Route Error]:', err);
+      const status = err instanceof GeminiApiError ? err.status : 500;
+      return res.status(status).json({
+        success: false,
+        error: err?.message || 'Unable to extract prescription details right now.',
+      });
     }
   });
 }

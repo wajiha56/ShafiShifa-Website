@@ -5,6 +5,7 @@ import {
   resolveShiftOccurrence,
   ShiftRule,
 } from "./evaluateHourlyRoster";
+import { normalizeClinicCommand } from "./normalizeClinicCommand";
 
 export interface ParsedWhatsAppAction {
   kind: "upsert_override" | "clear_override" | "night_cover_toggle";
@@ -25,7 +26,8 @@ export interface ParseCommandResult {
 }
 
 const BRAND = "Shafi Shifa (شافی شفا)";
-const SUPPORTED = "Supported: DELAY, OFF, RELIEVE, NIGHT ON/OFF, CLEAR.";
+const SUPPORTED =
+  "Supported: DELAY, OFF, RELIEVE, NIGHT ON/OFF, CLEAR, UNDO. Everyday words work too, with the shift id: khula/کھلا, band/بند, late/تاخیر 30, namaz/نماز.";
 
 export function parseClinicWhatsAppCommand(params: {
   rawMessage: string;
@@ -37,7 +39,8 @@ export function parseClinicWhatsAppCommand(params: {
 }): ParseCommandResult {
   const now = params.now ?? new Date();
   const clock = getKarachiClockParts(now);
-  const trimmed = params.rawMessage.trim();
+  // Everyday English, Roman Urdu and Urdu forms become the strict grammar below (AUDIT-37).
+  const trimmed = (normalizeClinicCommand(params.rawMessage) ?? params.rawMessage).trim();
   if (!trimmed) return { ok: false, error: "Empty WhatsApp command." };
 
   const tokens = trimmed.split(/\s+/);

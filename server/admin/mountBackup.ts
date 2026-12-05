@@ -1,8 +1,15 @@
+import crypto from 'crypto';
 import type { Express } from 'express';
 import rateLimit from 'express-rate-limit';
 import { runPublicDirectoryBackup } from '../scripts/backupPublicDirectory.ts';
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import type { ServerContext } from '../serverContext.ts';
+
+function safeSecretEqual(provided: string, expected: string): boolean {
+  const a = crypto.createHash('sha256').update(provided).digest();
+  const b = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
 
 /**
  * Manual or scheduled public directory backup.
@@ -19,37 +26,42 @@ export function mountBackup(app: Express, ctx: ServerContext) {
   app.post('/api/admin/backup-now', backupRateLimiter, async (req, res) => {
     try {
       const authHeader = req.headers.authorization;
-      const cronSecretHeader = req.headers['x-cron-secret'];
+      const cronSecretHeader = typeof req.headers['x-cron-secret'] === 'string' ? req.headers['x-cron-secret'] : '';
       const expectedCronSecret = process.env.CRON_SECRET || process.env.BACKUP_CRON_SECRET;
 
       let authorized = false;
 
-      if (expectedCronSecret && cronSecretHeader && cronSecretHeader === expectedCronSecret) {
+      if (expectedCronSecret && cronSecretHeader && safeSecretEqual(cronSecretHeader, expectedCronSecret)) {
         authorized = true;
       } else if (authHeader && authHeader.startsWith('Bearer ')) {
         const token = authHeader.split(' ')[1];
         try {
-          const decodedToken = await getAdminAuth().verifyIdToken(token);
-          if (decodedToken && decodedToken.admin === true) {
+          const decodedToken: any = await getAdminAuth().verifyIdToken(token);
+          const isAdminClaim =
+            decodedToken &&
+            (decodedToken.admin === true ||
+              decodedToken.role === 'admin' ||
+              decodedToken.role === 'super_admin');
+          if (isAdminClaim) {
             authorized = true;
           } else {
-            return res.status(401).json({ 
-              success: false, 
-              error: 'Unauthorized: Admin custom claim (admin: true) required.' 
+            return res.status(403).json({
+              success: false,
+              error: 'Forbidden: Admin privileges required.',
             });
           }
         } catch (err: any) {
-          return res.status(401).json({ 
-            success: false, 
-            error: `Unauthorized: Invalid or expired ID token (${err?.message || 'verification failed'}).` 
+          return res.status(401).json({
+            success: false,
+            error: `Unauthorized: Invalid or expired ID token (${err?.message || 'verification failed'}).`,
           });
         }
       }
 
       if (!authorized) {
-        return res.status(401).json({ 
-          success: false, 
-          error: 'Unauthorized: Valid admin custom-claim token or X-Cron-Secret header required.' 
+        return res.status(401).json({
+          success: false,
+          error: 'Unauthorized: Valid admin token or X-Cron-Secret header required.',
         });
       }
 

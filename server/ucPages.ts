@@ -1,5 +1,6 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import zonesData from '../src/data/zones.json' with { type: 'json' };
+import { LEGACY_PLACEHOLDERS, realText } from './directory/publicProviderFields.ts';
 
 export interface UcZone {
   id: string;
@@ -50,7 +51,8 @@ export async function renderUcStaticPage(
           fullName: typeof data.fullName === 'string' ? data.fullName : '',
           specialty: typeof data.specialty === 'string' ? data.specialty : '',
           hospital: typeof data.hospital === 'string' ? data.hospital : '',
-          feeRange: typeof data.feeRange === 'string' ? data.feeRange : '',
+          // A fee older code stored as a filler is not the doctor's own fee: show none.
+          feeRange: realText(data.feeRange, LEGACY_PLACEHOLDERS.feeRange) ?? '',
         };
       })
       .filter((p) => p.fullName);
@@ -88,7 +90,7 @@ export function renderUcHtml(ucZone: UcZone, providers: UcProvider[], appUrl: st
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" />
   <title>${escapeHtml(title)}</title>
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
   <meta name="description" content="${escapeHtml(desc)}" />

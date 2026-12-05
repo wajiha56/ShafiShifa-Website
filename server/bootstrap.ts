@@ -1,7 +1,7 @@
 import { initializeApp as initAdminApp, getApps as getAdminApps } from 'firebase-admin/app';
 import firebaseConfig from '../firebase-applet-config.json' with { type: 'json' };
 import { firestoreDb } from './firestoreAdmin.ts';
-import { ensureDefaultPromoCode } from '../src/routes/promo.js';
+import { ensureDefaultPromoCode } from './site/promo.ts';
 
 /** Firebase Admin init and the default promo code seed. Runs once at start-up. */
 export function bootstrapServices() {

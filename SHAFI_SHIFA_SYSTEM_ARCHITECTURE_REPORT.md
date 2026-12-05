@@ -1,7 +1,7 @@
 # 🐝 ShafiShifa AI Health Highway & Healthcare Ecosystem
 ## Comprehensive System Architecture, Layout & Technical Report
 **Engineering Lead:** Honeybee Code Studio  
-**Target Region:** Gujranwala Division (166 Union Councils, Wazirabad, Daska, Pasrur, Cantt, Satellite Town)  
+**Target Region:** Gujranwala Division (166 Union Councils, Wazirabad, Daska, Pasrur, Cantt, Satellite Town) *(Wazirabad is now a separate district and is outside the current Gujranwala District pilot; kept here as the original plan.)*  
 **Status:** Production-Ready • Fully Linted & Compiled • Zero Build Errors  
 **Generated For:** Executive Cloud Share & Client Documentation  
 
@@ -93,7 +93,7 @@ The platform bridges tertiary healthcare institutions, private surgical hospital
 * **Gateway 06: AI Field Matchmaker:** 3-step interactive clinical triage engine (Gender → Body Region → Medical/Surgical Description).
 
 ### Phase 7: Regional Mesh & UC Command (`RegionalPresenceNodesSection.tsx`, `GujranwalaUCCommand.tsx`)
-* **166 Union Councils Dispatch Grid:** Interactive selection by town (Khiali Shahpur, Aroop, Qila Didar Singh, Nandipur, Kamoke, Wazirabad).
+* **166 Union Councils Dispatch Grid:** Interactive selection by town (Khiali Shahpur, Aroop, Qila Didar Singh, Nandipur, Kamoke, Wazirabad). *(Wazirabad is now a separate district and is outside the current Gujranwala District pilot; kept here as the original plan.)*
 * **Cross-District Neighbor Corridor:** Links to Daska, Pasrur, Hafizabad, and Sialkot.
 
 ### Phase 8: Pharmacy & Exit Protocol (`PharmacyDispatch.tsx`, `Stage5DischargeAndExit.tsx`)
@@ -199,7 +199,7 @@ Express         Sciences          Hospital Path     Regional Grid   Specialists 
    * Gujranwala Division divided into 3 strategic regional segments:
      * **East Segment (12 Nodes):** Satellite Town, Cantt, Civil Lines, DC Colony, Trust Plaza.
      * **West Segment (12 Nodes):** Model Town, Peoples Colony, Gondlanwala Road, Baghbanpura.
-     * **North Segment (12 Nodes):** Citi Housing, GT Road Corridor, Rahwali, Wazirabad bypass.
+     * **North Segment (12 Nodes):** Citi Housing, GT Road Corridor, Rahwali, Wazirabad bypass. *(Wazirabad is now a separate district and is outside the current Gujranwala District pilot; kept here as the original plan.)*
 5. **Gateway 05: Interactive Specialist Directory**
    * Direct booking and schedule browsing across all 40 departments.
    * WhatsApp concierge connectivity.

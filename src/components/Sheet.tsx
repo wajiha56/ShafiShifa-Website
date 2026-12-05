@@ -66,13 +66,17 @@ export const Sheet: React.FC<{
         aria-label={label}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        style={drag > 0 ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}
-        className={`ss-sheet ss-surface w-full ${size === 'md' ? 'sm:max-w-md' : 'sm:max-w-lg'} max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-2xl sm:rounded-2xl border px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 space-y-5 focus:outline-none`}
+        style={
+          drag > 0
+            ? { transform: `translateY(${drag}px)`, transition: 'none' }
+            : { transform: 'translateY(0px)', transition: 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)' }
+        }
+        className={`ss-sheet ss-surface w-full ${size === 'md' ? 'sm:max-w-md' : 'sm:max-w-lg'} max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto overscroll-contain touch-pan-y will-change-transform rounded-t-2xl sm:rounded-2xl border px-4 sm:px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:py-6 space-y-5 focus:outline-none`}
       >
         <div className="sm:hidden flex justify-center pt-2.5 pb-1 touch-none" aria-hidden="true" {...dragHandlers}>
           <span className="block w-10 h-1.5 rounded-full bg-[var(--border-hairline)]" />
         </div>
-        <div className="ss-sheet-head sticky top-0 z-10 -mx-5 sm:-mx-6 px-5 sm:px-6 py-3 flex items-center justify-between gap-4 border-b border-[var(--border-subtle)]" {...dragHandlers}>
+        <div className="ss-sheet-head sticky top-0 z-10 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 flex items-center justify-between gap-4 border-b border-[var(--border-subtle)]" {...dragHandlers}>
           <h3 id={titleId} className="font-gazette text-xl font-bold ss-text">
             {title}
           </h3>
