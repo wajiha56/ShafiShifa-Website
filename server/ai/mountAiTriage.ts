@@ -1,7 +1,22 @@
 import type { Express } from 'express';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
-import { chatWithGemini, summarizeConsultationWithGemini } from '../geminiService.ts';
+import {
+  chatWithGemini,
+  GeminiApiError,
+  sanitizeRoleContext,
+  summarizeConsultationWithGemini,
+} from '../geminiService.ts';
 import type { ServerContext } from '../serverContext.ts';
+
+function scrubPakistaniPii(text: string): string {
+  return text
+    // Pakistani mobile numbers: +92 3xx..., 0092 3xx..., 03xx-xxxxxxx, 03xxxxxxxxx
+    .replace(/(?:\+?92|0092|0)[\s-]?3\d{2}[\s-]?\d{7}\b/g, '[REDACTED_PHONE]')
+    // Pakistani CNIC: 12345-1234567-1 or 13 consecutive digits
+    .replace(/\b\d{5}-\d{7}-\d\b|\b\d{13}\b/g, '[REDACTED_CNIC]')
+    // Email addresses
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[REDACTED_EMAIL]');
+}
 
 /**
  * Gemini routes: consultation summaries for clinicians and the signed-in chat.
@@ -17,22 +32,27 @@ export function mountAiTriage(app: Express, ctx: ServerContext) {
   app.post('/api/gemini/summarize-consultation', requireClinicianOrAdmin, geminiSummarizeLimiter, async (req: any, res) => {
     try {
       const { notes, doctorName, specialty, stage } = req.body || {};
-      if (!notes || typeof notes !== 'string') {
+      if (!notes || typeof notes !== 'string' || !notes.trim()) {
         return res.status(400).json({ success: false, error: 'Clinical consultation notes are required.' });
       }
-      // Scrub any personal identity numbers or phone strings from clinical notes
-      const sanitizedNotes = notes.replace(/\b(?:03\d{9}|[0-9]{5}-[0-9]{7}-[0-9])\b/g, '[REDACTED]');
-      const summary = await summarizeConsultationWithGemini({
+      if (notes.length > 8000) {
+        return res.status(400).json({ success: false, error: 'Consultation notes must be at most 8,000 characters.' });
+      }
+
+      // Scrub personal identity numbers, phone numbers, and emails from clinical notes
+      const sanitizedNotes = scrubPakistaniPii(notes);
+      const soap = await summarizeConsultationWithGemini({
         notes: sanitizedNotes,
         patientName: undefined, // Enforce zero-trust patient redaction
         doctorName: doctorName ? String(doctorName).slice(0, 100) : undefined,
         specialty: specialty ? String(specialty).slice(0, 100) : undefined,
         stage: stage ? String(stage).slice(0, 50) : undefined,
       });
-      res.json({ success: true, summary });
+      res.json({ success: true, summary: soap.formatted, soap });
     } catch (err: any) {
       console.error('[Consultation Scribe Route Error]:', err);
-      res.status(500).json({ success: false, error: err?.message || 'Failed to process consultation notes.' });
+      const status = err instanceof GeminiApiError ? err.status : 500;
+      res.status(status).json({ success: false, error: err?.message || 'Failed to process consultation notes.' });
     }
   });
 
@@ -64,22 +84,22 @@ export function mountAiTriage(app: Express, ctx: ServerContext) {
             error: 'Each message must have a role of "user" or "model".',
           });
         }
-        if (typeof m.content !== 'string' || m.content.length > 2000) {
+        if (typeof m.content !== 'string' || !m.content.trim() || m.content.length > 2000) {
           return res.status(400).json({
             success: false,
-            error: 'Each message content must be a string of at most 2000 characters.',
+            error: 'Each message content must be a non-empty string of at most 2000 characters.',
           });
         }
       }
 
-      const response = typeof role === 'string' && role.trim()
-        ? await chatWithGemini(messages, role.trim())
-        : await chatWithGemini(messages);
+      const safeRole = sanitizeRoleContext(typeof role === 'string' ? role : undefined);
+      const response = await chatWithGemini(messages, safeRole);
 
       return res.json({ success: true, response });
     } catch (err: any) {
       console.error('[Gemini Chat Route Error]:', err);
-      return res.status(500).json({ success: false, error: 'Failed to process chat request' });
+      const status = err instanceof GeminiApiError ? err.status : 500;
+      return res.status(status).json({ success: false, error: err?.message || 'Failed to process chat request' });
     }
   });
 }

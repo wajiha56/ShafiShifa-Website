@@ -3,7 +3,7 @@ import { render, screen, cleanup } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ErrorBoundary } from '../components/ErrorBoundary';
-import { GeminiTimeoutError, withTimeout } from '../../server/geminiService';
+import { withTimeout } from '../../server/geminiService';
 
 afterEach(() => {
   cleanup();
@@ -27,7 +27,7 @@ describe('error screen', () => {
     expect(screen.getByRole('alert')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Reload/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: /Rescue 1122/ }).getAttribute('href')).toBe('tel:1122');
-    expect(screen.getByText(/دوبارہ لوڈ کرنے سے/)).toBeTruthy();
+    expect(screen.getByText(/آپ کا محفوظ کیا ہوا کچھ ضائع نہیں ہوا/)).toBeTruthy();
     // The technical message sits inside a closed <details>, not on the face of the screen.
     expect(screen.getByText('test crash').closest('details')).not.toBeNull();
   });
@@ -35,15 +35,15 @@ describe('error screen', () => {
 
 describe('Gemini timeout', () => {
   it('passes a fast answer through', async () => {
-    await expect(withTimeout(Promise.resolve('ok'), 50)).resolves.toBe('ok');
+    await expect(withTimeout(Promise.resolve('ok'), 50, () => 'fallback')).resolves.toBe('ok');
   });
 
-  it('gives up with GeminiTimeoutError when the answer is too slow', async () => {
+  it('answers with the fallback when Gemini is too slow', async () => {
     vi.useFakeTimers();
     const never = new Promise<string>(() => {});
-    const result = withTimeout(never, 100);
-    vi.advanceTimersByTime(101);
-    await expect(result).rejects.toBeInstanceOf(GeminiTimeoutError);
+    const result = withTimeout(never, 100, () => 'fallback');
+    await vi.advanceTimersByTimeAsync(101);
+    await expect(result).resolves.toBe('fallback');
   });
 });
 

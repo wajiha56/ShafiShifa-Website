@@ -1,5 +1,16 @@
 import type { Express } from 'express';
+import crypto from 'node:crypto';
 import type { ServerContext } from '../serverContext.ts';
+
+/**
+ * CNIC -> one-way token. HMAC-SHA256 with a secret from the environment, so it cannot be reversed
+ * (the old version was base64, which decodes straight back to the CNIC). null when no secret is set.
+ */
+export function cnicToken(rawCnic: unknown, secret = process.env.DEMO_ANON_SALT ?? ''): string | null {
+  const digits = String(rawCnic ?? '').replace(/[^0-9]/g, '');
+  if (!secret || digits.length !== 13) return null;
+  return `ZK-CNIC-${crypto.createHmac('sha256', secret).update(digits).digest('hex').slice(0, 24).toUpperCase()}`;
+}
 
 /**
  * Honeybee /api/v1 demo routes. Off (404) unless ENABLE_DEMO_ROUTES=true.
@@ -179,65 +190,46 @@ export function mountDemoApiV1(app: Express, ctx: ServerContext) {
 
   app.post('/api/v1/auth/credential-binding', (req, res) => {
     const { credential_type, identifier } = req.body || {};
-    if (credential_type === 'pmdc') {
-      res.json({
-        verified: true,
-        role: 'doctor',
-        pmdc_number: identifier,
-        doctor_name: 'Dr. Verified Specialist (YDA Gujranwala)',
-        yda_status: 'Active & Verified',
-        message: 'PMDC credential bound to Doctor Cockpit.'
-      });
-    } else if (credential_type === 'phcc') {
-      res.json({
-        verified: true,
-        role: 'hospital_admin',
-        hospital_license: identifier,
-        msds_tier: 'Category 1 Tertiary Teaching Hospital',
-        message: 'PHCC institutional hospital license verified.'
-      });
-    } else if (credential_type === 'zk_cnic') {
-      const clean = String(identifier || '').replace(/[^0-9]/g, '').padStart(13, '0');
-      const hash = `ZK-CNIC-${Buffer.from(clean + '_salt_2026').toString('base64').slice(0, 16).toUpperCase()}`;
-      res.json({
-        verified: true,
-        role: 'patient',
-        zk_cnic_hash: hash,
-        message: 'Zero-knowledge salted identity bound without exposing raw CNIC.'
-      });
-    } else {
-      res.json({ verified: true, role: 'pharmacy', license: identifier });
+    // The demo cannot check the PMDC, PHC or any other registry, so it never says "verified" (PROMPT 0 rule 5).
+    if (credential_type === 'zk_cnic') {
+      const token = cnicToken(identifier);
+      if (!token) {
+        return res.status(process.env.DEMO_ANON_SALT ? 400 : 503).json({
+          verified: false,
+          error: process.env.DEMO_ANON_SALT ? 'CNIC must be 13 digits.' : 'DEMO_ANON_SALT is not set.',
+        });
+      }
+      return res.json({ verified: false, status: 'not_checked', role: 'patient', zk_cnic_hash: token });
     }
+    return res.json({
+      verified: false,
+      status: 'not_checked',
+      credential_type: typeof credential_type === 'string' ? credential_type : null,
+      message: 'Demo only: this credential was not checked against any registry.',
+    });
   });
 
   // 2. Strict Patient Data Anonymizer
   app.post('/api/v1/privacy/anonymize', (req, res) => {
     const { full_name, cnic, age, gender, union_council, diagnosis_text } = req.body || {};
-    const cleanCnic = String(cnic || '').replace(/[^0-9]/g, '').padStart(13, '0');
-    const zkToken = `ZK-CNIC-${Buffer.from(cleanCnic + '_salt_2026').toString('base64').slice(0, 16).toUpperCase()}`;
-    const ageNum = parseInt(age, 10) || 35;
-    const ageBin = ageNum < 12 ? 'Pediatric (1-11y)' : ageNum < 20 ? 'Adolescent (12-19y)' : ageNum < 40 ? 'Adult (20-39y)' : ageNum < 65 ? 'Mature (40-64y)' : 'Elder (65y+)';
-    
+    const token = cnicToken(cnic);
+    if (!process.env.DEMO_ANON_SALT) {
+      return res.status(503).json({ success: false, error: 'DEMO_ANON_SALT is not set.' });
+    }
+    const ageNum = Number.parseInt(String(age ?? ''), 10);
+    const ageBin = !Number.isFinite(ageNum) || ageNum < 0
+      ? null
+      : ageNum < 12 ? 'Pediatric (1-11y)' : ageNum < 20 ? 'Adolescent (12-19y)' : ageNum < 40 ? 'Adult (20-39y)' : ageNum < 65 ? 'Mature (40-64y)' : 'Elder (65y+)';
+
+    // No urgency or health scores: they would be a diagnosis (rule 9) or invented numbers (rule 5).
+    // diagnosis_text is accepted for compatibility but deliberately not read or echoed.
+    void diagnosis_text;
     res.json({
-      anonymized_token: zkToken,
+      anonymized_token: token,
       age_bin: ageBin,
-      gender: gender || 'unspecified',
-      union_council: union_council || 1,
-      syndrome_code: `SYND-${Date.now().toString(36).toUpperCase()}`,
-      triage_urgency: String(diagnosis_text || '').toLowerCase().includes('chest') ? 'emergency' : 'routine',
-      health_10d_scores: {
-        somatic_physical: 84,
-        mental_psychiatric: 82,
-        emotional_expressive: 78,
-        social_community: 90,
-        spiritual_ethical: 94,
-        intellectual_educational: 74,
-        occupational_professional: 80,
-        environmental_preventive: 66,
-        financial_economic: 88,
-        digital_telemetry: 96
-      },
-      message: 'Strict PHCC/HIPAA safe-harbor de-identification complete. Raw PII purged from memory.'
+      gender: typeof gender === 'string' && gender.trim() ? gender.trim() : null,
+      union_council: union_council ?? null,
+      message: 'Demo de-identification: name and CNIC are not returned.',
     });
   });
 

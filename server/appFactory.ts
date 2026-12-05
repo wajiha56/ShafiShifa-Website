@@ -32,7 +32,7 @@ export function createApp(): AppShell {
             directives: {
               defaultSrc: ["'self'"],
               scriptSrc: ["'self'", 'https://apis.google.com', 'https://*.googleapis.com'],
-              styleSrc: ["'self'", 'https://fonts.googleapis.com'],
+              styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
               fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
               imgSrc: [
                 "'self'",
@@ -54,7 +54,7 @@ export function createApp(): AppShell {
                 // Live Gujranwala roster reads Supabase (anon key, read-only RLS)
                 'https://*.supabase.co',
               ],
-              frameSrc: ["'none'"],
+              frameSrc: ["'self'", 'blob:'],
               objectSrc: ["'none'"],
               baseUri: ["'self'"],
               formAction: ["'self'"],
@@ -98,27 +98,27 @@ export function createApp(): AppShell {
     });
   }
 
-     // 2. CORS: Allow-list from process.env.APP_URL, http://localhost:3000, http://localhost:5173
-   const allowedOrigins = [
-     process.env.APP_URL,
-     'http://localhost:3000',
-     'http://localhost:5173',
-   ].filter(Boolean) as string[];
+  // 2. CORS: Allow-list from process.env.APP_URL, http://localhost:3000, http://localhost:5173
+  const allowedOrigins = [
+    process.env.APP_URL,
+    'http://localhost:3000',
+    'http://localhost:5173',
+  ].filter(Boolean) as string[];
 
-   app.use((req, res, next) => {
-     const origin = req.headers.origin as string | undefined;
-     if (origin && (allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production')) {
-       res.setHeader('Access-Control-Allow-Origin', origin);
-     } else if (allowedOrigins.length > 0) {
-       res.setHeader('Access-Control-Allow-Origin', allowedOrigins[0]);
-     }
-     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, DELETE');
-     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-     if (req.method === 'OPTIONS') {
-       return res.sendStatus(204);
-     }
-     next();
-   });
+  app.use((req, res, next) => {
+    const origin = req.headers.origin as string | undefined;
+    if (origin && (allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production')) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+    } else if (allowedOrigins.length > 0) {
+      res.setHeader('Access-Control-Allow-Origin', allowedOrigins[0]);
+    }
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, DELETE');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Firebase-AppCheck');
+    if (req.method === 'OPTIONS') {
+      return res.sendStatus(204);
+    }
+    next();
+  });
 
   // 3. Rate Limiter: 60 requests per minute per IP on /api
   const apiLimiter = rateLimit({
@@ -131,16 +131,26 @@ export function createApp(): AppShell {
   });
   app.use('/api/', apiLimiter);
 
-  // 4. Body limits: 1mb default with rawBody capture for Meta HMAC verification
-  app.use(express.json({
+  // 4. Body limits: 1mb default with rawBody capture for Meta HMAC verification.
+  // Upload/OCR routes use imageRouteLimiter (6mb) so 3.5MB base64 prescription photos are not rejected with 413.
+  const largePayloadPaths = new Set([
+    '/api/prescriptions/extract',
+    '/api/doctors/verify-and-register',
+    '/api/providers/apply',
+  ]);
+  const standardJsonParser = express.json({
     limit: '1mb',
     verify: (req: any, _res, buf) => {
       req.rawBody = buf;
     },
-  }));
+  });
+  app.use((req, res, next) => {
+    if (largePayloadPaths.has(req.path)) return next();
+    return standardJsonParser(req, res, next);
+  });
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
-  const imageRouteLimiter = express.json({ limit: '300kb' });
+  const imageRouteLimiter = express.json({ limit: '6mb' });
 
   // 5. Server request logging (API and error responses only; ignore Vite internal module requests)
   app.use((req, res, next) => {

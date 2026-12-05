@@ -70,7 +70,7 @@ export async function verifyDoctorRegistrationBackend(
     consultationFee: Number(payload.consultationFee) > 0 ? Number(payload.consultationFee) : null,
     district: typeof payload.district === 'string' ? payload.district.trim().slice(0, 100) : 'Gujranwala',
     zoneId: typeof payload.zoneId === 'string' ? payload.zoneId.trim().slice(0, 100) : '',
-    gender: typeof payload.gender === 'string' ? payload.gender.trim().slice(0, 30) : 'other',
+    gender: typeof payload.gender === 'string' && payload.gender.trim() ? payload.gender.trim().slice(0, 30) : null,
     disclaimerAccepted: payload.disclaimerAccepted === true,
     telehealthEnabled: payload.telehealthEnabled === true,
     paymentMethod: typeof payload.paymentMethod === 'string' ? payload.paymentMethod.trim().slice(0, 50) : 'bank_transfer',

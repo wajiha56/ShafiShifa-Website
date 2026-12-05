@@ -148,10 +148,16 @@ export function DoctorsLive24x7View({ lang, now, data, loading, error }: Doctors
               <h2 id="doctors-live-24x7-title" className={`font-gazette text-2xl sm:text-3xl font-bold text-stone-900${uf}`}>
                 {t.title}
               </h2>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-700 px-2.5 py-1 text-[11px] font-extrabold tracking-widest text-white">
-                <span className="w-2 h-2 rounded-full bg-white animate-pulse motion-reduce:animate-none" aria-hidden="true" />
-                {t.live}
-              </span>
+              {notLive ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 border border-amber-300 px-2.5 py-1 text-[11px] font-bold tracking-wide text-amber-900">
+                  {lang === 'ur' ? 'جلد شروع' : 'STARTING SOON'}
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-red-700 px-2.5 py-1 text-[11px] font-extrabold tracking-widest text-white">
+                  <span className="w-2 h-2 rounded-full bg-white animate-pulse motion-reduce:animate-none" aria-hidden="true" />
+                  {t.live}
+                </span>
+              )}
             </div>
             <p className={`text-sm text-stone-700 max-w-2xl${uf}`}>{t.sub}</p>
           </div>

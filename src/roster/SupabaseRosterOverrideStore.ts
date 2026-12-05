@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { LiveStatusOverride, NightCoverStateInput } from "./evaluateHourlyRoster";
-import { RosterOverrideStore } from "./RosterOverrideStore";
+import { RosterOverrideStore, UndoPoint } from "./RosterOverrideStore";
 import { rowToNightState, rowToOverride } from "./rosterRowMappers";
 
 /** Server-side store. Construct it with the SERVICE ROLE client only. */
@@ -8,7 +8,8 @@ export class SupabaseRosterOverrideStore implements RosterOverrideStore {
   constructor(
     private readonly client: SupabaseClient,
     private readonly overridesTable = "roster_overrides",
-    private readonly nightCoverTable = "roster_night_cover"
+    private readonly nightCoverTable = "roster_night_cover",
+    private readonly undoTable = "roster_undo_points"
   ) {}
 
   async upsertOverride(o: LiveStatusOverride): Promise<void> {
@@ -83,5 +84,36 @@ export class SupabaseRosterOverrideStore implements RosterOverrideStore {
       .eq("effective_date", effectiveDate);
     if (error) throw new Error(`Failed to load night cover states: ${error.message}`);
     return (data ?? []).map(rowToNightState);
+  }
+
+  async saveUndoPoint(point: UndoPoint): Promise<void> {
+    const { error } = await this.client.from(this.undoTable).upsert(
+      {
+        shift_id: point.shiftId,
+        effective_date: point.effectiveDate,
+        previous: point.previous,
+        saved_at: point.savedAt,
+      },
+      { onConflict: "shift_id" }
+    );
+    if (error) throw new Error(`Failed to save undo point: ${error.message}`);
+  }
+
+  async takeUndoPoint(shiftId: string): Promise<UndoPoint | null> {
+    // Delete and return in one call, so two quick UNDOs can't both use it.
+    const { data, error } = await this.client
+      .from(this.undoTable)
+      .delete()
+      .eq("shift_id", shiftId)
+      .select("*");
+    if (error) throw new Error(`Failed to read undo point: ${error.message}`);
+    const row = data?.[0];
+    if (!row) return null;
+    return {
+      shiftId: String(row.shift_id),
+      effectiveDate: String(row.effective_date),
+      previous: (row.previous as LiveStatusOverride | null) ?? null,
+      savedAt: String(row.saved_at),
+    };
   }
 }

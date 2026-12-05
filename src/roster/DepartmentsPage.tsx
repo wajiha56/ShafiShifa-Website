@@ -12,6 +12,7 @@ import { filterRosterCards } from "./buildLiveCityView";
 import { useLiveGujranwalaRoster } from "./useLiveGujranwalaRoster";
 import { isMandatory24x7, MEDICAL_DEPARTMENTS, medicalLabel, RosterLang, specialtyLabel, SURGICAL_DEPARTMENTS } from "./specialtyLabels";
 import { SpecialtyIcon } from "./specialtyIcons";
+import { CARE_CLUSTERS } from "./careClusters";
 
 const T = {
   en: {
@@ -19,6 +20,11 @@ const T = {
     sub: "Tap a department to see which of its doctors are sitting in Gujranwala right now.",
     medical: "Medical & diagnostic",
     surgical: "Surgical",
+    viewLabel: "Show departments",
+    byGroup: "By care group",
+    byType: "Medical / surgical",
+    jump: "Jump to a group",
+    groupNow: (n: number) => (n ? `${n} on duty` : "none now"),
     onDuty: (n: number) => `${n} on duty now`,
     arriving: (n: number) => `${n} arriving soon`,
     none: "No one listed right now",
@@ -31,6 +37,11 @@ const T = {
     sub: "کسی شعبے پر ٹیپ کریں اور دیکھیں کہ اس وقت گوجرانوالہ میں اس کے کون سے ڈاکٹر بیٹھے ہیں۔",
     medical: "طبی و تشخیصی",
     surgical: "جراحی",
+    viewLabel: "شعبے دکھائیں",
+    byGroup: "علاج کی قسم کے لحاظ سے",
+    byType: "طبی / جراحی",
+    jump: "کسی گروپ پر جائیں",
+    groupNow: (n: number) => (n ? `${n} ڈیوٹی پر` : "ابھی کوئی نہیں"),
     onDuty: (n: number) => `${n} اس وقت ڈیوٹی پر`,
     arriving: (n: number) => `${n} جلد آ رہے ہیں`,
     none: "اس وقت کوئی دستیاب نہیں",
@@ -67,15 +78,20 @@ export interface DepartmentsViewProps {
   initialLang?: RosterLang;
   /** Where a department links to. Default: the live page filtered to it. */
   hrefFor?: (specialty: string) => string;
+  /** "groups": 8 care groups (default). "type": the original medical / surgical halves. */
+  initialView?: DepartmentsLayout;
 }
 
-export function DepartmentsView({ counts, initialLang = "en", hrefFor }: DepartmentsViewProps) {
+export type DepartmentsLayout = "groups" | "type";
+
+export function DepartmentsView({ counts, initialLang = "en", hrefFor, initialView = "groups" }: DepartmentsViewProps) {
   const [lang, setLang] = useState<RosterLang>(initialLang);
+  const [layout, setLayout] = useState<DepartmentsLayout>(initialView);
   const t = T[lang];
   const href = hrefFor ?? ((s: string) => `/live-gujranwala?specialty=${encodeURIComponent(s)}`);
 
-  const section = (title: string, keys: readonly string[]) => (
-    <section className="ssl-dept-section" aria-label={title}>
+  const section = (title: string, keys: readonly string[], id?: string) => (
+    <section key={id ?? title} className="ssl-dept-section" aria-label={title} id={id}>
       <h2>{title}</h2>
       <ul className="ssl-dept-grid">
         {keys.map((key) => {
@@ -126,8 +142,34 @@ export function DepartmentsView({ counts, initialLang = "en", hrefFor }: Departm
           <h1>{t.title}</h1>
           <p>{t.sub}</p>
         </section>
-        {section(t.medical, MEDICAL_DEPARTMENTS)}
-        {section(t.surgical, SURGICAL_DEPARTMENTS)}
+        <div className="ssl-dept-view" role="group" aria-label={t.viewLabel}>
+          {(["groups", "type"] as const).map((v) => (
+            <button key={v} type="button" aria-pressed={layout === v} onClick={() => setLayout(v)}>
+              {v === "groups" ? t.byGroup : t.byType}
+            </button>
+          ))}
+        </div>
+        {layout === "groups" ? (
+          <>
+            <nav className="ssl-dept-jump" aria-label={t.jump}>
+              {CARE_CLUSTERS.map((c) => {
+                const onDuty = c.departments.reduce((sum, k) => sum + (counts?.[k]?.onDuty ?? 0), 0);
+                return (
+                  <a key={c.id} href={`#care-${c.id}`} className={onDuty ? "is-now" : undefined}>
+                    <span>{lang === "ur" ? c.ur : c.en}</span>
+                    {counts && <span className="ssl-dept-jump-n">{t.groupNow(onDuty)}</span>}
+                  </a>
+                );
+              })}
+            </nav>
+            {CARE_CLUSTERS.map((c) => section(lang === "ur" ? c.ur : c.en, c.departments, `care-${c.id}`))}
+          </>
+        ) : (
+          <>
+            {section(t.medical, MEDICAL_DEPARTMENTS)}
+            {section(t.surgical, SURGICAL_DEPARTMENTS)}
+          </>
+        )}
         <p className="ssl-dept-note">{t.note}</p>
       </div>
     </div>

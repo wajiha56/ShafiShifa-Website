@@ -151,12 +151,121 @@
       "description": "Patient account registrations across Gujranwala Division",
       "type": "object",
       "properties": {
-        "patientId": { "type": "string" },
-        "fullName": { "type": "string" },
-        "whatsappPhone": { "type": "string" },
-        "district": { "type": "string" }
+        "patientId": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 150 },
+        "whatsappPhone": { "type": "string", "maxLength": 30 },
+        "district": { "type": "string", "maxLength": 100 }
       },
       "required": ["patientId", "fullName", "whatsappPhone", "district"]
+    },
+    "orders": {
+      "title": "ShafiPharm Orders",
+      "description": "Pharmacy orders priced strictly against the server-side ShafiPharm catalog",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "items": { "type": "array" },
+        "totalAmount": { "type": "number" },
+        "deliveryAddress": { "type": "string", "maxLength": 300 },
+        "contactPhone": { "type": "string", "maxLength": 30 },
+        "paymentMethod": { "type": "string", "enum": ["cash_on_delivery", "wallet"] },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "dispatched", "delivered", "cancelled"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["orderId", "userId", "items", "totalAmount", "deliveryAddress", "contactPhone", "status"]
+    },
+    "appointments": {
+      "title": "Doctor Appointments",
+      "description": "Patient doctor consultation bookings with date and slot validation",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "doctorId": { "type": "string", "maxLength": 100 },
+        "doctorName": { "type": "string", "maxLength": 150 },
+        "appointmentDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "appointmentTime": { "type": "string", "maxLength": 50 },
+        "specialty": { "type": "string", "maxLength": 100 },
+        "consultationFee": { "type": "number" },
+        "mode": { "type": "string", "maxLength": 50 },
+        "patientName": { "type": "string", "maxLength": 150 },
+        "patientPhone": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["pending", "scheduled", "completed", "cancelled"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["userId", "doctorId", "doctorName", "appointmentDate", "appointmentTime", "patientName", "patientPhone", "status"]
+    },
+    "prescriptions": {
+      "title": "Uploaded Prescriptions",
+      "description": "Patient prescriptions submitted for pharmacist review and optional AI OCR extraction",
+      "type": "object",
+      "properties": {
+        "prescriptionId": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "fileName": { "type": "string", "maxLength": 150 },
+        "fileUrl": { "type": "string", "maxLength": 1000 },
+        "doctorName": { "type": "string", "maxLength": 150 },
+        "patientNotes": { "type": "string", "maxLength": 500 },
+        "detectedMedicines": { "type": "array" },
+        "prescribedMedicines": { "type": "array" },
+        "status": { "type": "string", "enum": ["submitted", "reviewed", "dispensed", "rejected"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["prescriptionId", "userId", "status"]
+    },
+    "wallets": {
+      "title": "Family Health Wallets",
+      "description": "Family health savings preferences with server-controlled balances",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "monthlyPkr": { "type": "number" },
+        "balancePkr": { "type": "number" },
+        "members": { "type": "number" },
+        "externalInsurance": { "type": "string", "maxLength": 150 },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["userId", "monthlyPkr", "balancePkr", "members"]
+    },
+    "coin_wallets": {
+      "title": "Shafi Coin Wallets",
+      "description": "Server-managed patient reward balances",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "balance": { "type": "number" },
+        "lifetimeEarned": { "type": "number" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["userId", "balance", "lifetimeEarned"]
+    },
+    "reward_ledger": {
+      "title": "Reward Claim Ledger",
+      "description": "Idempotent server-written ledger preventing duplicate reward minting",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "eventType": { "type": "string", "enum": ["daily_checkin", "profile_completed", "feedback_submitted", "appointment_completed"] },
+        "amount": { "type": "number" },
+        "referenceId": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["userId", "eventType", "amount", "createdAt"]
+    },
+    "admin_notifications": {
+      "title": "Admin Operational Notifications",
+      "description": "Internal admin alerts for provider onboarding and verification events",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["type", "message", "createdAt"]
     }
   },
   "firestore": {
@@ -191,6 +300,34 @@
     "/patients/{patientId}": {
       "schema": "patients",
       "description": "Registered patients collection"
+    },
+    "/orders/{orderId}": {
+      "schema": "orders",
+      "description": "ShafiPharm pharmacy orders"
+    },
+    "/appointments/{appointmentId}": {
+      "schema": "appointments",
+      "description": "Patient doctor appointments"
+    },
+    "/prescriptions/{prescriptionId}": {
+      "schema": "prescriptions",
+      "description": "Patient uploaded prescriptions and AI OCR extractions"
+    },
+    "/wallets/{userId}": {
+      "schema": "wallets",
+      "description": "Family health wallet preferences and server-managed balances"
+    },
+    "/coin_wallets/{userId}": {
+      "schema": "coin_wallets",
+      "description": "Server-managed Shafi Coin balances"
+    },
+    "/reward_ledger/{ledgerId}": {
+      "schema": "reward_ledger",
+      "description": "Idempotency ledger for claimed reward events"
+    },
+    "/admin_notifications/{notifId}": {
+      "schema": "admin_notifications",
+      "description": "Admin-only system and onboarding notifications"
     }
   }
 }

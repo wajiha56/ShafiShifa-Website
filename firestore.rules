@@ -47,16 +47,31 @@ service cloud.firestore {
         (request.auth.token.role == 'pharmacist' || request.auth.token.pharmacist == true || isAdmin());
     }
 
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
     function isDocOwner() {
       return isAuthenticated() && resource != null && 'userId' in resource.data && resource.data.userId == request.auth.uid;
+    }
+
+    function isAssignedClinician() {
+      return isClinician() && resource != null && (
+        ('doctorId' in resource.data && resource.data.doctorId == request.auth.uid) ||
+        ('clinicianId' in resource.data && resource.data.clinicianId == request.auth.uid) ||
+        ('fromProviderId' in resource.data && resource.data.fromProviderId == request.auth.uid)
+      );
     }
 
     function isDoctorForAppt() {
       return isAuthenticated()
         && resource != null
         && 'doctorId' in resource.data
-        && exists(/databases/$(database)/documents/doctors/$(resource.data.doctorId))
-        && get(/databases/$(database)/documents/doctors/$(resource.data.doctorId)).data.userId == request.auth.uid;
+        && (
+          resource.data.doctorId == request.auth.uid ||
+          (exists(/databases/$(database)/documents/doctors/$(resource.data.doctorId))
+            && get(/databases/$(database)/documents/doctors/$(resource.data.doctorId)).data.userId == request.auth.uid)
+        );
     }
 
     // --- Validation Helpers ---
@@ -175,7 +190,7 @@ service cloud.firestore {
         && (!('division' in data) || (data.division is string && data.division.size() <= 100))
         && (!('additionalDetails' in data) || (data.additionalDetails is string && data.additionalDetails.size() <= 2000))
         && (!('fileAttachmentName' in data) || (data.fileAttachmentName is string && data.fileAttachmentName.size() <= 200))
-        && (!('fileAttachmentDataUrl' in data) || (data.fileAttachmentDataUrl is string && data.fileAttachmentDataUrl.size() <= 700000));
+        && (!('fileAttachmentDataUrl' in data) || (isAuthenticated() && data.fileAttachmentDataUrl is string && data.fileAttachmentDataUrl.size() <= 700000));
     }
 
     function isValidDoctorTriageInquiry(data) {
@@ -264,44 +279,47 @@ service cloud.firestore {
 
     // --- Module 2 & Junior/Senior Workflow: AI Triage & Cases Pipeline ---
     match /cases/{caseId} {
-      allow create: if isAuthenticated() && (request.resource.data.userId == request.auth.uid || isClinician());
-      allow read: if isAdmin() || isClinician() || isDocOwner();
-      allow update: if isAdmin() || isClinician() || (isDocOwner() && request.resource.data.userId == resource.data.userId);
+      allow create: if isValidId(caseId) && isAuthenticated() && (request.resource.data.userId == request.auth.uid || isClinician());
+      allow read: if isAdmin() || isDocOwner() || isAssignedClinician();
+      allow update: if isValidId(caseId) && (isAdmin() || isAssignedClinician() || (isDocOwner() && request.resource.data.userId == resource.data.userId && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['userId', 'doctorId', 'clinicianId'])));
       allow delete: if isAdmin();
     }
 
     match /intake_notes/{noteId} {
-      allow create: if isAuthenticated() && (request.resource.data.userId == request.auth.uid || isClinician());
-      allow read: if isAdmin() || isClinician() || isDocOwner();
-      allow update, delete: if isAdmin() || isClinician();
+      allow create: if isValidId(noteId) && isAuthenticated() && (request.resource.data.userId == request.auth.uid || isClinician());
+      allow read: if isAdmin() || isDocOwner() || isAssignedClinician();
+      allow update, delete: if isAdmin() || isAssignedClinician();
     }
 
     match /junior_calls/{callId} {
-      allow create, read, update: if isAdmin() || isClinician();
+      allow create: if isValidId(callId) && (isAdmin() || isClinician());
+      allow read, update: if isAdmin() || isAssignedClinician();
       allow delete: if isAdmin();
     }
 
     match /handoffs/{handoffId} {
-      allow create, read, update: if isAdmin() || isClinician();
+      allow create: if isValidId(handoffId) && (isAdmin() || isClinician());
+      allow read, update: if isAdmin() || isAssignedClinician();
       allow delete: if isAdmin();
     }
 
     match /triage/{triageId} {
-      allow create: if isAuthenticated() && (request.resource.data.userId == request.auth.uid || isClinician());
-      allow read: if isAdmin() || isClinician() || isDocOwner();
+      allow create: if isValidId(triageId) && isAuthenticated() && (request.resource.data.userId == request.auth.uid || isClinician());
+      allow read: if isAdmin() || isDocOwner() || isAssignedClinician();
       allow update, delete: if isAdmin();
     }
 
     match /consultations/{consultationId} {
-      allow create: if isAuthenticated() && (request.resource.data.userId == request.auth.uid || isClinician());
-      allow read: if isAdmin() || isClinician() || isDocOwner();
-      allow update: if isAdmin() || isClinician();
+      allow create: if isValidId(consultationId) && isAuthenticated() && (request.resource.data.userId == request.auth.uid || isClinician());
+      allow read: if isAdmin() || isDocOwner() || isAssignedClinician();
+      allow update: if isAdmin() || isAssignedClinician();
       allow delete: if isAdmin();
     }
 
     match /followups/{followupId} {
-      allow create, update: if isAdmin() || isClinician();
-      allow read: if isAdmin() || isClinician() || isDocOwner();
+      allow create: if isValidId(followupId) && (isAdmin() || isClinician());
+      allow update: if isAdmin() || isAssignedClinician();
+      allow read: if isAdmin() || isDocOwner() || isAssignedClinician();
       allow delete: if isAdmin();
     }
 
@@ -429,29 +447,54 @@ service cloud.firestore {
     }
 
     match /appointments/{apptId} {
-      allow create: if isAuthenticated() && (isAdmin() || isValidAppointmentCreate(request.resource.data));
+      allow create: if isValidId(apptId) && isAuthenticated() && (isAdmin() || isValidAppointmentCreate(request.resource.data));
       allow read: if isAdmin() || isDocOwner() || isDoctorForAppt();
-      allow update: if isAdmin() || (isDocOwner() && request.resource.data.userId == resource.data.userId && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['userId']));
+      allow update: if isAdmin() || (
+        isDocOwner()
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'notes', 'updatedAt'])
+        && (!('status' in request.resource.data) || request.resource.data.status in ['pending', 'cancelled'])
+        && (!('notes' in request.resource.data) || (request.resource.data.notes is string && request.resource.data.notes.size() <= 1000))
+      );
       allow delete: if isAdmin();
     }
 
     match /orders/{orderId} {
-      allow create: if isAuthenticated() && (isAdmin() || isValidOrderCreate(request.resource.data));
+      allow create: if isValidId(orderId) && isAuthenticated() && (isAdmin() || isValidOrderCreate(request.resource.data));
       allow read: if isAdmin() || isDocOwner();
-      allow update: if isAdmin() || (isDocOwner() && request.resource.data.userId == resource.data.userId && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['userId', 'status']));
+      allow update: if isAdmin() || (
+        isDocOwner()
+        && resource.data.status == 'pending'
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notes', 'deliveryAddress', 'contactPhone', 'updatedAt'])
+        && (!('notes' in request.resource.data) || (request.resource.data.notes is string && request.resource.data.notes.size() <= 1000))
+        && (!('deliveryAddress' in request.resource.data) || (request.resource.data.deliveryAddress is string && request.resource.data.deliveryAddress.size() <= 500))
+        && (!('contactPhone' in request.resource.data) || (request.resource.data.contactPhone is string && request.resource.data.contactPhone.size() <= 30))
+      );
       allow delete: if isAdmin();
     }
 
     match /prescriptions/{rxId} {
-      allow create: if isAuthenticated() && (isAdmin() || isValidPrescriptionCreate(request.resource.data));
-      allow read: if isAdmin() || isDocOwner() || isPharmacist() || isClinician();
-      allow update: if isAdmin() || (isDocOwner() && request.resource.data.userId == resource.data.userId && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['userId', 'status']));
+      allow create: if isValidId(rxId) && isAuthenticated() && (isAdmin() || isValidPrescriptionCreate(request.resource.data));
+      allow read: if isAdmin() || isDocOwner() || isAssignedClinician() || (isPharmacist() && resource != null && 'pharmacyId' in resource.data && resource.data.pharmacyId == request.auth.uid);
+      allow update: if isAdmin() || (
+        isDocOwner()
+        && resource.data.status in ['submitted', 'pending']
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['patientNotes', 'updatedAt'])
+        && (!('patientNotes' in request.resource.data) || (request.resource.data.patientNotes is string && request.resource.data.patientNotes.size() <= 1000))
+      );
       allow delete: if isAdmin();
     }
 
     // Health Coins & Wallets
     match /coin_wallets/{uid} {
-      allow read: if isOwner(uid);
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if false;
+    }
+
+    match /reward_ledger/{entryId} {
+      allow read: if isAdmin() || (isAuthenticated() && resource != null && resource.data.userId == request.auth.uid);
       allow write: if false;
     }
 
@@ -466,36 +509,46 @@ service cloud.firestore {
     }
 
     match /telehealth_sessions/{sessionId} {
-      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
-      allow read, write: if isAdmin() || isDocOwner() || (isAuthenticated() && resource != null && 'participantId' in resource.data && resource.data.participantId == request.auth.uid);
+      allow create: if isValidId(sessionId) && isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow read: if isAdmin() || isDocOwner() || (isAuthenticated() && resource != null && 'participantId' in resource.data && resource.data.participantId == request.auth.uid);
+      allow update: if isAdmin() || (
+        (isDocOwner() || (isAuthenticated() && resource != null && 'participantId' in resource.data && resource.data.participantId == request.auth.uid))
+        && request.resource.data.userId == resource.data.userId
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['userId', 'createdAt'])
+      );
+      allow delete: if isAdmin();
     }
 
     match /biometric_verifications/{bioId} {
-      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
-      allow read, write: if isAdmin() || isDocOwner();
+      allow create: if isValidId(bioId) && isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow read: if isAdmin() || isDocOwner();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
     }
 
     match /clinical_pathways/{pathwayId} {
-      allow create: if isAuthenticated() && isClinician();
-      allow read, write: if isAdmin() || isClinician();
+      allow create: if isValidId(pathwayId) && isAuthenticated() && isClinician();
+      allow read: if isAdmin() || isClinician();
+      allow update, delete: if isAdmin();
     }
 
     match /triage_records/{triageId} {
-      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
-      allow read, write: if isAdmin() || isDocOwner();
+      allow create: if isValidId(triageId) && isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow read: if isAdmin() || isDocOwner() || isAssignedClinician();
+      allow update, delete: if isAdmin();
     }
 
     match /referrals/{refId} {
-      allow create: if isAuthenticated() && (isAdmin() || isValidReferralCreate(request.resource.data));
-      allow read: if isAdmin() || isDocOwner() || isClinician();
-      allow update: if isAdmin() || (isClinician() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['userId']));
+      allow create: if isValidId(refId) && isAuthenticated() && (isAdmin() || isValidReferralCreate(request.resource.data));
+      allow read: if isAdmin() || isDocOwner() || isAssignedClinician();
+      allow update: if isAdmin() || (isAssignedClinician() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['userId']));
       allow delete: if isAdmin();
     }
 
     match /reports/{reportId} {
-      allow create: if isAuthenticated() && (isAdmin() || isValidReportCreate(request.resource.data));
-      allow read: if isAdmin() || isDocOwner() || isClinician();
-      allow update: if isAdmin() || (isDocOwner() && request.resource.data.userId == resource.data.userId && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['userId', 'status']));
+      allow create: if isValidId(reportId) && isAuthenticated() && (isAdmin() || isValidReportCreate(request.resource.data));
+      allow read: if isAdmin() || isDocOwner() || isAssignedClinician();
+      allow update: if isAdmin() || (isDocOwner() && request.resource.data.userId == resource.data.userId && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notes', 'updatedAt']));
       allow delete: if isAdmin();
     }
 
@@ -523,8 +576,8 @@ service cloud.firestore {
     }
 
     match /pharmacy_consultations/{ticketId} {
-      allow create: if isAuthenticated() && (request.resource.data.userId == request.auth.uid || isClinician());
-      allow read: if isAdmin() || isClinician() || isDocOwner();
+      allow create: if isValidId(ticketId) && isAuthenticated() && (request.resource.data.userId == request.auth.uid || isClinician());
+      allow read: if isAdmin() || isDocOwner() || isAssignedClinician();
       allow update, delete: if isAdmin();
     }
 
@@ -539,6 +592,10 @@ service cloud.firestore {
       allow create: if isAdmin();
       allow read: if isAdmin();
       allow update, delete: if false;
+    }
+
+    match /admin_notifications/{notifId} {
+      allow read, write: if isAdmin();
     }
 
     match /whatsapp_sessions/{sessionId} {

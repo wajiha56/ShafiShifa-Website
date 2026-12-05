@@ -40,3 +40,16 @@
 .ssl-relay-time { font-size: 12px; font-weight: 700; color: var(--ssl-ink); }
 @media (max-width: 760px) { .ssl-relay-row { grid-template-columns: 1fr 1fr; } .ssl-relay-dept { grid-column: 1 / -1; } }
 @keyframes ssl-pulse { 50% { opacity: .25; } }
+
+/* Departments page: care-group / medical-surgical switch and the jump row (loads with the roster pages). */
+.ssl-dept-view { display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 4px; border: 1px solid var(--ssl-rule); border-radius: 14px; background: var(--ssl-card); align-self: flex-start; }
+.ssl-dept-view button { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 10px; background: transparent; color: var(--ssl-ink); font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; }
+.ssl-dept-view button[aria-pressed="true"] { background: var(--ssl-ink); color: var(--ssl-ground); }
+.ssl-dept-view button:focus-visible, .ssl-dept-jump a:focus-visible { outline: 3px solid var(--ssl-honey); outline-offset: 2px; }
+.ssl-dept-jump { display: flex; flex-wrap: wrap; gap: 8px; }
+.ssl-dept-jump a { min-height: 44px; display: inline-flex; flex-direction: column; justify-content: center; padding: 6px 12px; border: 1px solid var(--ssl-border); border-radius: 12px; background: var(--ssl-card); color: var(--ssl-ink); text-decoration: none; font-weight: 700; font-size: 14px; }
+.ssl-dept-jump a.is-now { border-color: var(--ssl-now-fg); }
+.ssl-dept-jump-n { font-size: 12px; font-weight: 600; color: var(--ssl-muted); }
+.ssl-dept-jump a.is-now .ssl-dept-jump-n { color: var(--ssl-now-fg); }
+.ssl-root[dir="rtl"] .ssl-dept-view button, .ssl-root[dir="rtl"] .ssl-dept-jump a { font-family: "Noto Nastaliq Urdu", serif; line-height: 2; }
+.ssl-dept-section { scroll-margin-top: 16px; }
