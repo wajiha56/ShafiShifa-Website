@@ -8,6 +8,7 @@ import { FamilyTriageShareCard, buildFamilyShareMessage, whatsappShareUrl } from
 import { ContextualCareKitCard } from "./ContextualCareKitCard";
 import { recordDoorstepIntent } from "../lib/doorstepTruth";
 import { specialtyLabel } from "./specialtyLabels";
+import { pickVisitFacts } from "../shared/doctorFields";
 
 export { formatMinutesTo12h };
 
@@ -37,6 +38,9 @@ export const DoctorDetailSheet: React.FC<DoctorDetailSheetProps> = ({ card, onCl
   const kind = statusKindForCard(card);
   const startLabel = formatMinutesTo12h(card.effective_start_minutes);
   const endLabel = formatMinutesTo12h(card.effective_end_minutes);
+  // A generic portrait only when the clinic told us the doctor's gender; never a guess (AUDIT-19).
+  const female = pickVisitFacts(card.doctor as unknown as Record<string, unknown>).isFemaleDoctor;
+  const portrait = female === true ? "/products/doctor-female.webp" : female === false ? "/products/doctor-male.webp" : null;
   const intent = (action: "call" | "directions") =>
     recordDoorstepIntent({ shiftId: card.shift_id, doctorId: card.doctor.doctor_id, doctorName: card.doctor.full_name, facilityId: card.facility.facility_id, action });
 
@@ -49,7 +53,11 @@ export const DoctorDetailSheet: React.FC<DoctorDetailSheetProps> = ({ card, onCl
         className="bg-roster-surface border-roster-rule-strong w-full max-w-lg rounded-t-3xl border p-5 shadow-xl sm:rounded-2xl space-y-4 max-h-[92dvh] overflow-y-auto"
       >
         <div className="flex items-start justify-between gap-3">
-          <div className="space-y-1.5">
+          {portrait && (
+            <img src={portrait} alt="" width={56} height={56} loading="lazy" data-testid="doctor-portrait"
+              className="border-roster-rule h-14 w-14 shrink-0 rounded-2xl border object-cover" />
+          )}
+          <div className="min-w-0 flex-1 space-y-1.5">
             <span className="bg-roster-elevated text-roster-secondary border-roster-rule rounded-full border px-2.5 py-0.5 text-[11px] font-semibold">
               {specialtyLabel(card.specialty, lang)}
             </span>

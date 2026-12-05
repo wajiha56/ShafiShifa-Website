@@ -153,7 +153,7 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
             </div>
             <div>
               <div className="text-[11px] font-courier uppercase tracking-wider text-amber-900 font-bold">
-                VIP Gateway · SS-GRW-2026
+                Priority Care Pass · SS-GRW-2026
               </div>
               <h2 className="font-gazette text-lg font-bold text-stone-900">
                 Gate of Gujranwala

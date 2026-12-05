@@ -11,6 +11,8 @@ export interface AdmitInfo {
   time: string;
   /** The clinic or hospital, when it is a real place (sample listings have none). */
   place?: string;
+  /** The WhatsApp number the patient typed, so they can send the card to themselves. Never sent anywhere by us. */
+  patientPhone?: string;
 }
 
 /** The WhatsApp message. No number is set, so the patient chooses who receives it. */
@@ -41,6 +43,17 @@ export function printAdmitCard() {
 }
 
 export const whatsappShareUrl = (a: AdmitInfo) => `https://wa.me/?text=${encodeURIComponent(admitMessage(a))}`;
+
+/**
+ * Opens WhatsApp on the patient's own chat with the card filled in (AUDIT-21). The phone sends it, not our
+ * server, so no number is stored and no template or opt-in is needed. Null when the number does not look Pakistani.
+ */
+export function whatsappSelfUrl(a: AdmitInfo): string | null {
+  if (!a.patientPhone) return null;
+  const d = a.patientPhone.replace(/\D/g, '');
+  const n = d.startsWith('0092') ? d.slice(2) : d.startsWith('0') && d.length === 11 ? `92${d.slice(1)}` : d;
+  return /^92\d{10}$/.test(n) ? `https://wa.me/${n}?text=${encodeURIComponent(admitMessage(a))}` : null;
+}
 
 /**
  * Admit card, shown only after a booking is confirmed. The QR code is a real, scannable code
@@ -90,6 +103,17 @@ export const AdmitCard: React.FC<{ info: AdmitInfo }> = ({ info }) => {
         />
       </div>
       <div className="flex flex-wrap gap-2" data-no-print>
+        {whatsappSelfUrl(info) && (
+          <a
+            href={whatsappSelfUrl(info) ?? undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-lg text-white text-xs font-semibold"
+            style={{ background: 'var(--whatsapp)' }}
+          >
+            <MessageCircle className="w-4 h-4" aria-hidden="true" /> Send to my WhatsApp
+          </a>
+        )}
         <a
           href={whatsappShareUrl(info)}
           target="_blank"

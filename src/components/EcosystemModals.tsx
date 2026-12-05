@@ -37,6 +37,7 @@ export const DoctorBookingModal: React.FC<{
       date: appointmentDate,
       time: doctor.timings,
       place: doctor.isSample || /^sample/i.test(doctor.hospital) ? undefined : doctor.hospital,
+      patientPhone,
     });
   };
 

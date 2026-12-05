@@ -23,6 +23,7 @@ import {
 import { pharmImage } from '../data/productImages';
 import { getAuthUser } from '../lib/firebase';
 import { ShafiPharmLink } from './ShafiPharmLink';
+import { AiTriageCard } from './AiTriageCard';
 
 interface ConsoleProps {
   lang: 'en' | 'ur';
@@ -72,6 +73,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
   const [matchMode, setMatchMode] = useState<'medicine' | 'surgery'>('medicine');
   const [aiQuery, setAiQuery] = useState('');
   const [aiReply, setAiReply] = useState<string | null>(null);
+  const [aiAskedQuery, setAiAskedQuery] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
 
   const gateways = [
@@ -102,6 +104,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
     if (!aiQuery.trim()) return;
     setAiLoading(true);
     setAiReply(null);
+    setAiAskedQuery(aiQuery.trim());
     try {
       const user = await getAuthUser();
       if (!user) {
@@ -145,7 +148,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
               شافی شفا کی کلینیکل سروسز اور شافی فارم ایکسپریس ایکسپریس
             </span>
           ) : (
-            'Medical Services, ShafiPharm & Clinical Gateways'
+            'Medical Services & ShafiPharm'
           )}
         </h2>
       </div>
@@ -495,6 +498,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                   <span>{aiLoading ? 'Analyzing...' : 'Triage'}</span>
                 </button>
               </div>
+              {aiReply && <AiTriageCard query={aiAskedQuery} lang={lang} />}
               {aiReply && (
                 <div className="p-4 rounded-xl bg-[#FAF7F0] border border-stone-300 text-sm text-stone-800 whitespace-pre-wrap">
                   {aiReply}

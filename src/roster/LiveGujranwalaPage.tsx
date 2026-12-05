@@ -27,6 +27,7 @@ import { useNetworkStatus } from "../lib/registerSw";
 import { ClinicalStatusBadge, statusKindForCard } from "./ClinicalStatusBadge";
 import { EmergencyCircuitBreaker, resolveNearestFallbackDoctors } from "./TriageSafetyGuards";
 import { DoctorDetailSheet } from "./DoctorDetailSheet";
+import { readRecentDoctors, rememberRecentDoctor, type RecentDoctor } from "../lib/recentDoctors";
 import { DoorstepTruthBanner } from "./DoorstepTruthBanner";
 import { PreVisitPredictabilityBadges } from "./PreVisitPredictabilityBadges";
 import { recordDoorstepIntent } from "../lib/doorstepTruth";
@@ -360,6 +361,10 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
   const [onlyNow, setOnlyNow] = useState(false);
   const [view, setView] = useState<LiveView>(props.initialView ?? "departments");
   const [openCard, setOpenCard] = useState<EvaluatedRosterCard | null>(null);
+  const [recent, setRecent] = useState<RecentDoctor[]>(() => (typeof window === "undefined" ? [] : readRecentDoctors()));
+  useEffect(() => {
+    if (openCard) setRecent(rememberRecentDoctor({ doctorId: openCard.doctor.doctor_id, name: openCard.doctor.full_name }));
+  }, [openCard]);
   const [expanded, setExpanded] = useState(false);
   const t = T[lang];
   // On the home page (compactInitialCount): no page header, 24-hour board or feed, just the roster itself.
@@ -502,6 +507,19 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
             {t.search}
             <input type="search" value={search} placeholder={t.searchPh} onChange={(e) => setSearch(e.target.value)} />
           </label>
+          {/* Recently viewed doctors on this phone, one tap back to the same sheet (AUDIT-16) */}
+          {recent.some((r) => allCards.some((c) => c.doctor.doctor_id === r.doctorId)) && (
+            <div className="ssl-chips" role="group" aria-label={lang === "ur" ? "حال ہی میں دیکھے گئے ڈاکٹر" : "Recently viewed doctors"} data-testid="recent-doctors">
+              {recent.map((r) => {
+                const card = allCards.find((c) => c.doctor.doctor_id === r.doctorId);
+                return card ? (
+                  <button key={r.doctorId} type="button" className="ssl-chip" onClick={() => setOpenCard(card)}>
+                    {lang === "ur" ? "حالیہ: " : "Recent: "}{r.name}
+                  </button>
+                ) : null;
+              })}
+            </div>
+          )}
           {voice.supported && (
             <button type="button" className="ssl-chip" aria-pressed={voice.listening} onClick={voice.listening ? voice.stop : voice.start}>
               🎙 {voice.listening ? t.listening : t.voice}

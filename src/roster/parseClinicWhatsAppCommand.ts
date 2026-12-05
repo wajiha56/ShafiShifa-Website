@@ -27,7 +27,7 @@ export interface ParseCommandResult {
 
 const BRAND = "Shafi Shifa (شافی شفا)";
 const SUPPORTED =
-  "Supported: DELAY, OFF, RELIEVE, NIGHT ON/OFF, CLEAR. Everyday words work too, with the shift id: khula/کھلا, band/بند, late/تاخیر 30, namaz/نماز.";
+  "Supported: DELAY, OFF, RELIEVE, NIGHT ON/OFF, CLEAR, UNDO. Everyday words work too, with the shift id: khula/کھلا, band/بند, late/تاخیر 30, namaz/نماز.";
 
 export function parseClinicWhatsAppCommand(params: {
   rawMessage: string;
