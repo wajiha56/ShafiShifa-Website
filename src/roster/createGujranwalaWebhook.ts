@@ -1,7 +1,7 @@
-import { getKarachiClockParts, LiveStatusOverride, ShiftRule } from "./evaluateHourlyRoster";
+import { getKarachiClockParts, ShiftRule } from "./evaluateHourlyRoster";
 import { parseClinicWhatsAppCommand } from "./parseClinicWhatsAppCommand";
 import { normalizeClinicCommand } from "./normalizeClinicCommand";
-import { RosterOverrideStore } from "./RosterOverrideStore";
+import { RosterOverrideStore, UndoPoint } from "./RosterOverrideStore";
 
 export interface AuthorizedSenderRule {
   phoneNormalized: string;
@@ -58,13 +58,33 @@ export function createRosterWebhookHandler(params: {
 }) {
   /**
    * The state each shift was in before its latest WhatsApp change, so a mistaken tap can be undone.
-   * Kept in memory on purpose: it only has to last 10 minutes, and losing it on a restart is harmless.
+   * Saved in the store (Supabase table roster_undo_points) so every server instance sees it, and always
+   * in memory too, so undo still works on this instance if the table is missing or the database is slow.
    */
-  const lastChange = new Map<string, { effectiveDate: string; previous: LiveStatusOverride | null; at: number }>();
+  const lastChange = new Map<string, UndoPoint>();
   const remember = async (shiftId: string, effectiveDate: string, now: Date) => {
     const active = await params.store.getActiveOverrides(now);
     const previous = active.find((o) => o.shift_id === shiftId && o.effective_date === effectiveDate) ?? null;
-    lastChange.set(shiftId, { effectiveDate, previous, at: now.getTime() });
+    const point: UndoPoint = { shiftId, effectiveDate, previous, savedAt: now.toISOString() };
+    lastChange.set(shiftId, point);
+    try {
+      await params.store.saveUndoPoint?.(point);
+    } catch (err) {
+      console.warn("[Shafi Shifa Roster] undo point kept in memory only:", err instanceof Error ? err.message : err);
+    }
+  };
+  const takeUndo = async (shiftId: string): Promise<UndoPoint | null> => {
+    const local = lastChange.get(shiftId) ?? null;
+    lastChange.delete(shiftId);
+    let stored: UndoPoint | null = null;
+    try {
+      stored = (await params.store.takeUndoPoint?.(shiftId)) ?? null;
+    } catch (err) {
+      console.warn("[Shafi Shifa Roster] undo point read from memory only:", err instanceof Error ? err.message : err);
+    }
+    // The newer of the two wins (another instance may have made a later change).
+    if (stored && local) return Date.parse(stored.savedAt) >= Date.parse(local.savedAt) ? stored : local;
+    return stored ?? local;
   };
 
   return async function handleIncomingWhatsApp(input: {
@@ -102,11 +122,10 @@ export function createRosterWebhookHandler(params: {
       if (!facilityAllowed(shift.facility_id) || !doctorAllowed(shift.doctor_id)) {
         return reject(`Not authorized to undo changes for ${undoShiftId}.`);
       }
-      const last = lastChange.get(undoShiftId);
-      if (!last || now.getTime() - last.at > UNDO_WINDOW_MS) {
+      const last = await takeUndo(undoShiftId);
+      if (!last || now.getTime() - Date.parse(last.savedAt) > UNDO_WINDOW_MS) {
         return reject(`Nothing to undo for ${undoShiftId} (only the last change, within 10 minutes).`);
       }
-      lastChange.delete(undoShiftId);
       if (last.previous) await params.store.upsertOverride(last.previous);
       else await params.store.clearOverride(undoShiftId, last.effectiveDate);
       return {

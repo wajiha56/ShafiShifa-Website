@@ -55,7 +55,7 @@ Status: **Had** = already in the repo · **Added** = this branch · **Part** = p
 | 42 | Build on the 29 Nov audit, don't undo it | Had | Nothing from it reverted |
 | 43 | 40 departments in 8 care groups | Had | PR #24 |
 | 44 | No silent Urdu voice | Had | speech.ts falls back to English and says why |
-| 45 | Undo a wrong status, no stale overwrite | **Added** | `UNDO <shift_id>` (also wapas / واپس) restores the state before the last change, within 10 minutes. Only WhatsApp writes statuses, so there is no web-vs-WhatsApp overwrite |
+| 45 | Undo a wrong status, no stale overwrite | **Added** | `UNDO <shift_id>` (also wapas / واپس) restores the state before the last change, within 10 minutes. Undo points are kept in Supabase (`roster_undo_points`, migration 20261205) so UNDO works after a restart or on another instance, with memory as a fallback. Only WhatsApp writes statuses, so there is no web-vs-WhatsApp overwrite |
 | 46 | Keyboard and 3-button nav never cover buttons | **Added** | `interactive-widget=resizes-content`; safe-area padding on the triad |
 | 47 | Blackletter only for short mastheads | Had | Only the `--mast` masthead uses it |
 | 48 | Slow AI never blocks a patient | **Added** | 8 s timeout with safe fallback on every Gemini call. Edge caching N/A: the public roster reads Supabase directly and the only roster GET is the admin list, which must not be cached |

@@ -3,12 +3,13 @@ import {
   NightCoverStateInput,
   overrideKey,
 } from "./evaluateHourlyRoster";
-import { RosterOverrideStore } from "./RosterOverrideStore";
+import { RosterOverrideStore, UndoPoint } from "./RosterOverrideStore";
 
 /** For tests, the local simulator and offline demos. Same rules as Supabase. */
 export class InMemoryRosterOverrideStore implements RosterOverrideStore {
   private overrides = new Map<string, LiveStatusOverride>();
   private night = new Map<string, NightCoverStateInput>();
+  private undo = new Map<string, UndoPoint>();
 
   constructor(initial: LiveStatusOverride[] = []) {
     for (const o of initial) this.overrides.set(overrideKey(o.shift_id, o.effective_date), o);
@@ -46,5 +47,15 @@ export class InMemoryRosterOverrideStore implements RosterOverrideStore {
 
   async getNightCoverStates(effectiveDate: string): Promise<NightCoverStateInput[]> {
     return [...this.night.values()].filter((s) => s.effectiveDate === effectiveDate);
+  }
+
+  async saveUndoPoint(point: UndoPoint): Promise<void> {
+    this.undo.set(point.shiftId, point);
+  }
+
+  async takeUndoPoint(shiftId: string): Promise<UndoPoint | null> {
+    const point = this.undo.get(shiftId) ?? null;
+    this.undo.delete(shiftId);
+    return point;
   }
 }
