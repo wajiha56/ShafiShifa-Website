@@ -1,0 +1,115 @@
+name: Deploy to shafishifa.com
+
+# Builds main, runs the same checks as "Build and test", and ships the result to the nginx server over SSH.
+# Each release goes to its own folder and `current` is switched only after the new version answers
+# /api/health, so a failed deploy leaves the live site untouched. The last 5 releases stay for rollback.
+#
+# Runs by hand (Actions > Deploy > Run workflow). It also runs on every push to main once the repository
+# variable DEPLOY_ON_PUSH is set to "true". Setup: docs/DEPLOY.md.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || vars.DEPLOY_ON_PUSH == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+      RELEASE: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Check the deploy secrets are set
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          missing=""
+          for v in HOST USER KEY KNOWN DEPLOY_PATH; do [ -n "${!v}" ] || missing="$missing $v"; done
+          if [ -n "$missing" ]; then echo "::error::Missing deploy secrets:$missing (see docs/DEPLOY.md)"; exit 1; fi
+
+      - run: npm ci
+      - name: Type-check
+        run: npx tsc --noEmit -p .
+      - name: Tests
+        run: npx vitest run
+      - name: Build (site + server)
+        run: npm run build
+      - name: First-load size budget
+        run: node scripts/check-bundle.mjs dist
+
+      - name: SSH key
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
+
+      - name: Upload the release
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+        run: |
+          SSH="ssh -i ~/.ssh/deploy_key -p $PORT -o StrictHostKeyChecking=yes"
+          $SSH "$USER@$HOST" "mkdir -p '$DEPLOY_PATH/releases/$RELEASE' '$DEPLOY_PATH/shared'"
+          # What the server reads at runtime: the build, its package list, the Honeybee launch lock,
+          # the Play Store asset links and robots.txt (server/honeybeeLock.ts, server/site/mountSiteFiles.ts).
+          rsync -azR --delete -e "$SSH" ./dist ./package.json ./package-lock.json ./honeybee \
+            ./public/.well-known ./public/robots.txt "$USER@$HOST:$DEPLOY_PATH/releases/$RELEASE/"
+
+      - name: Install, health-check, switch, restart
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+          RESTART: ${{ secrets.DEPLOY_RESTART_CMD || 'pm2 reload shafishifa --update-env || pm2 start dist/server.cjs --name shafishifa' }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o StrictHostKeyChecking=yes "$USER@$HOST" \
+            DEPLOY_PATH="$DEPLOY_PATH" RELEASE="$RELEASE" RESTART="$RESTART" 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          cd "$DEPLOY_PATH/releases/$RELEASE"
+          ln -sfn "$DEPLOY_PATH/shared/.env" .env
+          npm ci --omit=dev --no-audit --no-fund
+          # Smoke test the new release on a spare port before it goes live.
+          PORT=3099 NODE_ENV=production node dist/server.cjs > /tmp/shafishifa-smoke.log 2>&1 &
+          pid=$!
+          ok=""
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3099/api/health > /dev/null; then ok=1; break; fi
+            sleep 1
+          done
+          kill "$pid" 2>/dev/null || true
+          if [ -z "$ok" ]; then echo "New release did not answer /api/health; live site unchanged."; tail -40 /tmp/shafishifa-smoke.log; exit 1; fi
+          ln -sfn "$DEPLOY_PATH/releases/$RELEASE" "$DEPLOY_PATH/current"
+          cd "$DEPLOY_PATH/current"
+          eval "$RESTART"
+          # Keep the 5 newest releases for rollback (docs/DEPLOY.md).
+          ls -1dt "$DEPLOY_PATH"/releases/*/ | tail -n +6 | xargs -r rm -rf
+          echo "Live: $RELEASE"
+          REMOTE
+
+      - name: Check the live site
+        env:
+          SITE: ${{ vars.DEPLOY_SITE_URL || 'https://shafishifa.com' }}
+        run: |
+          sleep 5
+          curl -fsS "$SITE/api/health"
+          echo
+          curl -fsS "$SITE/" | grep -q 'Shafi Shifa' && echo "Home page served"
+          echo "Deployed ${{ github.sha }} to $SITE" >> "$GITHUB_STEP_SUMMARY"
