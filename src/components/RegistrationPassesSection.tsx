@@ -91,7 +91,7 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
           <div className="rounded-2xl border border-amber-700/35 bg-[#FFFDF7] p-7 space-y-4 shadow-sm">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-900">
               <Stethoscope className="w-4 h-4" />
-              <span>PMDC Clinician Pass · Gateway to Honeybee Code Studio</span>
+              <span>PMDC Clinician Pass · Join through Honeybee Code Studio</span>
             </div>
             <h3 className="font-gazette text-2xl font-bold text-stone-900">
               {lang === 'ur' ? 'ڈاکٹر پاس / شافی ٹیم میں شامل ہوں' : 'Doctor Pass / Join Shafi Team'}
