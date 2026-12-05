@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { registerSheet } from '../lib/sheetHistory';
+import { useDialogFocus } from '../lib/useDialogFocus';
 
 /**
  * One pop-up for the whole site. On phones it slides up from the bottom as a sheet with a grab bar;
@@ -43,13 +44,14 @@ export const Sheet: React.FC<{
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useEffect(() => registerSheet(() => closeRef.current()), []);
+  // Focus in, Tab stays inside, focus back to the opener on close (GAP-16).
+  useDialogFocus(panel);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKey);
-    panel.current?.focus();
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener('keydown', onKey);

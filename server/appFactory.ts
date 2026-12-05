@@ -75,6 +75,16 @@ export function createApp(): AppShell {
     })
   );
 
+  // GAP-17: clickjacking guard on the real site only. helmet's frameguard stays off so the AI Studio and
+  // Cloud Run preview hosts can still show the app in their iframes; shafishifa.com itself may not be framed
+  // by anyone else (nginx deployments already send the same header).
+  app.use((req, res, next) => {
+    if (isProduction && /(^|\.)shafishifa\.com$/i.test(req.hostname || '')) {
+      res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    }
+    next();
+  });
+
   // The static health dashboard (public/dashboard) uses inline scripts and styles,
   // so it gets its own CSP. It loads no Firebase code and makes no network calls.
   if (isProduction) {
@@ -107,10 +117,12 @@ export function createApp(): AppShell {
 
   app.use((req, res, next) => {
     const origin = req.headers.origin as string | undefined;
+    // GAP-17: only echo origins on the allow-list. A disallowed origin now gets no CORS header at all,
+    // instead of the first allowed origin (which told callers what the real origin is). Same-origin
+    // requests from shafishifa.com don't need the header.
     if (origin && (allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production')) {
       res.setHeader('Access-Control-Allow-Origin', origin);
-    } else if (allowedOrigins.length > 0) {
-      res.setHeader('Access-Control-Allow-Origin', allowedOrigins[0]);
+      res.setHeader('Vary', 'Origin');
     }
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, DELETE');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Firebase-AppCheck');

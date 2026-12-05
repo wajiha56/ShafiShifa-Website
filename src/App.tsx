@@ -256,6 +256,13 @@ export function App() {
 
   return (
     <div className="min-h-dvh bg-[#F6F1E7] text-stone-900">
+      {/* Skip link (GAP-16): the first Tab jumps past the banner and menu to the page itself. */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-stone-900 focus:shadow-lg"
+      >
+        {lang === 'ur' ? <span className="font-urdu">مرکزی حصے پر جائیں</span> : 'Skip to main content'}
+      </a>
       {/* 1. Red Rescue 1122 Emergency Banner at Very Top */}
       <ReadingLine />
       <TopPrayerBanner
@@ -299,7 +306,7 @@ export function App() {
         ) : isHoneycombRoute ? (
           <Suspense
             fallback={
-              <main className="max-w-5xl mx-auto px-4 sm:px-8 py-14 text-sm text-stone-600">
+              <main id="main-content" tabIndex={-1} className="max-w-5xl mx-auto px-4 sm:px-8 py-14 text-sm text-stone-600">
                 {lang === 'ur' ? '36 نوڈ ہنی کومب حب لوڈ ہو رہا ہے…' : 'Loading 36-Node Honeycomb Hub…'}
               </main>
             }
@@ -307,7 +314,7 @@ export function App() {
             <HoneycombHub lang={lang} onBackHome={() => navigate('/')} />
           </Suspense>
         ) : isLegalPage ? (
-          <main className="max-w-3xl mx-auto px-4 sm:px-8 py-14 space-y-6">
+          <main id="main-content" tabIndex={-1} className="max-w-3xl mx-auto px-4 sm:px-8 py-14 space-y-6">
             <button
               onClick={() => navigate('/')}
               className="text-xs font-semibold text-emerald-800 hover:underline"
@@ -414,7 +421,7 @@ export function App() {
             )}
           </main>
         ) : isNotFound ? (
-          <main className="max-w-2xl mx-auto px-4 sm:px-8 py-20 text-center space-y-5">
+          <main id="main-content" tabIndex={-1} className="max-w-2xl mx-auto px-4 sm:px-8 py-20 text-center space-y-5">
             <div className="rounded-2xl border border-stone-300 bg-white p-8 sm:p-10 space-y-4 shadow-sm">
               <div className="text-xs font-courier font-bold uppercase tracking-widest text-amber-800">404 · Page Not Found</div>
               <h1 className="font-gazette text-3xl font-bold text-stone-900">
@@ -443,7 +450,7 @@ export function App() {
             </div>
           </main>
         ) : (
-          <main className={erasOn ? undefined : 'space-y-12 sm:space-y-16'}>
+          <main id="main-content" tabIndex={-1} className={erasOn ? undefined : 'space-y-12 sm:space-y-16'}>
             {/* First screen: find a doctor, and who is sitting where right now. Plain clinical styling,
                 outside the editions, in both views. Everything below loads as it scrolls near. */}
             <div className="space-y-6 pt-5 pb-8" data-testid="triage-first">

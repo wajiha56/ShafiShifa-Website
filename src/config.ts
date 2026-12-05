@@ -49,6 +49,15 @@ export function honeybeeOnboardingUrl(promo?: string): string | null {
  * Brand names in one place (AUDIT-36). New code should read these instead of typing the names again.
  * Urdu is شافی شفا (the spelling the owner confirmed on 5 Dec 2026).
  */
+/**
+ * Shafi Shifa's own WhatsApp number for "Report wrong info" (GAP-06), digits only, e.g. 923001234567.
+ * No default: the button stays hidden until the owner sets VITE_SUPPORT_WHATSAPP.
+ */
+export const SUPPORT_WHATSAPP: string | null = (() => {
+  const raw = ((import.meta.env.VITE_SUPPORT_WHATSAPP as string | undefined) || '').replace(/\D/g, '');
+  return /^92\d{10}$/.test(raw) ? raw : null;
+})();
+
 export const BRAND = {
   en: 'Shafi Shifa',
   ur: 'شافی شفا',
