@@ -6,31 +6,8 @@ function getAiClient(): GoogleGenAI | null {
   return new GoogleGenAI({ apiKey });
 }
 
-export async function analyzeSymptomsWithGemini(input: {
-  symptoms: string;
-  age?: number;
-  gender?: string;
-}) {
-  const ai = getAiClient();
-  if (!ai) {
-    return {
-      recommendedSpecialty: 'Internal Medicine & Adult Care',
-      urgency: 'routine',
-      guidance: 'Gemini API key is not configured on the server. Please consult a PMDC-registered physician in Gujranwala or dial Rescue 1122 for emergencies.',
-    };
-  }
-
-  const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
-    contents: `You are a clinical triage assistant for Shafi Shifa Gujranwala. Analyze symptoms and recommend one medical specialty and urgency level (emergency, urgent, routine). Age: ${input.age ?? 'unspecified'}, Gender: ${input.gender ?? 'unspecified'}, Symptoms: ${input.symptoms}`,
-  });
-
-  return {
-    recommendedSpecialty: 'Internal Medicine & Adult Care',
-    urgency: 'routine',
-    guidance: response.text || 'Please schedule a clinical review.',
-  };
-}
+// analyzeSymptomsWithGemini was removed: it picked a specialty and urgency from symptoms, and Shafi Shifa
+// is not a diagnostic tool (PROMPT 0 rule 9). It had no callers. See git history if it is ever needed.
 
 export async function chatWithGemini(
   messages: Array<{ role: 'user' | 'model'; content: string }>,
