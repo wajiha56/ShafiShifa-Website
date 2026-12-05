@@ -51,6 +51,16 @@ describe('Health calculators', () => {
     fireEvent.change(screen.getByLabelText(/Height \(cm\)/), { target: { value: '175' } });
     expect(screen.getByText('26.1')).toBeTruthy();
     expect(screen.getByText(/Obesity \(Asian cut-off\)/)).toBeTruthy();
+    // A calm next step, not just a label.
+    expect(screen.getByRole('button', { name: 'Find a general physician' })).toBeTruthy();
+  });
+
+  it('adds no next-step button in the healthy range', () => {
+    render(<HealthCalculators lang="en" />);
+    fireEvent.change(screen.getAllByLabelText(/Weight \(kg\)/)[0], { target: { value: '70' } });
+    fireEvent.change(screen.getByLabelText(/Height \(cm\)/), { target: { value: '175' } });
+    expect(screen.getByText(/Healthy range/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Find a general physician' })).toBeNull();
   });
 });
 

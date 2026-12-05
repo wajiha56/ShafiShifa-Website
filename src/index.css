@@ -240,6 +240,13 @@ html[dir='rtl'] .lucide-chevron-left {
   background: var(--danger);
   color: var(--danger-fg);
 }
+/* The page resizes for the keyboard (interactive-widget=resizes-content in index.html), so hide the bar
+ * while typing instead of letting it ride up over the field. It returns when the keyboard closes. */
+@media (max-width: 1023px) {
+  body:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'], [type='submit']), textarea):focus) .ss-bottom-bar {
+    display: none;
+  }
+}
 @media (max-width: 1023px) {
   body {
     padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));

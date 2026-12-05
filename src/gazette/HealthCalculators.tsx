@@ -10,6 +10,28 @@ const BAND: Record<BmiBand, { en: string; ur: string; tone: string }> = {
   obese: { en: 'Obesity (Asian cut-off)', ur: 'موٹاپا (ایشیائی حد)', tone: 'text-red-900' },
 };
 
+/** A calm next step for each band outside the healthy range: what it means, and who to see. Never a diagnosis. */
+const BMI_NEXT: Partial<Record<BmiBand, { en: string; ur: string; find: { en: string; ur: string }; query: string }>> = {
+  under: {
+    en: 'Worth a routine check-up and a chat about diet. Nothing urgent.',
+    ur: 'معمول کا معائنہ اور خوراک پر بات کر لیں۔ کوئی جلدی کی بات نہیں۔',
+    find: { en: 'Find a general physician', ur: 'جنرل فزیشن تلاش کریں' },
+    query: 'General physician',
+  },
+  over: {
+    en: 'Common, and small changes help. A general physician can check blood pressure and sugar.',
+    ur: 'یہ عام ہے اور چھوٹی تبدیلیاں مدد کرتی ہیں۔ جنرل فزیشن بلڈ پریشر اور شوگر چیک کر سکتے ہیں۔',
+    find: { en: 'Find a general physician', ur: 'جنرل فزیشن تلاش کریں' },
+    query: 'General physician',
+  },
+  obese: {
+    en: 'A general physician can check blood pressure, sugar and cholesterol, and plan steps with you.',
+    ur: 'جنرل فزیشن بلڈ پریشر، شوگر اور کولیسٹرول چیک کر کے آپ کے ساتھ اگلے قدم طے کر سکتے ہیں۔',
+    find: { en: 'Find a general physician', ur: 'جنرل فزیشن تلاش کریں' },
+    query: 'General physician',
+  },
+};
+
 const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** The Apothecary's Ledger: BMI, daily water and due date. Runs on the device; nothing is saved or sent. */
@@ -67,6 +89,18 @@ export const HealthCalculators: React.FC<{ lang: 'en' | 'ur'; today?: Date }> = 
                 </>
               )}
             </p>
+            {b !== null && BMI_NEXT[bmiBand(b)] && (
+              <div className="space-y-1">
+                <p className={`text-sm text-stone-800${uf}`}>{ur ? BMI_NEXT[bmiBand(b)]!.ur : BMI_NEXT[bmiBand(b)]!.en}</p>
+                <button
+                  type="button"
+                  onClick={() => searchDirectory(BMI_NEXT[bmiBand(b)]!.query)}
+                  className={`min-h-11 text-sm font-semibold text-emerald-800 underline${uf}`}
+                >
+                  {ur ? BMI_NEXT[bmiBand(b)]!.find.ur : BMI_NEXT[bmiBand(b)]!.find.en}
+                </button>
+              </div>
+            )}
             <p className={`text-[11px] text-stone-600 leading-relaxed${uf}`}>
               {ur
                 ? 'جنوبی ایشیائی لوگوں کے لیے حد: 23 سے زیادہ وزن، 25 سے موٹاپا۔ بچوں اور حاملہ خواتین کے لیے نہیں۔'
