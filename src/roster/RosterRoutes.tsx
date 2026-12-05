@@ -6,6 +6,7 @@ import { LiveGujranwalaPage } from './LiveGujranwalaPage';
 import { DepartmentsPage } from './DepartmentsPage';
 import { TvChannelPage } from './TvChannelPage';
 import { RosterAdminPanel } from './RosterAdminPanel';
+import { QueuesAdminPanel } from '../admin/QueuesAdminPanel';
 import type { RosterLang } from './specialtyLabels';
 
 export { ROSTER_PATHS, isRosterRoute } from './rosterPaths';
@@ -48,6 +49,7 @@ export function RosterRoutes({ route, lang }: { route: string; lang: RosterLang 
   const key = typeof window !== 'undefined' ? window.location.pathname + window.location.search : path;
 
   if (path === '/admin/roster') return <RosterAdminPanel />;
+  if (path === '/admin/queues') return <QueuesAdminPanel />;
   if (!supabase) return <NotConfigured />;
   if (path === '/tv') return <TvChannelPage supabase={supabase} />;
 

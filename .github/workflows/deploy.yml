@@ -48,6 +48,12 @@ jobs:
         run: npx vitest run
       - name: Build (site + server)
         run: npm run build
+        env:
+          # Browser settings are baked into the page at build time, so they come from GitHub
+          # *variables* on the production environment. Public values only: they are visible in the page.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_SUPPORT_WHATSAPP: ${{ vars.VITE_SUPPORT_WHATSAPP }}
       - name: First-load size budget
         run: node scripts/check-bundle.mjs dist
 

@@ -69,6 +69,10 @@ In GitHub: **Settings → Environments → New environment "production"**. Then 
 
 Optional **variables** (Settings → Variables): `DEPLOY_SITE_URL` (default `https://shafishifa.com`) and `DEPLOY_ON_PUSH`.
 
+Browser **variables** on the `production` environment (public values, baked into the page at build time):
+`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (the Supabase publishable key, never the service role key) and,
+if you use it, `VITE_SUPPORT_WHATSAPP`. Without the two Supabase ones the live roster pages show "coming soon".
+
 Adding a **required reviewer** to the `production` environment makes every deploy wait for your approval: a middle way between fully manual and fully automatic.
 
 ## 3. Deploy
