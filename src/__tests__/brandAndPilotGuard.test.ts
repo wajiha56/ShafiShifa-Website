@@ -66,4 +66,22 @@ describe('Prompt A: Shafi Shifa brand spelling & Gujranwala pilot boundary', () 
     expect(PILOT_ZONE_COUNT).toBe(zonesData.length);
     expect(PILOT_ZONE_COUNT).toBe(32);
   });
+
+  it('mentions Wazirabad (English or Urdu) only in history or in notes explaining why it is out', () => {
+    // 1863 mission history is a fact about the past, not live coverage, so it stays.
+    const allowed = new Set([
+      'src/components/MedicalHeritageSection.tsx',
+      'src/data/pilotZones.ts',
+    ]);
+    const pattern = /wazirabad|وزیر ?آباد/i;
+    const offenders: string[] = [];
+    for (const dir of SCAN_DIRS) {
+      for (const file of walkFiles(path.join(ROOT, dir))) {
+        const rel = path.relative(ROOT, file).split(path.sep).join('/');
+        if (rel.startsWith('src/__tests__/') || allowed.has(rel)) continue;
+        if (pattern.test(fs.readFileSync(file, 'utf8'))) offenders.push(rel);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
 });
