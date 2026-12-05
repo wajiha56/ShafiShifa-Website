@@ -12,7 +12,7 @@ import {
   UserCheck,
   LogOut,
   Menu,
-  X, LayoutDashboard, Radio } from 'lucide-react';
+  X, LayoutDashboard, Radio, Calculator, Landmark } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import { ShafiShifaCrest } from './ShafiShifaCrest';
 import { ThemeToggle } from './ThemeToggle';
@@ -69,13 +69,16 @@ export const Header: React.FC<SidebarProps> = ({
     };
   }, [mobileOpen]);
 
+  // In page order, so the menu reads like the page. Every target is a real section id (checked in pageChrome.test).
   const navItems = [
-    { id: 'home', label: lang === 'ur' ? 'ہوم' : 'Home', icon: Home, targetId: 'hero-corridor' },
+    { id: 'home', label: lang === 'ur' ? 'ہوم' : 'Home', icon: Home, targetId: 'triage-search' },
     { id: 'doctors', label: lang === 'ur' ? 'ڈاکٹرز' : 'Doctors', icon: Stethoscope, targetId: 'departments' },
-    { id: 'services', label: lang === 'ur' ? 'سروسز' : 'Services', icon: BriefcaseMedical, targetId: 'gateways' },
     { id: 'map', label: lang === 'ur' ? 'نقشہ' : 'Map', icon: MapPin, targetId: 'nodes' },
-    { id: 'pharmacy', label: lang === 'ur' ? 'فارمیسی' : 'Pharmacy', icon: Pill, targetId: 'pharmacy-anchor' },
+    { id: 'pharmacy', label: lang === 'ur' ? 'فارمیسی' : 'Pharmacy', icon: Pill, targetId: 'gateways' },
+    { id: 'services', label: lang === 'ur' ? 'سروسز' : 'Services', icon: BriefcaseMedical, targetId: 'gateways' },
     { id: 'shafi-farm', label: lang === 'ur' ? 'شافی فارم شوکیس' : 'Shafi Farm', icon: ShoppingBag, targetId: 'shafi-farm' },
+    { id: 'calculators', label: lang === 'ur' ? 'صحت کے حساب' : 'Calculators', icon: Calculator, targetId: 'calculators' },
+    { id: 'heritage', label: lang === 'ur' ? 'ورثہ' : 'Heritage', icon: Landmark, targetId: 'heritage' },
     { id: 'info', label: lang === 'ur' ? 'معلومات' : 'Info', icon: Info, targetId: 'info-gazette' },
   ];
 
@@ -84,8 +87,7 @@ export const Header: React.FC<SidebarProps> = ({
     onSelectSection(item.id);
     setMobileOpen(false);
     // revealSection opens the page view that holds the section (care or heritage) before scrolling.
-    const target = item.id === 'pharmacy' ? 'gateways' : item.targetId;
-    setTimeout(() => revealSection(target), 60);
+    setTimeout(() => revealSection(item.targetId), 60);
   };
 
   const sidebarContent = (

@@ -1,6 +1,7 @@
 import React from 'react';
 import { editionAnchor, getEdition, type Edition as EditionData, type EditionId } from './eras';
 import { PHOTO_DIR, photosFor, type PeriodPhoto as PhotoData } from './periodPhotos';
+import { revealSection } from '../lib/pageView';
 
 type Lang = 'en' | 'ur';
 
@@ -54,10 +55,11 @@ export const EditionEcho: React.FC<{ edition: EditionData; lang: Lang }> = ({ ed
           className="echo-cta"
           href={`#${target}`}
           onClick={(e) => {
-            const el = document.getElementById(target);
-            if (!el) return;
+            // revealSection switches to the view that holds the section and loads it first, so the link
+            // works from either view (a plain scroll did nothing when the section was hidden).
+            if (!document.getElementById(target)) return;
             e.preventDefault();
-            el.scrollIntoView({ behavior: 'smooth' });
+            revealSection(target);
           }}
         >
           <span className={ur ? 'font-urdu' : undefined}>{t(cta)}</span>

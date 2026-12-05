@@ -169,7 +169,7 @@ export const EDITIONS: Edition[] = [
     span: { en: 'The 1970s', ur: '1970ء کی دہائی' },
     name: { en: 'The Tabloid', ur: 'ٹیبلائیڈ' },
     masthead: { en: 'Shafi Shifa Weekly', ur: 'شافی شفا ہفت روزہ' },
-    ear: { en: 'Map Supplement · Pull out and keep', ur: 'نقشہ ضمیمہ · نکال کر محفوظ رکھیں' },
+    ear: { en: 'Health Supplement · Pull out and keep', ur: 'صحت ضمیمہ · نکال کر محفوظ رکھیں' },
     lead: {
       // Facts from Souleimanov & Rafique (WHO, Nov 1972): Punjab's campaign began June 1969; 85.56% of
       // Gujranwala was vaccinated by June 1971; four surveillance teams were sent to Gujranwala in May-June

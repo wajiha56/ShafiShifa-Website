@@ -20,7 +20,7 @@ import { useTheme } from './theme/useTheme';
 import { Edition } from './eras/Edition';
 import { EditionDial, useEditionScroll } from './eras/EditionDial';
 import { shouldShowPressPlate } from './eras/pressPlateSeen';
-import { BeeSign } from './components/BeeSign';
+import { SignOfTheBeeLink } from './components/SignOfTheBeeLink';
 import { YearStrip } from './gazette/YearStrip';
 import { isRosterRoute } from './roster/rosterPaths';
 import { DoctorsLive24x7Section } from './roster/DoctorsLive24x7Section';
@@ -36,7 +36,6 @@ const SparkPremiumGatewayConsole = lazyNamed(() => import('./components/SparkPre
 const RegionalPresenceNodesSection = lazyNamed(() => import('./components/RegionalPresenceNodesSection'), 'RegionalPresenceNodesSection');
 const RegistrationPassesSection = lazyNamed(() => import('./components/RegistrationPassesSection'), 'RegistrationPassesSection');
 const ShafiFarmShowcase = lazyNamed(() => import('./components/ShafiFarmShowcase'), 'ShafiFarmShowcase');
-const TenDimensions = lazyNamed(() => import('./components/TenDimensions'), 'TenDimensions');
 const HealthCalculators = lazyNamed(() => import('./gazette/HealthCalculators'), 'HealthCalculators');
 const TomorrowEdition = lazyNamed(() => import('./gazette/TomorrowEdition'), 'TomorrowEdition');
 // The Gazette look: heritage fonts and eras.css come with this chunk (src/eras/HeritageBundle.tsx).
@@ -380,6 +379,12 @@ export function App() {
                 </section>
               )}
             </div>
+            {/* This season's notice (smog, dengue, Ramadan or heat), right under the first screen */}
+            <div data-view="care" hidden={!care} className="pb-6">
+              <LazyViewportSection minHeight={160} anchorId="seasonal-notice">
+                <SeasonalNotice lang={lang} />
+              </LazyViewportSection>
+            </div>
             {/* The Time-Press: the home page is printed as six editions, 1854 to today (src/eras/). */}
             {/* I. 1854 Colonial Broadsheet: hero, 10 dimensions of health, Gate of Gujranwala */}
             <Edition id="1854" lang={lang} enabled={erasOn} first>
@@ -397,19 +402,12 @@ export function App() {
             </div>
             {erasOn && <YearStrip lang={lang} current={currentEdition} />}
 
-            {/* This season's notice (smog, dengue, Ramadan or heat), above the directory */}
-            <div data-view="care" hidden={!care} className="py-6">
-              <LazyViewportSection minHeight={160} anchorId="seasonal-notice">
-                <SeasonalNotice lang={lang} />
-              </LazyViewportSection>
-            </div>
-
             {/* Doctors live 24/7: who covers each round-the-clock department now, and who is next */}
             <div data-view="care" hidden={!care} className="pb-6">
               <DoctorsLive24x7Section lang={lang} supabase={supabase} />
             </div>
 
-            {/* II. 1893 The Register: the one doctor directory (40 departments, then area) */}
+            {/* II. 1893 The Register: the one doctor directory (40 departments), then Gujranwala's areas */}
             <div data-view="care" hidden={!care}>
               <Edition id="1893" lang={lang} enabled={erasOn}>
                 <LazyViewportSection minHeight={900} anchorId="departments">
@@ -422,6 +420,11 @@ export function App() {
                   banner={<HoneybeeLaunchBanner status={honeybee.status} lang={lang} />}
                 />
                 </LazyViewportSection>
+                <div className="pt-16 sm:pt-20">
+                  <LazyViewportSection minHeight={700} anchorId="nodes">
+                    <RegionalPresenceNodesSection lang={lang} />
+                  </LazyViewportSection>
+                </div>
               </Edition>
             </div>
 
@@ -461,10 +464,10 @@ export function App() {
               </LazyViewportSection>
             </Edition>
 
-            {/* V. 1975 The Tabloid: Gujranwala's pilot areas, grouped by tehsil */}
+            {/* V. 1975 The Tabloid, Health Supplement: quick health calculators */}
             <Edition id="1975" lang={lang} enabled={erasOn}>
-              <LazyViewportSection minHeight={700} anchorId="nodes">
-                <RegionalPresenceNodesSection lang={lang} />
+              <LazyViewportSection minHeight={600} anchorId="calculators">
+                <HealthCalculators lang={lang} />
               </LazyViewportSection>
             </Edition>
             </div>
@@ -483,42 +486,6 @@ export function App() {
             {/* VI. Today: registration passes, endorsements, footer, in full colour */}
             <Edition id="today" lang={lang} enabled={erasOn}>
               <div data-view="heritage" hidden={care} className="space-y-16 sm:space-y-20">
-              {erasOn && (
-                <section id="ten-dimensions" className="max-w-[1280px] mx-auto px-4 sm:px-8">
-                  <div className="grid gap-10 lg:grid-cols-12 items-center rounded-2xl border border-stone-300 bg-white p-6 sm:p-10 shadow-sm">
-                    <div className="lg:col-span-6 space-y-4" dir={lang === 'ur' ? 'rtl' : 'ltr'}>
-                      <p className="text-xs font-semibold uppercase tracking-widest text-amber-800">
-                        {lang === 'ur' ? 'روشنی، آج پورے رنگ میں' : 'The light, in full colour'}
-                      </p>
-                      <h2 className={`font-gazette text-3xl sm:text-4xl font-bold text-stone-900 leading-tight${lang === 'ur' ? ' font-urdu' : ''}`}>
-                        {lang === 'ur' ? 'ایک روشنی، دس جہتیں' : 'One light. Ten dimensions of health.'}
-                      </h2>
-                      <p className={`text-base text-stone-700 leading-relaxed${lang === 'ur' ? ' font-urdu' : ''}`}>
-                        {lang === 'ur'
-                          ? 'پہلے ایڈیشن میں یہ تصویر سیاہی سے چھپی تھی۔ آج یہ رنگوں میں ہے: سفید روشنی منشور سے گزر کر سات رنگوں میں بٹتی ہے، اور وہ سات رنگ چھتے کے سات خانوں کو بھرتے ہیں۔'
-                          : 'In the first edition this picture was printed in ink. Today it is in colour: white light passes through the prism, splits into seven colours, and those seven fill the seven cells of the hive.'}
-                      </p>
-                      <p className={`text-sm text-stone-600 leading-relaxed${lang === 'ur' ? ' font-urdu' : ''}`}>
-                        {lang === 'ur'
-                          ? 'روشنی روحانی صحت ہے، منشور جسمانی، چھتے کا فریم ماحولیاتی، اور سات خانے باقی سات جہتیں۔ کسی بھی حصے کو ٹچ کریں۔ (سات رنگ نیوٹن کی تقسیم ہے؛ اصل طیف مسلسل ہے۔)'
-                          : 'The light is Spiritual health, the prism is Physical, the hive frame is Environmental, and the seven cells are the other seven. Tap any part. (Seven is Newton’s way of naming the colours; the real spectrum is continuous.)'}
-                      </p>
-                    </div>
-                    <div className="lg:col-span-6 flex justify-center min-w-0">
-                      <LazyViewportSection minHeight={420}>
-                      <TenDimensions
-                        lang={lang}
-                        onExplore={(target) => {
-                          setActiveGateway(target);
-                          goTo('gateways');
-                        }}
-                      />
-                      </LazyViewportSection>
-                    </div>
-                  </div>
-                </section>
-              )}
-              {erasOn && <BeeSign lang={lang} />}
               <LazyViewportSection minHeight={500} anchorId="info-gazette">
                 <RegistrationPassesSection
                   lang={lang}
@@ -528,11 +495,10 @@ export function App() {
                   onNavigate={navigate}
                 />
               </LazyViewportSection>
+              {/* The Sign of the Bee and Prism & Hive moved to Honey Bee Code Studio (5 Dec 2026) */}
+              <SignOfTheBeeLink lang={lang} />
               </div>
               <div data-view="care" hidden={!care} className="space-y-16 sm:space-y-20">
-                <LazyViewportSection minHeight={600} anchorId="calculators">
-                  <HealthCalculators lang={lang} />
-                </LazyViewportSection>
                 <LazyViewportSection minHeight={600} anchorId="passes">
                   <RegistrationPassesSection
                     lang={lang}
@@ -575,7 +541,7 @@ export function App() {
           lang={lang}
           view={view}
           onGo={(t) => {
-            if (t === 'home') goTo('hero-corridor');
+            if (t === 'home') goTo('triage-search');
             else if (t === 'doctors') goTo('departments');
             else if (t === 'pharmacy') {
               setActiveGateway('shafipharm');
