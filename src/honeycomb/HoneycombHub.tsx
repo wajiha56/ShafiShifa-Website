@@ -723,12 +723,16 @@ export const HoneycombHub: React.FC<{
                         </div>
 
                         <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                          <span className={`px-2 py-0.5 rounded border font-semibold ${liveStatusStyle(doc.live_status_color)}`}>
-                            {liveStatusLabel(doc.live_status_color, lang)}
-                          </span>
-                          <span className={`px-2 py-0.5 rounded border font-semibold tabular-nums ${feeBadgeStyle(doc.fee_tier_color)}`}>
-                            {feeTierLabel(doc.fee_tier_color, doc.fee_pkr, lang)}
-                          </span>
+                          {doc.live_status_color && (
+                            <span className={`px-2 py-0.5 rounded border font-semibold ${liveStatusStyle(doc.live_status_color)}`}>
+                              {liveStatusLabel(doc.live_status_color, lang)}
+                            </span>
+                          )}
+                          {doc.fee_tier_color && doc.fee_pkr !== null && (
+                            <span className={`px-2 py-0.5 rounded border font-semibold tabular-nums ${feeBadgeStyle(doc.fee_tier_color)}`}>
+                              {feeTierLabel(doc.fee_tier_color, doc.fee_pkr, lang)}
+                            </span>
+                          )}
                         </div>
 
                         <div className="flex items-center justify-between gap-2 pt-2 border-t border-stone-100 text-xs">
@@ -785,12 +789,16 @@ export const HoneycombHub: React.FC<{
                         </div>
 
                         <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                          <span className={`px-2 py-0.5 rounded border font-semibold ${liveStatusStyle(fac.live_status_color)}`}>
-                            {liveStatusLabel(fac.live_status_color, lang)}
-                          </span>
-                          <span className={`px-2 py-0.5 rounded border font-semibold tabular-nums ${feeBadgeStyle(fac.fee_tier_color)}`}>
-                            {feeTierLabel(fac.fee_tier_color, fac.fee_pkr, lang)}
-                          </span>
+                          {fac.live_status_color && (
+                            <span className={`px-2 py-0.5 rounded border font-semibold ${liveStatusStyle(fac.live_status_color)}`}>
+                              {liveStatusLabel(fac.live_status_color, lang)}
+                            </span>
+                          )}
+                          {fac.fee_tier_color && fac.fee_pkr !== null && (
+                            <span className={`px-2 py-0.5 rounded border font-semibold tabular-nums ${feeBadgeStyle(fac.fee_tier_color)}`}>
+                              {feeTierLabel(fac.fee_tier_color, fac.fee_pkr, lang)}
+                            </span>
+                          )}
                         </div>
 
                         <div className="flex items-center justify-between gap-2 pt-2 border-t border-stone-100 text-xs">

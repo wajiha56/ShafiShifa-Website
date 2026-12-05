@@ -22,10 +22,13 @@ export interface Top6DirectoryEntry {
   rank_position: number;
   name: string;
   qualification_or_tier: string;
+  /** Empty for sample entries: no invented phone numbers. */
   contact_whatsapp: string;
-  live_status_color: LiveStatusColor;
-  fee_tier_color: FeeTierColor;
-  fee_pkr: number;
+  /** null = not confirmed. Sample entries never carry a status (PROMPT 0 rule 5). */
+  live_status_color: LiveStatusColor | null;
+  /** null = fee not known. Sample entries never carry a fee (PROMPT 0 rule 5). */
+  fee_tier_color: FeeTierColor | null;
+  fee_pkr: number | null;
   is_verified: boolean;
   is_sample?: boolean;
   last_confirmed_at?: string;
@@ -149,9 +152,8 @@ export function buildSampleTop6(nodeId: number, specialty: string): {
     `MBBS, MRCP / Consultant`,
     `MBBS, Senior Registrar (${spec})`,
   ];
-  const specStatuses: LiveStatusColor[] = ['Emerald', 'Emerald', 'Amber', 'Emerald', 'Slate Gray', 'Emerald'];
-  const specFeeColors: FeeTierColor[] = ['Blue', 'Gold', 'Blue', 'Green', 'Blue', 'Gold'];
-  const specFees = [2000, 1500, 2500, 0, 1800, 1500];
+  // Samples keep a name and an example qualification, but no fee, no live status and no phone number:
+  // those would read as facts about a real doctor (owner's choice 2026-12-05, PROMPT 0 rule 5).
 
   const specialists: Top6DirectoryEntry[] = Array.from({ length: 6 }, (_, i) => ({
     id: `sample-spec-${node.node_id}-${spec.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${i + 1}`,
@@ -161,10 +163,10 @@ export function buildSampleTop6(nodeId: number, specialty: string): {
     rank_position: i + 1,
     name: `Sample ${spec} Specialist ${i + 1} (${node.area_en})`,
     qualification_or_tier: specQuals[i],
-    contact_whatsapp: `9230000${String(node.node_id).padStart(2, '0')}00${i + 1}`,
-    live_status_color: specStatuses[i],
-    fee_tier_color: specFeeColors[i],
-    fee_pkr: specFees[i],
+    contact_whatsapp: '',
+    live_status_color: null,
+    fee_tier_color: null,
+    fee_pkr: null,
     is_verified: false,
     is_sample: true,
   }));
@@ -177,9 +179,6 @@ export function buildSampleTop6(nodeId: number, specialty: string): {
     `Trust ${spec} Welfare OPD — ${node.area_en}`,
     `${node.area_en} Diagnostic & Daycare Hub`,
   ];
-  const facStatuses: LiveStatusColor[] = ['Crimson', 'Emerald', 'Emerald', 'Amber', 'Emerald', 'Slate Gray'];
-  const facFeeColors: FeeTierColor[] = ['Green', 'Gold', 'Blue', 'Blue', 'Green', 'Blue'];
-  const facFees = [0, 1500, 2000, 1800, 0, 1200];
 
   const facilities: Top6DirectoryEntry[] = Array.from({ length: 6 }, (_, i) => ({
     id: `sample-fac-${node.node_id}-${spec.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${i + 1}`,
@@ -189,10 +188,10 @@ export function buildSampleTop6(nodeId: number, specialty: string): {
     rank_position: i + 1,
     name: `${facNames[i]} (Sample)`,
     qualification_or_tier: `${node.facility_tier} · ${node.tier_color}`,
-    contact_whatsapp: `9230000${String(node.node_id).padStart(2, '0')}01${i + 1}`,
-    live_status_color: facStatuses[i],
-    fee_tier_color: facFeeColors[i],
-    fee_pkr: facFees[i],
+    contact_whatsapp: '',
+    live_status_color: null,
+    fee_tier_color: null,
+    fee_pkr: null,
     is_verified: false,
     is_sample: true,
   }));
