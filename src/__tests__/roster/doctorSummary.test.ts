@@ -243,9 +243,9 @@ describe('admin validation of firestore_doctor_id', () => {
 
   it('accepts a Firestore id, clears on empty, and leaves it out when not sent', () => {
     const ok = validateDoctorInput({ ...base, firestore_doctor_id: 'AbC123xyz_-' });
-    expect(ok.ok && ok.value.firestore_doctor_id).toBe('AbC123xyz_-');
+    expect(ok.ok && (ok.value as Record<string, unknown>).firestore_doctor_id).toBe('AbC123xyz_-');
     const cleared = validateDoctorInput({ ...base, firestore_doctor_id: '' });
-    expect(cleared.ok && cleared.value.firestore_doctor_id).toBeNull();
+    expect(cleared.ok && (cleared.value as Record<string, unknown>).firestore_doctor_id).toBeNull();
     const untouched = validateDoctorInput(base);
     expect(untouched.ok && 'firestore_doctor_id' in untouched.value).toBe(false);
   });
