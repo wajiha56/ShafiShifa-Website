@@ -39,9 +39,9 @@ export const PageSwitch: React.FC<{ lang: 'en' | 'ur'; view: PageView; onChange:
   onChange,
 }) => {
   const ur = lang === 'ur';
-  const options: { id: PageView; en: string; ur: string; hintEn: string; hintUr: string }[] = [
-    { id: 'care', en: 'Find care and book', ur: 'علاج تلاش کریں اور بک کریں', hintEn: 'Doctors, pharmacy, areas', hintUr: 'ڈاکٹرز، فارمیسی، علاقے' },
-    { id: 'heritage', en: 'Heritage, Gazette and partners', ur: 'ورثہ، گزٹ اور شراکت دار', hintEn: 'History, the bee, 10 dimensions', hintUr: 'تاریخ، شہد کی مکھی، دس جہتیں' },
+  const options: { id: PageView; icon: typeof Stethoscope; en: string; ur: string; hintEn: string; hintUr: string }[] = [
+    { id: 'care', icon: Stethoscope, en: 'Find care and book', ur: 'علاج تلاش کریں اور بک کریں', hintEn: 'Doctors, pharmacy, areas', hintUr: 'ڈاکٹرز، فارمیسی، علاقے' },
+    { id: 'heritage', icon: Landmark, en: 'Heritage, Gazette and partners', ur: 'ورثہ، گزٹ اور شراکت دار', hintEn: 'History, the bee, 10 dimensions', hintUr: 'تاریخ، شہد کی مکھی، دس جہتیں' },
   ];
   return (
     <nav
@@ -50,8 +50,9 @@ export const PageSwitch: React.FC<{ lang: 'en' | 'ur'; view: PageView; onChange:
       className="max-w-[1280px] mx-auto px-4 sm:px-8"
       data-no-print
     >
-      <div className="ss-switch grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl border" role="group">
+      <div className="ss-switch grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl border shadow-xs" role="group">
         {options.map((o) => {
+          const Icon = o.icon;
           const on = view === o.id;
           return (
             <button
@@ -59,10 +60,13 @@ export const PageSwitch: React.FC<{ lang: 'en' | 'ur'; view: PageView; onChange:
               type="button"
               aria-pressed={on}
               onClick={() => onChange(o.id)}
-              className={`ss-switch-btn min-h-14 rounded-xl px-3 py-2 text-center transition-colors ${on ? 'is-on' : ''}`}
+              className={`ss-switch-btn min-h-14 rounded-xl px-2.5 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center gap-2.5 text-center active:scale-[0.98] transition-all ${on ? 'is-on shadow-xs' : ''}`}
             >
-              <span className={`block text-sm sm:text-base font-bold leading-snug${ur ? ' font-urdu' : ''}`}>{ur ? o.ur : o.en}</span>
-              <span className={`block text-[11px] sm:text-xs opacity-80${ur ? ' font-urdu' : ''}`}>{ur ? o.hintUr : o.hintEn}</span>
+              <Icon className="w-4 h-4 shrink-0 hidden sm:block opacity-90" aria-hidden="true" />
+              <span className="min-w-0">
+                <span className={`block text-xs sm:text-base font-bold leading-snug${ur ? ' font-urdu' : ''}`}>{ur ? o.ur : o.en}</span>
+                <span className={`block text-[11px] sm:text-xs opacity-80${ur ? ' font-urdu' : ''}`}>{ur ? o.hintUr : o.hintEn}</span>
+              </span>
             </button>
           );
         })}
@@ -96,7 +100,7 @@ export const PhoneBottomBar: React.FC<{
               type="button"
               onClick={() => onGo(it.id)}
               aria-current={it.id === 'heritage' && view === 'heritage' ? 'page' : undefined}
-              className="w-full min-h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold"
+              className="w-full min-h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold active:scale-95 transition-transform"
             >
               <it.icon className="w-5 h-5" aria-hidden="true" />
               <span className={ur ? 'font-urdu leading-tight' : ''}>{ur ? it.ur : it.en}</span>
@@ -106,7 +110,7 @@ export const PhoneBottomBar: React.FC<{
         <li>
           <a
             href="tel:1122"
-            className="rescue-fab w-full min-h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold"
+            className="rescue-fab w-full min-h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold active:scale-95 transition-transform"
             aria-label={ur ? 'ریسکیو 1122 پر کال کریں' : 'Call Rescue 1122'}
           >
             <PhoneCall className="w-5 h-5" aria-hidden="true" />

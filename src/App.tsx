@@ -51,6 +51,7 @@ const CivilianRegistrationModal = lazyNamed(() => import('./components/Ecosystem
 const DoctorRegistrationModal = lazyNamed(() => import('./components/EcosystemModals'), 'DoctorRegistrationModal');
 const MyHealthDashboardModal = lazyNamed(() => import('./components/EcosystemModals'), 'MyHealthDashboardModal');
 const RosterRoutes = lazyNamed(() => import('./roster/RosterRoutes'), 'RosterRoutes');
+const HoneycombHub = lazyNamed(() => import('./honeycomb/HoneycombHub'), 'HoneycombHub');
 import { loadHeritageStylesAfterPaint } from './eras/heritageStyles';
 
 export function App() {
@@ -168,10 +169,18 @@ export function App() {
     };
   }, []);
 
+  const revealWhenReady = (id: string, attemptsLeft = 10) => {
+    if (document.getElementById(id) || attemptsLeft <= 0) {
+      revealSection(id);
+      return;
+    }
+    requestAnimationFrame(() => setTimeout(() => revealWhenReady(id, attemptsLeft - 1), 60));
+  };
+
   const goTo = (id: string) => {
     if (route !== '/') {
       navigate('/');
-      setTimeout(() => revealSection(id), 80);
+      revealWhenReady(id);
     } else revealSection(id);
   };
 
@@ -218,12 +227,20 @@ export function App() {
   const totalCartCount = cart.reduce((sum, i) => sum + i.quantity, 0);
 
   const isForDoctors = route === '/for-doctors';
+  const isHoneycombRoute = route === '/honeycomb' || route === '/honeycomb/';
   const isLegalPage =
     isForDoctors || ['/medical-disclaimer', '/privacy-policy', '/terms', '/contact', '/delete-account'].includes(route);
+  const isKnownHomeRoute =
+    route === '/' ||
+    route === '' ||
+    route.startsWith('/d/') ||
+    route.startsWith('/doctor-') ||
+    route.startsWith('/uc/');
+  const isNotFound = !isLegalPage && !isKnownHomeRoute && !isRosterRoute(route) && !isHoneycombRoute;
   const care = view === 'care';
 
   // The Time-Press editions run on the Gazette home page; the Neon theme keeps its own look.
-  const erasOn = theme === 'gazette' && !isLegalPage;
+  const erasOn = theme === 'gazette' && !isLegalPage && !isNotFound && !isHoneycombRoute;
   const currentEdition = useEditionScroll(erasOn);
   const [showPressPlate] = useState(shouldShowPressPlate);
 
@@ -278,6 +295,16 @@ export function App() {
       <div className="lg:ps-56 xl:ps-64">
         {isForDoctors ? (
           <ForDoctorsPage lang={lang} onOpenDoctorPass={() => setShowDoctorModal(true)} onNavigate={navigate} />
+        ) : isHoneycombRoute ? (
+          <Suspense
+            fallback={
+              <main className="max-w-5xl mx-auto px-4 sm:px-8 py-14 text-sm text-stone-600">
+                {lang === 'ur' ? '36 نوڈ ہنی کومب حب لوڈ ہو رہا ہے…' : 'Loading 36-Node Honeycomb Hub…'}
+              </main>
+            }
+          >
+            <HoneycombHub lang={lang} onBackHome={() => navigate('/')} />
+          </Suspense>
         ) : isLegalPage ? (
           <main className="max-w-3xl mx-auto px-4 sm:px-8 py-14 space-y-6">
             <button
@@ -334,30 +361,48 @@ export function App() {
             {route === '/delete-account' && (
               <form onSubmit={handleAccountDeletion} className="space-y-4 rounded-2xl border border-stone-300 bg-white p-6">
                 <h1 className="font-gazette text-2xl font-bold text-stone-900">Request Account Deletion</h1>
-                <input
-                  required
-                  type="text"
-                  value={delName}
-                  onChange={(e) => setDelName(e.target.value)}
-                  placeholder="Full Name"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F0] border border-stone-300 text-sm text-stone-900"
-                />
-                <input
-                  required
-                  type="text"
-                  value={delIdentifier}
-                  onChange={(e) => setDelIdentifier(e.target.value)}
-                  placeholder="Registered Email or Phone"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F0] border border-stone-300 text-sm text-stone-900"
-                />
-                <textarea
-                  value={delReason}
-                  onChange={(e) => setDelReason(e.target.value)}
-                  placeholder="Reason (optional)"
-                  rows={3}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F0] border border-stone-300 text-sm text-stone-900"
-                />
-                {delStatus && <div className="text-xs text-emerald-800 font-medium">{delStatus}</div>}
+                <div className="space-y-1">
+                  <label htmlFor="del-full-name" className="text-xs font-semibold text-stone-700 block">
+                    Full Name
+                  </label>
+                  <input
+                    id="del-full-name"
+                    required
+                    type="text"
+                    value={delName}
+                    onChange={(e) => setDelName(e.target.value)}
+                    placeholder="Full Name"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F0] border border-stone-300 text-sm text-stone-900"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="del-identifier" className="text-xs font-semibold text-stone-700 block">
+                    Registered Email or Phone
+                  </label>
+                  <input
+                    id="del-identifier"
+                    required
+                    type="text"
+                    value={delIdentifier}
+                    onChange={(e) => setDelIdentifier(e.target.value)}
+                    placeholder="Registered Email or Phone"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F0] border border-stone-300 text-sm text-stone-900"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="del-reason" className="text-xs font-semibold text-stone-700 block">
+                    Reason (Optional)
+                  </label>
+                  <textarea
+                    id="del-reason"
+                    value={delReason}
+                    onChange={(e) => setDelReason(e.target.value)}
+                    placeholder="Reason (optional)"
+                    rows={3}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F0] border border-stone-300 text-sm text-stone-900"
+                  />
+                </div>
+                {delStatus && <div role="status" className="text-xs text-emerald-800 font-medium">{delStatus}</div>}
                 <button
                   type="submit"
                   className="px-5 py-2.5 rounded-xl bg-red-700 text-white font-bold text-xs hover:bg-red-800"
@@ -367,11 +412,40 @@ export function App() {
               </form>
             )}
           </main>
+        ) : isNotFound ? (
+          <main className="max-w-2xl mx-auto px-4 sm:px-8 py-20 text-center space-y-5">
+            <div className="rounded-2xl border border-stone-300 bg-white p-8 sm:p-10 space-y-4 shadow-sm">
+              <div className="text-xs font-courier font-bold uppercase tracking-widest text-amber-800">404 · Page Not Found</div>
+              <h1 className="font-gazette text-3xl font-bold text-stone-900">
+                {lang === 'ur' ? 'یہ صفحہ دستیاب نہیں ہے' : 'This page could not be found'}
+              </h1>
+              <p className="text-sm text-stone-600 leading-relaxed">
+                {lang === 'ur'
+                  ? 'آپ کا مطلوبہ لنک موجود نہیں ہے۔ ایمرجنسی کی صورت میں ریسکیو 1122 پر کال کریں یا ہوم صفحے پر واپس جائیں۔'
+                  : 'The link you followed does not exist on Shafi Shifa. For medical emergencies in Gujranwala, dial Rescue 1122.'}
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => navigate('/')}
+                  className="px-5 py-2.5 rounded-xl bg-emerald-900 text-white font-semibold text-sm hover:bg-emerald-800"
+                >
+                  {lang === 'ur' ? 'ہوم صفحے پر جائیں' : 'Return to Home'}
+                </button>
+                <a
+                  href="tel:1122"
+                  className="px-5 py-2.5 rounded-xl bg-red-700 text-white font-semibold text-sm hover:bg-red-800"
+                >
+                  {lang === 'ur' ? 'ریسکیو 1122' : 'Call Rescue 1122'}
+                </a>
+              </div>
+            </div>
+          </main>
         ) : (
-          <main className={erasOn ? undefined : 'space-y-16 sm:space-y-20'}>
+          <main className={erasOn ? undefined : 'space-y-12 sm:space-y-16'}>
             {/* First screen: find a doctor, and who is sitting where right now. Plain clinical styling,
                 outside the editions, in both views. Everything below loads as it scrolls near. */}
-            <div className="space-y-6 pt-6 pb-10" data-testid="triage-first">
+            <div className="space-y-6 pt-5 pb-8" data-testid="triage-first">
               <ClinicianSearchPanel lang={lang} sectionId="triage-search" />
               {supabase && (
                 <section className="max-w-[1280px] mx-auto px-4 sm:px-8" aria-label={lang === 'ur' ? 'ابھی کون بیٹھا ہے' : 'Who is sitting now'}>
@@ -397,13 +471,44 @@ export function App() {
             </Edition>
 
             {/* The switch under the first screen. The other view stays in the page, hidden, so links still find it. */}
-            <div className={erasOn ? 'py-6' : undefined}>
+            <div className={erasOn ? 'py-7' : undefined}>
               <PageSwitch lang={lang} view={view} onChange={setView} />
             </div>
             {erasOn && <YearStrip lang={lang} current={currentEdition} />}
 
+            {/* 36-Node Honeycomb Hub launch strip: AI Triage, Home Shifa, Top 6 Matchmaker & HBCS Onboarding */}
+            <div data-view="care" hidden={!care} className="max-w-[1280px] mx-auto px-4 sm:px-8 pt-2 pb-4">
+              <div
+                dir={lang === 'ur' ? 'rtl' : 'ltr'}
+                className="rounded-2xl border border-emerald-900/20 bg-gradient-to-r from-[#0F2A4A] via-[#0E3A47] to-[#0B5D4B] text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 shadow-sm"
+              >
+                <div className="space-y-1 min-w-0">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-200">
+                    {lang === 'ur' ? 'ہنی بی کوڈ اسٹوڈیو · 36 نوڈ نیٹ ورک' : 'Honeybee Code Studio · 36-Node Network'}
+                  </div>
+                  <h2 className={`font-gazette text-lg sm:text-xl font-bold leading-snug${lang === 'ur' ? ' font-urdu' : ''}`}>
+                    {lang === 'ur'
+                      ? 'شافی شفا 36-نوڈ ہنی کومب حب: اے آئی ٹرائیج، ہوم شفا اور ٹاپ 6 اسپیشلسٹس'
+                      : 'Shafi Shifa 36-Node Honeycomb Hub: AI Triage, Home Shifa & Top 6 Matchmaker'}
+                  </h2>
+                  <p className={`text-xs sm:text-sm text-emerald-100/90${lang === 'ur' ? ' font-urdu' : ''}`}>
+                    {lang === 'ur'
+                      ? 'علامات کی رہنمائی، گھر پر نرسنگ/لیب وزٹ، ٹاپ 6 ڈاکٹر و ہسپتال مقابلہ، اور کلینک/فارمیسی آن بورڈنگ۔'
+                      : 'Symptom triage, at-home nursing & lab visits, strict Top 6 specialists & hospitals, plus clinic, allied health & pharmacy onboarding.'}
+                  </p>
+                </div>
+                <a
+                  href="/honeycomb"
+                  data-route=""
+                  className="shrink-0 min-h-11 px-5 py-2.5 rounded-xl bg-amber-400 text-stone-950 font-bold text-sm hover:bg-amber-300 transition-colors inline-flex items-center justify-center whitespace-nowrap"
+                >
+                  {lang === 'ur' ? 'ہنی کومب حب کھولیں ←' : 'Open Honeycomb Hub →'}
+                </a>
+              </div>
+            </div>
+
             {/* Doctors live 24/7: who covers each round-the-clock department now, and who is next */}
-            <div data-view="care" hidden={!care} className="pb-6">
+            <div data-view="care" hidden={!care} className="pb-8">
               <DoctorsLive24x7Section lang={lang} supabase={supabase} />
             </div>
 
@@ -449,19 +554,21 @@ export function App() {
             {/* IV. 1947 The Independence Daily: services, ShafiPharm, Shafi Farm */}
             <div data-view="care" hidden={!care}>
             <Edition id="1947" lang={lang} enabled={erasOn}>
-              <LazyViewportSection minHeight={900} anchorId="gateways">
-                <SparkPremiumGatewayConsole
-                  lang={lang}
-                  activeGateway={activeGateway}
-                  onSelectGateway={setActiveGateway}
-                  onAddToCart={handleAddToCart}
-                  onOpenPrescriptionModal={() => setShowCartModal(true)}
-                  onBookDoctor={requestBooking}
-                />
-              </LazyViewportSection>
-              <LazyViewportSection minHeight={900} anchorId="shafi-farm">
-                <ShafiFarmShowcase lang={lang} />
-              </LazyViewportSection>
+              <div className="space-y-12 sm:space-y-16">
+                <LazyViewportSection minHeight={900} anchorId="gateways">
+                  <SparkPremiumGatewayConsole
+                    lang={lang}
+                    activeGateway={activeGateway}
+                    onSelectGateway={setActiveGateway}
+                    onAddToCart={handleAddToCart}
+                    onOpenPrescriptionModal={() => setShowCartModal(true)}
+                    onBookDoctor={requestBooking}
+                  />
+                </LazyViewportSection>
+                <LazyViewportSection minHeight={900} anchorId="shafi-farm">
+                  <ShafiFarmShowcase lang={lang} />
+                </LazyViewportSection>
+              </div>
             </Edition>
 
             {/* V. 1975 The Tabloid, Health Supplement: quick health calculators */}
@@ -485,7 +592,7 @@ export function App() {
 
             {/* VI. Today: registration passes, endorsements, footer, in full colour */}
             <Edition id="today" lang={lang} enabled={erasOn}>
-              <div data-view="heritage" hidden={care} className="space-y-16 sm:space-y-20">
+              <div data-view="heritage" hidden={care} className="space-y-12 sm:space-y-16">
               <LazyViewportSection minHeight={500} anchorId="info-gazette">
                 <RegistrationPassesSection
                   lang={lang}
@@ -498,7 +605,7 @@ export function App() {
               {/* The Sign of the Bee and Prism & Hive moved to Honey Bee Code Studio (5 Dec 2026) */}
               <SignOfTheBeeLink lang={lang} />
               </div>
-              <div data-view="care" hidden={!care} className="space-y-16 sm:space-y-20">
+              <div data-view="care" hidden={!care} className="space-y-12 sm:space-y-16">
                 <LazyViewportSection minHeight={600} anchorId="passes">
                   <RegistrationPassesSection
                     lang={lang}
@@ -510,7 +617,7 @@ export function App() {
                   />
                 </LazyViewportSection>
               </div>
-              <div className="py-16 sm:py-20">
+              <div className="py-12 sm:py-16">
                 <LazyViewportSection minHeight={400} anchorId="tomorrow">
                   <TomorrowEdition lang={lang} onFindDoctor={() => goTo('departments')} onJoin={() => navigate('/for-doctors')} />
                 </LazyViewportSection>

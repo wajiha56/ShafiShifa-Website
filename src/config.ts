@@ -44,3 +44,16 @@ export function honeybeeOnboardingUrl(promo?: string): string | null {
   if (promo) url.searchParams.set('promo', promo);
   return url.toString();
 }
+
+/**
+ * Brand names in one place (AUDIT-36). New code should read these instead of typing the names again.
+ * Urdu is شافی شفا (the spelling the owner confirmed on 5 Dec 2026).
+ */
+export const BRAND = {
+  en: 'Shafi Shifa',
+  ur: 'شافی شفا',
+  bilingual: 'Shafi Shifa · شافی شفا',
+  siteUrl: 'https://shafishifa.com',
+  studio: 'Honeybee Code Studio',
+  emergencyPhone: '1122',
+} as const;

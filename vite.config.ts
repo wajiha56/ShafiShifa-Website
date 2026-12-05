@@ -31,9 +31,28 @@ export default defineConfig(() => {
       })
     ],
     resolve: {
+      dedupe: ['react', 'react-dom'],
       alias: {
         '@': path.resolve(__dirname, './src'),
       },
+    },
+    optimizeDeps: {
+      // Pre-bundle all client dependencies (including lazily imported Firebase & qrcode)
+      // upfront so Vite never re-optimizes mid-session and bumps browserHash while HMR is disabled,
+      // which would otherwise load two copies of React with mismatched ?v= query hashes.
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'lucide-react',
+        '@supabase/supabase-js',
+        'firebase/app',
+        'firebase/auth',
+        'firebase/firestore',
+        'qrcode',
+      ],
     },
     build: {
       outDir: 'dist',

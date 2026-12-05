@@ -91,7 +91,7 @@ export function DepartmentsView({ counts, initialLang = "en", hrefFor, initialVi
   const href = hrefFor ?? ((s: string) => `/live-gujranwala?specialty=${encodeURIComponent(s)}`);
 
   const section = (title: string, keys: readonly string[], id?: string) => (
-    <section className="ssl-dept-section" aria-label={title} id={id}>
+    <section key={id ?? title} className="ssl-dept-section" aria-label={title} id={id}>
       <h2>{title}</h2>
       <ul className="ssl-dept-grid">
         {keys.map((key) => {
