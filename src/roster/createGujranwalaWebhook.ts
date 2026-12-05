@@ -1,5 +1,6 @@
 import { getKarachiClockParts, ShiftRule } from "./evaluateHourlyRoster";
 import { parseClinicWhatsAppCommand } from "./parseClinicWhatsAppCommand";
+import { normalizeClinicCommand } from "./normalizeClinicCommand";
 import { RosterOverrideStore } from "./RosterOverrideStore";
 
 export interface AuthorizedSenderRule {
@@ -31,7 +32,8 @@ export interface RosterCommandConfig {
 
 /** Commands this handler understands. Use it to route messages from a shared WhatsApp webhook. */
 export function isRosterCommand(text: string): boolean {
-  return /^\s*(DELAY|OFF|RELIEVE|NIGHT|CLEAR)\b/i.test(text);
+  // Strict verbs, or an everyday form that names a shift id ("khula shift_x", "shift_x بند").
+  return /^\s*(DELAY|OFF|RELIEVE|NIGHT|CLEAR)\b/i.test(text) || normalizeClinicCommand(text) !== null;
 }
 
 export function createRosterWebhookHandler(params: {

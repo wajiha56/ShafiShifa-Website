@@ -1,3 +1,4 @@
+import { PhonePrivacyNote } from './PhonePrivacyNote';
 import React, { useState } from 'react';
 import { CheckCircle2, Trash2, Tag, Upload } from 'lucide-react';
 import { Sheet } from './Sheet';
@@ -131,6 +132,7 @@ export const DoctorBookingModal: React.FC<{
           placeholder="WhatsApp Phone (e.g. 03001234567)"
           className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F0] border border-stone-300 text-sm text-stone-900"
         />
+        <PhonePrivacyNote />
         <input
           type="date"
           value={appointmentDate}
@@ -327,6 +329,7 @@ export const PharmacyDispatchModal: React.FC<{
           placeholder="Contact Phone"
           className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F0] border border-stone-300 text-sm text-stone-900"
         />
+        <PhonePrivacyNote />
         <input
           type="text"
           value={patientNotes}
@@ -429,6 +432,7 @@ export const CivilianRegistrationModal: React.FC<{
           placeholder="WhatsApp Number"
           className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F0] border border-stone-300 text-sm text-stone-900"
         />
+        <PhonePrivacyNote />
         <div className="grid grid-cols-2 gap-3">
           <input
             type="text"
@@ -574,6 +578,7 @@ export const DoctorRegistrationModal: React.FC<{
           placeholder="WhatsApp Phone"
           className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F0] border border-stone-300 text-sm text-stone-900"
         />
+        <PhonePrivacyNote />
 
         <div className="flex gap-2">
           <input

@@ -72,6 +72,12 @@ export const HealthCalculators: React.FC<{ lang: 'en' | 'ur'; today?: Date }> = 
                 ? 'جنوبی ایشیائی لوگوں کے لیے حد: 23 سے زیادہ وزن، 25 سے موٹاپا۔ بچوں اور حاملہ خواتین کے لیے نہیں۔'
                 : 'Cut-offs for South Asian adults: overweight from 23, obesity from 25. Not for children or pregnancy.'}
             </p>
+            {/* A calm next step instead of a bare number (AUDIT-20) */}
+            {b !== null && bmiBand(b) !== 'healthy' && (
+              <button type="button" onClick={() => searchDirectory('Internal Medicine')} className={`text-xs font-semibold text-emerald-800 underline${uf}`}>
+                {ur ? 'وزن کے بارے میں فزیشن سے بات کریں' : 'Talk to a physician about weight'}
+              </button>
+            )}
           </div>
 
           <div className={box}>

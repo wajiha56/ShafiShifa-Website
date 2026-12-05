@@ -4,7 +4,7 @@ import { formatMinutesTo12h } from "./formatTime";
 import { ClinicalZone } from "../theme/ClinicalZone";
 import { ClinicalStatusBadge, statusKindForCard } from "./ClinicalStatusBadge";
 import { PreVisitPredictabilityBadges } from "./PreVisitPredictabilityBadges";
-import { FamilyTriageShareCard } from "./FamilyTriageShareCard";
+import { FamilyTriageShareCard, buildFamilyShareMessage, whatsappShareUrl } from "./FamilyTriageShareCard";
 import { ContextualCareKitCard } from "./ContextualCareKitCard";
 import { recordDoorstepIntent } from "../lib/doorstepTruth";
 import { specialtyLabel } from "./specialtyLabels";
@@ -18,8 +18,8 @@ interface DoctorDetailSheetProps {
 }
 
 const T = {
-  en: { close: "Close", facility: "Clinic", area: "Area", window: "Timing", delay: "Running late", call: "Call reception", map: "Directions", covering: (n: string) => `Covering for ${n}`, mins: (m: number) => `+${m} min` },
-  ur: { close: "بند کریں", facility: "کلینک", area: "علاقہ", window: "اوقات", delay: "تاخیر", call: "ریسیپشن کو کال", map: "راستہ", covering: (n: string) => `${n} کی جگہ`, mins: (m: number) => `${m} منٹ` },
+  en: { close: "Close", facility: "Clinic", area: "Area", window: "Timing", delay: "Running late", call: "Call reception", map: "Directions", whatsapp: "WhatsApp family", covering: (n: string) => `Covering for ${n}`, mins: (m: number) => `+${m} min` },
+  ur: { close: "بند کریں", facility: "کلینک", area: "علاقہ", window: "اوقات", delay: "تاخیر", call: "ریسیپشن کو کال", map: "راستہ", whatsapp: "واٹس ایپ", covering: (n: string) => `${n} کی جگہ`, mins: (m: number) => `${m} منٹ` },
 };
 
 export const DoctorDetailSheet: React.FC<DoctorDetailSheetProps> = ({ card, onClose, lang = "en" }) => {
@@ -92,14 +92,21 @@ export const DoctorDetailSheet: React.FC<DoctorDetailSheetProps> = ({ card, onCl
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
+        {/* Arrival triad (AUDIT-40): stays at the bottom of the sheet, in thumb reach, until scrolled past.
+            Bottom padding clears gesture pills and 3-button navigation bars (AUDIT-46). */}
+        <div data-testid="arrival-triad"
+          className="bg-roster-surface border-roster-rule sticky bottom-0 z-10 -mx-5 grid grid-cols-3 gap-2 border-t px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
           <a href={`tel:${card.doctor.phone_public.replace(/[^\d+]/g, "")}`} onClick={() => intent("call")}
-            className="bg-now-bg text-now-fg border-now-border rounded-xl border px-3 py-2.5 text-center text-sm font-bold min-h-11">
+            className="bg-now-bg text-now-fg border-now-border flex min-h-12 items-center justify-center rounded-xl border px-2 py-2.5 text-center text-sm font-bold">
             {t.call}
           </a>
           <a href={card.facility.maps_url} target="_blank" rel="noopener noreferrer" onClick={() => intent("directions")}
-            className="bg-roster-elevated text-roster-primary border-roster-rule-strong rounded-xl border px-3 py-2.5 text-center text-sm font-bold min-h-11">
+            className="bg-roster-elevated text-roster-primary border-roster-rule-strong flex min-h-12 items-center justify-center rounded-xl border px-2 py-2.5 text-center text-sm font-bold">
             {t.map}
+          </a>
+          <a href={whatsappShareUrl(buildFamilyShareMessage(card))} target="_blank" rel="noopener noreferrer"
+            className="bg-roster-elevated text-roster-primary border-roster-rule-strong flex min-h-12 items-center justify-center rounded-xl border px-2 py-2.5 text-center text-sm font-bold">
+            {t.whatsapp}
           </a>
         </div>
 

@@ -533,6 +533,12 @@ export function LiveGujranwalaView(props: LiveGujranwalaViewProps) {
             {visibleCards.length === 0 && (
               <p className="ssl-empty" role="status">{props.loading ? t.loading : t.empty}</p>
             )}
+            {/* Card-shaped placeholders hold the space while the roster loads, so nothing jumps (AUDIT-27). */}
+            {visibleCards.length === 0 && props.loading && (
+              <div className="ssl-skeletons" aria-hidden="true" data-testid="roster-skeleton">
+                {[0, 1, 2].map((i) => <div key={i} className="ssl-skeleton" />)}
+              </div>
+            )}
             {visibleCards.length === 0 && area && !props.loading && (
               <div className="ssl-nearest" data-testid="nearest-fallback">
                 <p><b>{nearest.length ? t.nearestTitle : t.nearestNone}</b></p>
