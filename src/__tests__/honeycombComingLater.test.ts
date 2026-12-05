@@ -24,7 +24,7 @@ describe('isNodeInPilot', () => {
   it('has the notice in English and Nastaliq Urdu, with 1122', () => {
     expect(COMING_LATER_TEXT.notice.en).toMatch(/1122/);
     expect(COMING_LATER_TEXT.notice.ur).toMatch(/1122/);
-    expect(COMING_LATER_TEXT.notice.ur).not.toMatch(/[ऀ-ॿ]/); // no Devanagari
+    expect(COMING_LATER_TEXT.notice.ur).not.toMatch(new RegExp('[\\u0900-\\u097F]')); // no Devanagari
   });
 });
 
