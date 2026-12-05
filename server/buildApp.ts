@@ -17,6 +17,7 @@ import { mountAiTriage } from './ai/mountAiTriage.ts';
 import { mountHoneycomb } from './honeycomb/mountHoneycomb.ts';
 import { mountDemoApiV1 } from './demo/mountDemoApiV1.ts';
 import { mountDoctorSummary } from './directory/mountDoctorSummary.ts';
+import { mountQueues } from './admin/mountQueues.ts';
 
 /**
  * Every API route, in the same order server.ts registered them before the split
@@ -49,6 +50,8 @@ export function buildApp() {
   mountBackup(app, ctx);
   mountAiTriage(app, ctx);
   mountHoneycomb(app, ctx);
+  // Admin queues for ShafiPharm orders and Home Shifa bookings (/admin/queues page).
+  mountQueues(app);
   // Real /api/v1 routes go before the demo block, which 404s every /api/v1 path while demo is off.
   mountDoctorSummary(app);
   mountDemoApiV1(app, ctx);

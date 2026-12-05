@@ -19,7 +19,7 @@ describe('Shafi Shifa 36-Node Honeycomb Hub (UI & Data)', () => {
         if (url.includes('/api/home-shifa')) {
           return new Response(
             JSON.stringify({
-              mode: 'sample',
+              mode: 'live', // a booking the server really saved; only those get a ticket
               status: 'Home Shifa Dispatch Requested',
               booking: [
                 {

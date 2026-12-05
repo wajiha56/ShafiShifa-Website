@@ -3,6 +3,8 @@ import { firestoreDb, FieldValue } from '../firestoreAdmin.ts';
 import type { ServerContext } from '../serverContext.ts';
 import { SHAFIPHARM_CATALOG } from '../../src/data/departments.ts';
 import { extractPrescriptionWithGemini, GeminiApiError } from '../geminiService.ts';
+import { sendMetaWhatsAppAlert } from '../metaWhatsAppNotification.ts';
+import { maskPhone } from '../admin/queueAdmin.ts';
 
 const CATALOG_BY_ID = new Map(SHAFIPHARM_CATALOG.map((item) => [item.id, item]));
 const ALLOWED_PAYMENT_METHODS = new Set(['cash_on_delivery', 'wallet']);
@@ -140,6 +142,13 @@ export function mountPatientRecords(app: Express, ctx: ServerContext) {
         serverTimestamp: FieldValue.serverTimestamp(),
         createdAt: new Date().toISOString(),
       });
+
+      // Tell the admin on WhatsApp (best effort; never blocks the order). Phone is masked in the alert.
+      void sendMetaWhatsAppAlert({
+        text:
+          `New ShafiPharm order ${cleanRecord.orderId}: ${cleanItems.length} item(s), Rs. ${computedTotal.toLocaleString()} ` +
+          `(cash on delivery). Phone ${maskPhone(cleanPhone)}. Open /admin/queues to confirm.`,
+      }).catch(() => undefined);
 
       res.json({
         success: true,

@@ -16,6 +16,8 @@ import {
   isNodeInPilot,
 } from '../../src/data/honeycombNodes.ts';
 import { EMERGENCY_NOTICE, hasRedFlag } from './redFlags.ts';
+import { sendMetaWhatsAppAlert } from '../metaWhatsAppNotification.ts';
+import { maskPhone } from '../admin/queueAdmin.ts';
 
 function getServerSupabase(): SupabaseClient | null {
   const url = process.env.SUPABASE_URL;
@@ -281,34 +283,26 @@ export function mountHoneycomb(app: Express, ctx: ServerContext) {
       triage_urgency: triageUrgency,
     };
 
+    // Only a saved booking gets a ticket. No database, or a failed insert, is reported as a failure:
+    // a "sample" ticket would make a patient wait for a visit nobody knows about.
     const sb = getServerSupabase();
-    if (sb) {
-      try {
-        const { data, error } = await sb.from('home_shifa_bookings').insert(row).select('*');
-        if (!error && data) {
-          return res.status(201).json({
-            mode: 'live',
-            status: 'Home Shifa Dispatch Requested',
-            booking: data,
-          });
-        }
-      } catch {
-        // fall through to honest sample dispatch token
-      }
+    if (!sb) {
+      return res.status(503).json({ error: 'Home Shifa booking is not switched on yet. Your request was not saved.' });
     }
-
-    return res.status(201).json({
-      mode: 'sample',
-      status: 'Home Shifa Dispatch Requested',
-      booking: [
-        {
-          id: `HS-${nodeId}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`,
-          ...row,
-          status: 'Pending_Dispatch',
-          created_at: new Date().toISOString(),
-        },
-      ],
-    });
+    try {
+      const { data, error } = await sb.from('home_shifa_bookings').insert(row).select('*');
+      if (error || !data?.length) {
+        return res.status(502).json({ error: 'Your Home Shifa request could not be saved. Please try again.' });
+      }
+      void sendMetaWhatsAppAlert({
+        text:
+          `New Home Shifa request: node ${nodeId}, ${serviceType}, ${preferredSlot} ` +
+          `(urgency chosen by patient: ${triageUrgency}). Phone ${maskPhone(patientPhone)}. Open /admin/queues.`,
+      }).catch(() => undefined);
+      return res.status(201).json({ mode: 'live', status: 'Home Shifa Dispatch Requested', booking: data });
+    } catch {
+      return res.status(502).json({ error: 'Your Home Shifa request could not be saved. Please try again.' });
+    }
   });
 
   // 6. POST /api/onboarding — Gateway UC, Allied Health, & Pharmacy HBCS onboarding

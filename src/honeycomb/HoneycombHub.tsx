@@ -208,7 +208,12 @@ export const HoneycombHub: React.FC<{
       });
       setHomeTicket(ticket);
     } catch {
-      setHomeError('Could not dispatch Home Shifa request. Please retry.');
+      setHomeTicket(null);
+      setHomeError(
+        ur
+          ? 'آپ کی درخواست نہیں بھیجی جا سکی، کوئی وزٹ بک نہیں ہوا۔ دوبارہ کوشش کریں۔ ایمرجنسی میں ریسکیو 1122 پر کال کریں۔'
+          : 'Your request was NOT sent and no visit is booked. Please try again. In an emergency, call Rescue 1122.'
+      );
     } finally {
       setHomeSubmitting(false);
     }

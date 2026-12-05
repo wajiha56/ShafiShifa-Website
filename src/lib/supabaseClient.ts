@@ -164,6 +164,12 @@ export async function fetchTop6Directory(
   return { ...fallback, mode: 'sample' };
 }
 
+/**
+ * Saves a Home Shifa request. Returns a ticket ONLY when the request was really saved.
+ * Order: the server first (it also alerts the admin), then a direct Supabase insert (protected by RLS)
+ * if the server cannot be reached. If both fail this throws: the patient must never be shown a ticket
+ * for a visit nobody knows about.
+ */
 export async function createHomeShifaBooking(
   input: HomeShifaBookingInput
 ): Promise<HomeShifaBookingResult> {
@@ -177,30 +183,16 @@ export async function createHomeShifaBooking(
     preferred_slot: input.preferred_slot.trim(),
     triage_urgency: input.triage_urgency || 'Routine',
   };
-
-  if (supabaseClient) {
-    try {
-      const { data, error } = await supabaseClient
-        .from('home_shifa_bookings')
-        .insert(payload)
-        .select('id, created_at, status')
-        .single();
-      if (!error && data) {
-        return {
-          id: String(data.id),
-          mode: 'live',
-          created_at: String(data.created_at || new Date().toISOString()),
-          node_id: payload.node_id,
-          service_type: payload.service_type,
-          preferred_slot: payload.preferred_slot,
-          triage_urgency: payload.triage_urgency,
-          status: String(data.status || 'Pending_Dispatch'),
-        };
-      }
-    } catch {
-      // fall through to backend route
-    }
-  }
+  const ticket = (row: { id?: unknown; created_at?: unknown; status?: unknown }): HomeShifaBookingResult => ({
+    id: String(row.id),
+    mode: 'live',
+    created_at: String(row.created_at || new Date().toISOString()),
+    node_id: payload.node_id,
+    service_type: payload.service_type,
+    preferred_slot: payload.preferred_slot,
+    triage_urgency: payload.triage_urgency,
+    status: String(row.status || 'Pending_Dispatch'),
+  });
 
   try {
     const res = await fetch('/api/home-shifa', {
@@ -211,31 +203,26 @@ export async function createHomeShifaBooking(
     if (res.ok) {
       const body = await res.json();
       const row = Array.isArray(body?.booking) ? body.booking[0] : body?.booking;
-      return {
-        id: String(row?.id || `HS-${Date.now().toString(36).toUpperCase()}`),
-        mode: body?.mode === 'live' ? 'live' : 'sample',
-        created_at: String(row?.created_at || new Date().toISOString()),
-        node_id: payload.node_id,
-        service_type: payload.service_type,
-        preferred_slot: payload.preferred_slot,
-        triage_urgency: payload.triage_urgency,
-        status: String(row?.status || 'Pending_Dispatch'),
-      };
+      if (body?.mode === 'live' && row?.id) return ticket(row);
+    } else if (res.status === 409 || res.status === 400) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(String(body?.error || 'Home Shifa request was refused.'));
     }
-  } catch {
-    // offline sample ticket
+  } catch (err) {
+    if (err instanceof Error && !(err instanceof TypeError)) throw err; // refused by the server: do not retry
+    // network error: fall through to the direct insert
   }
 
-  return {
-    id: `HS-${payload.node_id}-${Date.now().toString(36).toUpperCase()}`,
-    mode: 'sample',
-    created_at: new Date().toISOString(),
-    node_id: payload.node_id,
-    service_type: payload.service_type,
-    preferred_slot: payload.preferred_slot,
-    triage_urgency: payload.triage_urgency,
-    status: 'Pending_Dispatch',
-  };
+  if (supabaseClient) {
+    const { data, error } = await supabaseClient
+      .from('home_shifa_bookings')
+      .insert(payload)
+      .select('id, created_at, status')
+      .single();
+    if (!error && data) return ticket(data);
+  }
+
+  throw new Error('Home Shifa request was not saved.');
 }
 
 export async function submitHbcsOnboarding(

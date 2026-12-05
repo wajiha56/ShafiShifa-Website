@@ -92,10 +92,12 @@ describe('Honeycomb Hub Express API routes', () => {
           triage_urgency: 'Routine',
         }),
       });
-      expect(okRes.status).toBe(201);
+      // No database configured in tests: the booking cannot be saved, so it must say so (503),
+      // never hand out a "sample" ticket for a visit nobody knows about.
+      expect(okRes.status).toBe(503);
       const body = await okRes.json();
-      expect(body.status).toBe('Home Shifa Dispatch Requested');
-      expect(body.booking[0].node_id).toBe(5);
+      expect(body.error).toMatch(/not saved/i);
+      expect(body.booking).toBeUndefined();
     });
   });
 
