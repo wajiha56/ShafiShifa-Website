@@ -78,6 +78,7 @@ describe('Prompt A: Shafi Shifa brand spelling & Gujranwala pilot boundary', () 
       'src/honeycomb/HoneycombHub.tsx',
       'src/honeycomb/NodeSelector.tsx',
       'supabase/migrations/20261206_honeycomb_hub.sql',
+      'supabase/migrations/20261208_honeycomb_coming_later.sql',
     ]);
     const pattern = /wazirabad|وزیر ?آباد/i;
     const offenders: string[] = [];

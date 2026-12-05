@@ -7,6 +7,7 @@ import type {
   HoneycombNode,
   LiveStatusColor,
 } from '../data/honeycombNodes';
+import { COMING_LATER_TEHSILS, COMING_LATER_TEXT, isNodeInPilot } from '../data/honeycombNodes';
 
 export function tierBadgeStyle(color: FacilityTierColor): string {
   if (color === 'Deep Navy') return 'bg-[#0F2942] text-white border-[#0F2942]';
@@ -151,6 +152,11 @@ export const NodeSelector: React.FC<NodeSelectorProps> = ({
             {selected.uc_code} · {tierLabel(selected.facility_tier, lang)}
           </span>
         )}
+        {selected && !isNodeInPilot(selected.node_id) && (
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold border border-amber-600/50 bg-amber-50 text-amber-950">
+            {COMING_LATER_TEXT.label[lang]}
+          </span>
+        )}
       </div>
 
       <div className="grid gap-2 sm:grid-cols-12">
@@ -173,10 +179,14 @@ export const NodeSelector: React.FC<NodeSelectorProps> = ({
             className="w-full min-h-11 px-3 py-2 rounded-lg border border-stone-300 bg-white text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-700"
           >
             {grouped.map(([tehsil, items]) => (
-              <optgroup key={tehsil} label={tehsil}>
+              <optgroup
+                key={tehsil}
+                label={COMING_LATER_TEHSILS.has(tehsil) ? `${tehsil} (${COMING_LATER_TEXT.label.en} · ${COMING_LATER_TEXT.label.ur})` : tehsil}
+              >
                 {items.map((n) => (
                   <option key={n.node_id} value={n.node_id}>
                     Node {n.node_id} ({n.uc_code}): {n.area_en} | {n.area_ur} [{n.tier_color}]
+                    {isNodeInPilot(n.node_id) ? '' : ` — ${COMING_LATER_TEXT.label[lang]}`}
                   </option>
                 ))}
               </optgroup>

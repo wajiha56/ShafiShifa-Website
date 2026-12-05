@@ -6,6 +6,8 @@ import {
   type FacilityTier,
   type HoneycombNode,
   type Top6DirectoryEntry,
+  COMING_LATER_TEXT,
+  isNodeInPilot,
 } from '../data/honeycombNodes';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -100,8 +102,10 @@ export async function fetchTop6Directory(
 ): Promise<{
   specialists: Top6DirectoryEntry[];
   facilities: Top6DirectoryEntry[];
-  mode: 'live' | 'sample';
+  mode: 'live' | 'sample' | 'coming_later';
 }> {
+  // "Coming later" nodes (outside the current pilot, see isNodeInPilot): no listings, not even samples.
+  if (!isNodeInPilot(nodeId)) return { specialists: [], facilities: [], mode: 'coming_later' };
   if (supabaseClient) {
     try {
       const [specRes, facRes] = await Promise.all([
@@ -163,6 +167,9 @@ export async function fetchTop6Directory(
 export async function createHomeShifaBooking(
   input: HomeShifaBookingInput
 ): Promise<HomeShifaBookingResult> {
+  if (!isNodeInPilot(input.node_id)) {
+    throw new Error(COMING_LATER_TEXT.notice.en);
+  }
   const payload = {
     node_id: input.node_id,
     patient_phone: input.patient_phone.trim(),

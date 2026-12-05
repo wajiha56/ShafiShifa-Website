@@ -129,6 +129,27 @@ export function tierColorForFacilityTier(tier: FacilityTier): FacilityTierColor 
   return 'Forest Green';
 }
 
+/**
+ * Wazirabad is now its own district, outside the current Gujranwala District pilot (PROMPT 0 rule 4).
+ * Owner's choice 2026-12-05 ("middle way"): its nodes stay in the hub, marked "coming later".
+ * On these nodes: no Top 6 and no Home Shifa bookings. The AI helper and its 1122 alarm still work,
+ * and providers may still register interest. The database enforces the same rule (honeycomb_nodes.in_pilot).
+ */
+export const COMING_LATER_TEHSILS: ReadonlySet<string> = new Set(['Wazirabad']);
+
+export function isNodeInPilot(nodeId: number): boolean {
+  const node = HONEYCOMB_36_NODES.find((n) => n.node_id === nodeId);
+  return !!node && !COMING_LATER_TEHSILS.has(node.tehsil);
+}
+
+export const COMING_LATER_TEXT = {
+  label: { en: 'coming later', ur: 'جلد آ رہا ہے' },
+  notice: {
+    en: 'This area is not in the current Gujranwala pilot yet. Doctor listings and Home Shifa visits here are coming later. In an emergency, call Rescue 1122.',
+    ur: 'یہ علاقہ ابھی گوجرانوالہ پائلٹ میں شامل نہیں۔ یہاں ڈاکٹروں کی فہرست اور ہوم شفا وزٹ جلد شروع ہوں گے۔ ایمرجنسی میں ریسکیو 1122 پر کال کریں۔',
+  },
+} as const;
+
 export function getHoneycombNode(nodeId: number): HoneycombNode {
   return HONEYCOMB_36_NODES.find((n) => n.node_id === nodeId) ?? HONEYCOMB_36_NODES[0];
 }

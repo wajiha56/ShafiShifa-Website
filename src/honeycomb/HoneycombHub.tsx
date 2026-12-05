@@ -26,6 +26,8 @@ import {
   SAMPLE_BADGE_UR,
   type HoneycombNode,
   type Top6DirectoryEntry,
+  COMING_LATER_TEXT,
+  isNodeInPilot,
 } from '../data/honeycombNodes';
 import {
   createHomeShifaBooking,
@@ -107,7 +109,7 @@ export const HoneycombHub: React.FC<{
   const [top6Facilities, setTop6Facilities] = useState<Top6DirectoryEntry[]>(() =>
     buildSampleTop6(1, 'Cardiology').facilities
   );
-  const [top6Mode, setTop6Mode] = useState<'live' | 'sample'>('sample');
+  const [top6Mode, setTop6Mode] = useState<'live' | 'sample' | 'coming_later'>('sample');
   const [top6Loading, setTop6Loading] = useState(false);
 
   // Load 36 nodes from Supabase if configured
@@ -140,6 +142,12 @@ export const HoneycombHub: React.FC<{
   }, [selectedNodeId, specialty]);
 
   const currentNode = nodes.find((n) => n.node_id === selectedNodeId) ?? getHoneycombNode(selectedNodeId);
+  const nodeInPilot = isNodeInPilot(selectedNodeId);
+  const comingLaterNotice = (
+    <div role="status" className={`rounded-lg border border-amber-600/50 bg-amber-50 p-3.5 text-sm text-amber-950${ur ? ' font-urdu' : ''}`}>
+      <strong>{currentNode.area_en} · {COMING_LATER_TEXT.label[lang]}.</strong> {COMING_LATER_TEXT.notice[lang]}
+    </div>
+  );
 
   const tabs: Array<{ id: HoneycombTab; icon: typeof Sparkles; en: string; ur: string }> = [
     { id: 'triage', icon: Sparkles, en: 'AI Triage', ur: 'اے آئی ٹرائیج' },
@@ -583,13 +591,15 @@ export const HoneycombHub: React.FC<{
                 </div>
               </div>
 
+              {!nodeInPilot && comingLaterNotice}
+
               {homeError && (
                 <p role="alert" className="text-xs text-red-800 font-medium">{homeError}</p>
               )}
 
               <button
                 type="submit"
-                disabled={homeSubmitting}
+                disabled={homeSubmitting || !nodeInPilot}
                 className="min-h-11 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-900 text-white font-semibold text-sm hover:bg-emerald-800 active:scale-[0.98] transition-all disabled:opacity-60"
               >
                 <Home className="w-4 h-4" aria-hidden="true" />
@@ -651,7 +661,7 @@ export const HoneycombHub: React.FC<{
                 </h2>
               </div>
               <span className="text-xs font-courier text-stone-600">
-                {top6Mode === 'live' ? 'Live Verified Records' : ur ? SAMPLE_BADGE_UR : SAMPLE_BADGE_EN}
+                {top6Mode === 'live' ? 'Live Verified Records' : top6Mode === 'coming_later' ? COMING_LATER_TEXT.label[lang] : ur ? SAMPLE_BADGE_UR : SAMPLE_BADGE_EN}
               </span>
             </div>
 
@@ -682,7 +692,9 @@ export const HoneycombHub: React.FC<{
               </div>
             </div>
 
-            {top6Loading ? (
+            {!nodeInPilot ? (
+              comingLaterNotice
+            ) : top6Loading ? (
               <p role="status" className="text-sm text-stone-600 py-6 text-center">
                 {ur ? 'ٹاپ 6 فہرست لوڈ ہو رہی ہے…' : 'Loading Top 6 Specialists & Facilities…'}
               </p>

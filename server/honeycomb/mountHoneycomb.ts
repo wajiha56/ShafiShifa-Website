@@ -10,8 +10,10 @@ import {
 import type { ServerContext } from '../serverContext.ts';
 import {
   buildSampleTop6,
+  COMING_LATER_TEXT,
   getHoneycombNode,
   HONEYCOMB_36_NODES,
+  isNodeInPilot,
 } from '../../src/data/honeycombNodes.ts';
 import { EMERGENCY_NOTICE, hasRedFlag } from './redFlags.ts';
 
@@ -192,6 +194,18 @@ export function mountHoneycomb(app: Express, ctx: ServerContext) {
     if (!nodeId || !specialty) {
       return res.status(400).json({ error: 'Valid nodeId (1–36) and specialty are required.' });
     }
+    // "Coming later" nodes (outside the current pilot, see isNodeInPilot): no listings yet, not even samples.
+    if (!isNodeInPilot(nodeId)) {
+      return res.json({
+        mode: 'coming_later',
+        node_id: nodeId,
+        specialty,
+        notice: COMING_LATER_TEXT.notice.en,
+        notice_ur: COMING_LATER_TEXT.notice.ur,
+        top_6_specialists: [],
+        top_6_facilities: [],
+      });
+    }
 
     const sb = getServerSupabase();
     if (sb) {
@@ -254,6 +268,9 @@ export function mountHoneycomb(app: Express, ctx: ServerContext) {
       return res.status(400).json({
         error: 'node_id (1–36), patient_phone, service_type, and preferred_slot are required.',
       });
+    }
+    if (!isNodeInPilot(nodeId)) {
+      return res.status(409).json({ error: COMING_LATER_TEXT.notice.en, error_ur: COMING_LATER_TEXT.notice.ur });
     }
 
     const row = {
