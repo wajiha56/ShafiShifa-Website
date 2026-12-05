@@ -13,6 +13,7 @@ import {
   getHoneycombNode,
   HONEYCOMB_36_NODES,
 } from '../../src/data/honeycombNodes.ts';
+import { EMERGENCY_NOTICE, hasRedFlag } from './redFlags.ts';
 
 function getServerSupabase(): SupabaseClient | null {
   const url = process.env.SUPABASE_URL;
@@ -89,7 +90,7 @@ export function mountHoneycomb(app: Express, ctx: ServerContext) {
     return res.json({ mode: 'sample', total_nodes: HONEYCOMB_36_NODES.length, nodes: HONEYCOMB_36_NODES });
   });
 
-  // 2. POST /api/triage — Gemini-powered AI Triage & Holistic Symptom Router
+  // 2. POST /api/triage — Gemini navigation helper: follow-up questions + suggested kind of doctor. No urgency label (rule 9, middle way); red flags via redFlags.ts
   app.post('/api/triage', triageLimiter, async (req, res) => {
     try {
       const nodeId = parseNodeId(req.body?.node_id);
@@ -104,20 +105,47 @@ export function mountHoneycomb(app: Express, ctx: ServerContext) {
       }
 
       const node = getHoneycombNode(nodeId);
-      const result = await runHoneycombTriageWithGemini({
-        node_id: nodeId,
-        node_label: `${node.area_en} (${node.uc_code}, ${node.tehsil})`,
-        symptoms: scrubPii(rawSymptoms),
-        language,
-      });
-
-      return res.json({
+      // Middle way (PROMPT 0 rule 9): emergencies are caught by a fixed word list, not by the AI.
+      // Checked on the patient's own words, before Gemini, so it works even if Gemini is down or slow.
+      const redFlag = hasRedFlag(rawSymptoms);
+      const emergency = {
+        red_flag: redFlag,
+        emergency_notice: redFlag ? EMERGENCY_NOTICE[language] : null,
+      };
+      const nodeInfo = {
         node_id: nodeId,
         node_area_en: node.area_en,
         node_area_ur: node.area_ur,
         uc_code: node.uc_code,
+      };
+
+      let result;
+      try {
+        result = await runHoneycombTriageWithGemini({
+          node_id: nodeId,
+          node_label: `${node.area_en} (${node.uc_code}, ${node.tehsil})`,
+          symptoms: scrubPii(rawSymptoms),
+          language,
+        });
+      } catch (aiErr) {
+        // A red flag must never be hidden behind an AI error: answer with the 1122 notice alone.
+        if (redFlag) {
+          return res.json({
+            ...nodeInfo,
+            ...emergency,
+            active_service: 'AI_Triage',
+            user_message: '',
+            triage_data: { follow_up_questions: [], recommended_specialty: '', holistic_guidance: '', medical_disclaimer: '' },
+          });
+        }
+        throw aiErr;
+      }
+
+      return res.json({
+        ...nodeInfo,
         triage_assessment: result.user_message,
         ...result,
+        ...emergency,
       });
     } catch (err: any) {
       const status = err instanceof GeminiApiError ? err.status : 500;

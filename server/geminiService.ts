@@ -339,19 +339,18 @@ export async function extractPrescriptionWithGemini(input: {
   };
 }
 
-export type TriageUrgencyLevel =
-  | 'Emergency (Immediate ER)'
-  | 'Urgent (Within 24h)'
-  | 'Routine / Home Shifa';
-
+/**
+ * Middle way (chosen 2026-12-05, PROMPT 0 rule 9): the AI asks follow-up questions and suggests which
+ * kind of doctor to see. It does NOT label urgency or decide whether home care is safe; emergencies are
+ * caught by a fixed word list (server/honeycomb/redFlags.ts) that always shows "Call Rescue 1122".
+ */
 export interface HoneycombTriageResult {
   active_service: 'AI_Triage';
   user_message: string;
   triage_data: {
-    urgency_level: TriageUrgencyLevel;
     follow_up_questions: string[];
+    /** A suggestion of which kind of doctor to see. Empty when the AI gave none (never a default). */
     recommended_specialty: string;
-    shafi_home_eligible: boolean;
     holistic_guidance: string;
     medical_disclaimer: string;
   };
@@ -384,36 +383,30 @@ export async function runHoneycombTriageWithGemini(input: {
         contents: `Node: Node ${input.node_id} (${input.node_label})\nPatient Symptoms:\n${input.symptoms}`,
         config: {
           systemInstruction:
-            `You are the AI Triage & Holistic Symptom Router for Shafi Shifa (built by Honeybee Code Studio) serving 36 Union Council nodes across Gujranwala Division. ${langRule} ` +
-            'Ask 3–4 short, targeted follow-up questions about severity, duration, and red flags. ' +
-            'Classify urgency strictly as "Emergency (Immediate ER)", "Urgent (Within 24h)", or "Routine / Home Shifa". ' +
-            'Recommend one clear clinical specialty (e.g. Cardiology, General Medicine, Pediatrics, Gynecology, Orthopedics, ENT, Dermatology). ' +
+            `You are the Shafi Shifa navigation helper (built by Honeybee Code Studio) serving 36 Union Council nodes across Gujranwala Division. ${langRule} ` +
+            'You help a patient find the right kind of doctor. You are not a doctor and you do not triage. ' +
+            'Ask 3–4 short follow-up questions a doctor would want answered (how long, how bad, what makes it better or worse). ' +
+            'Suggest one kind of doctor the patient could see (e.g. Cardiology, General Medicine, Pediatrics, Gynecology, Orthopedics, ENT, Dermatology), as a suggestion only. ' +
+            'Do NOT say how urgent it is, do NOT say it can wait, and do NOT say it is safe to manage at home. ' +
             'Provide one concise, comforting holistic physical-mental-spiritual wellness note in plain layman language. ' +
-            'Never diagnose conditions or prescribe doses. Always include a clear medical disclaimer noting Rescue 1122 for emergencies.',
+            'Never diagnose conditions or prescribe doses. Always include a clear disclaimer that this is not medical advice and to call Rescue 1122 in an emergency.',
           responseMimeType: 'application/json',
           responseSchema: {
             type: Type.OBJECT,
             properties: {
               user_message: { type: Type.STRING },
-              urgency_level: {
-                type: Type.STRING,
-                enum: ['Emergency (Immediate ER)', 'Urgent (Within 24h)', 'Routine / Home Shifa'],
-              },
               follow_up_questions: {
                 type: Type.ARRAY,
                 items: { type: Type.STRING },
               },
               recommended_specialty: { type: Type.STRING },
-              shafi_home_eligible: { type: Type.BOOLEAN },
               holistic_guidance: { type: Type.STRING },
               medical_disclaimer: { type: Type.STRING },
             },
             required: [
               'user_message',
-              'urgency_level',
               'follow_up_questions',
               'recommended_specialty',
-              'shafi_home_eligible',
               'holistic_guidance',
               'medical_disclaimer',
             ],
@@ -446,22 +439,15 @@ export async function runHoneycombTriageWithGemini(input: {
 
   try {
     const parsed = JSON.parse(raw);
-    const urgency: TriageUrgencyLevel =
-      parsed.urgency_level === 'Emergency (Immediate ER)' ||
-      parsed.urgency_level === 'Urgent (Within 24h)' ||
-      parsed.urgency_level === 'Routine / Home Shifa'
-        ? parsed.urgency_level
-        : 'Urgent (Within 24h)';
+    // Only the fields below are passed on; anything else the model adds (an urgency label, say) is dropped.
     return {
       active_service: 'AI_Triage',
       user_message: String(parsed.user_message || '').trim(),
       triage_data: {
-        urgency_level: urgency,
         follow_up_questions: Array.isArray(parsed.follow_up_questions)
           ? parsed.follow_up_questions.map((q: unknown) => String(q).trim()).filter(Boolean).slice(0, 4)
           : [],
-        recommended_specialty: String(parsed.recommended_specialty || 'General Medicine').trim(),
-        shafi_home_eligible: Boolean(parsed.shafi_home_eligible),
+        recommended_specialty: typeof parsed.recommended_specialty === 'string' ? parsed.recommended_specialty.trim() : '',
         holistic_guidance: String(parsed.holistic_guidance || '').trim(),
         medical_disclaimer:
           String(parsed.medical_disclaimer || '').trim() ||

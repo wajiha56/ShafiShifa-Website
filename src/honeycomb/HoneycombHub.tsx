@@ -59,11 +59,13 @@ interface TriageResponse {
   node_area_ur: string;
   uc_code: string;
   user_message: string;
+  /** Set by the server's fixed red-flag word list, not by the AI (PROMPT 0 rule 9, middle way). */
+  red_flag?: boolean;
+  emergency_notice?: string | null;
   triage_data: {
-    urgency_level: 'Emergency (Immediate ER)' | 'Urgent (Within 24h)' | 'Routine / Home Shifa';
     follow_up_questions: string[];
+    /** A suggestion only; empty when the AI gave none. */
     recommended_specialty: string;
-    shafi_home_eligible: boolean;
     holistic_guidance: string;
     medical_disclaimer: string;
   };
@@ -202,12 +204,6 @@ export const HoneycombHub: React.FC<{
     } finally {
       setHomeSubmitting(false);
     }
-  };
-
-  const urgencyColors = (level: string) => {
-    if (level.includes('Emergency')) return 'border-red-700 bg-red-50 text-red-950';
-    if (level.includes('Urgent')) return 'border-amber-600 bg-amber-50 text-amber-950';
-    return 'border-emerald-700 bg-emerald-50 text-emerald-950';
   };
 
   return (
@@ -402,13 +398,31 @@ export const HoneycombHub: React.FC<{
 
             {triageResult && (
               <div className="rounded-xl border border-stone-300 bg-[#FAF7F0] p-4 sm:p-5 space-y-4">
-                <div className={`rounded-lg border p-3.5 flex flex-wrap items-center justify-between gap-2 ${urgencyColors(triageResult.triage_data.urgency_level)}`}>
-                  <div className="font-bold text-sm">
-                    {triageResult.triage_data.urgency_level}
+                {triageResult.red_flag && (
+                  <div role="alert" className="rounded-lg border-2 border-red-700 bg-red-50 p-3.5 flex flex-wrap items-center justify-between gap-3 text-red-950">
+                    <div className={`flex items-start gap-2 text-sm font-bold${uf}`}>
+                      <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>{triageResult.emergency_notice}</span>
+                    </div>
+                    <a
+                      href="tel:1122"
+                      className="min-h-11 inline-flex items-center px-4 py-2 rounded-lg bg-red-700 text-white text-sm font-bold hover:bg-red-800"
+                    >
+                      {ur ? '1122 پر کال کریں' : 'Call 1122'}
+                    </a>
                   </div>
+                )}
+
+                <div className="rounded-lg border border-stone-300 bg-white p-3.5 flex flex-wrap items-center justify-between gap-2 text-stone-900">
                   <div className="text-xs font-semibold">
-                    Node {triageResult.node_id} ({triageResult.uc_code}) · {triageResult.triage_data.recommended_specialty}
+                    Node {triageResult.node_id} ({triageResult.uc_code})
                   </div>
+                  {triageResult.triage_data.recommended_specialty && (
+                    <div className={`text-xs${uf}`}>
+                      {ur ? 'تجویز (صرف رہنمائی): ' : 'Suggested doctor (guidance only): '}
+                      <strong>{triageResult.triage_data.recommended_specialty}</strong>
+                    </div>
+                  )}
                 </div>
 
                 <p className={`text-sm text-stone-800 leading-relaxed${uf}`}>{triageResult.user_message}</p>
@@ -449,13 +463,11 @@ export const HoneycombHub: React.FC<{
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
 
-                  {triageResult.triage_data.shafi_home_eligible && (
+                  {/* The patient decides whether a home visit suits them; the AI does not judge that. */}
+                  {!triageResult.red_flag && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setHomeUrgency(triageResult.triage_data.urgency_level);
-                        setActiveTab('home-shifa');
-                      }}
+                      onClick={() => setActiveTab('home-shifa')}
                       className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800"
                     >
                       <span>{ur ? 'Home Shifa وزٹ بک کریں' : 'Book Home Shifa Visit'}</span>
@@ -464,7 +476,7 @@ export const HoneycombHub: React.FC<{
 
                   <a
                     href={buildWhatsAppShareUrl(
-                      `Shafi Shifa AI Triage Summary\nNode ${triageResult.node_id} (${triageResult.uc_code}): ${triageResult.node_area_en}\nUrgency: ${triageResult.triage_data.urgency_level}\nRecommended Specialty: ${triageResult.triage_data.recommended_specialty}\nTime: ${new Date().toISOString()}`
+                      `Shafi Shifa AI Triage Summary\nNode ${triageResult.node_id} (${triageResult.uc_code}): ${triageResult.node_area_en}${triageResult.triage_data.recommended_specialty ? `\nSuggested doctor (guidance only): ${triageResult.triage_data.recommended_specialty}` : ''}\nTime: ${new Date().toISOString()}`
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
