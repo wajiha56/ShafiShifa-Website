@@ -157,8 +157,14 @@ export const OnboardingWizard: React.FC<WizardProps> = ({
         hbcs_sync_ready: mode === 'Pharmacy_HBCS' ? hbcsSyncReady : dailyCheckin,
       });
       setSubmitted(result);
-    } catch {
-      setSubmitError('Submission failed. Please retry.');
+    } catch (err) {
+      setSubmitted(null);
+      const reason = err instanceof Error && err.message ? ` (${err.message})` : '';
+      setSubmitError(
+        ur
+          ? 'آپ کی درخواست محفوظ نہیں ہوئی اور آپ آڈٹ کیو میں شامل نہیں ہیں۔ براہِ کرم دوبارہ کوشش کریں یا واٹس ایپ پر رابطہ کریں۔'
+          : `Your sign-up was NOT saved and you are not in the audit queue yet${reason}. Please try again or contact us on WhatsApp.`
+      );
     } finally {
       setSubmitting(false);
     }
@@ -469,8 +475,7 @@ export const OnboardingWizard: React.FC<WizardProps> = ({
             </span>
           </div>
           <p className="text-xs text-stone-700 font-courier">
-            ID: {submitted.id} · Status: {submitted.verification_status} · Mode:{' '}
-            {submitted.mode === 'live' ? 'Live Supabase' : 'Offline / Sample Queue'}
+            ID: {submitted.id} · Status: {submitted.verification_status}
           </p>
         </div>
       )}

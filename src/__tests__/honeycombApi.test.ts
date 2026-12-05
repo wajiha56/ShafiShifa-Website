@@ -101,7 +101,7 @@ describe('Honeycomb Hub Express API routes', () => {
     });
   });
 
-  it('POST /api/onboarding validates category and queues Pharmacy HBCS onboarding', async () => {
+  it('POST /api/onboarding validates category and never issues an unsaved confirmation', async () => {
     const app = createTestApp();
     await withServer(app, async (base) => {
       const badRes = await fetch(`${base}/api/onboarding`, {
@@ -129,10 +129,11 @@ describe('Honeycomb Hub Express API routes', () => {
           hbcs_sync_ready: true,
         }),
       });
-      expect(okRes.status).toBe(201);
+      // No database in the test app: the sign-up is NOT saved, so no confirmation ID is issued.
+      expect(okRes.status).toBe(503);
       const body = await okRes.json();
-      expect(body.record[0].onboarding_category).toBe('Pharmacy_HBCS');
-      expect(body.record[0].cold_chain_available).toBe(true);
+      expect(body.error).toMatch(/not saved/);
+      expect(body.record).toBeUndefined();
     });
   });
 

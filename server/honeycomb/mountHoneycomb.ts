@@ -321,6 +321,9 @@ export function mountHoneycomb(app: Express, ctx: ServerContext) {
         error: 'node_id (1–36), entity_name, contact_whatsapp, and license_or_council_id are required.',
       });
     }
+    if (!isNodeInPilot(nodeId)) {
+      return res.status(409).json({ error: COMING_LATER_TEXT.notice.en, error_ur: COMING_LATER_TEXT.notice.ur });
+    }
 
     const row = {
       onboarding_category: category,
@@ -332,34 +335,30 @@ export function mountHoneycomb(app: Express, ctx: ServerContext) {
       hbcs_sync_ready: Boolean(req.body?.hbcs_sync_ready),
     };
 
+    // Only a saved sign-up gets a confirmation ID. No database, or a failed insert, is a failure:
+    // a "sample" ID would make a provider believe they are in the audit queue when nobody has them.
     const sb = getServerSupabase();
-    if (sb) {
-      try {
-        const { data, error } = await sb.from('hbcs_onboarding_queue').insert(row).select('*');
-        if (!error && data) {
-          return res.status(201).json({
-            mode: 'live',
-            status: 'Submitted to Honeybee Code Studio Audit Queue',
-            record: data,
-          });
-        }
-      } catch {
-        // fall through to sample confirmation
-      }
+    if (!sb) {
+      return res.status(503).json({ error: 'Provider sign-up is not switched on yet. Your details were not saved.' });
     }
-
-    return res.status(201).json({
-      mode: 'sample',
-      status: 'Submitted to Honeybee Code Studio Audit Queue',
-      record: [
-        {
-          id: `HBCS-${nodeId}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`,
-          ...row,
-          verification_status: 'Pending_HBCS_Audit',
-          created_at: new Date().toISOString(),
-        },
-      ],
-    });
+    try {
+      const { data, error } = await sb.from('hbcs_onboarding_queue').insert(row).select('*');
+      if (error || !data?.length) {
+        return res.status(502).json({ error: 'Your sign-up could not be saved. Please try again.' });
+      }
+      void sendMetaWhatsAppAlert({
+        text:
+          `New provider sign-up: ${category}, node ${nodeId}, "${entityName}". ` +
+          `WhatsApp ${maskPhone(contactWhatsapp)}. Licence/council ID to verify by hand.`,
+      }).catch(() => undefined);
+      return res.status(201).json({
+        mode: 'live',
+        status: 'Submitted to Honeybee Code Studio Audit Queue',
+        record: data,
+      });
+    } catch {
+      return res.status(502).json({ error: 'Your sign-up could not be saved. Please try again.' });
+    }
   });
 
   // 7. POST /api/cron/9am-downgrade — Auto-downgrade unconfirmed clinics to Slate Gray (protected by CRON_SECRET)

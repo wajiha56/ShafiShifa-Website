@@ -55,7 +55,7 @@ export interface HbcsOnboardingInput {
 
 export interface HbcsOnboardingResult {
   id: string;
-  mode: 'live' | 'sample';
+  mode: 'live';
   created_at: string;
   verification_status: string;
 }
@@ -238,26 +238,19 @@ export async function submitHbcsOnboarding(
     hbcs_sync_ready: Boolean(input.hbcs_sync_ready),
   };
 
-  if (supabaseClient) {
-    try {
-      const { data, error } = await supabaseClient
-        .from('hbcs_onboarding_queue')
-        .insert(payload)
-        .select('id, created_at, verification_status')
-        .single();
-      if (!error && data) {
-        return {
-          id: String(data.id),
-          mode: 'live',
-          created_at: String(data.created_at || new Date().toISOString()),
-          verification_status: String(data.verification_status || 'Pending_HBCS_Audit'),
-        };
-      }
-    } catch {
-      // fall through to backend route
-    }
+  if (!isNodeInPilot(payload.node_id)) {
+    throw new Error(COMING_LATER_TEXT.notice.en);
   }
 
+  const result = (row: any): HbcsOnboardingResult => ({
+    id: String(row.id),
+    mode: 'live',
+    created_at: String(row.created_at || new Date().toISOString()),
+    verification_status: String(row.verification_status || 'Pending_HBCS_Audit'),
+  });
+
+  // Server first; a direct Supabase insert only when the server cannot be reached.
+  // Never a made-up confirmation ID: a provider must only see one for a saved row.
   try {
     const res = await fetch('/api/onboarding', {
       method: 'POST',
@@ -267,21 +260,23 @@ export async function submitHbcsOnboarding(
     if (res.ok) {
       const body = await res.json();
       const row = Array.isArray(body?.record) ? body.record[0] : body?.record;
-      return {
-        id: String(row?.id || `HBCS-${Date.now().toString(36).toUpperCase()}`),
-        mode: body?.mode === 'live' ? 'live' : 'sample',
-        created_at: String(row?.created_at || new Date().toISOString()),
-        verification_status: String(row?.verification_status || 'Pending_HBCS_Audit'),
-      };
+      if (body?.mode === 'live' && row?.id) return result(row);
+    } else if (res.status === 409 || res.status === 400) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(String(body?.error || 'Sign-up was refused.'));
     }
-  } catch {
-    // offline sample confirmation
+  } catch (err) {
+    if (err instanceof Error && !(err instanceof TypeError)) throw err; // refused by the server: do not retry
   }
 
-  return {
-    id: `HBCS-${payload.node_id}-${Date.now().toString(36).toUpperCase()}`,
-    mode: 'sample',
-    created_at: new Date().toISOString(),
-    verification_status: 'Pending_HBCS_Audit',
-  };
+  if (supabaseClient) {
+    const { data, error } = await supabaseClient
+      .from('hbcs_onboarding_queue')
+      .insert(payload)
+      .select('id, created_at, verification_status')
+      .single();
+    if (!error && data) return result(data);
+  }
+
+  throw new Error('Sign-up was not saved.');
 }
