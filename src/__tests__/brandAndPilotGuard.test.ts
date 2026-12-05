@@ -20,8 +20,6 @@ function walkFiles(dirPath: string): string[] {
     const fullPath = path.join(dirPath, entry.name);
     if (entry.isDirectory()) {
       if (entry.name === 'node_modules' || entry.name === 'dist') continue;
-      const relDir = path.relative(ROOT, fullPath).split(path.sep).join('/');
-      if (relDir === 'public/assets/aistudio') continue;
       results.push(...walkFiles(fullPath));
     } else if (entry.isFile() && TEXT_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) {
       results.push(fullPath);
