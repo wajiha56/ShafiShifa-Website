@@ -55,10 +55,14 @@ Rules the summary follows (PROMPT 0, rule 5):
 - Answers: `400` bad id, `404` not on the roster, `503` roster not switched on (no Supabase env), `200` otherwise.
   Cached for 60 seconds.
 
-## Known issue to fix next
+## Invented provider values (found during Prompt 1, now fixed)
 
-The current admin approval (`server/admin/mountAdmin.ts`) and `GET /api/public/provider/:id`
-(`server/directory/mountDirectory.ts`) fill missing values with invented ones: `licenseNumber: 'PMDC-VERIFIED'`,
-`feeRange: 'PKR 1000 - 2000'`, `weeklySchedule: 'Mon - Sat: 9 AM - 2 PM'`, `gender: 'other'`, default
-coordinates and languages. That breaks PROMPT 0 rule 5. Until it is fixed, the summary treats
-`'PMDC-VERIFIED'` as "no number" and takes fee and timings from Supabase only.
+The admin approval (`server/admin/mountAdmin.ts`) and `GET /api/public/provider/:id`
+(`server/directory/mountDirectory.ts`) used to fill missing values with invented ones: `licenseNumber: 'PMDC-VERIFIED'`
+or `'N/A'`, `feeRange: 'PKR 1000 - 2000'`, `weeklySchedule: 'Mon - Sat: 9 AM - 2 PM'`, `gender: 'other'`, default
+coordinates, zone and languages. That broke PROMPT 0 rule 5.
+
+Now every public profile field goes through `server/directory/publicProviderFields.ts`: a real value or `null`.
+Records already stored with those strings are read back as "not provided", using one shared list
+(`LEGACY_PLACEHOLDERS`) that the doctor summary also uses. `src/__tests__/publicProviderFields.test.ts` fails if
+any server file writes those values again.

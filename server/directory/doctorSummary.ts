@@ -1,4 +1,5 @@
 import express, { type Request, type Response } from 'express';
+import { LEGACY_PLACEHOLDERS } from './publicProviderFields.ts';
 
 /**
  * GET /api/v1/doctors/:id/summary
@@ -17,10 +18,10 @@ type Row = Record<string, unknown>;
 export const DOCTOR_SUMMARY_ID = /^[A-Za-z0-9_-]{1,128}$/;
 
 /**
- * Values that older admin code wrote into doctors_public when the real value was missing
- * (server/admin/mountAdmin.ts). They are not facts, so the summary treats them as "not provided".
+ * Licence values older admin code wrote when the real one was missing. One shared list
+ * (server/directory/publicProviderFields.ts); here they count as "no number".
  */
-export const PLACEHOLDER_LICENSE_VALUES = new Set(['PMDC-VERIFIED', '']);
+export const PLACEHOLDER_LICENSE_VALUES: ReadonlySet<string> = LEGACY_PLACEHOLDERS.licenseNumber;
 
 export interface DoctorSummaryShift {
   shiftId: string;
