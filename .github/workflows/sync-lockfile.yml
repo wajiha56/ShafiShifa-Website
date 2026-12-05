@@ -1,0 +1,63 @@
+# Keeps package-lock.json in step with package.json.
+#
+# Why: AI Studio updates package.json and bun.lock but not npm's package-lock.json, and then
+# `npm ci` in build-and-test refuses to install ("lock file ... does not satisfy ..."), so nothing
+# gets type-checked, tested or built. This job regenerates the lock file on GitHub's servers and
+# commits it only when it actually changed, then starts build-and-test on the result.
+#
+# No loop: the bot commit changes package-lock.json only, which is not in `paths` below.
+name: Sync package-lock.json
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - .github/workflows/sync-lockfile.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write   # commit the updated lock file
+  actions: write    # start build-and-test afterwards
+
+concurrency:
+  group: sync-lockfile
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Regenerate package-lock.json from package.json
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Commit if it changed
+        id: commit
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "package-lock.json already matches package.json."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "chore: sync package-lock.json with package.json [bot]"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # Pushes made with GITHUB_TOKEN do not start other workflows, but a workflow_dispatch does.
+      - name: Start build-and-test on the updated main
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build-and-test.yml --ref main
