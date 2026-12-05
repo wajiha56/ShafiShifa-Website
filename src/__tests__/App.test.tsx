@@ -51,6 +51,34 @@ describe('App', () => {
     }
   });
 
+  it('lays out the care view in the agreed order, and every menu target is a real section', async () => {
+    await renderReady();
+    const order = ['triage-search', 'seasonal-notice', 'hero-corridor', 'doctors-live-24x7', 'departments', 'nodes', 'gateways', 'shafi-farm', 'calculators', 'passes'];
+    const els = order.map((id) => {
+      const el = document.getElementById(id);
+      expect(el, id).toBeTruthy();
+      return el!;
+    });
+    for (let i = 1; i < els.length; i++) {
+      // each section comes after the one before it in the page
+      expect(els[i - 1].compareDocumentPosition(els[i]) & Node.DOCUMENT_POSITION_FOLLOWING, `${order[i - 1]} before ${order[i]}`).toBeTruthy();
+    }
+    // the sidebar's targets (src/components/Header.tsx) all exist
+    for (const id of ['triage-search', 'departments', 'nodes', 'gateways', 'shafi-farm', 'calculators', 'heritage', 'info-gazette']) {
+      expect(document.getElementById(id), id).toBeTruthy();
+    }
+  });
+
+  it('sends the Sign of the Bee and Prism & Hive to Honey Bee Code Studio', async () => {
+    await renderReady();
+    expect(document.getElementById('bee-sign')).toBeNull();
+    expect(document.getElementById('ten-dimensions')).toBeNull();
+    const card = document.querySelector('#sign-of-the-bee a')!;
+    expect(card.getAttribute('href')).toBe('https://www.honeybeecodestudio.com/sign-of-the-bee');
+    expect(card.getAttribute('rel')).toContain('noopener');
+    expect(card.closest('[data-view="heritage"]')).toBeTruthy();
+  });
+
   it('splits the home page into two views and keeps the hidden one in the page', async () => {
     localStorage.removeItem('ss_view');
     await renderReady();

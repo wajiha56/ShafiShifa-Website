@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   UserPlus,
 } from 'lucide-react';
-import { TenDimensions } from './TenDimensions';
+import { revealSection } from '../lib/pageView';
 import { PILOT_ZONE_COUNT } from '../data/pilotZones';
 
 interface HeroCorridorProps {
@@ -70,11 +70,11 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
         </div>
       </div>
 
-      {/* Main Hero: Corridor & Heritage + 10 Dimensions of Health (Prism & Hive) */}
+      {/* Main Hero: Corridor & Heritage. (The 10 Dimensions / Prism & Hive picture moved to
+          honeybeecodestudio.com/sign-of-the-bee on 5 Dec 2026.) */}
       <div className="rounded-2xl border border-stone-300 bg-white p-5 sm:p-10 shadow-xs">
-        <div className="grid gap-8 xl:gap-10 xl:grid-cols-12 items-center">
-          {/* Left Editorial Column */}
-          <div className="xl:col-span-7 space-y-5">
+        <div className="grid gap-8 xl:gap-10 items-center">
+          <div className="space-y-5 max-w-3xl">
             <p className="text-xs font-semibold uppercase tracking-widest text-emerald-800">
               Regional Medical Heritage &amp; Clinical Directory
             </p>
@@ -133,16 +133,6 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
             </div>
           </div>
 
-          {/* Right Column: 10 Dimensions of Health, Prism & Hive (classic 9 Pillars kept behind a tab) */}
-          <div className="xl:col-span-5 flex justify-center min-w-0">
-            <TenDimensions
-              lang={lang}
-              onExplore={(target) => {
-                onSelectGateway(target);
-                document.getElementById('gateways')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-            />
-          </div>
         </div>
       </div>
 
@@ -168,7 +158,8 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
                 key={gw.id}
                 onClick={() => {
                   onSelectGateway(gw.id);
-                  document.getElementById('gateways')?.scrollIntoView({ behavior: 'smooth' });
+                  // Opens the services view and loads the section first (a plain scroll did nothing from Heritage).
+                  revealSection('gateways');
                 }}
                 className="group flex items-start gap-3 p-4 hover:bg-emerald-50/50 text-start transition-colors"
               >
