@@ -10,6 +10,8 @@ export type AdminResult<T> = { ok: true; value: T } | { ok: false; errors: strin
 
 type Input = Record<string, unknown>;
 const ID = /^[A-Za-z0-9_-]{2,64}$/;
+/** Firestore auto IDs are 20 letters/digits; admin-made IDs may use _ or -. Same rule as the SQL check. */
+export const FIRESTORE_ID = /^[A-Za-z0-9_-]{1,128}$/;
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const COVERAGE: CoverageMode[] = ["regular", "upcoming_window", "night_early_am", "on_call_fallback"];
 const FACILITY_TYPES: FacilityLocation["facility_type"][] = [
@@ -87,6 +89,12 @@ export function validateDoctorInput(body: Input) {
   if (has(body, "pmdc_verified")) {
     if (body.pmdc_verified === true && !str(body.pmdc_number)) errors.push("pmdc_verified: needs pmdc_number in the same request");
     else facts.pmdc_verified = body.pmdc_verified === true;
+  }
+  // Link to the Firestore doctors/{id} record (migration 20261205, docs/DATA_OWNERSHIP.md).
+  if (has(body, "firestore_doctor_id")) {
+    const f = str(body.firestore_doctor_id);
+    if (f && !FIRESTORE_ID.test(f)) errors.push("firestore_doctor_id: 1–128 letters, digits, _ or - (no spaces)");
+    else facts.firestore_doctor_id = f || null;
   }
 
   return done(errors, {
