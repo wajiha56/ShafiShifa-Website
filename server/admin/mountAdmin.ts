@@ -1,14 +1,22 @@
+import crypto from 'node:crypto';
 import type { Express } from 'express';
 import { firestoreDb, FieldValue } from '../firestoreAdmin.ts';
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import type { ServerContext } from '../serverContext.ts';
 import { buildPublicProviderFields, resolveZone } from '../directory/publicProviderFields.ts';
 
+function secretsMatch(given: unknown, expected: string): boolean {
+  if (typeof given !== 'string' || !given) return false;
+  const a = crypto.createHash('sha256').update(given).digest();
+  const b = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
 /**
  * Admin: custom claims, provider verification and status, audit logs, admin notifications.
  */
 export function mountAdmin(app: Express, ctx: ServerContext) {
-  const { apiLimiter, requireAdmin, DEFAULT_ADMIN_EMAIL } = ctx;
+  const { apiLimiter, requireAdmin, requireFirebaseAuth, DEFAULT_ADMIN_EMAIL } = ctx;
   // API: Admin Custom Claims Assignment (Requirement 3: strictly guarded by requireAdmin)
   // Supports setting doctor/clinician/pharmacist/admin custom claims via Firebase Admin SDK
   app.post(['/api/admin/set-user-claims', '/api/admin/set-claims'], requireAdmin, async (req: any, res: any) => {
@@ -16,9 +24,9 @@ export function mountAdmin(app: Express, ctx: ServerContext) {
       const { uid, email, role, claims, secret } = req.body || {};
       const expectedSecret = process.env.ADMIN_CLAIM_SECRET || process.env.ADMIN_SECRET;
 
-      // If an administrative secret is configured in the environment, verify it matches
-      if (expectedSecret && secret && secret !== expectedSecret) {
-        return res.status(403).json({ success: false, error: 'Unauthorized: Invalid administrative secret.' });
+      // If an administrative secret is configured in the environment, it MUST be provided and match
+      if (expectedSecret && !secretsMatch(secret, expectedSecret)) {
+        return res.status(403).json({ success: false, error: 'Unauthorized: Missing or invalid administrative secret.' });
       }
 
       // a. If no role or claims are sent, return 400. Never default to admin.
@@ -200,10 +208,11 @@ export function mountAdmin(app: Express, ctx: ServerContext) {
     }
   });
 
-  // API: Admin Provider Verification / Rejection / Suspension Action (Sanitized admin email)
-  app.post('/api/admin/verify-provider', requireAdmin, async (req, res) => {
+  // API: Admin Provider Verification / Rejection / Suspension Action (Actor email derived strictly from verified token)
+  app.post('/api/admin/verify-provider', requireAdmin, async (req: any, res) => {
     try {
-      const { providerId, doctorId, role = 'doctor', action, reason, adminEmail = DEFAULT_ADMIN_EMAIL } = req.body || {};
+      const { providerId, doctorId, role = 'doctor', action, reason } = req.body || {};
+      const adminEmail = req.user?.email || req.user?.uid || DEFAULT_ADMIN_EMAIL;
       const targetId = providerId || doctorId;
 
       if (!targetId || !action) {
@@ -352,12 +361,12 @@ export function mountAdmin(app: Express, ctx: ServerContext) {
     });
   });
 
-  // API: Provider Self-Update Status & Profile
-  app.post('/api/provider/update-status', requireAdmin, async (req, res) => {
+  // API: Provider Self-Update Status & Profile (Verified owner or admin)
+  app.post('/api/provider/update-status', requireFirebaseAuth, async (req: any, res) => {
     try {
       const { providerId, role = 'doctor', status, availableAtMyPlace, homeVisitAvailable, languages, feeRange, weeklySchedule } = req.body || {};
 
-      if (!providerId) {
+      if (!providerId || typeof providerId !== 'string') {
         return res.status(400).json({ success: false, error: 'Provider ID is required.' });
       }
 
@@ -372,6 +381,12 @@ export function mountAdmin(app: Express, ctx: ServerContext) {
       }
 
       const privData = privSnap.data()!;
+      const callerIsAdmin = Boolean(
+        req.user?.admin === true || req.user?.role === 'admin' || req.user?.role === 'super_admin'
+      );
+      if (!callerIsAdmin && privData.userId !== req.user?.uid) {
+        return res.status(403).json({ success: false, error: 'Forbidden: You can only update your own provider profile.' });
+      }
 
       if (privData.verificationStatus !== 'verified') {
         return res.status(403).json({ success: false, error: 'Unverified providers cannot update status or public details.' });
@@ -430,20 +445,25 @@ export function mountAdmin(app: Express, ctx: ServerContext) {
     }
   });
 
-  // API: Admin Audit Logs List
+  // API: Admin Audit Logs List (Bounded indexed query)
   app.get('/api/admin/audit-logs', requireAdmin, async (req, res) => {
     try {
-      const snap = await firestoreDb.collection('audit_logs').get();
+      const rawLimit = Number(req.query?.limit);
+      const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(Math.trunc(rawLimit), 1), 500) : 100;
+      const snap = await firestoreDb
+        .collection('audit_logs')
+        .orderBy('timestamp', 'desc')
+        .limit(limit)
+        .get();
       const logs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      logs.sort((a: any, b: any) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime());
-      res.json({ success: true, logs });
+      res.json({ success: true, logs, limit });
     } catch (err: any) {
       res.status(500).json({ success: false, error: err?.message || 'Error fetching audit logs.' });
     }
   });
 
-  // API: Admin Notifications (Queue notification in Firestore without external sends)
-  app.post('/api/notify-admin', apiLimiter, async (req: any, res) => {
+  // API: Admin Notifications (Authenticated; queues structured notification in Firestore)
+  app.post('/api/notify-admin', requireFirebaseAuth, apiLimiter, async (req: any, res) => {
     try {
       const { name, phone, hospitalName } = req.body || {};
 
@@ -485,10 +505,16 @@ export function mountAdmin(app: Express, ctx: ServerContext) {
       }
 
       await firestoreDb.collection('admin_notifications').add({
+        type: 'clinic_inquiry',
+        title: `Clinic inquiry from ${trimmedHospitalName}`,
+        message: `${trimmedName} (${trimmedPhone}) requested onboarding follow-up for ${trimmedHospitalName}.`,
+        userId: req.user.uid,
         name: trimmedName,
         phone: trimmedPhone,
         hospitalName: trimmedHospitalName,
-        createdAt: FieldValue.serverTimestamp(),
+        read: false,
+        createdAt: new Date().toISOString(),
+        serverTimestamp: FieldValue.serverTimestamp(),
       });
 
       return res.json({ success: true });

@@ -164,7 +164,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
         </div>
 
         {/* Category Filter Tabs */}
-        <div className="flex items-center gap-1 p-1 bg-stone-200/70 rounded-lg shrink-0 max-w-full overflow-x-auto">
+        <div className="ss-scroll-x flex items-center gap-1 p-1 bg-stone-200/70 rounded-lg shrink-0 max-w-full overflow-x-auto scroll-smooth">
           <button
             onClick={() => setFilter('all')}
             className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
@@ -298,14 +298,14 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
           <p className="text-xs font-semibold uppercase tracking-widest text-emerald-800">
             {lang === 'ur' ? <span className="font-urdu normal-case tracking-normal">مرحلہ 2 · علاقہ</span> : 'Step 2 · Area'}
           </p>
-          <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label={lang === 'ur' ? 'علاقہ' : 'Area'}>
+          <div className="ss-scroll-x flex gap-2 overflow-x-auto pb-1 snap-x scroll-smooth" role="group" aria-label={lang === 'ur' ? 'علاقہ' : 'Area'}>
             {['all', ...areas].map((a) => (
               <button
                 key={a}
                 type="button"
                 onClick={() => setArea(a)}
                 aria-pressed={area === a}
-                className={`shrink-0 inline-flex items-center gap-1.5 min-h-10 px-3 rounded-full border text-xs font-semibold transition-colors ${
+                className={`snap-start shrink-0 inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-full border text-xs font-semibold active:scale-95 transition-all ${
                   area === a ? 'bg-emerald-900 text-white border-emerald-900' : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100'
                 }`}
               >
@@ -318,7 +318,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
       </div>
 
       {/* Active Department Broadsheet Roster */}
-      <div className="rounded-2xl border border-stone-300 bg-white p-6 sm:p-8 space-y-6">
+      <div className="rounded-2xl border border-stone-300 bg-white p-4 sm:p-8 space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-stone-200 pb-5">
           <div className="space-y-1">
             <div className="text-xs text-stone-500">

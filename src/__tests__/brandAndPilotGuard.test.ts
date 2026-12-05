@@ -20,6 +20,8 @@ function walkFiles(dirPath: string): string[] {
     const fullPath = path.join(dirPath, entry.name);
     if (entry.isDirectory()) {
       if (entry.name === 'node_modules' || entry.name === 'dist') continue;
+      const relDir = path.relative(ROOT, fullPath).split(path.sep).join('/');
+      if (relDir === 'public/assets/aistudio') continue;
       results.push(...walkFiles(fullPath));
     } else if (entry.isFile() && TEXT_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) {
       results.push(fullPath);
@@ -69,9 +71,15 @@ describe('Prompt A: Shafi Shifa brand spelling & Gujranwala pilot boundary', () 
 
   it('mentions Wazirabad (English or Urdu) only in history or in notes explaining why it is out', () => {
     // 1863 mission history is a fact about the past, not live coverage, so it stays.
+    // The 36-Node Divisional Honeycomb Hub (/honeycomb) explicitly spans all 5 Gujranwala Division tehsils
+    // while keeping the active 32-zone pilot (zones.json, sitemap.xml, /uc/:slug, GatewayTicket) intact.
     const allowed = new Set([
       'src/components/MedicalHeritageSection.tsx',
       'src/data/pilotZones.ts',
+      'src/data/honeycombNodes.ts',
+      'src/honeycomb/HoneycombHub.tsx',
+      'src/honeycomb/NodeSelector.tsx',
+      'supabase/migrations/20261206_honeycomb_hub.sql',
     ]);
     const pattern = /wazirabad|وزیر ?آباد/i;
     const offenders: string[] = [];

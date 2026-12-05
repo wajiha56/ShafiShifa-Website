@@ -46,13 +46,12 @@ export function mountEngagement(app: Express, ctx: ServerContext) {
     }
   });
 
-  // API: Referral Ladder - List Referrals (Protected: Admin or Caller-Filtered)
+  // API: Referral Ladder - List Referrals (Indexed & Bounded: Admin or Caller-Scoped)
   app.get('/api/referrals/list', requireFirebaseAuth, async (req: any, res) => {
     try {
       const { fromProviderId, zoneId, urgency, status } = req.query || {};
-      const snap = await firestoreDb.collection('referrals').get();
-
-      let referrals = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const rawLimit = Number(req.query?.limit);
+      const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(Math.trunc(rawLimit), 1), 200) : 100;
 
       const isAdminUser = Boolean(
         req.user.admin === true ||
@@ -60,9 +59,23 @@ export function mountEngagement(app: Express, ctx: ServerContext) {
         req.user.role === 'super_admin'
       );
 
-      // If caller is not admin, strictly restrict to their own records
-      if (!isAdminUser) {
-        referrals = referrals.filter((r: any) => r.userId === req.user.uid || r.fromProviderId === req.user.uid);
+      let referrals: any[] = [];
+      if (isAdminUser) {
+        const snap = await firestoreDb
+          .collection('referrals')
+          .orderBy('createdAt', 'desc')
+          .limit(limit)
+          .get();
+        referrals = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } else {
+        const [byUserSnap, byProviderSnap] = await Promise.all([
+          firestoreDb.collection('referrals').where('userId', '==', req.user.uid).limit(limit).get(),
+          firestoreDb.collection('referrals').where('fromProviderId', '==', req.user.uid).limit(limit).get(),
+        ]);
+        const merged = new Map<string, any>();
+        for (const d of byUserSnap.docs) merged.set(d.id, { id: d.id, ...d.data() });
+        for (const d of byProviderSnap.docs) merged.set(d.id, { id: d.id, ...d.data() });
+        referrals = Array.from(merged.values());
       }
 
       if (fromProviderId) {
@@ -80,17 +93,18 @@ export function mountEngagement(app: Express, ctx: ServerContext) {
 
       referrals.sort((a: any, b: any) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
 
-      res.json({ success: true, referrals });
+      res.json({ success: true, referrals: referrals.slice(0, limit) });
     } catch (err: any) {
       console.error('Error listing referrals:', err);
       res.status(500).json({ success: false, error: err?.message || 'Failed to list referrals.' });
     }
   });
 
-  // API: Referral Ladder - Update Referral Status (Sanitized admin email)
-  app.post('/api/referrals/update-status', requireAdmin, async (req, res) => {
+  // API: Referral Ladder - Update Referral Status (Actor derived strictly from verified admin token)
+  app.post('/api/referrals/update-status', requireAdmin, async (req: any, res) => {
     try {
-      const { referralId, status, adminEmail = DEFAULT_ADMIN_EMAIL } = req.body || {};
+      const { referralId, status } = req.body || {};
+      const adminEmail = req.user?.email || req.user?.uid || DEFAULT_ADMIN_EMAIL;
 
       if (!referralId || !status) {
         return res.status(400).json({ success: false, error: 'referralId and status are required.' });
@@ -170,7 +184,7 @@ export function mountEngagement(app: Express, ctx: ServerContext) {
       res.json({ success: true, counted: false, message: 'Session already counted for zone today.' });
     } catch (err: any) {
       console.error('Error in /api/handoff/count:', err);
-      res.json({ success: true, counted: false, error: err?.message });
+      res.status(500).json({ success: false, counted: false, error: err?.message || 'Failed to record handoff count.' });
     }
   });
 
@@ -205,23 +219,22 @@ export function mountEngagement(app: Express, ctx: ServerContext) {
     }
   });
 
-  // API: Patient Problem Reports - List Reports (Protected: Admin or Caller-Filtered)
+  // API: Patient Problem Reports - List Reports (Indexed & Bounded: Admin or Caller-Scoped)
   app.get('/api/reports/list', requireFirebaseAuth, async (req: any, res) => {
     try {
-      const snap = await firestoreDb.collection('reports').get();
-      let reports = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-
+      const rawLimit = Number(req.query?.limit);
+      const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(Math.trunc(rawLimit), 1), 200) : 100;
       const isAdminUser = Boolean(
         req.user.admin === true ||
         req.user.role === 'admin' ||
         req.user.role === 'super_admin'
       );
 
-      // If caller is not admin, restrict to their own submitted reports
-      if (!isAdminUser) {
-        reports = reports.filter((r: any) => r.userId === req.user.uid);
-      }
+      const snap = isAdminUser
+        ? await firestoreDb.collection('reports').orderBy('createdAt', 'desc').limit(limit).get()
+        : await firestoreDb.collection('reports').where('userId', '==', req.user.uid).limit(limit).get();
 
+      const reports = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       reports.sort((a: any, b: any) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
       res.json({ success: true, reports });
     } catch (err: any) {
@@ -273,7 +286,7 @@ export function mountEngagement(app: Express, ctx: ServerContext) {
       res.json({ success: true, message: 'Feedback recorded successfully.' });
     } catch (err: any) {
       console.error('Error in /api/feedback/submit:', err);
-      res.json({ success: true, error: err?.message });
+      res.status(500).json({ success: false, error: err?.message || 'Failed to record feedback.' });
     }
   });
 

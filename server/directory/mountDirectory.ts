@@ -2,7 +2,6 @@ import type { Express } from 'express';
 import path from 'path';
 import { firestoreDb } from '../firestoreAdmin.ts';
 import { findUcBySlug, renderUcStaticPage } from '../ucPages.ts';
-import { generateSitemapXml } from '../scripts/generateSitemap.ts';
 import type { ServerContext } from '../serverContext.ts';
 import { toPublicProviderResponse } from './publicProviderFields.ts';
 
@@ -19,21 +18,32 @@ export function mountDirectory(app: Express, ctx: ServerContext) {
       }
 
       const collectionsToSearch = ['doctors_public', 'pharmacies_public', 'labs_public'];
+
+      // Check direct document IDs in parallel first
+      const directSnaps = await Promise.all(
+        collectionsToSearch.map((colName) => firestoreDb.collection(colName).doc(id).get())
+      );
       let foundRecord: any = null;
-
-      for (const colName of collectionsToSearch) {
-        const docSnap = await firestoreDb.collection(colName).doc(id).get();
-
+      for (const docSnap of directSnaps) {
         if (docSnap.exists) {
           foundRecord = { id: docSnap.id, ...docSnap.data() };
           break;
         }
+      }
 
-        const qSnap = await firestoreDb.collection(colName).where('originalProviderId', '==', id).get();
-        if (!qSnap.empty) {
-          const match = qSnap.docs[0];
-          foundRecord = { id: match.id, ...match.data() };
-          break;
+      // Fallback: check originalProviderId across collections in parallel (limit 1 each)
+      if (!foundRecord) {
+        const querySnaps = await Promise.all(
+          collectionsToSearch.map((colName) =>
+            firestoreDb.collection(colName).where('originalProviderId', '==', id).limit(1).get()
+          )
+        );
+        for (const qSnap of querySnaps) {
+          if (!qSnap.empty) {
+            const match = qSnap.docs[0];
+            foundRecord = { id: match.id, ...match.data() };
+            break;
+          }
         }
       }
 
@@ -67,27 +77,6 @@ export function mountDirectory(app: Express, ctx: ServerContext) {
       console.error('Error rendering UC static page:', err);
       res.status(500).send('Error loading UC static page.');
     }
-  });
-
-  // Serve Dynamic XML Sitemap
-  app.get('/sitemap.xml', async (req, res) => {
-    try {
-      const baseUrl = process.env.APP_URL || 'https://shafishifa.com';
-      const sitemapXml = await generateSitemapXml(baseUrl);
-      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-      res.send(sitemapXml);
-    } catch (err: any) {
-      console.error('Error generating sitemap:', err);
-      res.status(500).send('Error generating sitemap.');
-    }
-  });
-
-  // Serve Crawling Policy
-  app.get('/robots.txt', (req, res) => {
-    const baseUrl = process.env.APP_URL || 'https://shafishifa.com';
-    const robots = `User-agent: *\nAllow: /\nSitemap: ${baseUrl}/sitemap.xml\n`;
-    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.send(robots);
   });
 
   app.get(['/d/*', '/doctor-tayyab-arif-butt', '/doctor-*'], (req, res, next) => {

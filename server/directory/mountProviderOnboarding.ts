@@ -3,7 +3,7 @@ import { firestoreDb, FieldValue } from '../firestoreAdmin.ts';
 import { verifyDoctorRegistrationBackend } from '../doctorVerification.ts';
 import { splitDoctorFields } from '../../src/shared/doctorFields.ts';
 import { sendMetaWhatsAppAlert } from '../metaWhatsAppNotification.ts';
-import { applyAndIncrementPromoCode } from '../../src/routes/promo.js';
+import { applyAndIncrementPromoCode } from '../site/promo.ts';
 import type { ServerContext } from '../serverContext.ts';
 
 /**
@@ -204,13 +204,6 @@ app.post('/api/providers/apply', requireAppCheck, requireFirebaseAuth, imageRout
       qualifications,
     } = restBody;
 
-    if (!role || !['doctor', 'pharmacy', 'lab'].includes(role)) {
-      return res.status(400).json({
-        success: false,
-        error: 'Invalid or missing provider role. Must be one of: doctor, pharmacy, lab.',
-      });
-    }
-
     if (!fullName || typeof fullName !== 'string' || !fullName.trim()) {
       return res.status(400).json({ success: false, error: 'Full name is required.' });
     }
@@ -270,7 +263,7 @@ app.post('/api/providers/apply', requireAppCheck, requireFirebaseAuth, imageRout
       }
     }
 
-    const collectionName = role === 'pharmacy' ? 'pharmacies' : role === 'lab' ? 'labs' : 'doctors';
+    const collectionName = role === 'pharmacy' ? 'pharmacies' : 'labs';
 
     const providerPayload = {
       userId: req.user.uid,
@@ -301,36 +294,6 @@ app.post('/api/providers/apply', requireAppCheck, requireFirebaseAuth, imageRout
       createdAt: new Date().toISOString(),
       serverTimestamp: FieldValue.serverTimestamp(),
     };
-
-    if (role === 'doctor') {
-      const doctorRef = firestoreDb.collection('doctors').doc();
-      const docId = doctorRef.id;
-      const doctorPrivateRef = firestoreDb.collection('doctor_private').doc(docId);
-
-      const { publicData, privateData } = splitDoctorFields(providerPayload);
-
-      const batch = firestoreDb.batch();
-      batch.create(doctorRef, {
-        ...publicData,
-        userId: req.user.uid,
-        status: 'pending',
-        verificationStatus: 'pending',
-        isDemo: false,
-      });
-      batch.create(doctorPrivateRef, {
-        ...privateData,
-        userId: req.user.uid,
-      });
-
-      await batch.commit();
-
-      return res.json({
-        success: true,
-        id: docId,
-        applicationId: providerPayload.id,
-        message: 'Provider application received successfully and pending verification.',
-      });
-    }
 
     const docRef = await firestoreDb.collection(collectionName).add(providerPayload);
 

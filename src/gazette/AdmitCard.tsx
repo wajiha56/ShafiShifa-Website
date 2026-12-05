@@ -60,12 +60,16 @@ export function whatsappSelfUrl(a: AdmitInfo): string | null {
  * (from the qrcode library) holding the booking reference; reception can read it with any phone camera.
  */
 export const AdmitCard: React.FC<{ info: AdmitInfo }> = ({ info }) => {
-  const [svg, setSvg] = useState<string>('');
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
   useEffect(() => {
     let live = true;
-    QRCode.toString(`SHAFISHIFA:${info.ref}|${info.doctorName}|${info.date}`, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' })
-      .then((s) => live && setSvg(s))
-      .catch(() => live && setSvg(''));
+    QRCode.toDataURL(`SHAFISHIFA:${info.ref}|${info.doctorName}|${info.date}`, {
+      margin: 1,
+      width: 192,
+      errorCorrectionLevel: 'M',
+    })
+      .then((url) => live && setQrDataUrl(url))
+      .catch(() => live && setQrDataUrl(''));
     return () => {
       live = false;
     };
@@ -95,12 +99,19 @@ export const AdmitCard: React.FC<{ info: AdmitInfo }> = ({ info }) => {
             </a>
           )}
         </div>
-        <div
-          className="w-24 h-24 shrink-0 bg-white border border-stone-900"
-          role="img"
-          aria-label={`QR code for booking ${info.ref}`}
-          dangerouslySetInnerHTML={{ __html: svg }}
-        />
+        <div className="w-24 h-24 shrink-0 bg-white border border-stone-900 flex items-center justify-center overflow-hidden">
+          {qrDataUrl ? (
+            <img
+              src={qrDataUrl}
+              alt={`QR code for booking ${info.ref}`}
+              className="w-full h-full object-contain"
+            />
+          ) : (
+            <span className="text-[10px] font-courier text-stone-500 text-center px-1" role="img" aria-label={`QR code for booking ${info.ref}`}>
+              {info.ref}
+            </span>
+          )}
+        </div>
       </div>
       <div className="flex flex-wrap gap-2" data-no-print>
         {whatsappSelfUrl(info) && (
@@ -108,8 +119,7 @@ export const AdmitCard: React.FC<{ info: AdmitInfo }> = ({ info }) => {
             href={whatsappSelfUrl(info) ?? undefined}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-lg text-white text-xs font-semibold"
-            style={{ background: 'var(--whatsapp)' }}
+            className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-lg bg-[var(--whatsapp)] text-white text-xs font-semibold"
           >
             <MessageCircle className="w-4 h-4" aria-hidden="true" /> Send to my WhatsApp
           </a>
@@ -118,8 +128,7 @@ export const AdmitCard: React.FC<{ info: AdmitInfo }> = ({ info }) => {
           href={whatsappShareUrl(info)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-lg text-white text-xs font-semibold"
-          style={{ background: 'var(--whatsapp)' }}
+          className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-lg bg-[var(--whatsapp)] text-white text-xs font-semibold"
         >
           <MessageCircle className="w-4 h-4" aria-hidden="true" /> Share on WhatsApp
         </a>

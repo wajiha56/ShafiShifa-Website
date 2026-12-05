@@ -1,5 +1,5 @@
 import express from 'express';
-import { firestoreDb, FieldValue } from '../../server/firestoreAdmin.ts';
+import { firestoreDb, FieldValue } from '../firestoreAdmin.ts';
 
 const router = express.Router();
 
@@ -70,7 +70,7 @@ export async function applyAndIncrementPromoCode(
   return { success: false, message: 'Invalid or expired promo code.' };
 }
 
-router.post(['/api/promo/validate', '/validate'], async (req, res) => {
+router.post('/api/promo/validate', async (req, res) => {
   const { code, promoCode } = req.body || {};
   const normalized = String(code || promoCode || '').trim().toUpperCase();
   if (!normalized) {

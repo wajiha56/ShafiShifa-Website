@@ -29,8 +29,14 @@ export function createAuthMiddleware() {
        }
        const token = authHeader.split(' ')[1];
        const decodedToken = await getAdminAuth().verifyIdToken(token, true);
-       if (!decodedToken || decodedToken.admin !== true) {
-         return res.status(403).json({ success: false, error: 'Forbidden: Admin privileges (admin: true custom claim) required.' });
+       const isAdminToken = Boolean(
+         decodedToken &&
+         (decodedToken.admin === true ||
+           decodedToken.role === 'admin' ||
+           decodedToken.role === 'super_admin')
+       );
+       if (!isAdminToken) {
+         return res.status(403).json({ success: false, error: 'Forbidden: Admin privileges required.' });
        }
        req.user = decodedToken;
        next();

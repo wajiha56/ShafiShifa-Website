@@ -26,7 +26,7 @@ export function mountWhatsApp(app: Express, ctx: ServerContext) {
 
     if (verifyToken && mode === 'subscribe' && token === verifyToken) {
       console.log('[Meta WhatsApp Webhook] Challenge verified successfully!');
-      return res.status(200).send(challenge);
+      return res.type('text/plain').status(200).send(String(challenge ?? ''));
     }
 
     console.warn('[Meta WhatsApp Webhook] Verification token mismatch.');

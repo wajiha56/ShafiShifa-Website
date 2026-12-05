@@ -67,54 +67,62 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
       {/* Registration Passes */}
       {show('passes') && (
       <section id="passes" className="max-w-[1280px] mx-auto px-4 sm:px-8">
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-stone-300 bg-white p-7 space-y-4 shadow-sm">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-800">
-              <UserPlus className="w-4 h-4" />
-              <span>Civilian Health Pass</span>
+        <div className="grid gap-6 md:grid-cols-2 items-stretch">
+          <div className="flex flex-col justify-between h-full rounded-2xl border border-stone-300 bg-white p-7 gap-6 shadow-xs">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-800">
+                <UserPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Civilian Health Pass</span>
+              </div>
+              <h3 className="font-gazette text-2xl font-bold text-stone-900 text-balance">
+                {lang === 'ur' ? 'شہری ہیلتھ پاس رجسٹریشن' : 'Civilian Patient Pass'}
+              </h3>
+              <p className="text-sm text-stone-600 leading-relaxed">
+                Fast-track OPD registration, digital health wallet, family member access, and
+                ShafiPharm 50% hardware subsidies across Gujranwala.
+              </p>
             </div>
-            <h3 className="font-gazette text-2xl font-bold text-stone-900">
-              {lang === 'ur' ? 'شہری ہیلتھ پاس رجسٹریشن' : 'Civilian Patient Pass'}
-            </h3>
-            <p className="text-sm text-stone-600 leading-relaxed">
-              Fast-track OPD registration, digital health wallet, family member access, and
-              ShafiPharm 50% hardware subsidies across Gujranwala.
-            </p>
-            <button
-              onClick={onOpenCivilianPass}
-              className="px-5 py-2.5 rounded-lg bg-emerald-900 text-white font-semibold text-sm hover:bg-emerald-800 transition-colors"
-            >
-              Issue Civilian Pass
-            </button>
+            <div>
+              <button
+                onClick={onOpenCivilianPass}
+                className="px-5 py-2.5 rounded-lg bg-emerald-900 text-white font-semibold text-sm hover:bg-emerald-800 transition-colors shadow-xs"
+              >
+                Issue Civilian Pass
+              </button>
+            </div>
           </div>
 
-          <div className="rounded-2xl border border-amber-700/35 bg-[#FFFDF7] p-7 space-y-4 shadow-sm">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-900">
-              <Stethoscope className="w-4 h-4" />
-              <span>PMDC Clinician Pass · Join through Honeybee Code Studio</span>
+          <div className="flex flex-col justify-between h-full rounded-2xl border border-amber-700/35 bg-[#FFFDF7] p-7 gap-6 shadow-xs">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-900">
+                <Stethoscope className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>PMDC Clinician Pass · Join through Honeybee Code Studio</span>
+              </div>
+              <h3 className="font-gazette text-2xl font-bold text-stone-900 text-balance">
+                {lang === 'ur' ? 'ڈاکٹر پاس / شافی ٹیم میں شامل ہوں' : 'Doctor Pass / Join Shafi Team'}
+              </h3>
+              <p className="text-sm text-stone-600 leading-relaxed">
+                Submit your PMDC license for manual verification, join one of 40 clinical departments,
+                and apply promo code <strong className="text-amber-900 font-courier">SHAFI50</strong> for 50% onboarding subsidy.
+              </p>
             </div>
-            <h3 className="font-gazette text-2xl font-bold text-stone-900">
-              {lang === 'ur' ? 'ڈاکٹر پاس / شافی ٹیم میں شامل ہوں' : 'Doctor Pass / Join Shafi Team'}
-            </h3>
-            <p className="text-sm text-stone-600 leading-relaxed">
-              Submit your PMDC license for manual verification, join one of 40 clinical departments,
-              and apply promo code <strong className="text-amber-900 font-courier">SHAFI50</strong> for 50% onboarding subsidy.
-            </p>
-            {doctorCard === 'pass' ? (
-              <button
-                onClick={onOpenDoctorPass}
-                className="px-5 py-2.5 rounded-lg bg-amber-800 text-white font-semibold text-sm hover:bg-amber-900 transition-colors"
-              >
-                Apply as PMDC Doctor
-              </button>
-            ) : (
-              <button
-                onClick={() => onNavigate('/for-doctors')}
-                className="px-5 py-2.5 rounded-lg bg-amber-800 text-white font-semibold text-sm hover:bg-amber-900 transition-colors"
-              >
-                {lang === 'ur' ? 'ڈاکٹرز اور کلینکس کے لیے ←' : 'For doctors and clinics →'}
-              </button>
-            )}
+            <div>
+              {doctorCard === 'pass' ? (
+                <button
+                  onClick={onOpenDoctorPass}
+                  className="px-5 py-2.5 rounded-lg bg-amber-800 text-white font-semibold text-sm hover:bg-amber-900 transition-colors shadow-xs"
+                >
+                  Apply as PMDC Doctor
+                </button>
+              ) : (
+                <button
+                  onClick={() => onNavigate('/for-doctors')}
+                  className="px-5 py-2.5 rounded-lg bg-amber-800 text-white font-semibold text-sm hover:bg-amber-900 transition-colors shadow-xs"
+                >
+                  {lang === 'ur' ? 'ڈاکٹرز اور کلینکس کے لیے ←' : 'For doctors and clinics →'}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </section>
@@ -122,21 +130,26 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
 
       {/* Info & Endorsements */}
       {show('info') && (
-      <section id="info-gazette" className="max-w-[1280px] mx-auto px-4 sm:px-8 space-y-10">
-        <div className="space-y-4">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-amber-800">
-            <Award className="w-4 h-4" />
-            <span>Peer Medical Endorsements</span>
+      <section id="info-gazette" className="max-w-[1280px] mx-auto px-4 sm:px-8 space-y-12">
+        <div className="space-y-5">
+          <div className="flex items-center justify-between gap-3 pb-3 border-b border-stone-200">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-amber-800">
+              <Award className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Peer Medical Endorsements</span>
+            </div>
+            <span className="text-xs font-courier text-stone-500">Gujranwala Division</span>
           </div>
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-3 items-stretch">
             {ENDORSEMENTS.map((end) => (
               <div
                 key={end.name}
-                className="rounded-xl border border-stone-300 bg-white p-6 space-y-3 shadow-sm"
+                className="flex flex-col justify-between h-full rounded-xl border border-stone-300 bg-white p-6 gap-4 shadow-xs"
               >
-                <Quote className="w-5 h-5 text-amber-700/60" />
-                <p className="text-sm text-stone-700 leading-relaxed">“{end.quote}”</p>
-                <div className="pt-2 border-t border-stone-200">
+                <div className="space-y-3">
+                  <Quote className="w-5 h-5 text-amber-700/60" aria-hidden="true" />
+                  <p className="text-sm text-stone-700 leading-relaxed">“{end.quote}”</p>
+                </div>
+                <div className="pt-3 border-t border-stone-200">
                   <div className="font-semibold text-sm text-stone-900">{end.name}</div>
                   <div className="text-xs text-emerald-800">{end.role}</div>
                 </div>
@@ -146,20 +159,25 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
         </div>
 
         {/* Medical Gazette Precautions */}
-        <div className="space-y-4">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-red-800">
-            <ShieldAlert className="w-4 h-4" />
-            <span>Gujranwala Epidemiological Gazette</span>
+        <div className="space-y-5">
+          <div className="flex items-center justify-between gap-3 pb-3 border-b border-stone-200">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-red-800">
+              <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Gujranwala Epidemiological Gazette</span>
+            </div>
+            <span className="text-xs font-courier text-stone-500">Public Health Advisory</span>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 items-stretch">
             {PRECAUTIONS.map((p) => (
               <div
                 key={p.title}
-                className="rounded-xl border border-stone-300 bg-white p-5 space-y-2 shadow-sm"
+                className="flex flex-col justify-between h-full rounded-xl border border-stone-300 bg-white p-5 gap-3 shadow-xs"
               >
-                <div className="text-xs font-medium text-amber-800">{p.tag}</div>
-                <h4 className="font-gazette font-bold text-stone-900 text-base">{p.title}</h4>
-                <p className="text-xs text-stone-600 leading-relaxed">{p.detail}</p>
+                <div className="space-y-2">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-800">{p.tag}</div>
+                  <h4 className="font-gazette font-bold text-stone-900 text-base leading-snug">{p.title}</h4>
+                  <p className="text-xs text-stone-600 leading-relaxed">{p.detail}</p>
+                </div>
               </div>
             ))}
           </div>
@@ -169,34 +187,34 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
 
       {/* Editorial Footer */}
       {show('footer') && (
-      <footer className="border-t border-stone-300 bg-[#FAF7F0] py-8 mt-10">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-1">
+      <footer className="border-t border-stone-300 bg-[#FAF7F0] py-10 mt-10">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-emerald-900 font-semibold text-sm">
-              <ShieldCheck className="w-4 h-4" />
+              <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Shafi Shifa Medical Gazette · PMDC &amp; Punjab Healthcare Commission Aligned</span>
             </div>
             <p className="text-xs text-stone-600">
               Powered by Honeybee Code Studio · Gujranwala Division, Punjab, Pakistan
             </p>
           </div>
-          <div className="flex flex-wrap gap-4 text-xs font-medium text-stone-700">
-            <button onClick={() => onNavigate('/medical-disclaimer')} className="hover:text-emerald-900 hover:underline">
+          <nav aria-label="Legal and support" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-stone-700">
+            <button onClick={() => onNavigate('/medical-disclaimer')} className="py-1 hover:text-emerald-900 hover:underline underline-offset-4 transition-colors">
               Medical Disclaimer
             </button>
-            <button onClick={() => onNavigate('/privacy-policy')} className="hover:text-emerald-900 hover:underline">
+            <button onClick={() => onNavigate('/privacy-policy')} className="py-1 hover:text-emerald-900 hover:underline underline-offset-4 transition-colors">
               Privacy Policy
             </button>
-            <button onClick={() => onNavigate('/terms')} className="hover:text-emerald-900 hover:underline">
+            <button onClick={() => onNavigate('/terms')} className="py-1 hover:text-emerald-900 hover:underline underline-offset-4 transition-colors">
               Terms
             </button>
-            <button onClick={() => onNavigate('/contact')} className="hover:text-emerald-900 hover:underline">
+            <button onClick={() => onNavigate('/contact')} className="py-1 hover:text-emerald-900 hover:underline underline-offset-4 transition-colors">
               Contact
             </button>
-            <button onClick={() => onNavigate('/delete-account')} className="hover:text-red-800 hover:underline">
+            <button onClick={() => onNavigate('/delete-account')} className="py-1 hover:text-red-800 hover:underline underline-offset-4 transition-colors">
               Delete Account
             </button>
-          </div>
+          </nav>
         </div>
       </footer>
       )}

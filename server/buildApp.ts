@@ -14,6 +14,7 @@ import { mountPilotMetrics } from './admin/mountPilotMetrics.ts';
 import { mountDirectory } from './directory/mountDirectory.ts';
 import { mountBackup } from './admin/mountBackup.ts';
 import { mountAiTriage } from './ai/mountAiTriage.ts';
+import { mountHoneycomb } from './honeycomb/mountHoneycomb.ts';
 import { mountDemoApiV1 } from './demo/mountDemoApiV1.ts';
 import { mountDoctorSummary } from './directory/mountDoctorSummary.ts';
 
@@ -47,6 +48,7 @@ export function buildApp() {
   mountDirectory(app, ctx);
   mountBackup(app, ctx);
   mountAiTriage(app, ctx);
+  mountHoneycomb(app, ctx);
   // Real /api/v1 routes go before the demo block, which 404s every /api/v1 path while demo is off.
   mountDoctorSummary(app);
   mountDemoApiV1(app, ctx);

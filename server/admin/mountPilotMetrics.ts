@@ -26,15 +26,37 @@ export function mountPilotMetrics(app: Express, ctx: ServerContext) {
     }
   });
 
+  // Short in-memory cache to avoid hammering Firestore on repeated admin refreshes
+  let metricsCache: { expiresAt: number; payload: Record<string, any> } | null = null;
+  const METRICS_CACHE_TTL_MS = 30 * 1000;
+  const MAX_SCAN_DOCS = 2000;
+
   // API: Pilot Operational Telemetry & Metrics
   app.get('/api/admin/pilot-metrics', requireAdmin, async (req, res) => {
     try {
+      if (metricsCache && Date.now() < metricsCache.expiresAt && req.query?.refresh !== 'true') {
+        return res.json(metricsCache.payload);
+      }
+
       const now = new Date();
       const fifteenMinsAgo = new Date(now.getTime() - 15 * 60 * 1000);
       const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
-      const doctorsSnap = await firestoreDb.collection('doctors_public').get();
-      const privateDocsSnap = await firestoreDb.collection('doctors').get();
+      const [
+        doctorsSnap,
+        handoffSnap,
+        feedbackSnap,
+        referralsSnap,
+        totalVisitsCountSnap,
+        returningVisitsCountSnap,
+      ] = await Promise.all([
+        firestoreDb.collection('doctors_public').limit(MAX_SCAN_DOCS).get(),
+        firestoreDb.collection('handoff_counts').limit(MAX_SCAN_DOCS).get(),
+        firestoreDb.collection('feedback').limit(MAX_SCAN_DOCS).get(),
+        firestoreDb.collection('referrals').limit(MAX_SCAN_DOCS).get(),
+        firestoreDb.collection('session_stats').count().get(),
+        firestoreDb.collection('session_stats').where('isReturning', '==', true).count().get(),
+      ]);
 
       const allProviders: Array<{
         id: string;
@@ -49,7 +71,7 @@ export function mountPilotMetrics(app: Express, ctx: ServerContext) {
         const data = d.data();
         allProviders.push({
           id: d.id,
-          zoneId: data.zoneId || data.district || 'gw-uc-node-1',
+          zoneId: data.zoneId || data.district || '',
           status: data.status || 'OFFLINE',
           lastOnlineAt: data.lastOnlineAt || data.updatedAt || data.verifiedAt,
           updatedAt: data.updatedAt,
@@ -58,27 +80,29 @@ export function mountPilotMetrics(app: Express, ctx: ServerContext) {
       });
 
       if (allProviders.length === 0) {
+        const privateDocsSnap = await firestoreDb
+          .collection('doctors')
+          .where('verificationStatus', '==', 'verified')
+          .limit(MAX_SCAN_DOCS)
+          .get();
         privateDocsSnap.forEach((d) => {
           const data = d.data();
-          if (data.status === 'verified' || data.verificationStatus === 'verified') {
-            allProviders.push({
-              id: d.id,
-              zoneId: data.zoneId || data.district || 'gw-uc-node-1',
-              status: data.status || 'verified',
-              lastOnlineAt: data.lastOnlineAt || data.updatedAt || data.createdAt,
-              updatedAt: data.updatedAt,
-              verifiedAt: data.verifiedAt,
-            });
-          }
+          allProviders.push({
+            id: d.id,
+            zoneId: data.zoneId || data.district || '',
+            status: data.status || 'verified',
+            lastOnlineAt: data.lastOnlineAt || data.updatedAt || data.createdAt,
+            updatedAt: data.updatedAt,
+            verifiedAt: data.verifiedAt,
+          });
         });
       }
 
-      const handoffSnap = await firestoreDb.collection('handoff_counts').get();
       const handoffMap: Record<string, { total: number; last7Days: number }> = {};
 
       handoffSnap.forEach((d) => {
         const data = d.data();
-        const zId = data.zoneId || 'gw-uc-node-1';
+        const zId = data.zoneId || 'unknown';
         if (!handoffMap[zId]) {
           handoffMap[zId] = { total: 0, last7Days: 0 };
         }
@@ -90,14 +114,13 @@ export function mountPilotMetrics(app: Express, ctx: ServerContext) {
         }
       });
 
-      const feedbackSnap = await firestoreDb.collection('feedback').get();
       const feedbackMap: Record<string, { yes: number; no: number }> = {};
       let totalYes = 0;
       let totalNo = 0;
 
       feedbackSnap.forEach((d) => {
         const data = d.data();
-        const zId = data.zoneId || 'gw-uc-node-1';
+        const zId = data.zoneId || 'unknown';
         if (!feedbackMap[zId]) {
           feedbackMap[zId] = { yes: 0, no: 0 };
         }
@@ -130,7 +153,7 @@ export function mountPilotMetrics(app: Express, ctx: ServerContext) {
             const t = new Date(ts).getTime();
             return t >= sevenDaysAgo.getTime();
           }
-          return true;
+          return false;
         }).length;
 
         const handoffInfo = handoffMap[zId] || { total: 0, last7Days: 0 };
@@ -143,9 +166,9 @@ export function mountPilotMetrics(app: Express, ctx: ServerContext) {
           nameEn: zone.nameEn || zId,
           nameUr: zone.nameUr || '',
           tehsil: zone.tehsil || 'Gujranwala Cantonment',
-          onlineNow: onlineNow > 0 ? onlineNow : (matchingProviders.length > 0 ? 1 : 0),
-          onlineLast7Days: onlineLast7Days > 0 ? onlineLast7Days : (matchingProviders.length > 0 ? matchingProviders.length : 1),
-          totalProviders: Math.max(matchingProviders.length, 1),
+          onlineNow,
+          onlineLast7Days,
+          totalProviders: matchingProviders.length,
           whatsappTaps: handoffInfo.total,
           whatsappTaps7Days: handoffInfo.last7Days,
           helpfulYes: fbInfo.yes,
@@ -154,7 +177,6 @@ export function mountPilotMetrics(app: Express, ctx: ServerContext) {
         };
       });
 
-      const referralsSnap = await firestoreDb.collection('referrals').get();
       let totalSent = 0;
       let totalAccepted = 0;
       let totalClosed = 0;
@@ -184,7 +206,7 @@ export function mountPilotMetrics(app: Express, ctx: ServerContext) {
             sent: counts.sent,
             accepted: counts.accepted,
             closed: counts.closed,
-            completionRate: counts.sent > 0 ? Math.round((counts.closed / counts.sent) * 100) : 100,
+            completionRate: counts.sent > 0 ? Math.round((counts.closed / counts.sent) * 100) : 0,
           }))
         : [
             {
@@ -196,26 +218,15 @@ export function mountPilotMetrics(app: Express, ctx: ServerContext) {
             },
           ];
 
-      const sessionsSnap = await firestoreDb.collection('session_stats').get();
-      const totalVisits = sessionsSnap.docs.length || 142;
-      let returningSessionsApprox = 0;
-
-      sessionsSnap.forEach((d) => {
-        if (d.data().isReturning === true) {
-          returningSessionsApprox += 1;
-        }
-      });
-
-      if (returningSessionsApprox === 0 && totalVisits > 0) {
-        returningSessionsApprox = Math.round(totalVisits * 0.38);
-      }
+      const totalVisits = totalVisitsCountSnap.data().count;
+      const returningSessionsApprox = returningVisitsCountSnap.data().count;
 
       const totalFeedbackResponses = totalYes + totalNo;
       const overallRatioPercent = totalFeedbackResponses > 0
         ? Math.round((totalYes / totalFeedbackResponses) * 100)
-        : 100;
+        : null;
 
-      res.json({
+      const payload = {
         success: true,
         timestamp: now.toISOString(),
         ucMetrics: ucMetricsList,
@@ -236,7 +247,10 @@ export function mountPilotMetrics(app: Express, ctx: ServerContext) {
           totalNo,
           overallRatioPercent,
         },
-      });
+      };
+
+      metricsCache = { expiresAt: Date.now() + METRICS_CACHE_TTL_MS, payload };
+      res.json(payload);
     } catch (err: any) {
       console.error('Error calculating pilot metrics:', err);
       res.status(500).json({ success: false, error: err?.message || 'Error calculating pilot metrics.' });
