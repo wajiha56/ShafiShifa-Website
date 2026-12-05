@@ -1,5 +1,12 @@
--- Shafi Shifa — 36-Node Gujranwala Division Honeycomb Hub Schema, RLS & Seeders
+-- Shafi Shifa (شافی شفا) — 36-Node Gujranwala Division Honeycomb Hub Schema, RLS & Seeders
 -- Idempotent migration for Supabase PostgreSQL
+--
+-- Applied to the Shafishifa Supabase project on 2026-12-05 in this exact form:
+-- * top6_directory has no invented defaults (fee 0 showed as "Free Govt OPD", status 'Slate Gray',
+--   last_confirmed_at now()): a missing value stays NULL and the page shows nothing (PROMPT 0 rule 5).
+-- * The sample Top 6 rows at the bottom are kept as a comment only. They were marked is_verified = TRUE
+--   with fees, live statuses and phone numbers (923000000001…), so the site would have shown them as real.
+--   Samples come from buildSampleTop6() in the app, without fee, status or phone (owner's choice 2026-12-05).
 
 -- 1. 36 Honeycomb Nodes Table
 CREATE TABLE IF NOT EXISTS honeycomb_nodes (
@@ -21,11 +28,12 @@ CREATE TABLE IF NOT EXISTS top6_directory (
     name VARCHAR(150) NOT NULL,
     qualification_or_tier VARCHAR(100),
     contact_whatsapp VARCHAR(20),
-    live_status_color VARCHAR(20) DEFAULT 'Slate Gray' CHECK (live_status_color IN ('Emerald', 'Amber', 'Crimson', 'Slate Gray')),
-    fee_tier_color VARCHAR(20) DEFAULT 'Blue' CHECK (fee_tier_color IN ('Green', 'Blue', 'Gold')),
-    fee_pkr INT DEFAULT 0,
-    is_verified BOOLEAN DEFAULT FALSE,
-    last_confirmed_at TIMESTAMPTZ DEFAULT NOW(),
+    -- No defaults: a missing status or fee shows nothing, never "Free OPD" or a guessed state.
+    live_status_color VARCHAR(20) CHECK (live_status_color IN ('Emerald', 'Amber', 'Crimson', 'Slate Gray')),
+    fee_tier_color VARCHAR(20) CHECK (fee_tier_color IN ('Green', 'Blue', 'Gold')),
+    fee_pkr INT CHECK (fee_pkr IS NULL OR fee_pkr >= 0),
+    is_verified BOOLEAN NOT NULL DEFAULT FALSE,
+    last_confirmed_at TIMESTAMPTZ,
     UNIQUE (node_id, specialty, entity_type, rank_position)
 );
 
@@ -36,7 +44,7 @@ CREATE TABLE IF NOT EXISTS home_shifa_bookings (
     patient_phone VARCHAR(20) NOT NULL,
     service_type VARCHAR(50) NOT NULL,
     preferred_slot VARCHAR(50) NOT NULL,
-    triage_urgency VARCHAR(30) DEFAULT 'Routine',
+    triage_urgency VARCHAR(30) DEFAULT 'Routine', -- chosen by the patient in the form, not by AI
     status VARCHAR(30) DEFAULT 'Pending_Dispatch',
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -123,22 +131,23 @@ ON CONFLICT (node_id) DO UPDATE SET
   area_ur = EXCLUDED.area_ur,
   facility_tier = EXCLUDED.facility_tier;
 
--- Sample Top 6 Cardiology Specialists & Facilities for Node 1 (Civil Lines / DHQ Hub)
-INSERT INTO top6_directory (
-    node_id, specialty, entity_type, rank_position, name,
-    qualification_or_tier, contact_whatsapp, live_status_color,
-    fee_tier_color, fee_pkr, is_verified
-) VALUES
-(1, 'Cardiology', 'Specialist', 1, 'Sample Cardiologist 1 — Verification Pending', 'MBBS, FCPS (Cardiology)', '923000000001', 'Emerald', 'Blue', 2000, TRUE),
-(1, 'Cardiology', 'Specialist', 2, 'Sample Cardiologist 2 — Verification Pending', 'MBBS, Dip. Card', '923000000002', 'Emerald', 'Gold', 1500, TRUE),
-(1, 'Cardiology', 'Specialist', 3, 'Sample Cardiologist 3 — Verification Pending', 'MBBS, FCPS (Medicine & Card)', '923000000003', 'Amber', 'Blue', 2500, TRUE),
-(1, 'Cardiology', 'Specialist', 4, 'Sample Cardiologist 4 — Verification Pending', 'MBBS, MD (Cardiology)', '923000000004', 'Emerald', 'Green', 0, TRUE),
-(1, 'Cardiology', 'Specialist', 5, 'Sample Cardiologist 5 — Verification Pending', 'MBBS, FCPS (Interventional)', '923000000005', 'Slate Gray', 'Blue', 3000, TRUE),
-(1, 'Cardiology', 'Specialist', 6, 'Sample Cardiologist 6 — Verification Pending', 'MBBS, MRCP (UK)', '923000000006', 'Emerald', 'Gold', 2000, TRUE),
-(1, 'Cardiology', 'Facility', 1, 'DHQ Teaching Hospital Cardiac Unit (Sample)', 'Central Hub · Deep Navy', '923000000011', 'Crimson', 'Green', 0, TRUE),
-(1, 'Cardiology', 'Facility', 2, 'Civil Lines Heart Center (Sample)', 'Central Hub · Deep Navy', '923000000012', 'Emerald', 'Gold', 1500, TRUE),
-(1, 'Cardiology', 'Facility', 3, 'Gujranwala Cardiac Care Clinic (Sample)', 'Central Hub · Deep Navy', '923000000013', 'Emerald', 'Blue', 2000, TRUE),
-(1, 'Cardiology', 'Facility', 4, 'Al-Shifa Heart & Diagnostics (Sample)', 'Central Hub · Deep Navy', '923000000014', 'Amber', 'Blue', 1800, TRUE),
-(1, 'Cardiology', 'Facility', 5, 'Trust Cardiac OPD Civil Lines (Sample)', 'Central Hub · Deep Navy', '923000000015', 'Emerald', 'Green', 0, TRUE),
-(1, 'Cardiology', 'Facility', 6, 'City ECG & Echo Hub (Sample)', 'Central Hub · Deep Navy', '923000000016', 'Slate Gray', 'Blue', 1200, TRUE)
-ON CONFLICT (node_id, specialty, entity_type, rank_position) DO NOTHING;
+-- NOT APPLIED (kept for reference only, see the note at the top of this file).
+-- -- Sample Top 6 Cardiology Specialists & Facilities for Node 1 (Civil Lines / DHQ Hub)
+-- INSERT INTO top6_directory (
+--     node_id, specialty, entity_type, rank_position, name,
+--     qualification_or_tier, contact_whatsapp, live_status_color,
+--     fee_tier_color, fee_pkr, is_verified
+-- ) VALUES
+-- (1, 'Cardiology', 'Specialist', 1, 'Sample Cardiologist 1 — Verification Pending', 'MBBS, FCPS (Cardiology)', '923000000001', 'Emerald', 'Blue', 2000, TRUE),
+-- (1, 'Cardiology', 'Specialist', 2, 'Sample Cardiologist 2 — Verification Pending', 'MBBS, Dip. Card', '923000000002', 'Emerald', 'Gold', 1500, TRUE),
+-- (1, 'Cardiology', 'Specialist', 3, 'Sample Cardiologist 3 — Verification Pending', 'MBBS, FCPS (Medicine & Card)', '923000000003', 'Amber', 'Blue', 2500, TRUE),
+-- (1, 'Cardiology', 'Specialist', 4, 'Sample Cardiologist 4 — Verification Pending', 'MBBS, MD (Cardiology)', '923000000004', 'Emerald', 'Green', 0, TRUE),
+-- (1, 'Cardiology', 'Specialist', 5, 'Sample Cardiologist 5 — Verification Pending', 'MBBS, FCPS (Interventional)', '923000000005', 'Slate Gray', 'Blue', 3000, TRUE),
+-- (1, 'Cardiology', 'Specialist', 6, 'Sample Cardiologist 6 — Verification Pending', 'MBBS, MRCP (UK)', '923000000006', 'Emerald', 'Gold', 2000, TRUE),
+-- (1, 'Cardiology', 'Facility', 1, 'DHQ Teaching Hospital Cardiac Unit (Sample)', 'Central Hub · Deep Navy', '923000000011', 'Crimson', 'Green', 0, TRUE),
+-- (1, 'Cardiology', 'Facility', 2, 'Civil Lines Heart Center (Sample)', 'Central Hub · Deep Navy', '923000000012', 'Emerald', 'Gold', 1500, TRUE),
+-- (1, 'Cardiology', 'Facility', 3, 'Gujranwala Cardiac Care Clinic (Sample)', 'Central Hub · Deep Navy', '923000000013', 'Emerald', 'Blue', 2000, TRUE),
+-- (1, 'Cardiology', 'Facility', 4, 'Al-Shifa Heart & Diagnostics (Sample)', 'Central Hub · Deep Navy', '923000000014', 'Amber', 'Blue', 1800, TRUE),
+-- (1, 'Cardiology', 'Facility', 5, 'Trust Cardiac OPD Civil Lines (Sample)', 'Central Hub · Deep Navy', '923000000015', 'Emerald', 'Green', 0, TRUE),
+-- (1, 'Cardiology', 'Facility', 6, 'City ECG & Echo Hub (Sample)', 'Central Hub · Deep Navy', '923000000016', 'Slate Gray', 'Blue', 1200, TRUE)
+-- ON CONFLICT (node_id, specialty, entity_type, rank_position) DO NOTHING;
