@@ -1,11 +1,14 @@
 import express, { type Request, type Response, Router } from 'express';
 import rateLimit, { ipKeyGenerator, type Store } from 'express-rate-limit';
 import { createSupabaseRateLimitStore } from '../security/supabaseRateLimitStore.ts';
+import { sendMetaWhatsAppAlert } from '../metaWhatsAppNotification.ts';
+import { maskPhone } from '../admin/queueAdmin.ts';
 
 /**
  * POST /api/account-deletion — public "delete my account" form (/delete-account).
  * The browser no longer writes to Firestore directly (T-01); the server validates,
- * rate-limits and saves to `account_deletion_requests` in the named database.
+ * rate-limits, saves to `account_deletion_requests` in the named database, and
+ * alerts the admin via the existing Meta WhatsApp helper (T-03).
  *   201 saved · 400 invalid · 429 slow down · 503 storage unavailable
  */
 
@@ -21,12 +24,38 @@ export interface AccountDeletionRecord extends AccountDeletionInput {
   createdAt: string;
 }
 
-export type AccountDeletionStore = (record: AccountDeletionRecord) => Promise<void>;
+export type AccountDeletionStore = (record: AccountDeletionRecord) => Promise<string | void>;
+export type AccountDeletionAdminNotifier = (
+  record: AccountDeletionRecord,
+  requestId?: string
+) => Promise<unknown>;
 
 const LIMITS = { fullName: 150, identifier: 200, reason: 1000 } as const;
 const ALLOWED_KEYS = new Set(['fullName', 'identifier', 'reason', 'website']);
 
 const clean = (v: unknown) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim() : '');
+
+/** Masks email or phone so admin alerts never broadcast full PII in plaintext. */
+export function maskIdentifier(raw: string): string {
+  const s = raw.trim();
+  if (!s) return '';
+  if (s.includes('@')) {
+    const [local, domain] = s.split('@');
+    const visible = local.slice(0, 2);
+    return `${visible}***@${domain || '***'}`;
+  }
+  return maskPhone(s);
+}
+
+export const defaultAccountDeletionNotifier: AccountDeletionAdminNotifier = async (record, requestId) => {
+  const ref = requestId ? ` (${requestId})` : '';
+  await sendMetaWhatsAppAlert({
+    text:
+      `New Shafi Shifa account deletion request${ref}. ` +
+      `Identifier: ${maskIdentifier(record.identifier)}. ` +
+      `Target: 48 hours. Execute via POST /api/admin/account-deletions/${requestId || '<id>'}/execute.`,
+  });
+};
 
 export function validateAccountDeletion(
   body: unknown
@@ -53,8 +82,10 @@ export function createAccountDeletionRouter(params: {
   now?: () => Date;
   max?: number;
   rateLimitStore?: Store;
+  notifyAdmin?: AccountDeletionAdminNotifier;
 }): Router {
   const router = Router();
+  const notifyAdmin = params.notifyAdmin ?? defaultAccountDeletionNotifier;
   router.use(
     '/',
     rateLimit({
@@ -73,12 +104,16 @@ export function createAccountDeletionRouter(params: {
     if (v.ok === false) return v.bot ? res.status(201).json({ success: true }) : res.status(400).json({ success: false, error: v.error });
     if (!params.store) return res.status(503).json({ success: false, error: 'Unable to submit right now.' });
     try {
-      await params.store({
+      const record: AccountDeletionRecord = {
         ...v.value,
         status: 'pending',
         requestSource: 'web_form_unauthenticated',
         createdAt: (params.now?.() ?? new Date()).toISOString(),
-      });
+      };
+      const savedId = await params.store(record);
+      const requestId = typeof savedId === 'string' && savedId ? savedId : undefined;
+      // Tell the admin on WhatsApp (best effort; never blocks the user's confirmation).
+      void Promise.resolve(notifyAdmin(record, requestId)).catch(() => undefined);
       return res.status(201).json({ success: true });
     } catch (err) {
       console.error('[Shafi Shifa] account deletion save failed', err instanceof Error ? err.message : err);
@@ -91,5 +126,9 @@ export function createAccountDeletionRouter(params: {
 /** Firestore-backed store, using the named database from firestoreAdmin (never the default one). */
 export const firestoreAccountDeletionStore: AccountDeletionStore = async (record) => {
   const { firestoreDb, FieldValue } = await import('../firestoreAdmin.ts');
-  await firestoreDb.collection('account_deletion_requests').add({ ...record, serverCreated: FieldValue.serverTimestamp() });
+  const docRef = await firestoreDb.collection('account_deletion_requests').add({
+    ...record,
+    serverCreated: FieldValue.serverTimestamp(),
+  });
+  return docRef.id;
 };

@@ -4,6 +4,7 @@ import { firestoreDb, FieldValue } from '../firestoreAdmin.ts';
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import type { ServerContext } from '../serverContext.ts';
 import { buildPublicProviderFields, resolveZone } from '../directory/publicProviderFields.ts';
+import { createAccountDeletionAdminRouter } from './accountDeletionAdmin.ts';
 
 function secretsMatch(given: unknown, expected: string): boolean {
   if (typeof given !== 'string' || !given) return false;
@@ -523,4 +524,7 @@ export function mountAdmin(app: Express, ctx: ServerContext) {
       return res.status(500).json({ success: false, error: 'Failed to record admin notification.' });
     }
   });
+
+  // T-03: Admin-only idempotent execution of account deletion requests (/api/admin/account-deletions)
+  app.use('/api/admin/account-deletions', createAccountDeletionAdminRouter({ requireAdmin }));
 }

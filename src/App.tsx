@@ -25,6 +25,7 @@ import { YearStrip } from './gazette/YearStrip';
 import { isRosterRoute } from './roster/rosterPaths';
 import { DoctorsLive24x7Section } from './roster/DoctorsLive24x7Section';
 import { retryImport } from './lib/retryImport';
+import { DeleteAccountPage } from './components/DeleteAccountPage';
 
 /** React.lazy for a named export with automatic retry on transient chunk fetch errors. */
 function lazyNamed<M, K extends keyof M>(load: () => Promise<M>, name: K) {
@@ -365,57 +366,16 @@ export function App() {
             )}
 
             {route === '/delete-account' && (
-              <form onSubmit={handleAccountDeletion} className="space-y-4 rounded-2xl border border-stone-300 bg-white p-6">
-                <h1 className="font-gazette text-2xl font-bold text-stone-900">Request Account Deletion</h1>
-                <div className="space-y-1">
-                  <label htmlFor="del-full-name" className="text-xs font-semibold text-stone-700 block">
-                    Full Name
-                  </label>
-                  <input
-                    id="del-full-name"
-                    required
-                    type="text"
-                    value={delName}
-                    onChange={(e) => setDelName(e.target.value)}
-                    placeholder="Full Name"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F0] border border-stone-300 text-sm text-stone-900"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label htmlFor="del-identifier" className="text-xs font-semibold text-stone-700 block">
-                    Registered Email or Phone
-                  </label>
-                  <input
-                    id="del-identifier"
-                    required
-                    type="text"
-                    value={delIdentifier}
-                    onChange={(e) => setDelIdentifier(e.target.value)}
-                    placeholder="Registered Email or Phone"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F0] border border-stone-300 text-sm text-stone-900"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label htmlFor="del-reason" className="text-xs font-semibold text-stone-700 block">
-                    Reason (Optional)
-                  </label>
-                  <textarea
-                    id="del-reason"
-                    value={delReason}
-                    onChange={(e) => setDelReason(e.target.value)}
-                    placeholder="Reason (optional)"
-                    rows={3}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F0] border border-stone-300 text-sm text-stone-900"
-                  />
-                </div>
-                {delStatus && <div role="status" className="text-xs text-emerald-800 font-medium">{delStatus}</div>}
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-red-700 text-white font-bold text-xs hover:bg-red-800"
-                >
-                  Submit Deletion Request
-                </button>
-              </form>
+              <DeleteAccountPage
+                delName={delName}
+                delIdentifier={delIdentifier}
+                delReason={delReason}
+                delStatus={delStatus}
+                onChangeName={setDelName}
+                onChangeIdentifier={setDelIdentifier}
+                onChangeReason={setDelReason}
+                onSubmit={handleAccountDeletion}
+              />
             )}
           </main>
         ) : isNotFound ? (
