@@ -53,7 +53,7 @@ export const defaultAccountDeletionNotifier: AccountDeletionAdminNotifier = asyn
     text:
       `New Shafi Shifa account deletion request${ref}. ` +
       `Identifier: ${maskIdentifier(record.identifier)}. ` +
-      `Target: 48 hours. Execute via POST /api/admin/account-deletions/${requestId || '<id>'}/execute.`,
+      `Target: 48 hours. Verify the owner first, then POST /api/admin/account-deletions/${requestId || '<id>'}/execute with {"ownershipVerified":true}.`,
   });
 };
 

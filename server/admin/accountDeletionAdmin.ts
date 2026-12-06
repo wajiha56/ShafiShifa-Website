@@ -153,6 +153,7 @@ export interface AccountDeletionFirestoreAdapter {
       completedAt: string;
       completedBy: string;
       identifierMasked: string;
+      ownershipVerifiedBy?: string;
       deletionSummary: AccountDeletionSummary;
     }
   ): Promise<void>;
@@ -352,6 +353,7 @@ export function createFirestoreDeletionAdapter(): AccountDeletionFirestoreAdapte
         status: patch.status,
         completedAt: patch.completedAt,
         completedBy: patch.completedBy,
+        ownershipVerifiedBy: patch.ownershipVerifiedBy ?? patch.completedBy,
         fullName: '[deleted]',
         identifier: patch.identifierMasked,
         reason: null,
@@ -500,18 +502,28 @@ export function createAccountDeletionAdminRouter(params: {
         });
       }
 
+      // The public form is unauthenticated: anyone can type anyone's phone or email. The admin must
+      // confirm ownership (e.g. a WhatsApp/email reply from that number/address) before anything is deleted.
+      if (req.body?.ownershipVerified !== true) {
+        return res.status(409).json({
+          success: false,
+          error:
+            'Confirm ownership first: verify the request came from the owner of this phone/email, then resend with {"ownershipVerified": true}.',
+        });
+      }
+
       const rawIdentifier = typeof requestDoc.identifier === 'string' ? requestDoc.identifier.trim() : '';
       const email = rawIdentifier.includes('@') ? rawIdentifier.toLowerCase() : null;
       const phoneInfo = buildPhoneVariants(rawIdentifier);
       const candidateUid = bodyUid || (typeof requestDoc.userId === 'string' ? requestDoc.userId.trim() : '') || undefined;
 
-      // 1. Delete Firebase Auth user if found
+      // 1. Find the Firebase Auth user (deleted LAST, so a run that fails halfway can be repeated:
+      //    once the Auth user is gone, an email/phone request can no longer be traced back to its uid).
       const resolvedUid = await deps.auth.findUid({
         uid: candidateUid,
         email: email ?? undefined,
         phoneE164: phoneInfo.e164 ?? undefined,
       });
-      const authDeleted = resolvedUid ? await deps.auth.deleteUser(resolvedUid) : false;
 
       // 2. Delete / anonymise user's Firestore documents
       const fsResult = await deps.firestore.deleteUserDocuments({
@@ -527,7 +539,10 @@ export function createAccountDeletionAdminRouter(params: {
         normalizedPkPhone: phoneInfo.normalizedPk,
       });
 
-      // 4. Mark request done with completion timestamp and redact raw PII
+      // 4. Only now delete the Firebase Auth user
+      const authDeleted = resolvedUid ? await deps.auth.deleteUser(resolvedUid) : false;
+
+      // 5. Mark request done with completion timestamp and redact raw PII
       const completedAt = nowFn().toISOString();
       const completedBy = String(req.user?.uid || req.user?.email || 'admin');
       const summary: AccountDeletionSummary = {
@@ -544,6 +559,7 @@ export function createAccountDeletionAdminRouter(params: {
         completedAt,
         completedBy,
         identifierMasked: maskIdentifier(rawIdentifier),
+        ownershipVerifiedBy: completedBy,
         deletionSummary: summary,
       });
 
