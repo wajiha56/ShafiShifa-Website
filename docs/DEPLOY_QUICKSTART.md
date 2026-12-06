@@ -152,6 +152,7 @@ ssh-keyscan -H YOUR_SERVER
 | `DEPLOY_KNOWN_HOSTS` | the output of `ssh-keyscan -H YOUR_SERVER` | made in section 2, step 6 |
 | `DEPLOY_PATH` | `/var/www/shafishifa` | created in section 2, step 2 |
 | `DEPLOY_PORT` | optional: your SSH port, only if it is not `22` | Namecheap VPS SSH settings |
+| `FIREBASE_SERVICE_ACCOUNT` | optional but recommended: the whole JSON key of a Firebase service account with the "Firebase Rules Admin" role. The deploy then publishes `firestore.rules` right after the new server is live | Google Cloud console → IAM → Service accounts → Keys → Add key (JSON) |
 | `DEPLOY_RESTART_CMD` | optional: leave unset to use the default `pm2 reload shafishifa --update-env \|\| pm2 start dist/server.cjs --name shafishifa` | `DEPLOY.md` |
 
 4. Still inside `production`, add these **environment variables** (not secrets). They are baked into the
