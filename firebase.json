@@ -1,0 +1,8 @@
+{
+  "firestore": [
+    {
+      "database": "ai-studio-shafishifaaicont-f898db7a-433a-4d7e-80aa-40206ebec61d",
+      "rules": "firestore.rules"
+    }
+  ]
+}
