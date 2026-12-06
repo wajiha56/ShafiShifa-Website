@@ -222,11 +222,21 @@ describe('T-03: Admin account-deletion execution route', () => {
     app.use('/api/admin/account-deletions', createAccountDeletionAdminRouter({ requireAdmin: fakeRequireAdmin, deps: fake.deps }));
 
     await withServer(app, async (base) => {
+      // Without the ownership confirmation nothing is deleted
+      const unverified = await fetch(`${base}/api/admin/account-deletions/req_42/execute`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer valid-admin-token', 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      expect(unverified.status).toBe(409);
+      expect(fake.deletedUids).toEqual([]);
+      expect(fake.fsDeleteCalls).toHaveLength(0);
+
       // First run: executes deletion across Auth, Firestore, Supabase and marks request done
       const first = await fetch(`${base}/api/admin/account-deletions/req_42/execute`, {
         method: 'POST',
         headers: { Authorization: 'Bearer valid-admin-token', 'Content-Type': 'application/json' },
-        body: JSON.stringify({}),
+        body: JSON.stringify({ ownershipVerified: true }),
       });
       expect(first.status).toBe(200);
       const firstBody = await first.json();
@@ -303,5 +313,40 @@ describe('T-03: Admin account-deletion execution route', () => {
     expect(variants.variants).toEqual(
       expect.arrayContaining(['0300-1234567', '03001234567', '923001234567', '+923001234567'])
     );
+  });
+});
+
+describe('T-03 safety: a failed run can be repeated', () => {
+  it('keeps the Auth user until Firestore and Supabase are done, so the retry still finds the uid', async () => {
+    const fake = createFakeDeletionDeps(
+      [{ id: 'req_7', fullName: 'Sara', identifier: 'sara@example.com', status: 'pending' }],
+      { 'sara@example.com': 'uid_sara' }
+    );
+    let failSupabaseOnce = true;
+    const realSb = fake.deps.supabase.deleteMatchingRows;
+    fake.deps.supabase.deleteMatchingRows = async (p) => {
+      if (failSupabaseOnce) {
+        failSupabaseOnce = false;
+        throw new Error('supabase down');
+      }
+      return realSb(p);
+    };
+    const app = express();
+    app.use('/api/admin/account-deletions', createAccountDeletionAdminRouter({ requireAdmin: fakeRequireAdmin, deps: fake.deps }));
+    const run = (base: string) =>
+      fetch(`${base}/api/admin/account-deletions/req_7/execute`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer valid-admin-token', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ownershipVerified: true }),
+      });
+    await withServer(app, async (base) => {
+      expect((await run(base)).status).toBe(500);
+      expect(fake.deletedUids).toEqual([]); // Auth user still there
+      const retry = await run(base);
+      expect(retry.status).toBe(200);
+    });
+    expect(fake.deletedUids).toEqual(['uid_sara']);
+    expect(fake.fsDeleteCalls.map((c) => c.uid)).toEqual(['uid_sara', 'uid_sara']);
+    expect(fake.requests.get('req_7')?.status).toBe('done');
   });
 });
