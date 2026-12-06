@@ -3,11 +3,13 @@ import { render, screen, fireEvent, cleanup, within } from '@testing-library/rea
 import { AppTopBar } from '../shell/AppTopBar';
 import { BottomTabs } from '../shell/BottomTabs';
 import { MORE_SHEET_LINKS } from '../shell/shellRoutes';
+import { RosterAdminPanel } from '../roster/RosterAdminPanel';
+import { QueuesAdminPanel } from '../admin/QueuesAdminPanel';
 
 afterEach(cleanup);
 
 describe('AppTopBar', () => {
-  it('renders bilingual brand Shafi Shifa / شافی شفا plus language and theme switches', () => {
+  it('hides the back button on the main home screen (/) and renders brand, language, and theme switches', () => {
     const onToggleLang = vi.fn();
     const onToggleTheme = vi.fn();
     const onNavigate = vi.fn();
@@ -20,8 +22,11 @@ describe('AppTopBar', () => {
         theme="gazette"
         onToggleTheme={onToggleTheme}
         onNavigate={onNavigate}
+        onBack={vi.fn()}
       />,
     );
+
+    expect(screen.queryByTestId('app-back-button')).toBeNull();
 
     expect(screen.getByText('Shafi Shifa')).toBeTruthy();
     const urduBrand = screen.getByText('شافی شفا');
@@ -37,6 +42,65 @@ describe('AppTopBar', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Switch to Neon theme/i }));
     expect(onToggleTheme).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the back button on sub-pages and triggers onBack', () => {
+    const onBack = vi.fn();
+    render(
+      <AppTopBar
+        route="/live-gujranwala"
+        lang="en"
+        onToggleLang={vi.fn()}
+        theme="gazette"
+        onToggleTheme={vi.fn()}
+        onNavigate={vi.fn()}
+        onBack={onBack}
+      />,
+    );
+
+    const backBtn = screen.getByTestId('app-back-button');
+    expect(backBtn.getAttribute('aria-label')).toBe('Back page');
+    expect(backBtn.className).toContain('min-h-11');
+    fireEvent.click(backBtn);
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders Urdu back label when lang is ur and falls back cleanly when onBack is omitted', () => {
+    const onNavigate = vi.fn();
+    const historyLen = Object.getOwnPropertyDescriptor(window.history, 'length');
+    Object.defineProperty(window.history, 'length', { value: 1, configurable: true });
+
+    render(
+      <AppTopBar
+        route="/for-doctors"
+        lang="ur"
+        onToggleLang={vi.fn()}
+        theme="gazette"
+        onToggleTheme={vi.fn()}
+        onNavigate={onNavigate}
+      />,
+    );
+
+    const backBtn = screen.getByTestId('app-back-button');
+    expect(backBtn.getAttribute('aria-label')).toBe('پچھلا صفحہ');
+    expect(within(backBtn).getByText('واپس').className).toContain('font-urdu');
+    fireEvent.click(backBtn);
+    expect(onNavigate).toHaveBeenCalledWith('/');
+
+    if (historyLen) Object.defineProperty(window.history, 'length', historyLen);
+  });
+
+  it('provides a Back page button on admin panels too', () => {
+    const onBackRoster = vi.fn();
+    render(<RosterAdminPanel onBack={onBackRoster} />);
+    fireEvent.click(screen.getByRole('button', { name: /Back page/i }));
+    expect(onBackRoster).toHaveBeenCalledTimes(1);
+    cleanup();
+
+    const onBackQueues = vi.fn();
+    render(<QueuesAdminPanel onBack={onBackQueues} />);
+    fireEvent.click(screen.getByRole('button', { name: /Back page/i }));
+    expect(onBackQueues).toHaveBeenCalledTimes(1);
   });
 
   it('is hidden on /tv and /admin/* routes', () => {

@@ -30,10 +30,18 @@ function RosterNav({ path }: { path: string }) {
   );
 }
 
-function NotConfigured() {
+function NotConfigured({ onBack }: { onBack?: () => void }) {
+  const handleBack = () => {
+    if (onBack) onBack();
+    else if (typeof window !== 'undefined' && window.history.length > 1) window.history.back();
+    else if (typeof window !== 'undefined') window.location.assign('/');
+  };
   return (
     <div className="ssl-root">
       <div className="ssl-wrap">
+        <button type="button" className="ssl-lang" onClick={handleBack} aria-label="Back page">
+          ← Back / واپس
+        </button>
         <h1 style={{ fontFamily: 'Fraunces, Georgia, serif' }}>Live roster coming soon</h1>
         <p>
           The live Gujranwala roster is not switched on yet. In an emergency call <b>1122</b>.
@@ -43,15 +51,15 @@ function NotConfigured() {
   );
 }
 
-export function RosterRoutes({ route, lang }: { route: string; lang: RosterLang }) {
+export function RosterRoutes({ route, lang, onBack }: { route: string; lang: RosterLang; onBack?: () => void }) {
   const path = route.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
   // Remount on every address change so ?specialty= and ?view= are read again.
   const key = typeof window !== 'undefined' ? window.location.pathname + window.location.search : path;
 
-  if (path === '/admin/roster') return <RosterAdminPanel />;
-  if (path === '/admin/queues') return <QueuesAdminPanel />;
-  if (!supabase) return <NotConfigured />;
-  if (path === '/tv') return <TvChannelPage supabase={supabase} />;
+  if (path === '/admin/roster') return <RosterAdminPanel onBack={onBack} />;
+  if (path === '/admin/queues') return <QueuesAdminPanel onBack={onBack} />;
+  if (!supabase) return <NotConfigured onBack={onBack} />;
+  if (path === '/tv') return <TvChannelPage supabase={supabase} onBack={onBack} />;
 
   return (
     <>

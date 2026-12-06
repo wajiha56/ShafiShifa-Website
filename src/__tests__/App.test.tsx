@@ -147,4 +147,17 @@ describe('App', () => {
     expect(call).toBeTruthy();
     expect(JSON.parse(call[1].body)).toMatchObject({ fullName: 'Test User', identifier: '0300' });
   });
+
+  it('hides the top bar Back button on Home and shows it on sub-pages to navigate back', async () => {
+    await renderReady();
+    expect(screen.queryByTestId('app-back-button')).toBeNull();
+
+    fireEvent.click(screen.getAllByRole('button', { name: /For doctors and clinics/ })[0]);
+    expect(screen.getByRole('heading', { name: 'Join Shafi Shifa' })).toBeTruthy();
+    expect(screen.getByTestId('app-back-button')).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('app-back-button'));
+    expect(screen.queryByRole('heading', { name: 'Join Shafi Shifa' })).toBeNull();
+    expect(screen.queryByTestId('app-back-button')).toBeNull();
+  });
 });

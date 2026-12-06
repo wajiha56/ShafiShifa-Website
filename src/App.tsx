@@ -1,11 +1,11 @@
-import React, { lazy, Suspense, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { onAuthChange, signInWithGoogle, signOutUser } from './lib/firebase';
 import { TopPrayerBanner } from './components/TopPrayerBanner';
 import { ReadingLine, PageSwitch } from './components/PageChrome';
 import { AppTopBar } from './shell/AppTopBar';
 import { BottomTabs } from './shell/BottomTabs';
-import { shouldShowAppShell } from './shell/shellRoutes';
+import { normalizeRoute, shouldShowAppShell } from './shell/shellRoutes';
 import { ForDoctorsPage } from './components/ForDoctorsPage';
 import { Sheet } from './components/Sheet';
 import { readSavedView, saveView, revealSection, VIEW_EVENT, type PageView } from './lib/pageView';
@@ -90,6 +90,7 @@ export function App() {
   const [activeSection, setActiveSection] = useState('home');
   const [activeGateway, setActiveGateway] = useState('shafipharm');
   const [route, setRoute] = useState<string>(() => window.location.pathname || '/');
+  const routeHistoryRef = useRef<string[]>([normalizeRoute(window.location.pathname || '/')]);
   const [cart, setCart] = useState<CartItem[]>([]);
   // Home page view: "Find care and book" or "Heritage, Gazette and partners" (remembered per browser).
   const [view, setViewState] = useState<PageView>(readSavedView);
@@ -143,8 +144,39 @@ export function App() {
   }, []);
 
   const navigate = (path: string) => {
+    const norm = normalizeRoute(path);
+    const stack = routeHistoryRef.current;
+    if (stack[stack.length - 1] !== norm) {
+      stack.push(norm);
+    }
     setRoute(path);
     window.history.pushState({}, '', path);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const goBack = () => {
+    const stack = routeHistoryRef.current;
+    if (stack.length > 1) {
+      stack.pop();
+      const previous = stack[stack.length - 1] || '/';
+      setRoute(previous);
+      window.history.back();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (normalizeRoute(route) !== '/') {
+      navigate('/');
+      return;
+    }
+    if (
+      typeof document !== 'undefined' &&
+      document.referrer &&
+      document.referrer.startsWith(window.location.origin) &&
+      window.history.length > 1
+    ) {
+      window.history.back();
+      return;
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -169,7 +201,17 @@ export function App() {
       }
     };
     document.addEventListener('click', onClick);
-    const onPop = () => setRoute(window.location.pathname || '/');
+    const onPop = () => {
+      const next = window.location.pathname || '/';
+      const norm = normalizeRoute(next);
+      const stack = routeHistoryRef.current;
+      if (stack.length > 1 && stack[stack.length - 2] === norm) {
+        stack.pop();
+      } else if (stack[stack.length - 1] !== norm) {
+        stack.push(norm);
+      }
+      setRoute(next);
+    };
     window.addEventListener('popstate', onPop);
     // A shared or home-screen link with a #section opens the right view on arrival.
     const hash = window.location.hash.slice(1);
@@ -261,7 +303,7 @@ export function App() {
   if (isRosterRoute(route)) {
     const rosterView = (
       <Suspense fallback={null}>
-        <RosterRoutes route={route} lang={lang} />
+        <RosterRoutes route={route} lang={lang} onBack={goBack} />
         <PremiumMarker />
       </Suspense>
     );
@@ -275,6 +317,7 @@ export function App() {
           theme={theme}
           onToggleTheme={toggleTheme}
           onNavigate={navigate}
+          onBack={goBack}
           belowBanner={false}
         />
         {rosterView}
@@ -344,6 +387,7 @@ export function App() {
           theme={theme}
           onToggleTheme={toggleTheme}
           onNavigate={navigate}
+          onBack={goBack}
         />
         {isForDoctors ? (
           <ForDoctorsPage lang={lang} onOpenDoctorPass={() => setShowDoctorModal(true)} onNavigate={navigate} />

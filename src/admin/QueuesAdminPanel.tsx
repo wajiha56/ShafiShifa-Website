@@ -85,7 +85,12 @@ const buttonStyle: React.CSSProperties = {
  * Admin screen for ShafiPharm orders and Home Shifa bookings. Mount at /admin/queues.
  * The admin token stays only in this tab's memory; it is never saved.
  */
-export const QueuesAdminPanel: React.FC = () => {
+export const QueuesAdminPanel: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+  const handleBack = () => {
+    if (onBack) onBack();
+    else if (typeof window !== "undefined" && window.history.length > 1) window.history.back();
+    else if (typeof window !== "undefined") window.location.assign("/");
+  };
   const [token, setToken] = useState("");
   const [tab, setTab] = useState<Tab>("orders");
   const [statusFilter, setStatusFilter] = useState("");
@@ -213,6 +218,15 @@ export const QueuesAdminPanel: React.FC = () => {
             </span>
           </div>
           <div className="ssl-head-right">
+            <button
+              type="button"
+              className="ssl-lang"
+              style={{ ...buttonStyle, cursor: "pointer" }}
+              onClick={handleBack}
+              aria-label="Back page"
+            >
+              ← Back / واپس
+            </button>
             <label className="ssl-select" htmlFor="queues-admin-token">
               Admin token
               <input

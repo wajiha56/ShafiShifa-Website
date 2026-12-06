@@ -1,9 +1,9 @@
 import React from 'react';
-import { Globe } from 'lucide-react';
+import { ArrowLeft, Globe } from 'lucide-react';
 import { ShafiShifaCrest } from '../components/ShafiShifaCrest';
 import { ThemeToggle } from '../components/ThemeToggle';
 import type { ThemeName } from '../theme/useTheme';
-import { shouldShowAppShell } from './shellRoutes';
+import { normalizeRoute, shouldShowAppShell } from './shellRoutes';
 
 export interface AppTopBarProps {
   route: string;
@@ -12,6 +12,8 @@ export interface AppTopBarProps {
   theme: ThemeName;
   onToggleTheme: () => void;
   onNavigate: (path: string) => void;
+  onBack?: () => void;
+  showBackButton?: boolean;
   /** True when the emergency strip sits above this bar (main layout); false on standalone roster routes. */
   belowBanner?: boolean;
 }
@@ -23,9 +25,24 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
   theme,
   onToggleTheme,
   onNavigate,
+  onBack,
+  showBackButton,
   belowBanner = true,
 }) => {
   if (!shouldShowAppShell(route)) return null;
+  const displayBackButton = showBackButton ?? normalizeRoute(route) !== '/';
+
+  const handleBack = () => {
+    if (onBack) {
+      onBack();
+      return;
+    }
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      window.history.back();
+      return;
+    }
+    onNavigate('/');
+  };
 
   return (
     <header
@@ -36,26 +53,44 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
       } w-full overflow-x-clip border-b border-[var(--border-hairline)] bg-[color-mix(in_srgb,var(--bg-surface-alt)_96%,transparent)] text-[var(--text-primary)] shadow-[var(--shadow-card)] backdrop-blur-md transition-colors duration-200`}
     >
       <div className="max-w-[1440px] mx-auto px-2 min-[380px]:px-3 sm:px-6 h-14 flex items-center justify-between gap-1.5 min-[380px]:gap-2">
-        <button
-          type="button"
-          onClick={() => onNavigate('/')}
-          className="min-h-11 inline-flex items-center gap-1.5 min-[380px]:gap-2 min-w-0 text-start active:opacity-75 transition-opacity"
-          aria-label="Shafi Shifa Home"
-        >
-          <ShafiShifaCrest size={28} />
-          <span className="flex items-baseline gap-1.5 min-[380px]:gap-2 min-w-0">
-            <span className="font-gazette font-bold text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">
-              Shafi Shifa
-            </span>
-            <span
-              className="font-urdu text-sm font-semibold text-[var(--accent-primary)] whitespace-nowrap leading-none"
-              lang="ur"
-              dir="rtl"
+        <div className="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 min-w-0">
+          {displayBackButton && (
+            <button
+              type="button"
+              onClick={handleBack}
+              data-testid="app-back-button"
+              aria-label={lang === 'ur' ? 'پچھلا صفحہ' : 'Back page'}
+              title={lang === 'ur' ? 'پچھلا صفحہ' : 'Back page'}
+              className="min-h-11 min-w-11 px-2 sm:px-2.5 py-1 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-pill)] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 active:scale-95 transition-transform"
             >
-              شافی شفا
+              <ArrowLeft className="w-4 h-4 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
+              <span className={`hidden sm:inline ${lang === 'ur' ? 'font-urdu leading-none' : ''}`}>
+                {lang === 'ur' ? 'واپس' : 'Back'}
+              </span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => onNavigate('/')}
+            className="min-h-11 inline-flex items-center gap-1.5 min-[380px]:gap-2 min-w-0 text-start active:opacity-75 transition-opacity"
+            aria-label="Shafi Shifa Home"
+          >
+            <ShafiShifaCrest size={26} />
+            <span className="flex items-baseline gap-1.5 min-[380px]:gap-2 min-w-0">
+              <span className="font-gazette font-bold text-[15px] min-[380px]:text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">
+                Shafi Shifa
+              </span>
+              <span
+                className="font-urdu text-xs min-[380px]:text-sm font-semibold text-[var(--accent-primary)] whitespace-nowrap leading-none"
+                lang="ur"
+                dir="rtl"
+              >
+                شافی شفا
+              </span>
             </span>
-          </span>
-        </button>
+          </button>
+        </div>
 
         <div className="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 shrink-0">
           <button

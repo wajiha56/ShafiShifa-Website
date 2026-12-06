@@ -153,13 +153,20 @@ export interface TvChannelPageProps {
   supabase: SupabaseClient;
   /** Seconds each page stays on screen. */
   pageSeconds?: number;
+  onBack?: () => void;
 }
 
 /** Full-screen route for the cable feed: open /tv in a kiosk browser on the playout PC. */
-export function TvChannelPage({ supabase, pageSeconds = 12 }: TvChannelPageProps) {
+export function TvChannelPage({ supabase, pageSeconds = 12, onBack }: TvChannelPageProps) {
   const live = useLiveGujranwalaRoster({ supabase, pollIntervalMs: 60_000 });
   const [now, setNow] = useState(() => new Date());
   const [pageIndex, setPageIndex] = useState(0);
+
+  const handleBack = () => {
+    if (onBack) onBack();
+    else if (typeof window !== "undefined" && window.history.length > 1) window.history.back();
+    else if (typeof window !== "undefined") window.location.assign("/");
+  };
 
   useEffect(() => {
     const clock = window.setInterval(() => setNow(new Date()), 15_000);
@@ -177,17 +184,27 @@ export function TvChannelPage({ supabase, pageSeconds = 12 }: TvChannelPageProps
   }, [pageSeconds]);
 
   return (
-    <TvChannelView
-      now={now}
-      doctors={live.doctors}
-      facilities={live.facilities}
-      shifts={live.shifts}
-      overrides={live.overrides}
-      nightCoverStates={live.nightCoverStates}
-      pageIndex={pageIndex}
-      lastSyncedAt={live.lastSyncedAt}
-      syncError={live.error}
-    />
+    <>
+      <TvChannelView
+        now={now}
+        doctors={live.doctors}
+        facilities={live.facilities}
+        shifts={live.shifts}
+        overrides={live.overrides}
+        nightCoverStates={live.nightCoverStates}
+        pageIndex={pageIndex}
+        lastSyncedAt={live.lastSyncedAt}
+        syncError={live.error}
+      />
+      <button
+        type="button"
+        onClick={handleBack}
+        className="tv-back"
+        aria-label="Back page"
+      >
+        ← Back / واپس
+      </button>
+    </>
   );
 }
 

@@ -23,7 +23,12 @@ const asText = (v: unknown) => (Array.isArray(v) ? v.join(", ") : v == null ? ""
  * Roster admin for Honeybee Code Studio. Mount at /admin/roster.
  * The token lives only in this tab's memory; it is never saved.
  */
-export function RosterAdminPanel() {
+export function RosterAdminPanel({ onBack }: { onBack?: () => void } = {}) {
+  const handleBack = () => {
+    if (onBack) onBack();
+    else if (typeof window !== "undefined" && window.history.length > 1) window.history.back();
+    else if (typeof window !== "undefined") window.location.assign("/");
+  };
   const [token, setToken] = useState("");
   const [dir, setDir] = useState<Directory | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; lines: string[] } | null>(null);
@@ -102,6 +107,9 @@ export function RosterAdminPanel() {
             <span className="ssl-brand-ur" lang="ur">شافی شفا</span>
           </div>
           <div className="ssl-head-right">
+            <button type="button" className="ssl-lang" onClick={handleBack} aria-label="Back page">
+              ← Back / واپس
+            </button>
             <label className="ssl-select">
               Admin token
               <input type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} />
