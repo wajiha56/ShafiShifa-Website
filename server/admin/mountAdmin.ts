@@ -3,8 +3,9 @@ import type { Express } from 'express';
 import { firestoreDb, FieldValue } from '../firestoreAdmin.ts';
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import type { ServerContext } from '../serverContext.ts';
-import { buildPublicProviderFields, resolveZone } from '../directory/publicProviderFields.ts';
+import { buildPublicProviderFields } from '../directory/publicProviderFields.ts';
 import { createAccountDeletionAdminRouter } from './accountDeletionAdmin.ts';
+import { createProviderScanPurgeRouter, createVerifyProviderHandler } from './providerScanPurge.ts';
 
 function secretsMatch(given: unknown, expected: string): boolean {
   if (typeof given !== 'string' || !given) return false;
@@ -209,150 +210,9 @@ export function mountAdmin(app: Express, ctx: ServerContext) {
     }
   });
 
-  // API: Admin Provider Verification / Rejection / Suspension Action (Actor email derived strictly from verified token)
-  app.post('/api/admin/verify-provider', requireAdmin, async (req: any, res) => {
-    try {
-      const { providerId, doctorId, role = 'doctor', action, reason } = req.body || {};
-      const adminEmail = req.user?.email || req.user?.uid || DEFAULT_ADMIN_EMAIL;
-      const targetId = providerId || doctorId;
-
-      if (!targetId || !action) {
-        return res.status(400).json({ success: false, error: 'Provider ID and action are required.' });
-      }
-
-      const privateColl = role === 'pharmacy' ? 'pharmacies' : role === 'lab' ? 'labs' : 'doctors';
-      const publicColl = role === 'pharmacy' ? 'pharmacies_public' : role === 'lab' ? 'labs_public' : 'doctors_public';
-
-      const docRef = firestoreDb.collection(privateColl).doc(targetId);
-      const docSnap = await docRef.get();
-
-      if (!docSnap.exists) {
-        return res.status(404).json({ success: false, error: 'Provider record not found in database.' });
-      }
-
-      const providerData = docSnap.data() || {};
-      const docName = providerData.fullName || providerData.name || 'Provider';
-      const timestamp = new Date().toISOString();
-
-      if (action === 'approve') {
-        // Only real values go public; a missing zone, licence, fee or schedule stays null (PROMPT 0 rule 5).
-        const fields = buildPublicProviderFields(providerData);
-        const matchedZone = resolveZone(fields.zoneId);
-
-        if (matchedZone && (!matchedZone.verified || matchedZone.lat === null || matchedZone.lng === null)) {
-          return res.status(400).json({
-            success: false,
-            error: `Cannot approve provider: Selected Union Council "${matchedZone.nameEn}" lacks verified geographical coordinates in zones.json.`,
-          });
-        }
-
-        const licenseNumber = fields.licenseNumber;
-        const statusExpiresAt = new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString();
-
-        const batch = firestoreDb.batch();
-
-        // Update private doc
-        batch.update(docRef, {
-          status: 'verified',
-          verificationStatus: 'verified',
-          rejectionReason: null,
-          verifiedAt: timestamp,
-          verifiedBy: adminEmail,
-          updatedAt: timestamp,
-        });
-
-        // Check and update or create public mirror doc
-        const pubSnap = await firestoreDb.collection(publicColl).where('originalProviderId', '==', targetId).get();
-
-        if (!pubSnap.empty) {
-          batch.update(pubSnap.docs[0].ref, {
-            ...fields,
-            role,
-            status: 'ONLINE',
-            statusExpiresAt,
-            verifiedAt: timestamp,
-            isDemo: false,
-          });
-        } else {
-          const newPubDoc = firestoreDb.collection(publicColl).doc();
-          batch.set(newPubDoc, {
-            ...fields,
-            role,
-            status: 'ONLINE',
-            statusExpiresAt,
-            verifiedAt: timestamp,
-            isDemo: false,
-            originalProviderId: targetId,
-          });
-        }
-
-        // Audit log
-        const auditRef = firestoreDb.collection('audit_logs').doc();
-        batch.set(auditRef, {
-          action: `Approved Provider: ${docName}`,
-          performed_by: adminEmail,
-          details: `${licenseNumber ? `Verified license #${licenseNumber} against official registry.` : 'No licence number on file.'} Note: ${reason || 'Approved by admin.'}`,
-          timestamp,
-          targetId,
-          targetType: role,
-        });
-
-        await batch.commit();
-
-        return res.json({
-          success: true,
-          status: 'verified',
-          message: `${docName} (${role}) approved and published live.`,
-        });
-      } else if (action === 'reject' || action === 'suspend') {
-        if (!reason || !reason.trim()) {
-          return res.status(400).json({ success: false, error: 'A written reason is required for rejection or suspension.' });
-        }
-
-        const newStatus = action === 'suspend' ? 'suspended' : 'rejected';
-        const batch = firestoreDb.batch();
-
-        // Update private doc
-        batch.update(docRef, {
-          status: newStatus,
-          verificationStatus: newStatus,
-          rejectionReason: reason,
-          updatedAt: timestamp,
-        });
-
-        // Delete public mirror
-        const pubSnap = await firestoreDb.collection(publicColl).where('originalProviderId', '==', targetId).get();
-
-        pubSnap.forEach((pubDoc) => {
-          batch.delete(pubDoc.ref);
-        });
-
-        // Audit log
-        const auditRef = firestoreDb.collection('audit_logs').doc();
-        batch.set(auditRef, {
-          action: `${action === 'suspend' ? 'Suspended' : 'Rejected'} Provider: ${docName}`,
-          performed_by: adminEmail,
-          details: `Reason: ${reason}. Public mirror record deleted.`,
-          timestamp,
-          targetId,
-          targetType: role,
-        });
-
-        await batch.commit();
-
-        return res.json({
-          success: true,
-          status: newStatus,
-          message: `${docName} (${role}) ${action === 'suspend' ? 'suspended' : 'rejected'}. Public listing deleted.`,
-        });
-      } else {
-        return res.status(400).json({ success: false, error: 'Invalid action. Must be approve, reject, or suspend.' });
-      }
-    } catch (err: any) {
-      console.error('Error in /api/admin/verify-provider:', err);
-      res.status(500).json({ success: false, error: err?.message || 'Server error processing provider verification.' });
-    }
-  });
+  // API: Admin Provider Verification / Rejection / Suspension Action (Actor email derived strictly from verified token).
+  // T-02: Approving or rejecting removes CNIC, PMDC card, and payment receipt base64 images and writes decision + cnicLast4 metadata.
+  app.post('/api/admin/verify-provider', requireAdmin, createVerifyProviderHandler({ defaultAdminEmail: DEFAULT_ADMIN_EMAIL }));
 
   // Alias legacy route /api/admin/verify-doctor (Deprecated: Respond with 410 Gone)
   app.post('/api/admin/verify-doctor', (req, res) => {
@@ -527,4 +387,7 @@ export function mountAdmin(app: Express, ctx: ServerContext) {
 
   // T-03: Admin-only idempotent execution of account deletion requests (/api/admin/account-deletions)
   app.use('/api/admin/account-deletions', createAccountDeletionAdminRouter({ requireAdmin }));
+
+  // T-02: Admin-only idempotent backfill purge for scans on applications decided >14 days ago
+  app.use('/api/admin/providers', createProviderScanPurgeRouter({ requireAdmin }));
 }

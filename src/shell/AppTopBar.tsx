@@ -1,0 +1,85 @@
+import React from 'react';
+import { Globe } from 'lucide-react';
+import { ShafiShifaCrest } from '../components/ShafiShifaCrest';
+import { ThemeToggle } from '../components/ThemeToggle';
+import type { ThemeName } from '../theme/useTheme';
+import { shouldShowAppShell } from './shellRoutes';
+
+export interface AppTopBarProps {
+  route: string;
+  lang: 'en' | 'ur';
+  onToggleLang: () => void;
+  theme: ThemeName;
+  onToggleTheme: () => void;
+  onNavigate: (path: string) => void;
+  /** True when the emergency strip sits above this bar (main layout); false on standalone roster routes. */
+  belowBanner?: boolean;
+}
+
+export const AppTopBar: React.FC<AppTopBarProps> = ({
+  route,
+  lang,
+  onToggleLang,
+  theme,
+  onToggleTheme,
+  onNavigate,
+  belowBanner = true,
+}) => {
+  if (!shouldShowAppShell(route)) return null;
+
+  return (
+    <header
+      data-no-print
+      data-testid="app-top-bar"
+      className={`sticky z-40 ${
+        belowBanner ? 'top-[var(--banner-h,2rem)]' : 'top-0'
+      } w-full overflow-x-clip border-b border-[var(--border-hairline)] bg-[color-mix(in_srgb,var(--bg-surface-alt)_96%,transparent)] text-[var(--text-primary)] shadow-[var(--shadow-card)] backdrop-blur-md transition-colors duration-200`}
+    >
+      <div className="max-w-[1440px] mx-auto px-2 min-[380px]:px-3 sm:px-6 h-14 flex items-center justify-between gap-1.5 min-[380px]:gap-2">
+        <button
+          type="button"
+          onClick={() => onNavigate('/')}
+          className="min-h-11 inline-flex items-center gap-1.5 min-[380px]:gap-2 min-w-0 text-start active:opacity-75 transition-opacity"
+          aria-label="Shafi Shifa Home"
+        >
+          <ShafiShifaCrest size={28} />
+          <span className="flex items-baseline gap-1.5 min-[380px]:gap-2 min-w-0">
+            <span className="font-gazette font-bold text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">
+              Shafi Shifa
+            </span>
+            <span
+              className="font-urdu text-sm font-semibold text-[var(--accent-primary)] whitespace-nowrap leading-none"
+              lang="ur"
+              dir="rtl"
+            >
+              شافی شفا
+            </span>
+          </span>
+        </button>
+
+        <div className="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onToggleLang}
+            className="min-h-11 min-w-11 px-2 min-[380px]:px-2.5 py-1 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-pill)] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 active:scale-95 transition-transform"
+            aria-label={lang === 'en' ? 'Switch language to Urdu' : 'Switch language to English'}
+            title="Switch English / Urdu"
+          >
+            <Globe className="w-3.5 h-3.5 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
+            {lang === 'en' ? (
+              <span className="font-urdu leading-none" lang="ur" dir="rtl">
+                اردو
+              </span>
+            ) : (
+              <span>English</span>
+            )}
+          </button>
+
+          <div className="[&_.theme-toggle]:min-h-11 [&_.theme-toggle]:min-w-11 [&_.theme-toggle]:rounded-[6px] [&_.theme-toggle]:justify-center shrink-0">
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} lang={lang} compact />
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+};

@@ -249,10 +249,10 @@ html[dir='rtl'] .lucide-chevron-left {
 }
 @media (max-width: 1023px) {
   body {
-    padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
   }
   [id] {
-    scroll-margin-bottom: 4rem;
+    scroll-margin-bottom: 4.5rem;
   }
 }
 

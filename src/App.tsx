@@ -2,7 +2,10 @@ import React, { lazy, Suspense, useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { onAuthChange, signInWithGoogle, signOutUser } from './lib/firebase';
 import { TopPrayerBanner } from './components/TopPrayerBanner';
-import { ReadingLine, PageSwitch, PhoneBottomBar } from './components/PageChrome';
+import { ReadingLine, PageSwitch } from './components/PageChrome';
+import { AppTopBar } from './shell/AppTopBar';
+import { BottomTabs } from './shell/BottomTabs';
+import { shouldShowAppShell } from './shell/shellRoutes';
 import { ForDoctorsPage } from './components/ForDoctorsPage';
 import { Sheet } from './components/Sheet';
 import { readSavedView, saveView, revealSection, VIEW_EVENT, type PageView } from './lib/pageView';
@@ -244,14 +247,34 @@ export function App() {
   const currentEdition = useEditionScroll(erasOn);
   const [showPressPlate] = useState(shouldShowPressPlate);
 
+  const showAppShell = shouldShowAppShell(route);
+  const toggleLang = () => setLang((l) => (l === 'en' ? 'ur' : 'en'));
+
   // Live Gujranwala roster (/live-gujranwala, /live-gujranwala/departments, /tv, /admin/roster):
-  // standalone pages with their own header, outside the Gazette layout.
-  if (isRosterRoute(route))
-    return (
+  // standalone pages outside the Gazette sidebar. TV and admin stay free of the app shell.
+  if (isRosterRoute(route)) {
+    const rosterView = (
       <Suspense fallback={null}>
         <RosterRoutes route={route} lang={lang} />
       </Suspense>
     );
+    if (!showAppShell) return rosterView;
+    return (
+      <div className="min-h-dvh">
+        <AppTopBar
+          route={route}
+          lang={lang}
+          onToggleLang={toggleLang}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onNavigate={navigate}
+          belowBanner={false}
+        />
+        {rosterView}
+        <BottomTabs route={route} lang={lang} onNavigate={navigate} />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-dvh bg-[#F6F1E7] text-stone-900">
@@ -279,7 +302,7 @@ export function App() {
       {/* 2. Fixed Left Vertical Sidebar (Home, Doctors, Services, Map, Pharmacy, Info) */}
       <Header
         lang={lang}
-        onToggleLang={() => setLang((l) => (l === 'en' ? 'ur' : 'en'))}
+        onToggleLang={toggleLang}
         cartCount={totalCartCount}
         onOpenCart={() => setShowCartModal(true)}
         onOpenMyHealth={() => setShowMyHealthModal(true)}
@@ -296,10 +319,19 @@ export function App() {
         onNavigate={navigate}
         theme={theme}
         onToggleTheme={toggleTheme}
+        hideMobileBar={showAppShell}
       />
 
       {/* Main Content Offset for Fixed Left Sidebar */}
       <div className="lg:ps-56 xl:ps-64">
+        <AppTopBar
+          route={route}
+          lang={lang}
+          onToggleLang={toggleLang}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onNavigate={navigate}
+        />
         {isForDoctors ? (
           <ForDoctorsPage lang={lang} onOpenDoctorPass={() => setShowDoctorModal(true)} onNavigate={navigate} />
         ) : isHoneycombRoute ? (
@@ -609,24 +641,7 @@ export function App() {
         )}
       </div>
 
-      {(
-        <PhoneBottomBar
-          lang={lang}
-          view={view}
-          onGo={(t) => {
-            if (t === 'home') goTo('triage-search');
-            else if (t === 'doctors') goTo('departments');
-            else if (t === 'pharmacy') {
-              setActiveGateway('shafipharm');
-              goTo('gateways');
-            } else {
-              setView('heritage');
-              if (route !== '/') navigate('/');
-              setTimeout(() => revealSection('page-switch'), 80);
-            }
-          }}
-        />
-      )}
+      <BottomTabs route={route} lang={lang} onNavigate={navigate} />
 
       {prelaunchDoctor && (
         <Sheet
