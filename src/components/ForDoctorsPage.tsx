@@ -22,7 +22,7 @@ export const ForDoctorsPage: React.FC<{
         <span className={uf}>{ur ? 'مریضوں کے صفحے پر واپس' : 'Back to the patient page'}</span>
       </button>
 
-      <header className="space-y-2">
+      <header className="ss-page-head space-y-2">
         <p className="text-xs font-semibold uppercase tracking-widest text-amber-800">
           {ur ? <span className="font-urdu normal-case tracking-normal">ڈاکٹرز اور کلینکس</span> : 'For doctors and clinics'}
         </p>

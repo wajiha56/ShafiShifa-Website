@@ -92,6 +92,125 @@ export const Header: React.FC<SidebarProps> = ({
     setTimeout(() => revealSection(item.targetId), 60);
   };
 
+  type NavEntry =
+    | { kind: 'section'; item: (typeof navItems)[number] }
+    | {
+        kind: 'link';
+        key: string;
+        href: string;
+        route?: boolean;
+        label: string;
+        icon: typeof Home;
+        className: string;
+        iconClassName: string;
+      };
+  const byId = (id: string): NavEntry => ({ kind: 'section', item: navItems.find((n) => n.id === id)! });
+  const plainLink =
+    'w-full min-h-10 flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-stone-700 hover:bg-stone-200/70 hover:text-stone-950 transition-colors whitespace-nowrap';
+  const navGroups: { key: string; en: string; ur: string; hex: string; items: NavEntry[] }[] = [
+    {
+      key: 'care',
+      en: 'Care',
+      ur: 'علاج',
+      hex: '#047857',
+      items: [
+        byId('home'),
+        byId('doctors'),
+        {
+          kind: 'link',
+          key: 'live',
+          href: '/live-gujranwala',
+          route: true,
+          label: lang === 'en' ? 'Live doctors now' : 'لائیو ڈاکٹر',
+          icon: Radio,
+          className:
+            'w-full min-h-10 flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold text-red-800 hover:bg-red-50 transition-colors whitespace-nowrap',
+          iconClassName: 'w-4 h-4 shrink-0 text-red-700',
+        },
+      ],
+    },
+    {
+      key: 'medicine',
+      en: 'Medicine & Services',
+      ur: 'دوا اور سروسز',
+      hex: '#0f766e',
+      items: [byId('pharmacy'), byId('services'), byId('shafi-farm')],
+    },
+    {
+      key: 'city',
+      en: 'City Network',
+      ur: 'شہر کا نیٹ ورک',
+      hex: '#1e3a8a',
+      items: [
+        byId('map'),
+        {
+          kind: 'link',
+          key: 'honeycomb',
+          href: '/honeycomb',
+          route: true,
+          label: lang === 'en' ? '36-Node Honeycomb Hub' : '36 نوڈ ہنی کومب حب',
+          icon: Hexagon,
+          className:
+            'w-full min-h-10 flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold text-emerald-900 hover:bg-emerald-50 transition-colors whitespace-nowrap',
+          iconClassName: 'w-4 h-4 shrink-0 text-emerald-700',
+        },
+      ],
+    },
+    {
+      key: 'tools',
+      en: 'Health Tools',
+      ur: 'صحت کے ٹولز',
+      hex: '#b48a1c',
+      items: [
+        byId('calculators'),
+        {
+          kind: 'link',
+          key: 'dashboard',
+          href: '/dashboard/',
+          label: lang === 'en' ? 'Health Dashboard' : 'ہیلتھ ڈیش بورڈ',
+          icon: LayoutDashboard,
+          className: plainLink,
+          iconClassName: 'w-4 h-4 shrink-0 text-stone-500',
+        },
+        {
+          kind: 'link',
+          key: 'mizan',
+          href: lang === 'en' ? '/dashboard/mizan-en.html' : '/dashboard/mizan.html',
+          label: lang === 'en' ? 'Mizan Self-Check' : 'میزان صحت جائزہ',
+          icon: HeartPulse,
+          className: plainLink,
+          iconClassName: 'w-4 h-4 shrink-0 text-stone-500',
+        },
+      ],
+    },
+    {
+      key: 'heritage',
+      en: 'Heritage',
+      ur: 'تاریخ اور ورثہ',
+      hex: '#9f1239',
+      items: [byId('heritage'), byId('info')],
+    },
+    {
+      key: 'clinicians',
+      en: 'Clinicians',
+      ur: 'ڈاکٹرز کے لیے',
+      hex: '#996515',
+      items: [
+        {
+          kind: 'link',
+          key: 'for-doctors',
+          href: '/for-doctors',
+          route: true,
+          label: lang === 'ur' ? 'ڈاکٹرز اور کلینکس کے لیے' : 'For doctors & clinics',
+          icon: UserCheck,
+          className:
+            'w-full min-h-10 flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold text-amber-900 hover:bg-amber-50 transition-colors whitespace-nowrap',
+          iconClassName: 'w-4 h-4 shrink-0 text-amber-800',
+        },
+      ],
+    },
+  ];
+
   const sidebarContent = (
     <div className="ss-sidebar flex flex-col justify-between gap-5 h-full overflow-y-auto overscroll-contain py-4 px-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-[#FAF7F0] border-e border-stone-300/80 text-stone-900">
       <div className="space-y-4">
@@ -114,87 +233,54 @@ export const Header: React.FC<SidebarProps> = ({
           </div>
         </button>
 
-        {/* Grouped Vertical Navigation */}
+        {/* Grouped Vertical Navigation: the same 14 entries as before, sorted into the five doors of the home page
+            (Care, Medicine & Services, City Network, Health Tools, Heritage) plus Clinicians. Nothing was removed. */}
         <nav aria-label="Primary Sidebar Navigation" className="space-y-4">
-          <div className="space-y-0.5">
-            <p className={`px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-stone-500${lang === 'ur' ? ' font-urdu tracking-normal' : ''}`}>
-              {lang === 'ur' ? 'علاج اور ڈائریکٹری' : 'Care & Directory'}
-            </p>
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => handleNavClick(item)}
-                  aria-current={isActive ? 'location' : undefined}
-                  className={`w-full min-h-10 flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                    isActive
-                      ? 'bg-emerald-900 text-white shadow-xs'
-                      : 'text-stone-700 hover:bg-stone-200/70 hover:text-stone-950'
-                  }`}
-                >
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-amber-300' : 'text-stone-500'}`} />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="pt-3 border-t border-stone-200 space-y-0.5">
-            <p className={`px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-stone-500${lang === 'ur' ? ' font-urdu tracking-normal' : ''}`}>
-              {lang === 'ur' ? 'لائیو اور ہیلتھ ٹولز' : 'Live & Tools'}
-            </p>
-            <a
-              href="/live-gujranwala"
-              data-route=""
-              onClick={() => setMobileOpen(false)}
-              className="w-full min-h-10 flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold text-red-800 hover:bg-red-50 transition-colors whitespace-nowrap"
-            >
-              <Radio className="w-4 h-4 shrink-0 text-red-700" />
-              <span>{lang === 'en' ? 'Live doctors now' : 'لائیو ڈاکٹر'}</span>
-            </a>
-            <a
-              href="/honeycomb"
-              data-route=""
-              onClick={() => setMobileOpen(false)}
-              className="w-full min-h-10 flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold text-emerald-900 hover:bg-emerald-50 transition-colors whitespace-nowrap"
-            >
-              <Hexagon className="w-4 h-4 shrink-0 text-emerald-700" />
-              <span>{lang === 'en' ? '36-Node Honeycomb Hub' : '36 نوڈ ہنی کومب حب'}</span>
-            </a>
-            <a
-              href="/dashboard/"
-              onClick={() => setMobileOpen(false)}
-              className="w-full min-h-10 flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-stone-700 hover:bg-stone-200/70 hover:text-stone-950 transition-colors whitespace-nowrap"
-            >
-              <LayoutDashboard className="w-4 h-4 shrink-0 text-stone-500" />
-              <span>{lang === 'en' ? 'Health Dashboard' : 'ہیلتھ ڈیش بورڈ'}</span>
-            </a>
-            <a
-              href={lang === 'en' ? '/dashboard/mizan-en.html' : '/dashboard/mizan.html'}
-              onClick={() => setMobileOpen(false)}
-              className="w-full min-h-10 flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-stone-700 hover:bg-stone-200/70 hover:text-stone-950 transition-colors whitespace-nowrap"
-            >
-              <HeartPulse className="w-4 h-4 shrink-0 text-stone-500" />
-              <span>{lang === 'en' ? 'Mizan Self-Check' : 'میزان صحت جائزہ'}</span>
-            </a>
-          </div>
-
-          <div className="pt-3 border-t border-stone-200 space-y-0.5">
-            <p className={`px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-stone-500${lang === 'ur' ? ' font-urdu tracking-normal' : ''}`}>
-              {lang === 'ur' ? 'ڈاکٹرز کے لیے' : 'Clinicians'}
-            </p>
-            <a
-              href="/for-doctors"
-              data-route
-              onClick={() => setMobileOpen(false)}
-              className="w-full min-h-10 flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold text-amber-900 hover:bg-amber-50 transition-colors whitespace-nowrap"
-            >
-              <UserCheck className="w-4 h-4 shrink-0 text-amber-800" />
-              <span>{lang === 'ur' ? 'ڈاکٹرز اور کلینکس کے لیے' : 'For doctors & clinics'}</span>
-            </a>
-          </div>
+          {navGroups.map((group, gi) => (
+            <div key={group.key} className={gi === 0 ? 'space-y-0.5' : 'pt-3 border-t border-stone-200 space-y-0.5'}>
+              <p
+                className={`ss-nav-group-title px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-stone-500${lang === 'ur' ? ' font-urdu tracking-normal' : ''}`}
+              >
+                <span className="ss-nav-hex" style={{ '--hex': group.hex } as unknown as React.CSSProperties} aria-hidden="true" />
+                {lang === 'ur' ? group.ur : group.en}
+              </p>
+              {group.items.map((entry) => {
+                if (entry.kind === 'section') {
+                  const item = entry.item;
+                  const Icon = item.icon;
+                  const isActive = activeSection === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => handleNavClick(item)}
+                      aria-current={isActive ? 'location' : undefined}
+                      className={`w-full min-h-10 flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                        isActive
+                          ? 'bg-emerald-900 text-white shadow-xs'
+                          : 'text-stone-700 hover:bg-stone-200/70 hover:text-stone-950'
+                      }`}
+                    >
+                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-amber-300' : 'text-stone-500'}`} />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                }
+                const Icon = entry.icon;
+                return (
+                  <a
+                    key={entry.key}
+                    href={entry.href}
+                    {...(entry.route ? { 'data-route': '' } : {})}
+                    onClick={() => setMobileOpen(false)}
+                    className={entry.className}
+                  >
+                    <Icon className={entry.iconClassName} />
+                    <span>{entry.label}</span>
+                  </a>
+                );
+              })}
+            </div>
+          ))}
         </nav>
       </div>
 
