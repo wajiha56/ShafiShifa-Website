@@ -17,6 +17,16 @@ const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
 const DEFAULT_WINDOW_MS = 15 * 60 * 1000;
 const FALLBACK_HASH_SALT = 'shafishifa-rate-limit-v1';
+/** A slow or hibernating database must never hold up a request: after this, count in memory. */
+export const RATE_LIMIT_DB_TIMEOUT_MS = 1500;
+
+function withDbTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`rate_limit_hits timed out after ${ms}ms`)), ms);
+  });
+  return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
+}
 
 export interface RateLimitDbAdapter {
   increment(hashedKey: string, windowStartIso: string): Promise<number>;
@@ -38,6 +48,8 @@ export interface SupabaseRateLimitStoreOptions {
   cleanupIntervalMs?: number;
   /** Row retention window in ms before deletion (default 24 hours). */
   retentionMs?: number;
+  /** Max ms to wait for the database before counting in memory (default RATE_LIMIT_DB_TIMEOUT_MS). */
+  dbTimeoutMs?: number;
   /** Optional logger for the one-time fallback warning. */
   warn?: (message: string) => void;
 }
@@ -237,7 +249,10 @@ export function createSupabaseRateLimitStore(opts: SupabaseRateLimitStoreOptions
       }
 
       try {
-        const totalHits = await adapter.increment(hashedKey, windowStartIso);
+        const totalHits = await withDbTimeout(
+          adapter.increment(hashedKey, windowStartIso),
+          opts.dbTimeoutMs ?? RATE_LIMIT_DB_TIMEOUT_MS
+        );
         maybeScheduleCleanup(adapter, nowMs);
         return { totalHits, resetTime };
       } catch (err) {
