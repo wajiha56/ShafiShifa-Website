@@ -43,7 +43,7 @@ export function initialTheme(): ThemeName {
 }
 
 export function applyTheme(theme: ThemeName) {
-  if (theme === 'neon') void loadNeonStyles();
+  if (theme === 'neon') void loadNeonStyles().catch(() => {});
   const root = document.documentElement;
   root.dataset.theme = theme;
   // The brief's name, for styles and tools written against it (tokens.css answers to both).

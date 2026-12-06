@@ -17,4 +17,16 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 
 registerShafiServiceWorker();
 
-
+// Recover once if a deployment or dev-server restart invalidates a dynamically imported chunk.
+window.addEventListener('vite:preloadError', (event) => {
+  event.preventDefault();
+  try {
+    const key = 'ss_chunk_reloaded';
+    if (!sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, '1');
+      window.location.reload();
+    }
+  } catch {
+    window.location.reload();
+  }
+});

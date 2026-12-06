@@ -1,6 +1,7 @@
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import { getAppCheck as getAdminAppCheck } from 'firebase-admin/app-check';
+import { createSupabaseRateLimitStore } from './supabaseRateLimitStore.ts';
 
 /** Firebase Auth, admin and clinician guards, App Check, and the consultation-summary rate limit. */
 export function createAuthMiddleware() {
@@ -109,6 +110,7 @@ export function createAuthMiddleware() {
    const geminiSummarizeLimiter = rateLimit({
      windowMs: 15 * 60 * 1000,
      max: 20,
+     store: createSupabaseRateLimitStore({ prefix: 'gemini-summarize' }),
      keyGenerator: (req: any) => req.user?.uid || (req.ip ? ipKeyGenerator(req.ip) : 'gemini-user'),
      message: { success: false, error: 'Too many consultation summary requests. Please wait a few minutes.' },
      standardHeaders: true,

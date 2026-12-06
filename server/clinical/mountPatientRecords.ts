@@ -1,10 +1,12 @@
 import type { Express } from 'express';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { firestoreDb, FieldValue } from '../firestoreAdmin.ts';
 import type { ServerContext } from '../serverContext.ts';
 import { SHAFIPHARM_CATALOG } from '../../src/data/departments.ts';
 import { extractPrescriptionWithGemini, GeminiApiError } from '../geminiService.ts';
 import { sendMetaWhatsAppAlert } from '../metaWhatsAppNotification.ts';
 import { maskPhone } from '../admin/queueAdmin.ts';
+import { createSupabaseRateLimitStore } from '../security/supabaseRateLimitStore.ts';
 
 const CATALOG_BY_ID = new Map(SHAFIPHARM_CATALOG.map((item) => [item.id, item]));
 const ALLOWED_PAYMENT_METHODS = new Set(['cash_on_delivery', 'wallet']);
@@ -15,6 +17,15 @@ const ALLOWED_RX_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 
  */
 export function mountPatientRecords(app: Express, ctx: ServerContext) {
   const { imageRouteLimiter, requireFirebaseAuth, requireAppCheck } = ctx;
+  const geminiRxOcrLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 15,
+    store: createSupabaseRateLimitStore({ prefix: 'gemini-rx-ocr' }),
+    keyGenerator: (req: any) => req.user?.uid || (req.ip ? ipKeyGenerator(req.ip) : 'gemini-rx-ocr'),
+    message: { success: false, error: 'Too many prescription scan requests. Please wait a few minutes.' },
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
   // API: Backend Patient Registration (Protected with requireAppCheck & requireFirebaseAuth)
   app.post('/api/patients/register', requireAppCheck, requireFirebaseAuth, async (req: any, res) => {
     try {
@@ -442,7 +453,7 @@ export function mountPatientRecords(app: Express, ctx: ServerContext) {
   });
 
   // API: Gemini Multimodal Prescription OCR Extraction (Protected)
-  app.post('/api/prescriptions/extract', requireAppCheck, requireFirebaseAuth, imageRouteLimiter, async (req: any, res) => {
+  app.post('/api/prescriptions/extract', requireAppCheck, requireFirebaseAuth, geminiRxOcrLimiter, imageRouteLimiter, async (req: any, res) => {
     try {
       const { imageBase64, mimeType } = req.body || {};
       if (typeof imageBase64 !== 'string' || !imageBase64.trim()) {

@@ -24,10 +24,11 @@ import { SignOfTheBeeLink } from './components/SignOfTheBeeLink';
 import { YearStrip } from './gazette/YearStrip';
 import { isRosterRoute } from './roster/rosterPaths';
 import { DoctorsLive24x7Section } from './roster/DoctorsLive24x7Section';
+import { retryImport } from './lib/retryImport';
 
-/** React.lazy for a named export. */
+/** React.lazy for a named export with automatic retry on transient chunk fetch errors. */
 function lazyNamed<M, K extends keyof M>(load: () => Promise<M>, name: K) {
-  return lazy(async () => ({ default: (await load())[name] as unknown as React.ComponentType<any> }));
+  return lazy(async () => ({ default: (await retryImport(load))[name] as unknown as React.ComponentType<any> }));
 }
 
 // Below the first screen: each loads in its own chunk when it scrolls near (LazyViewportSection).

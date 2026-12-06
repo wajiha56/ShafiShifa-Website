@@ -1,4 +1,5 @@
 import type { User } from 'firebase/auth';
+import { retryImport } from './retryImport';
 
 /**
  * A light front door to Firebase. The SDK (src/lib/firebaseCore.ts, about 160 KB gzipped) is no longer
@@ -11,10 +12,15 @@ let loading: Promise<Core> | null = null;
 
 export function loadFirebase(): Promise<Core> {
   if (!loading) {
-    loading = import('./firebaseCore').then((m) => {
-      core = m;
-      return m;
-    });
+    loading = retryImport(() => import('./firebaseCore'))
+      .then((m) => {
+        core = m;
+        return m;
+      })
+      .catch((err) => {
+        loading = null;
+        throw err;
+      });
   }
   return loading;
 }
@@ -38,9 +44,11 @@ export function onAuthChange(cb: (user: User | null) => void): () => void {
   let unsub: (() => void) | null = null;
   let stopped = false;
   const start = () =>
-    loadFirebase().then((m) => {
-      if (!stopped) unsub = m.watchAuth(cb);
-    });
+    loadFirebase()
+      .then((m) => {
+        if (!stopped) unsub = m.watchAuth(cb);
+      })
+      .catch(() => {});
   const w = window as Window & { requestIdleCallback?: (fn: () => void, o?: { timeout: number }) => number };
   if (w.requestIdleCallback) w.requestIdleCallback(() => void start(), { timeout: 2500 });
   else window.setTimeout(() => void start(), 1200);

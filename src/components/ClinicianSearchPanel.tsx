@@ -31,7 +31,9 @@ export const ClinicianSearchPanel: React.FC<{
   const [mod, setMod] = useState<DepartmentExtendedModule | null>(null);
   useEffect(() => {
     let alive = true;
-    void loadDepartmentExtended().then((m) => alive && setMod(m));
+    void loadDepartmentExtended()
+      .then((m) => alive && setMod(m))
+      .catch(() => {});
     return () => {
       alive = false;
     };

@@ -7,6 +7,7 @@ import {
   summarizeConsultationWithGemini,
 } from '../geminiService.ts';
 import type { ServerContext } from '../serverContext.ts';
+import { createSupabaseRateLimitStore } from '../security/supabaseRateLimitStore.ts';
 
 function scrubPakistaniPii(text: string): string {
   return text
@@ -59,6 +60,7 @@ export function mountAiTriage(app: Express, ctx: ServerContext) {
   const geminiChatLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 20,
+    store: createSupabaseRateLimitStore({ prefix: 'gemini-chat' }),
     keyGenerator: (req: any) => req.user?.uid || (req.ip ? ipKeyGenerator(req.ip) : 'gemini-chat-user'),
     message: { success: false, error: 'Too many chat requests. Please wait a few minutes.' },
     standardHeaders: true,

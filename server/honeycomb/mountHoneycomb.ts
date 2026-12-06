@@ -18,6 +18,7 @@ import {
 import { EMERGENCY_NOTICE, hasRedFlag } from './redFlags.ts';
 import { sendMetaWhatsAppAlert } from '../metaWhatsAppNotification.ts';
 import { maskPhone } from '../admin/queueAdmin.ts';
+import { createSupabaseRateLimitStore } from '../security/supabaseRateLimitStore.ts';
 
 function getServerSupabase(): SupabaseClient | null {
   const url = process.env.SUPABASE_URL;
@@ -69,8 +70,29 @@ export function mountHoneycomb(app: Express, ctx: ServerContext) {
   const triageLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 25,
+    store: createSupabaseRateLimitStore({ prefix: 'gemini-triage' }),
     keyGenerator: (req: Request) => (req.ip ? ipKeyGenerator(req.ip) : 'honeycomb-triage'),
     message: { error: 'Too many triage requests. Please wait a few minutes or call Rescue 1122 for emergencies.' },
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
+
+  const homeShifaLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 15,
+    store: createSupabaseRateLimitStore({ prefix: 'home-shifa' }),
+    keyGenerator: (req: Request) => (req.ip ? ipKeyGenerator(req.ip) : 'home-shifa'),
+    message: { error: 'Too many Home Shifa requests. Please wait a few minutes or call Rescue 1122 for emergencies.' },
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
+
+  const onboardingLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 15,
+    store: createSupabaseRateLimitStore({ prefix: 'honeycomb-onboarding' }),
+    keyGenerator: (req: Request) => (req.ip ? ipKeyGenerator(req.ip) : 'honeycomb-onboarding'),
+    message: { error: 'Too many provider sign-up requests. Please try again later.' },
     standardHeaders: true,
     legacyHeaders: false,
   });
@@ -259,7 +281,7 @@ export function mountHoneycomb(app: Express, ctx: ServerContext) {
   });
 
   // 5. POST /api/home-shifa — Shafi Home & Home Shifa dispatch booking
-  app.post('/api/home-shifa', ctx.apiLimiter, async (req, res) => {
+  app.post('/api/home-shifa', homeShifaLimiter, async (req, res) => {
     const nodeId = parseNodeId(req.body?.node_id);
     const patientPhone = String(req.body?.patient_phone || '').trim().slice(0, 24);
     const serviceType = String(req.body?.service_type || '').trim().slice(0, 60);
@@ -306,7 +328,7 @@ export function mountHoneycomb(app: Express, ctx: ServerContext) {
   });
 
   // 6. POST /api/onboarding — Gateway UC, Allied Health, & Pharmacy HBCS onboarding
-  app.post('/api/onboarding', ctx.apiLimiter, async (req, res) => {
+  app.post('/api/onboarding', onboardingLimiter, async (req, res) => {
     const category = String(req.body?.onboarding_category || '');
     const nodeId = parseNodeId(req.body?.node_id);
     const entityName = String(req.body?.entity_name || '').trim().slice(0, 150);

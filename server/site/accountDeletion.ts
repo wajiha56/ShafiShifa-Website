@@ -1,5 +1,6 @@
 import express, { type Request, type Response, Router } from 'express';
-import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator, type Store } from 'express-rate-limit';
+import { createSupabaseRateLimitStore } from '../security/supabaseRateLimitStore.ts';
 
 /**
  * POST /api/account-deletion — public "delete my account" form (/delete-account).
@@ -51,6 +52,7 @@ export function createAccountDeletionRouter(params: {
   store: AccountDeletionStore | null;
   now?: () => Date;
   max?: number;
+  rateLimitStore?: Store;
 }): Router {
   const router = Router();
   router.use(
@@ -58,6 +60,7 @@ export function createAccountDeletionRouter(params: {
     rateLimit({
       windowMs: 60 * 60_000,
       max: params.max ?? 5,
+      store: params.rateLimitStore ?? createSupabaseRateLimitStore({ prefix: 'account-deletion' }),
       keyGenerator: (req) => (req.ip ? ipKeyGenerator(req.ip) : 'account-deletion'),
       standardHeaders: true,
       legacyHeaders: false,

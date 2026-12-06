@@ -1,7 +1,8 @@
 import express, { type Request, type Response, Router } from "express";
-import rateLimit, { ipKeyGenerator } from "express-rate-limit";
+import rateLimit, { ipKeyGenerator, type Store } from "express-rate-limit";
 import { recordDoorstepReport, validateDoorstepReport, type DoorstepAuditStore } from "./doorstepTruth";
 import type { HeartbeatStoreAdapter } from "./rosterHeartbeat";
+import { createSupabaseRateLimitStore } from "../security/supabaseRateLimitStore.ts";
 
 /**
  * POST /api/roster/doorstep-truth
@@ -13,6 +14,7 @@ export function createDoorstepTruthRouter(params: {
   heartbeat: Pick<HeartbeatStoreAdapter, "decay"> | null;
   salt: string;
   now?: () => Date;
+  rateLimitStore?: Store;
 }): Router {
   const router = Router();
   router.use(
@@ -20,6 +22,7 @@ export function createDoorstepTruthRouter(params: {
     rateLimit({
       windowMs: 15 * 60_000,
       max: 30,
+      store: params.rateLimitStore ?? createSupabaseRateLimitStore({ prefix: "doorstep-truth" }),
       keyGenerator: (req) => (req.ip ? ipKeyGenerator(req.ip) : "doorstep"),
       standardHeaders: true,
       legacyHeaders: false,
