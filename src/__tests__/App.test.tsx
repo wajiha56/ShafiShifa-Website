@@ -142,6 +142,9 @@ describe('App', () => {
     fireEvent.change(screen.getByPlaceholderText('Registered Email or Phone'), { target: { value: '0300' } });
     fireEvent.click(screen.getByRole('button', { name: /Submit Deletion Request/i }));
     expect(await screen.findByText(/deletion request recorded/i)).toBeTruthy();
-    expect(addDoc).toHaveBeenCalledWith('account_deletion_requests', expect.objectContaining({ fullName: 'Test User', status: 'pending' }));
+    expect(addDoc).not.toHaveBeenCalled(); // T-01: no browser Firestore write
+    const call = (globalThis.fetch as any).mock.calls.find((c: unknown[]) => c[0] === '/api/account-deletion');
+    expect(call).toBeTruthy();
+    expect(JSON.parse(call[1].body)).toMatchObject({ fullName: 'Test User', identifier: '0300' });
   });
 });

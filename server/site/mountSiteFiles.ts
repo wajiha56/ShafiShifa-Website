@@ -1,6 +1,7 @@
 import type { Express } from 'express';
 import path from 'path';
 import promoRouter from './promo.ts';
+import { createAccountDeletionRouter, firestoreAccountDeletionStore } from './accountDeletion.ts';
 import { generateSitemapXml } from '../scripts/generateSitemap.ts';
 import type { ServerContext } from '../serverContext.ts';
 
@@ -18,6 +19,9 @@ export function mountSiteFiles(app: Express, ctx: ServerContext) {
     }
     res.json({ success: true });
   });
+
+  // Public account-deletion form: server-side write only (T-01). Firestore rules deny browser creates.
+  app.use('/api/account-deletion', createAccountDeletionRouter({ store: firestoreAccountDeletionStore }));
 
   // Mount Express Promo Controller Route (POST /api/promo/validate)
   app.use(promoRouter);

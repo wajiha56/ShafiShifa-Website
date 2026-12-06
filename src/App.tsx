@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { onAuthChange, addRecord, signInWithGoogle, signOutUser } from './lib/firebase';
+import { onAuthChange, signInWithGoogle, signOutUser } from './lib/firebase';
 import { TopPrayerBanner } from './components/TopPrayerBanner';
 import { ReadingLine, PageSwitch, PhoneBottomBar } from './components/PageChrome';
 import { ForDoctorsPage } from './components/ForDoctorsPage';
@@ -207,14 +207,12 @@ export function App() {
   const handleAccountDeletion = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await addRecord('account_deletion_requests', {
-        fullName: delName.trim(),
-        identifier: delIdentifier.trim(),
-        reason: delReason.trim(),
-        status: 'pending',
-        requestSource: 'web_form_unauthenticated',
-        createdAt: new Date().toISOString(),
+      const res = await fetch('/api/account-deletion', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fullName: delName.trim(), identifier: delIdentifier.trim(), reason: delReason.trim() }),
       });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setDelStatus('Account deletion request recorded. Our privacy desk will process it within 48 hours.');
       setDelName('');
       setDelIdentifier('');
