@@ -1,0 +1,172 @@
+import React from 'react';
+import { Sun, Moon, PhoneCall, Settings, ShoppingCart, Repeat, ListOrdered } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
+import { useTheme } from '../../context/ThemeContext';
+import { ShafiShifaLogo } from '../ShafiShifaLogo';
+import { BeeCaduceusMark } from '../common/BeeCaduceusMark';
+import { BackButton } from '../common/BackButton';
+import { isTwa } from '../../lib/isTwa';
+
+export interface TopBarProps {
+  cartCount?: number;
+  onOpenCart?: () => void;
+  onOpenQuickJump?: () => void;
+  onOpenEmergency?: () => void;
+  onOpenPrescription?: () => void;
+  onOpenSettings: () => void;
+  onOpenPatientDashboard?: () => void;
+  onOpenDailySwipe?: () => void;
+  onToggleGatewayMode?: () => void;
+  onOpenVipGateway?: () => void;
+  onOpenSovereignGate?: () => void;
+  currentGatewayMode?: string;
+  isGazetteTheme?: boolean;
+  isDesiTheme?: boolean;
+  isFuturisticTheme?: boolean;
+  showBackButton?: boolean;
+  onBack?: () => void;
+  navMode?: 'scroll' | 'swipe';
+  onToggleNavMode?: () => void;
+}
+
+export const TopBar: React.FC<TopBarProps> = ({
+  cartCount = 0,
+  onOpenCart,
+  onOpenEmergency,
+  onOpenSettings,
+  showBackButton = false,
+  onBack,
+  navMode = 'scroll',
+  onToggleNavMode,
+}) => {
+  const { isUrdu, language, setLanguage, languageMode, setLanguageMode } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
+
+  const handleToggleLanguage = () => {
+    if (language === 'ur' || languageMode === 'ur') {
+      setLanguage('en');
+      setLanguageMode('en');
+    } else {
+      setLanguage('ur');
+      setLanguageMode('ur');
+    }
+  };
+
+  return (
+    <header 
+      role="banner"
+      aria-label="Shafi Shifa Primary Command Header"
+      className="h-14 w-full shrink-0 z-40 px-1.5 min-[380px]:px-3 sm:px-6 flex items-center justify-between gap-1 min-[380px]:gap-2.5 transition-colors duration-200 bg-paper border-b border-rule text-ink font-serif shadow-xs overflow-x-clip"
+    >
+      {/* Left: Back Button + Wordmark */}
+      <div className="flex items-center gap-1.5 min-[380px]:gap-2 min-w-0 shrink text-start">
+        {showBackButton && (
+          <div className="shrink-0 me-1">
+            <BackButton onClick={onBack} variant="gazette" />
+          </div>
+        )}
+        <a
+          href="/"
+          className="flex items-center gap-1.5 min-[380px]:gap-2 min-w-0 cursor-pointer no-underline text-start group"
+          title={isUrdu ? 'شافی شفا' : 'Shafi Shifa'}
+        >
+          <BeeCaduceusMark size={24} className="text-teal shrink-0" />
+          <span className={`text-[17px] font-bold text-ink tracking-tight truncate ${isUrdu ? 'font-urdu' : 'font-serif'}`}>
+            {isUrdu ? <span lang="ur">شافی شفا</span> : 'Shafi Shifa'}
+          </span>
+        </a>
+      </div>
+
+      {/* Right: Language Toggle, Day/Night Toggle, Emergency Button, Cart/Settings */}
+      <div className="flex items-center gap-0.5 min-[380px]:gap-1.5 sm:gap-2 shrink-0 ms-auto">
+        {/* 1. Language Toggle (Min 48x48) */}
+        <button
+          type="button"
+          onClick={handleToggleLanguage}
+          aria-label={isUrdu ? 'Switch to English' : 'اردو میں تبدیل کریں'}
+          title={isUrdu ? 'Switch to English' : 'اردو میں دیکھیں'}
+          className="min-w-[48px] min-h-[48px] px-1.5 min-[380px]:px-2.5 py-1.5 rounded-[6px] border border-rule bg-card hover:bg-paper-2 text-ink text-xs font-bold flex items-center justify-center transition-colors cursor-pointer select-none"
+        >
+          {isUrdu ? (
+            <span className="font-sans font-bold">EN</span>
+          ) : (
+            <span className="font-urdu text-sm" dir="rtl" lang="ur">اردو</span>
+          )}
+        </button>
+
+        {/* 2. Day/Night Toggle (Min 48x48) */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={theme === 'night' ? 'Switch to Day Mode' : 'Switch to Night Mode'}
+          title={theme === 'night' ? 'Day Mode / دن کا موڈ' : 'Night Mode / رات کا موڈ'}
+          className="min-w-[48px] min-h-[48px] p-2 rounded-[6px] border border-rule bg-card hover:bg-paper-2 text-ink flex items-center justify-center transition-colors cursor-pointer select-none"
+        >
+          {theme === 'night' ? (
+            <Sun className="w-5 h-5 text-gold shrink-0" aria-hidden="true" />
+          ) : (
+            <Moon className="w-5 h-5 text-ink-2 shrink-0" aria-hidden="true" />
+          )}
+        </button>
+
+        {/* Cart Button (if active & non-TWA) */}
+        {!isTwa && onOpenCart && cartCount > 0 && (
+          <button
+            type="button"
+            onClick={onOpenCart}
+            aria-label={isUrdu ? 'کارٹ' : 'Cart'}
+            className="relative min-w-[48px] min-h-[48px] p-2 rounded-[6px] border border-rule bg-card hover:bg-paper-2 text-ink flex items-center justify-center transition-colors cursor-pointer select-none"
+          >
+            <ShoppingCart className="w-4 h-4 text-ink-2" />
+            <span className="absolute top-1 end-1 bg-oxblood text-white text-xs font-mono font-bold w-4 h-4 rounded-full flex items-center justify-center">
+              {cartCount}
+            </span>
+          </button>
+        )}
+
+        {/* 3. Emergency Button (Min 48x48, Always var(--emergency) background with white icon) */}
+        <a
+          href="tel:1122"
+          aria-label={isUrdu ? 'ایمرجنسی 1122 کال کریں' : 'Emergency Rescue 1122'}
+          title={isUrdu ? 'ایمرجنسی 1122' : 'Emergency 1122'}
+          className="min-w-[48px] min-h-[48px] px-1.5 min-[380px]:px-3 py-1.5 rounded-[6px] bg-[var(--emergency)] hover:opacity-95 text-white font-bold text-xs flex items-center justify-center gap-1 min-[380px]:gap-1.5 transition-opacity cursor-pointer shadow-xs select-none border-0 no-underline"
+        >
+          <span className="w-2 h-2 rounded-full bg-white animate-emergency-dot shrink-0" aria-hidden="true" />
+          <PhoneCall className="w-4 h-4 text-white shrink-0" aria-hidden="true" />
+          <span className="font-mono font-bold tracking-tight text-white hidden xs:inline">1122</span>
+        </a>
+
+        {/* Navigation Mode Toggle (Scroll vs Swipe Carousel) */}
+        {onToggleNavMode && (
+          <button
+            type="button"
+            onClick={onToggleNavMode}
+            aria-label={navMode === 'swipe' ? 'Switch to Vertical Scroll Mode' : 'Switch to Horizontal Swipe Mode'}
+            title={navMode === 'swipe' ? 'Scroll Mode / سکرول موڈ' : 'Swipe Mode / سوائپ کیروسل'}
+            className="min-w-[48px] min-h-[48px] p-2 rounded-[6px] border border-rule bg-card hover:bg-paper-2 text-ink flex items-center justify-center transition-colors cursor-pointer select-none"
+          >
+            {navMode === 'swipe' ? (
+              <ListOrdered className="w-5 h-5 text-teal shrink-0" aria-hidden="true" />
+            ) : (
+              <Repeat className="w-5 h-5 text-amber-600 shrink-0" aria-hidden="true" />
+            )}
+          </button>
+        )}
+
+        {/* Settings Button (Min 48x48) */}
+        <button
+          id="settings-container"
+          type="button"
+          onClick={onOpenSettings}
+          aria-label={isUrdu ? 'سیٹنگز' : 'Settings'}
+          title={isUrdu ? 'سیٹنگز' : 'Settings'}
+          className="min-w-[48px] min-h-[48px] p-2 rounded-[6px] border border-rule bg-card hover:bg-paper-2 text-ink-2 hover:text-ink flex items-center justify-center transition-colors cursor-pointer select-none"
+        >
+          <Settings className="w-4 h-4 shrink-0" />
+        </button>
+      </div>
+    </header>
+  );
+};
+
+export default TopBar;
