@@ -1,0 +1,231 @@
+/* =====================================================================
+   SHAFI SHIFA - BROADSHEET & DARK NEON RAINBOW DESIGN SYSTEM TOKENS
+   Mode 1: Newspaper Broadsheet (Light)
+   Mode 2: Dark Neon Rainbow (Dark with 7 Neon Accents)
+   ===================================================================== */
+
+:root,
+[data-theme="day"],
+[data-theme="gazette"],
+[data-theme="heritage"],
+.theme-day,
+.theme-gazette {
+  /* MODE 1: NEWSPAPER BROADSHEET TOKENS */
+  --paper: #FBF8F0;
+  --paper-2: #F3ECE1;
+  --card: #FFFFFF;
+  --ink: #111111;
+  --ink-2: #444444;
+  --ink-3: #6E6555;
+  --rule: #D9D2C3;
+  --teal: #0F5F5C;
+  --gold: #A9822F;
+  --oxblood: #8E1F1B;
+  --emergency: #B3141A;
+  --emergency-text: #FFFFFF;
+  --success: #2D5A27;
+
+  /* Elevation & Borders */
+  --shadow-soft: 0 2px 10px -1px rgba(17, 17, 17, 0.07), 0 1px 3px -1px rgba(17, 17, 17, 0.04);
+  --shadow-sheet: 0 -4px 20px -2px rgba(17, 17, 17, 0.08);
+
+  /* Legacy mapped aliases */
+  --bg-page: var(--paper);
+  --bg-canvas: var(--paper-2);
+  --bg-primary: var(--paper);
+  --bg-secondary: var(--paper-2);
+  --bg-card: var(--card);
+  --bg-surface: var(--card);
+  --bg-surface-glass: rgba(251, 248, 240, 0.96);
+
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-2);
+  --text-muted: var(--ink-3);
+
+  --border-primary: var(--rule);
+  --border-rule: var(--rule);
+  
+  --accent-primary: var(--teal);
+  --accent-primary-hover: #0b4946;
+  --accent-gold: var(--gold);
+}
+
+[data-theme="night"],
+[data-theme="dark"],
+[data-theme="dark-charcoal"],
+[data-theme="neon"],
+[data-theme="neon-glass"],
+[data-theme="futuristic"],
+.theme-night,
+.theme-dark-charcoal,
+.theme-neon-glass {
+  /* MODE 2: DARK NEON RAINBOW TOKENS (#0B0F19 + 7 Neon Accents) */
+  --paper: #0B0F19;
+  --paper-2: #111827;
+  --card: #131B2E;
+  --ink: #F9FAFB;
+  --ink-2: #9CA3AF;
+  --ink-3: #6B7280;
+  --rule: #1F2937;
+  
+  /* 7 Distinct Neon Rainbow Accents */
+  --neon-blue: #00F0FF;
+  --neon-purple: #A855F7;
+  --neon-green: #22C55E;
+  --neon-pink: #EC4899;
+  --neon-cyan: #06B6D4;
+  --neon-yellow: #EAB308;
+  --neon-orange: #F97316;
+
+  --teal: var(--neon-blue);
+  --gold: var(--neon-yellow);
+  --oxblood: var(--neon-pink);
+  --emergency: #EF4444;
+  --emergency-text: #FFFFFF;
+  --success: var(--neon-green);
+
+  /* Neon Glowing Shadows & Borders */
+  --shadow-soft: 0 0 15px rgba(0, 240, 255, 0.12), 0 0 5px rgba(168, 85, 247, 0.08);
+  --shadow-sheet: 0 0 30px rgba(0, 240, 255, 0.18);
+  --shadow-neon-blue: 0 0 12px rgba(0, 240, 255, 0.4);
+  --shadow-neon-purple: 0 0 12px rgba(168, 85, 247, 0.4);
+  --shadow-neon-green: 0 0 12px rgba(34, 197, 94, 0.4);
+  --shadow-neon-pink: 0 0 12px rgba(236, 72, 153, 0.4);
+
+  /* Legacy mapped aliases */
+  --bg-page: var(--paper);
+  --bg-canvas: var(--paper-2);
+  --bg-primary: var(--paper);
+  --bg-secondary: var(--paper-2);
+  --bg-card: var(--card);
+  --bg-surface: var(--card);
+  --bg-surface-glass: rgba(19, 27, 46, 0.96);
+
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-2);
+  --text-muted: var(--ink-3);
+
+  --border-primary: var(--rule);
+  --border-rule: var(--rule);
+  --border-neon-blue: #00F0FF;
+  --border-neon-purple: #A855F7;
+  
+  --accent-primary: var(--neon-blue);
+  --accent-primary-hover: #38bdf8;
+  --accent-gold: var(--neon-yellow);
+}
+
+/* Shared Typography & Layout Tokens */
+:root {
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-headline: 'Newsreader', Georgia, serif;
+  --font-body: 'Newsreader', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Courier Prime', Courier, monospace;
+  --font-urdu: 'Noto Nastaliq Urdu', serif;
+
+  --font-size-body: 16px;
+  --line-height-body: 1.6;
+
+  --radius-card: 6px;
+  --radius-modal: 10px;
+}
+
+/* Broadsheet Typographic Structure */
+.broadsheet-masthead {
+  font-family: var(--font-serif);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.broadsheet-double-rule {
+  border-top: 3px double var(--border-rule);
+  border-bottom: 1px solid var(--border-rule);
+  padding: 4px 0;
+}
+
+.broadsheet-column-divider {
+  border-right: 1px solid var(--border-primary);
+}
+
+/* Drop Caps for Broadsheet Lead Articles */
+.drop-cap {
+  position: relative;
+}
+.drop-cap::first-letter {
+  float: left;
+  font-size: 3.75rem;
+  font-weight: 700;
+  color: var(--teal);
+  margin-right: 0.75rem;
+  margin-top: 0.25rem;
+  line-height: 1;
+}
+
+/* Urdu Nastaliq Typography Standards (Platform name strictly 'شافی شفا') */
+.lang-ur-active body {
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+}
+
+.font-urdu,
+.nastaliq,
+.urdu-text,
+p[lang="ur"],
+span[lang="ur"],
+div[lang="ur"] {
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+  line-height: 2.05;
+  letter-spacing: 0 !important;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Prevent clipping of sweeping Nastaliq diacritics without bloating single-line buttons/tabs */
+.urdu-body,
+p.font-urdu,
+p[lang="ur"] {
+  font-size: 1.04rem;
+  line-height: 2.2 !important;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+h1.font-urdu, h2.font-urdu, h3.font-urdu, h4.font-urdu, h5.font-urdu, h6.font-urdu,
+h1[lang="ur"], h2[lang="ur"], h3[lang="ur"],
+.urdu-heading {
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+  line-height: 1.85 !important;
+  font-weight: 700;
+  letter-spacing: 0 !important;
+  padding-top: 2px;
+}
+
+.urdu-badge {
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+  font-size: 0.92rem;
+  line-height: 1.75;
+  padding: 2px 6px;
+}
+
+/* 7-Color Dark Neon Rainbow Accents (Active in Night Mode) */
+.dark .neon-glow-blue { box-shadow: var(--shadow-neon-blue); border-color: var(--neon-blue); }
+.dark .neon-glow-purple { box-shadow: var(--shadow-neon-purple); border-color: var(--neon-purple); }
+.dark .neon-glow-green { box-shadow: var(--shadow-neon-green); border-color: var(--neon-green); }
+.dark .neon-glow-pink { box-shadow: var(--shadow-neon-pink); border-color: var(--neon-pink); }
+.dark .neon-accent-0 { border-color: rgba(0, 240, 255, 0.35); }
+.dark .neon-accent-1 { border-color: rgba(168, 85, 247, 0.35); }
+.dark .neon-accent-2 { border-color: rgba(34, 197, 94, 0.35); }
+.dark .neon-accent-3 { border-color: rgba(236, 72, 153, 0.35); }
+.dark .neon-accent-4 { border-color: rgba(6, 182, 212, 0.35); }
+.dark .neon-accent-5 { border-color: rgba(234, 179, 8, 0.35); }
+.dark .neon-accent-6 { border-color: rgba(249, 115, 22, 0.35); }
+
+/* Reduced Motion Safety Net */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
