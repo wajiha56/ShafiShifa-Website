@@ -330,12 +330,12 @@ service cloud.firestore {
     }
 
     match /applications/{applicationId} {
-      allow create: if isValidApplication(request.resource.data);
+      allow create: if false; // T-01: no browser writes; server (Admin SDK) only
       allow read, update, delete: if isAdmin();
     }
 
     match /recruitment_applications/{appId} {
-      allow create: if isValidRecruitmentApplication(request.resource.data);
+      allow create: if false; // T-01
       allow read, update, delete: if isAdmin();
     }
 
@@ -423,25 +423,25 @@ service cloud.firestore {
     // WEBSITE_VISITORS
     match /website_visitors/{visitorId} {
       allow read: if isAdmin();
-      allow create: if isValidVisitor(request.resource.data);
+      allow create: if false; // T-01
       allow update, delete: if false;
     }
 
     // HOSPITAL_DEMO_REQUESTS
     match /hospital_demo_requests/{reqId} {
-      allow create: if isValidHospitalDemoRequest(request.resource.data);
+      allow create: if false; // T-01
       allow read, update, delete: if isAdmin();
     }
 
     // ACCOUNT_DELETION_REQUESTS
     match /account_deletion_requests/{reqId} {
-      allow create: if isValidAccountDeletionRequest(request.resource.data);
+      allow create: if false; // T-01: POST /api/account-deletion writes server-side
       allow read, update, delete: if isAdmin();
     }
 
     // DOCTOR_TRIAGE_INQUIRIES
     match /doctor_triage_inquiries/{inquiryId} {
-      allow create: if isValidDoctorTriageInquiry(request.resource.data);
+      allow create: if false; // T-01
       allow read: if isAdmin() || isDocOwner() || (isAuthenticated() && resource != null && 'doctorId' in resource.data && resource.data.doctorId == request.auth.uid);
       allow update, delete: if isAdmin();
     }
