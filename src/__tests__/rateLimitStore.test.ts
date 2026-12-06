@@ -273,3 +273,26 @@ describe('T-11: Supabase Postgres rate-limit store', () => {
     expect(sql).toMatch(/set search_path = public/i);
   });
 });
+
+describe('T-11: slow database', () => {
+  it('counts in memory when the database does not answer in time', async () => {
+    const warnings: string[] = [];
+    const store = createSupabaseRateLimitStore({
+      prefix: 'slow-db',
+      dbTimeoutMs: 20,
+      warn: (m) => warnings.push(m),
+      adapter: {
+        increment: () => new Promise<number>(() => {}), // never answers
+        deleteOlderThan: async () => {},
+      },
+    });
+    const started = Date.now();
+    const first = await store.increment('1.2.3.4');
+    const second = await store.increment('1.2.3.4');
+    expect(first.totalHits).toBe(1);
+    expect(second.totalHits).toBe(2);
+    expect(Date.now() - started).toBeLessThan(1000);
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toMatch(/timed out/);
+  });
+});
