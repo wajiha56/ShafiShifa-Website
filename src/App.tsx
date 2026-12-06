@@ -57,6 +57,12 @@ const DoctorRegistrationModal = lazyNamed(() => import('./components/EcosystemMo
 const MyHealthDashboardModal = lazyNamed(() => import('./components/EcosystemModals'), 'MyHealthDashboardModal');
 const RosterRoutes = lazyNamed(() => import('./roster/RosterRoutes'), 'RosterRoutes');
 const HoneycombHub = lazyNamed(() => import('./honeycomb/HoneycombHub'), 'HoneycombHub');
+// Premium 3D layer (6 Dec 2026): big hero, five doors, intro splash and scroll reveal, in one chunk with its CSS.
+// Nothing below it was removed; the doors only link to the sections that were already here.
+const PremiumHome = lazyNamed(() => import('./premium/PremiumBundle'), 'PremiumHome');
+const IntroSplash = lazyNamed(() => import('./premium/PremiumBundle'), 'IntroSplash');
+const ScrollReveal = lazyNamed(() => import('./premium/PremiumBundle'), 'ScrollReveal');
+const PremiumMarker = lazyNamed(() => import('./premium/PremiumBundle'), 'PremiumMarker');
 import { loadHeritageStylesAfterPaint } from './eras/heritageStyles';
 
 export function App() {
@@ -256,6 +262,7 @@ export function App() {
     const rosterView = (
       <Suspense fallback={null}>
         <RosterRoutes route={route} lang={lang} />
+        <PremiumMarker />
       </Suspense>
     );
     if (!showAppShell) return rosterView;
@@ -285,6 +292,12 @@ export function App() {
       >
         {lang === 'ur' ? <span className="font-urdu">مرکزی حصے پر جائیں</span> : 'Skip to main content'}
       </a>
+      {/* Premium layer: marks the page, plays the intro once per visit on the home page, slides sections in on scroll */}
+      <Suspense fallback={null}>
+        <PremiumMarker />
+        <ScrollReveal routeKey={`${route}|${view}`} />
+        {route === '/' && <IntroSplash lang={lang} />}
+      </Suspense>
       {/* 1. Red Rescue 1122 Emergency Banner at Very Top */}
       <ReadingLine />
       <TopPrayerBanner
@@ -441,6 +454,11 @@ export function App() {
           </main>
         ) : (
           <main id="main-content" tabIndex={-1} className={erasOn ? undefined : 'space-y-12 sm:space-y-16'}>
+            {/* Premium top: "Shafi Shifa / شافی شفا" hero with floating 3D cards, then the five doors
+                (Care, Medicine & Services, City Network, Health Tools, Heritage) that lead to every section below. */}
+            <Suspense fallback={<div aria-hidden="true" style={{ minHeight: '36rem' }} />}>
+              <PremiumHome lang={lang} />
+            </Suspense>
             {/* First screen: find a doctor, and who is sitting where right now. Plain clinical styling,
                 outside the editions, in both views. Everything below loads as it scrolls near. */}
             <div className="space-y-6 pt-5 pb-8" data-testid="triage-first">

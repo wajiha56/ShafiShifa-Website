@@ -226,8 +226,8 @@ export const HoneycombHub: React.FC<{
       className="max-w-[1280px] mx-auto px-4 sm:px-8 py-6 space-y-5"
       aria-label="Shafi Shifa 36-Node Honeycomb Hub"
     >
-      {/* Top Masthead & Live/Offline Status */}
-      <div className="rounded-2xl border border-stone-300 bg-white p-5 sm:p-7 shadow-xs space-y-4">
+      {/* Top Masthead & Live/Offline Status (ss-page-plate: premium 3D plate from src/premium/premium.css) */}
+      <div className="ss-page-plate rounded-2xl border border-stone-300 bg-white p-5 sm:p-7 shadow-xs space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             {onBackHome && (
@@ -288,7 +288,7 @@ export const HoneycombHub: React.FC<{
       </div>
 
       {/* Sticky Horizontal Scrollable 6-Tab Pill Bar (Mobile-First) */}
-      <div className="sticky top-[calc(var(--banner-h,2rem)+3rem)] lg:top-[var(--banner-h,2.5rem)] z-30 -mx-4 px-4 sm:mx-0 sm:px-0 py-1.5 bg-[#F6F1E7]/95 backdrop-blur-md">
+      <div className="ss-tabbar sticky top-[calc(var(--banner-h,2rem)+3rem)] lg:top-[var(--banner-h,2.5rem)] z-30 -mx-4 px-4 sm:mx-0 sm:px-0 py-1.5 bg-[#F6F1E7]/95 backdrop-blur-md">
         <div
           role="tablist"
           aria-label="Shafi Shifa 6 Core Modules"
