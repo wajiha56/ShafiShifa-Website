@@ -18,6 +18,8 @@ import type { CertifiedProfile } from '../honeybee/useHoneybee';
 import { Sheet } from './Sheet';
 import { ClinicianSearchPanel } from './ClinicianSearchPanel';
 import { say } from '../lib/urduLabels';
+import { samplesAllowed, mergeWithSamples, joinOnWhatsAppUrl } from '../lib/sampleRetirement';
+import { SUPPORT_WHATSAPP } from '../config';
 
 interface HubProps {
   lang: 'en' | 'ur';
@@ -47,7 +49,10 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
   banner,
   showExtendedSamples = false,
 }) => {
-  // Certified doctors are placed first in their department; samples follow (or are hidden).
+  // Rule R5-B: certified doctors first; samples only where no real doctor covers that area and
+  // department yet, and none at all once 10 real doctors are approved.
+  const samplesOn = samplesAllowed(showSamples, certifiedProfiles.length);
+  const joinUrl = joinOnWhatsAppUrl(SUPPORT_WHATSAPP);
   const ALL_DEPARTMENTS = useMemo<ClinicalDepartment[]>(
     () =>
       STATIC_DEPARTMENTS.map((dept) => {
@@ -55,10 +60,9 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
         const certified = certifiedProfiles.filter(
           (p) => p.departmentSlug === dept.slug || dept.legacySlugs.includes(p.departmentSlug)
         );
-        const samples = showSamples ? dept.doctors : [];
-        return { ...dept, doctors: [...certified, ...samples] };
+        return { ...dept, doctors: mergeWithSamples(certified, dept.doctors, samplesOn) };
       }),
-    [certifiedProfiles, showSamples]
+    [certifiedProfiles, samplesOn]
   );
 
   const ur = lang === 'ur';
@@ -146,10 +150,10 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
             <BadgeCheck className="w-4 h-4" />
             <span className={ur ? 'font-urdu normal-case tracking-normal' : undefined}>
               {ur
-                ? showSamples
+                ? samplesOn
                   ? '40 طبی شعبے · لسٹنگ سے پہلے پی ایم ڈی سی جانچ'
                   : 'پی ایم ڈی سی رجسٹری · 40 طبی شعبے'
-                : showSamples
+                : samplesOn
                   ? '40 Clinical Departments · PMDC checked before listing'
                   : 'PMDC Registry · 40 Clinical Departments'}
             </span>
@@ -157,16 +161,16 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
           <h2 className="font-gazette text-2xl sm:text-4xl font-bold text-stone-900 text-balance">
             {lang === 'ur' ? (
               <span className="font-urdu text-stone-900" dir="rtl">
-                {showSamples ? 'شافی شفا میں شامل ہونے والے ڈاکٹرز' : 'شافی شفا کے تجویز کردہ مستند اور تصدیق شدہ ڈاکٹرز'}
+                {samplesOn ? 'شافی شفا میں شامل ہونے والے ڈاکٹرز' : 'شافی شفا کے تجویز کردہ مستند اور تصدیق شدہ ڈاکٹرز'}
               </span>
-            ) : showSamples ? (
+            ) : samplesOn ? (
               'Doctors joining Shafi Shifa'
             ) : (
               'Shafi Shifa Recommended Trusted and Verified Doctors'
             )}
           </h2>
           <p className={`text-sm text-stone-600 max-w-2xl${ur ? ' font-urdu' : ''}`}>
-            {showSamples
+            {samplesOn
               ? lang === 'ur'
                 ? '20 میڈیسن اور 20 سرجری شعبے۔ نیچے کے کارڈ نمونے ہیں؛ ہر ڈاکٹر PMDC تصدیق کے بعد ہی شامل ہوگا۔'
                 : '20 Medicine & Allied and 20 Surgery & Allied departments. The cards below are samples; each doctor joins only after a PMDC check.'
@@ -229,7 +233,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
               </div>
               <div className="flex items-center gap-3">
                 {doctor.isSample && (
-                  <img src={sampleDoctorImage(doctor.gender)} alt="" width={48} height={48} className="w-12 h-12 rounded-full border border-stone-200 bg-[#FBF8F0] object-cover shrink-0" loading="lazy" decoding="async" />
+                  <img src={sampleDoctorImage(doctor.gender)} alt="" width={48} height={48} className="w-12 h-12 rounded-full border border-stone-200 bg-[#FAF7F0] object-cover shrink-0" loading="lazy" decoding="async" />
                 )}
                 <h3 className="font-gazette text-lg font-bold text-stone-900">{doctor.name}</h3>
               </div>
@@ -372,10 +376,27 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rosterDoctors.length === 0 && (
             <p role="status" className="sm:col-span-2 lg:col-span-3 rounded-lg border border-stone-200 bg-[#FAF7F0] px-4 py-6 text-center text-sm text-stone-700">
-              {lang === 'ur' ? 'اس علاقے میں اس شعبے کا کوئی ڈاکٹر ابھی درج نہیں۔ ' : 'No doctor listed in this area for this department yet. '}
-              <button type="button" onClick={() => setArea('all')} className="font-semibold text-emerald-800 underline">
-                {lang === 'ur' ? 'تمام علاقے دیکھیں' : 'Show all areas'}
-              </button>
+              {samplesOn ? (
+                <>
+                  {ur ? 'اس علاقے میں اس شعبے کا کوئی ڈاکٹر ابھی درج نہیں۔ ' : 'No doctor listed in this area for this department yet. '}
+                  <button type="button" onClick={() => setArea('all')} className="font-semibold text-emerald-800 underline min-h-11">
+                    {ur ? 'تمام علاقے دیکھیں' : 'Show all areas'}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span className={ur ? 'font-urdu' : undefined}>
+                    {ur ? 'یہاں ابھی کوئی ڈاکٹر شامل نہیں ہوا۔ کیا آپ ڈاکٹر ہیں؟ ' : 'No provider has joined here yet. Are you one? '}
+                  </span>
+                  {joinUrl ? (
+                    <a href={joinUrl} target="_blank" rel="noopener" className={`font-semibold text-emerald-800 underline${ur ? ' font-urdu' : ''}`}>
+                      {ur ? 'واٹس ایپ پر شامل ہوں' : 'Join on WhatsApp'}
+                    </a>
+                  ) : (
+                    <span className={ur ? 'font-urdu' : undefined}>{ur ? 'واٹس ایپ پر شامل ہوں۔' : 'Join on WhatsApp.'}</span>
+                  )}
+                </>
+              )}
             </p>
           )}
           {rosterDoctors.map((doc) => (
@@ -390,7 +411,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
                 </div>
                 <div className="flex items-center gap-2.5">
                   {doc.isSample && (
-                    <img src={sampleDoctorImage(doc.gender)} alt="" width={40} height={40} className="w-10 h-10 rounded-full border border-stone-200 bg-[#FBF8F0] object-cover shrink-0" loading="lazy" decoding="async" />
+                    <img src={sampleDoctorImage(doc.gender)} alt="" width={40} height={40} className="w-10 h-10 rounded-full border border-stone-200 bg-[#FAF7F0] object-cover shrink-0" loading="lazy" decoding="async" />
                   )}
                   <div className="font-semibold text-base text-stone-900">{doc.name}</div>
                 </div>
@@ -429,7 +450,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
         </div>
       </div>
 
-      {showExtendedSamples && (
+      {showExtendedSamples && samplesOn && (
         <ClinicianSearchPanel lang={lang} embedded query={searchQuery} />
       )}
 

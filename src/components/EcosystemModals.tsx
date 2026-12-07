@@ -852,7 +852,7 @@ export const DoctorRegistrationModal: React.FC<{
       </form>
 
       {/* Gateway to Honeybee Code Studio for secure institutional credentialing */}
-      <div className="mt-5 rounded-xl border border-amber-700/35 bg-[#FFFDF7] p-4 space-y-2">
+      <div className="mt-5 rounded-xl border border-amber-700/35 bg-[#FAF7F0] p-4 space-y-2">
         <div className="text-[11px] font-courier uppercase tracking-wider text-amber-900 font-bold">
           Gateway · Secure Institutional Credentialing
         </div>

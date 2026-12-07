@@ -26,7 +26,7 @@ export const HoneybeeLaunchBanner: React.FC<{ status: HoneybeeStatus; lang: 'en'
   return (
     <div
       role="status"
-      className="rounded-xl border border-amber-700/35 bg-[#FFFDF7] px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3"
+      className="rounded-xl border border-amber-700/35 bg-[#FAF7F0] px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3"
     >
       <div className="flex items-start gap-3 min-w-0 flex-1">
         <Icon className="w-5 h-5 text-amber-800 shrink-0 mt-0.5" aria-hidden="true" />

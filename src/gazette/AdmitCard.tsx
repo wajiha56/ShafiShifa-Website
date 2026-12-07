@@ -119,7 +119,7 @@ export const AdmitCard: React.FC<{ info: AdmitInfo }> = ({ info }) => {
             href={whatsappSelfUrl(info) ?? undefined}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-lg bg-[var(--whatsapp)] text-white text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-lg bg-[var(--whatsapp)] text-white text-xs font-semibold"
           >
             <MessageCircle className="w-4 h-4" aria-hidden="true" /> Send to my WhatsApp
           </a>
@@ -128,14 +128,14 @@ export const AdmitCard: React.FC<{ info: AdmitInfo }> = ({ info }) => {
           href={whatsappShareUrl(info)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-lg bg-[var(--whatsapp)] text-white text-xs font-semibold"
+          className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-lg bg-[var(--whatsapp)] text-white text-xs font-semibold"
         >
           <MessageCircle className="w-4 h-4" aria-hidden="true" /> Share on WhatsApp
         </a>
         <button
           type="button"
           onClick={printAdmitCard}
-          className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-lg border border-stone-400 text-xs font-semibold"
+          className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-lg border border-stone-400 text-xs font-semibold"
         >
           <Printer className="w-4 h-4" aria-hidden="true" /> Print
         </button>

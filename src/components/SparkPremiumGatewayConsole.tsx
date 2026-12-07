@@ -236,7 +236,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                         height={480}
                         loading="lazy"
                         decoding="async"
-                        className="w-full aspect-square max-h-40 object-contain rounded-lg bg-[#FBF8F0]"
+                        className="w-full aspect-square max-h-40 object-contain rounded-lg bg-[#FAF7F0]"
                       />
                     )}
                     <div className={`text-xs font-medium text-emerald-800${ur ? ' font-urdu' : ''}`}>{ur ? item.badgeUr : item.badge}</div>

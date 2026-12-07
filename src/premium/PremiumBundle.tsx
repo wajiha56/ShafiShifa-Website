@@ -339,7 +339,7 @@ export const PremiumHero: React.FC<{ lang: Lang }> = ({ lang }) => {
           </div>
         </div>
       </div>
-      <a href="#ss-doors" className="ss-scroll-cue" aria-label={ur ? 'نیچے جائیں' : 'Scroll down'}>
+      <a href="#triage-search" className="ss-scroll-cue" aria-label={ur ? 'نیچے جائیں' : 'Scroll down'}>
         <span />
       </a>
     </section>
@@ -495,13 +495,12 @@ export const CareDoors: React.FC<{ lang: Lang }> = ({ lang }) => {
   );
 };
 
-/** Hero + doors, the top of the home page. */
-export const PremiumHome: React.FC<{ lang: Lang }> = ({ lang }) => (
-  <>
-    <PremiumHero lang={lang} />
-    <CareDoors lang={lang} />
-  </>
-);
+/**
+ * The top of the home page. The five doors were taken off the home page on 7 Dec 2026: the menu holds the
+ * same five groups, and the departments grid below is the one place to pick a kind of care.
+ * CareDoors stays exported for any page that still wants it.
+ */
+export const PremiumHome: React.FC<{ lang: Lang }> = ({ lang }) => <PremiumHero lang={lang} />;
 
 /* ------------------------------------------------------------------ 4. scroll reveal */
 const DIRS = ['up', 'down', 'left', 'up', 'right', 'down'] as const;

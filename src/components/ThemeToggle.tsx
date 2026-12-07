@@ -21,7 +21,7 @@ export const ThemeToggle: React.FC<{ theme: ThemeName; onToggle: () => void; lan
       aria-label={`Switch to ${neon ? 'Gazette' : 'Neon'} theme`}
       title={label}
       className={`theme-toggle inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white text-xs font-semibold text-stone-800 hover:bg-stone-100 transition-colors ${
-        compact ? 'p-1.5' : 'px-3 py-1.5 w-full justify-center'
+        compact ? 'p-1.5' : 'px-3 py-1.5 min-h-11 w-full justify-center'
       }`}
     >
       {neon ? (

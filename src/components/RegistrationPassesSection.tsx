@@ -10,6 +10,8 @@ interface PassesProps {
   parts?: Array<'passes' | 'info' | 'footer'>;
   /** 'link' swaps the doctor pass for a pointer to the For doctors and clinics page. */
   doctorCard?: 'pass' | 'link';
+  /** Rule R5-B: the endorsements below are samples, so they go when samples are retired. */
+  showSamples?: boolean;
 }
 
 const PRECAUTIONS = [
@@ -47,6 +49,8 @@ const PRECAUTIONS = [
   },
 ];
 
+// SAMPLE: these names and quotes are placeholders, not real endorsements. Shown labelled "Sample" and
+// hidden under rule R5-B; real endorsements replace them only with the person's written consent.
 const ENDORSEMENTS = [
   {
     name: 'Prof. Dr. Tariq Mahmood (Retd. DHQ)',
@@ -78,6 +82,7 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
   onNavigate,
   parts = ['passes', 'info', 'footer'],
   doctorCard = 'pass',
+  showSamples = true,
 }) => {
   const show = (p: 'passes' | 'info' | 'footer') => parts.includes(p);
   const ur = lang === 'ur';
@@ -105,14 +110,14 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
             <div>
               <button
                 onClick={onOpenCivilianPass}
-                className={`px-5 py-2.5 rounded-lg bg-emerald-900 text-white font-semibold text-sm hover:bg-emerald-800 transition-colors shadow-xs${ur ? ' font-urdu' : ''}`}
+                className={`min-h-11 px-5 py-2.5 rounded-lg bg-emerald-900 text-white font-semibold text-sm hover:bg-emerald-800 transition-colors shadow-xs${ur ? ' font-urdu' : ''}`}
               >
                 {ur ? 'شہری پاس بنوائیں' : 'Issue Civilian Pass'}
               </button>
             </div>
           </div>
 
-          <div className="flex flex-col justify-between h-full rounded-2xl border border-amber-700/35 bg-[#FFFDF7] p-7 gap-6 shadow-xs">
+          <div className="flex flex-col justify-between h-full rounded-2xl border border-amber-700/35 bg-[#FAF7F0] p-7 gap-6 shadow-xs">
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-900">
                 <Stethoscope className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -146,7 +151,7 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
               ) : (
                 <button
                   onClick={() => onNavigate('/for-doctors')}
-                  className="px-5 py-2.5 rounded-lg bg-amber-800 text-white font-semibold text-sm hover:bg-amber-900 transition-colors shadow-xs"
+                  className="min-h-11 px-5 py-2.5 rounded-lg bg-amber-800 text-white font-semibold text-sm hover:bg-amber-900 transition-colors shadow-xs"
                 >
                   {lang === 'ur' ? 'ڈاکٹرز اور کلینکس کے لیے ←' : 'For doctors and clinics →'}
                 </button>
@@ -160,7 +165,8 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
       {/* Info & Endorsements */}
       {show('info') && (
       <section id="info-gazette" className="max-w-[1280px] mx-auto px-4 sm:px-8 space-y-12">
-        <div className="space-y-5">
+        {showSamples && (
+        <div className="space-y-5" data-testid="sample-endorsements">
           <div className="flex items-center justify-between gap-3 pb-3 border-b border-stone-200">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-amber-800">
               <Award className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -181,11 +187,13 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
                 <div className="pt-3 border-t border-stone-200">
                   <div className="font-semibold text-sm text-stone-900">{end.name}</div>
                   <div className={`text-xs text-emerald-800${ur ? ' font-urdu' : ''}`}>{ur ? end.roleUr : end.role}</div>
+                  <div className={`mt-1 text-xs text-stone-500${ur ? ' font-urdu' : ''}`}>{ur ? 'نمونہ، اصل رائے نہیں' : 'Sample, not a real endorsement'}</div>
                 </div>
               </div>
             ))}
           </div>
         </div>
+        )}
 
         {/* Medical Gazette Precautions */}
         <div className="space-y-5">
@@ -232,19 +240,19 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
             </p>
           </div>
           <nav aria-label="Legal and support" className={`flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-stone-700${ur ? ' font-urdu' : ''}`}>
-            <button onClick={() => onNavigate('/medical-disclaimer')} className="py-1 hover:text-emerald-900 hover:underline underline-offset-4 transition-colors">
+            <button onClick={() => onNavigate('/medical-disclaimer')} className="min-h-11 min-w-11 inline-flex items-center justify-center hover:text-emerald-900 hover:underline underline-offset-4 transition-colors">
               {ur ? 'طبی اعلانِ لاتعلقی' : 'Medical Disclaimer'}
             </button>
-            <button onClick={() => onNavigate('/privacy-policy')} className="py-1 hover:text-emerald-900 hover:underline underline-offset-4 transition-colors">
+            <button onClick={() => onNavigate('/privacy-policy')} className="min-h-11 min-w-11 inline-flex items-center justify-center hover:text-emerald-900 hover:underline underline-offset-4 transition-colors">
               {ur ? 'رازداری کی پالیسی' : 'Privacy Policy'}
             </button>
-            <button onClick={() => onNavigate('/terms')} className="py-1 hover:text-emerald-900 hover:underline underline-offset-4 transition-colors">
+            <button onClick={() => onNavigate('/terms')} className="min-h-11 min-w-11 inline-flex items-center justify-center hover:text-emerald-900 hover:underline underline-offset-4 transition-colors">
               {ur ? 'شرائط' : 'Terms'}
             </button>
-            <button onClick={() => onNavigate('/contact')} className="py-1 hover:text-emerald-900 hover:underline underline-offset-4 transition-colors">
+            <button onClick={() => onNavigate('/contact')} className="min-h-11 min-w-11 inline-flex items-center justify-center hover:text-emerald-900 hover:underline underline-offset-4 transition-colors">
               {ur ? 'رابطہ' : 'Contact'}
             </button>
-            <button onClick={() => onNavigate('/delete-account')} className="py-1 hover:text-red-800 hover:underline underline-offset-4 transition-colors">
+            <button onClick={() => onNavigate('/delete-account')} className="min-h-11 min-w-11 inline-flex items-center justify-center hover:text-red-800 hover:underline underline-offset-4 transition-colors">
               {ur ? 'اکاؤنٹ حذف کریں' : 'Delete Account'}
             </button>
           </nav>

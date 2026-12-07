@@ -62,7 +62,7 @@ export const YearStrip: React.FC<{ lang: 'en' | 'ur'; current: EditionId }> = ({
           type="button"
           onClick={() => go(idx - 1)}
           disabled={idx === 0}
-          className="shrink-0 p-2 min-h-10 border border-stone-400 disabled:opacity-30"
+          className="shrink-0 p-2 min-h-11 min-w-11 inline-flex items-center justify-center border border-stone-400 disabled:opacity-30"
           aria-label={ur ? 'پچھلا ایڈیشن' : 'Previous edition'}
         >
           <ChevronLeft className="w-4 h-4" aria-hidden="true" />
@@ -88,21 +88,21 @@ export const YearStrip: React.FC<{ lang: 'en' | 'ur'; current: EditionId }> = ({
           type="button"
           onClick={() => go(idx + 1)}
           disabled={idx === EDITIONS.length - 1}
-          className="shrink-0 p-2 min-h-10 border border-stone-400 disabled:opacity-30"
+          className="shrink-0 p-2 min-h-11 min-w-11 inline-flex items-center justify-center border border-stone-400 disabled:opacity-30"
           aria-label={ur ? 'اگلا ایڈیشن' : 'Next edition'}
         >
           <ChevronRight className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2 pt-2 text-xs">
-        <label className="inline-flex items-center gap-2 min-h-10 cursor-pointer">
-          <input type="checkbox" checked={motion} onChange={(e) => setMotion(e.target.checked)} className="w-4 h-4" />
+        <label className="inline-flex items-center gap-2 min-h-11 cursor-pointer">
+          <input type="checkbox" checked={motion} onChange={(e) => setMotion(e.target.checked)} className="w-5 h-5" />
           <span className={ur ? 'font-urdu' : ''}>{ur ? 'صفحہ پلٹنے کا اثر' : 'Page-turn effect'}</span>
         </label>
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-1.5 min-h-10 px-3 border border-stone-400 font-semibold"
+          className="inline-flex items-center gap-1.5 min-h-11 px-3 border border-stone-400 font-semibold"
         >
           <Printer className="w-3.5 h-3.5" aria-hidden="true" />
           <span className={ur ? 'font-urdu' : ''}>{ur ? 'یہ صفحہ پرنٹ کریں' : 'Print this page'}</span>

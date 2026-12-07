@@ -37,7 +37,7 @@ export const TextSizeToggle: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => {
           type="button"
           aria-pressed={s === size}
           onClick={() => setSize(s)}
-          className={`min-h-9 rounded-lg border text-xs font-bold ${
+          className={`min-h-11 rounded-lg border text-xs font-bold ${
             s === size ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-800 border-stone-300 hover:bg-stone-100'
           }`}
           title={ur ? 'بڑے حروف' : 'Large print'}

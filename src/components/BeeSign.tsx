@@ -95,7 +95,7 @@ export const BeeSign: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => {
           </div>
         </header>
 
-        <figure className="rounded-xl bg-stone-50 border border-stone-200 p-5 space-y-3">
+        <figure className="rounded-xl bg-[#FAF7F0] border border-stone-200 p-5 space-y-3">
           <p dir="rtl" className="text-xl sm:text-2xl leading-loose text-emerald-900" style={{ fontFamily: "'Amiri Quran','Amiri',serif" }}>
             {VERSE_68} ﴿٦٨﴾ {VERSE_69} ﴿٦٩﴾
           </p>

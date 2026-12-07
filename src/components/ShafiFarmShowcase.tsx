@@ -56,7 +56,7 @@ function ItemCard({ item, lang }: { item: ShowcaseItem; lang: 'en' | 'ur' }) {
   return (
     <div className="gold-card p-4 flex flex-col gap-2 h-full">
       <div className="flex items-start gap-3">
-        <span className="w-16 h-16 rounded-xl border border-[#C5A059] bg-[#FBF8F0] flex items-center justify-center shrink-0 overflow-hidden">
+        <span className="w-16 h-16 rounded-xl border border-[#C5A059] bg-[#FAF7F0] flex items-center justify-center shrink-0 overflow-hidden">
           {imgOk ? (
             <img src={productImage(item.id)} alt="" width={480} height={480} loading="lazy" decoding="async" className="w-full h-full object-contain" onError={() => setImgOk(false)} />
           ) : (
@@ -184,7 +184,7 @@ export const ShafiFarmShowcase: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => 
                 height={480}
                 loading="lazy"
                 decoding="async"
-                className="w-full aspect-[4/3] object-cover rounded-lg border border-stone-200 bg-[#FBF8F0]"
+                className="w-full aspect-[4/3] object-cover rounded-lg border border-stone-200 bg-[#FAF7F0]"
               />
               <div>
                 {ur ? (
@@ -226,7 +226,7 @@ export const ShafiFarmShowcase: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => 
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-stone-200 bg-[#FFFDF7] px-4 py-3">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-stone-200 bg-[#FAF7F0] px-4 py-3">
         <Truck className="w-5 h-5 text-emerald-900 shrink-0" aria-hidden="true" />
         {ur ? (
           <p className="font-urdu text-xs text-stone-700 leading-loose">

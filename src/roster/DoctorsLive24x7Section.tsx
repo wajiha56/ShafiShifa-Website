@@ -72,7 +72,7 @@ function Slot({ seg, label, isNow, t, ur }: { seg: CoverSegment | null; label: s
     );
   }
   return (
-    <div className="rounded-lg bg-stone-50 border border-stone-200 px-3 py-2 flex items-start justify-between gap-2">
+    <div className="rounded-lg bg-[#FAF7F0] border border-stone-200 px-3 py-2 flex items-start justify-between gap-2">
       <div className="min-w-0">
         <p className={`text-[11px] font-bold uppercase tracking-wider text-stone-500${uf}`}>{label}</p>
         <p className="text-sm font-bold text-stone-900 truncate">{seg.doctor.full_name}</p>
@@ -141,7 +141,7 @@ export function DoctorsLive24x7View({ lang, now, data, loading, error }: Doctors
 
   return (
     <section id="doctors-live-24x7" aria-labelledby="doctors-live-24x7-title" className="max-w-[1280px] mx-auto px-4 sm:px-8" dir={ur ? 'rtl' : 'ltr'}>
-      <div className="rounded-2xl border-2 border-stone-900 bg-[#FBF8F0] p-5 sm:p-7 space-y-5">
+      <div className="rounded-2xl border-2 border-stone-900 bg-[#FAF7F0] p-5 sm:p-7 space-y-5">
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-stone-300 pb-4">
           <div className="space-y-1">
             <div className="flex items-center gap-3">
@@ -153,7 +153,7 @@ export function DoctorsLive24x7View({ lang, now, data, loading, error }: Doctors
                   {lang === 'ur' ? 'جلد شروع' : 'STARTING SOON'}
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-red-700 px-2.5 py-1 text-[11px] font-extrabold tracking-widest text-white">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#B91C1C] px-2.5 py-1 text-[11px] font-extrabold tracking-widest text-white">
                   <span className="w-2 h-2 rounded-full bg-white animate-pulse motion-reduce:animate-none" aria-hidden="true" />
                   {t.live}
                 </span>
@@ -161,7 +161,7 @@ export function DoctorsLive24x7View({ lang, now, data, loading, error }: Doctors
             </div>
             <p className={`text-sm text-stone-700 max-w-2xl${uf}`}>{t.sub}</p>
           </div>
-          <a href="tel:1122" className={`shrink-0 inline-flex items-center min-h-11 px-4 rounded-lg bg-red-700 text-white text-sm font-bold hover:bg-red-800${uf}`}>
+          <a href="tel:1122" className={`shrink-0 inline-flex items-center min-h-11 px-4 rounded-lg bg-[#B91C1C] text-white text-sm font-bold hover:bg-red-800${uf}`}>
             {t.emergency}
           </a>
         </header>

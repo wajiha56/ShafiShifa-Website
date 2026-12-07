@@ -72,7 +72,7 @@ export const RemediesColumn: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => {
               role="tab"
               aria-selected={k === i}
               onClick={() => setI(k)}
-              className={`shrink-0 min-h-10 px-3 border text-xs font-semibold ${k === i ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-700 border-stone-300'}`}
+              className={`shrink-0 min-h-11 px-3 border text-xs font-semibold ${k === i ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-700 border-stone-300'}`}
             >
               {ur ? `نمبر ${k + 1}` : `No. ${k + 1}`}
             </button>
