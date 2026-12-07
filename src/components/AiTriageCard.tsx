@@ -19,7 +19,7 @@ export const AiTriageCard: React.FC<{ query: string; lang: 'en' | 'ur' }> = ({ q
   return (
     <div data-testid="ai-triage-card" dir={ur ? 'rtl' : 'ltr'} className="p-4 rounded-xl border border-emerald-800/30 bg-white space-y-3 text-sm">
       {urgentRedFlag && (
-        <a href="tel:1122" className="flex min-h-11 items-center justify-center rounded-xl bg-red-700 px-3 py-2 font-bold text-white">
+        <a href="tel:1122" className="flex min-h-11 items-center justify-center rounded-xl bg-[#B91C1C] px-3 py-2 font-bold text-white">
           {ur ? <span className="font-urdu">یہ ایمرجنسی ہو سکتی ہے: ریسکیو 1122 کال کریں</span> : 'This could be an emergency: call Rescue 1122'}
         </a>
       )}

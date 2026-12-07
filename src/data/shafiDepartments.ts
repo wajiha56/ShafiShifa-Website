@@ -16,6 +16,7 @@ import {
   SHAFI_SHIFA_40_DEPARTMENTS,
   specialtyLabel,
 } from '../roster/specialtyLabels';
+import { DEPARTMENT_UR } from './shafiDepartmentsUr';
 
 export type DepartmentCategory = 'medicine' | 'surgery';
 
@@ -35,6 +36,9 @@ export interface ShafiDepartment {
   /** In plain words: what people come to this department for. */
   scope: string;
   symptoms: string[];
+  /** The same in Urdu (Nastaliq), item for item (src/data/shafiDepartmentsUr.ts). */
+  scopeUr: string;
+  symptomsUr: string[];
 }
 
 type Extra = { slug?: string; legacy?: string[]; scope: string; symptoms: string[] };
@@ -270,6 +274,8 @@ function build(key: string, number: number): ShafiDepartment {
     is24x7: is24(key),
     scope: extra.scope,
     symptoms: extra.symptoms,
+    scopeUr: DEPARTMENT_UR[key].scope,
+    symptomsUr: DEPARTMENT_UR[key].symptoms,
   };
 }
 

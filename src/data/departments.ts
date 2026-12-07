@@ -30,6 +30,8 @@ export interface ClinicalDepartment {
   nameUr: string;
   scope: string;
   symptoms: string[];
+  scopeUr: string;
+  symptomsUr: string[];
   doctors: DoctorProfile[];
   /** Roster key: links this department to the live roster, its symbol and WhatsApp commands. */
   key: string;
@@ -114,6 +116,8 @@ export const ALL_DEPARTMENTS: ClinicalDepartment[] = SHAFI_40_DEPARTMENTS.map((d
     nameUr: d.nameUr,
     scope: d.scope,
     symptoms: d.symptoms,
+    scopeUr: d.scopeUr,
+    symptomsUr: d.symptomsUr,
     doctors: buildDoctorsForDept(indexInCategory, d.category, d.key),
     key: d.key,
     medicalNameEn: d.medicalNameEn,
@@ -132,6 +136,8 @@ export interface PharmacyProduct {
   subsidizedPricePkr: number;
   badge: string;
   description: string;
+  badgeUr: string;
+  descriptionUr: string;
 }
 
 export const SHAFIPHARM_CATALOG: PharmacyProduct[] = [
@@ -143,7 +149,9 @@ export const SHAFIPHARM_CATALOG: PharmacyProduct[] = [
     originalPricePkr: 5400,
     subsidizedPricePkr: 2700,
     badge: '50% ShafiPharm Subsidy',
+    badgeUr: 'شافی فارم کی طرف سے 50% رعایت',
     description: 'Includes meter, 10 test strips, lancet device, and Urdu quick-start guide.',
+    descriptionUr: 'میٹر، 10 ٹیسٹ اسٹرپس، سوئی والا آلہ اور اردو میں آسان ہدایات شامل ہیں۔',
   },
   {
     id: 'hw-omron-bp',
@@ -153,7 +161,9 @@ export const SHAFIPHARM_CATALOG: PharmacyProduct[] = [
     originalPricePkr: 8600,
     subsidizedPricePkr: 4300,
     badge: '50% ShafiPharm Subsidy',
+    badgeUr: 'شافی فارم کی طرف سے 50% رعایت',
     description: 'Clinically validated hypertension detection with irregular heartbeat alert.',
+    descriptionUr: 'طبی طور پر جانچا گیا بلڈ پریشر مانیٹر، دل کی بے ترتیب دھڑکن پر الرٹ کے ساتھ۔',
   },
   {
     id: 'hw-littmann',
@@ -163,7 +173,9 @@ export const SHAFIPHARM_CATALOG: PharmacyProduct[] = [
     originalPricePkr: 24000,
     subsidizedPricePkr: 12000,
     badge: '50% Clinician Subsidy',
+    badgeUr: 'ڈاکٹروں کے لیے 50% رعایت',
     description: 'Dual-sided tunable diaphragm for adult and pediatric auscultation.',
+    descriptionUr: 'دو رخی ڈایافرام، بڑوں اور بچوں دونوں کا معائنہ کرنے کے لیے۔',
   },
   {
     id: 'hw-oximeter',
@@ -173,7 +185,9 @@ export const SHAFIPHARM_CATALOG: PharmacyProduct[] = [
     originalPricePkr: 2800,
     subsidizedPricePkr: 1400,
     badge: '50% ShafiPharm Subsidy',
+    badgeUr: 'شافی فارم کی طرف سے 50% رعایت',
     description: 'Instant blood oxygen saturation & pulse telemetry for respiratory triage.',
+    descriptionUr: 'خون میں آکسیجن اور نبض فوراً دکھاتا ہے، سانس کے مسائل میں مددگار۔',
   },
   {
     id: 'hw-nebulizer',
@@ -183,7 +197,9 @@ export const SHAFIPHARM_CATALOG: PharmacyProduct[] = [
     originalPricePkr: 6200,
     subsidizedPricePkr: 3100,
     badge: '50% ShafiPharm Subsidy',
+    badgeUr: 'شافی فارم کی طرف سے 50% رعایت',
     description: 'Adult & pediatric masks for asthma, smog bronchitis, and pediatric relief.',
+    descriptionUr: 'بڑوں اور بچوں کے ماسک کے ساتھ، دمہ اور اسموگ سے سینے کی تکلیف کے لیے۔',
   },
   {
     id: 'med-dengue-kit',
@@ -193,7 +209,9 @@ export const SHAFIPHARM_CATALOG: PharmacyProduct[] = [
     originalPricePkr: 900,
     subsidizedPricePkr: 450,
     badge: '50% ShafiPharm Subsidy',
+    badgeUr: 'شافی فارم کی طرف سے 50% رعایت',
     description: 'Oral rehydration salts, paracetamol tabs, and digital fever thermometer.',
+    descriptionUr: 'او آر ایس، پیراسیٹامول گولیاں اور ڈیجیٹل تھرمامیٹر۔',
   },
 ];
 

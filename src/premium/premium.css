@@ -412,6 +412,8 @@
   border: 2px solid rgba(251, 246, 234, 0.45);
   border-radius: 14px;
 }
+/* Bigger hit area than the drawn cue, so it meets the 44 px tap size. */
+.ss-scroll-cue::after { content: ''; position: absolute; inset: -1px -9px; }
 .ss-scroll-cue span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--ss-gold); animation: ss-cue 1.8s ease-in-out infinite; }
 @keyframes ss-cue { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
 

@@ -17,6 +17,10 @@
   --color-rescue: #B91C1C;
   --color-heritage-maroon: #9C2B1F;
   --color-heritage-teal: #0F6E6E;
+  /* One palette (7 Dec 2026 audit): the two most used Tailwind shades point at the brand colours in
+     src/styles/tokens.css, so every green button is brand green and every dark surface is brand ink. */
+  --color-emerald-900: #0F3D2E;
+  --color-stone-900: #2B2118;
 
   --font-gazette: "Playfair Display", Georgia, serif;
   --font-news: "Old Standard TT", Georgia, serif;

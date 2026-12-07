@@ -96,7 +96,7 @@ export const ProviderFeedbackPanel: React.FC<Props> = ({ providerId, providerNam
             type="button"
             disabled={busy}
             onClick={() => sendFeedback(false)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-300 text-stone-700 hover:bg-stone-50 disabled:opacity-60"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-300 text-stone-700 hover:bg-[#FAF7F0] disabled:opacity-60"
           >
             <ThumbsDown className="w-3.5 h-3.5" /> No
           </button>
@@ -140,7 +140,7 @@ export const ProviderFeedbackPanel: React.FC<Props> = ({ providerId, providerNam
             className="w-full px-3 py-2 rounded-xl bg-[#FAF7F0] border border-stone-300 text-sm text-stone-900"
           />
           <div className="flex gap-2">
-            <button type="submit" disabled={busy} className="px-3 py-1.5 rounded-lg bg-red-700 text-white font-semibold hover:bg-red-800 disabled:opacity-60">
+            <button type="submit" disabled={busy} className="px-3 py-1.5 rounded-lg bg-[#B91C1C] text-white font-semibold hover:bg-red-800 disabled:opacity-60">
               Send Report
             </button>
             <button type="button" onClick={() => setShowReport(false)} className="px-3 py-1.5 rounded-lg border border-stone-300 text-stone-700">

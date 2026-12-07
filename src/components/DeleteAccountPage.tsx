@@ -48,7 +48,7 @@ export function DeleteAccountPage({
         </div>
 
         {/* What is deleted */}
-        <div className="rounded-xl border border-stone-200 bg-stone-50 p-4 sm:p-5 space-y-3">
+        <div className="rounded-xl border border-stone-200 bg-[#FAF7F0] p-4 sm:p-5 space-y-3">
           <h2 className="text-sm font-bold text-stone-900">What is deleted / کیا حذف کیا جاتا ہے</h2>
           <ul className="list-disc ps-5 text-sm text-stone-700 space-y-1.5 leading-relaxed">
             <li>Your sign-in account (Firebase Authentication login credentials).</li>
@@ -119,7 +119,7 @@ export function DeleteAccountPage({
           </div>
           <a
             href="tel:1122"
-            className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl bg-red-700 text-white text-xs font-bold hover:bg-red-800 shrink-0"
+            className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl bg-[#B91C1C] text-white text-xs font-bold hover:bg-red-800 shrink-0"
           >
             Rescue 1122
           </a>
@@ -149,7 +149,7 @@ export function DeleteAccountPage({
             value={delName}
             onChange={(e) => onChangeName(e.target.value)}
             placeholder="Full Name"
-            className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-sm text-stone-900"
+            className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#FAF7F0] border border-stone-300 text-sm text-stone-900"
           />
         </div>
 
@@ -167,7 +167,7 @@ export function DeleteAccountPage({
             value={delIdentifier}
             onChange={(e) => onChangeIdentifier(e.target.value)}
             placeholder="Registered Email or Phone"
-            className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-sm text-stone-900"
+            className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#FAF7F0] border border-stone-300 text-sm text-stone-900"
           />
         </div>
 
@@ -184,7 +184,7 @@ export function DeleteAccountPage({
             onChange={(e) => onChangeReason(e.target.value)}
             placeholder="Reason (optional)"
             rows={3}
-            className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-sm text-stone-900"
+            className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#FAF7F0] border border-stone-300 text-sm text-stone-900"
           />
         </div>
 
@@ -196,7 +196,7 @@ export function DeleteAccountPage({
 
         <button
           type="submit"
-          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-red-700 text-white font-bold text-xs hover:bg-red-800"
+          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#B91C1C] text-white font-bold text-xs hover:bg-red-800"
         >
           <span>Submit Deletion Request</span>
           <span className="font-urdu text-sm font-normal" lang="ur" dir="rtl">

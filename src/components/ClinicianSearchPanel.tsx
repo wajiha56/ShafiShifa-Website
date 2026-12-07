@@ -80,7 +80,7 @@ export const ClinicianSearchPanel: React.FC<{
           <p role="status" className={`text-sm text-stone-700${uf}`}>{ur ? 'لوڈ ہو رہا ہے…' : 'Loading…'}</p>
         )}
         {mod && filtered.length === 0 && (
-          <p role="status" className={`rounded-lg border border-stone-200 bg-stone-50 px-4 py-6 text-center text-sm text-stone-700${uf}`}>
+          <p role="status" className={`rounded-lg border border-stone-200 bg-[#FAF7F0] px-4 py-6 text-center text-sm text-stone-700${uf}`}>
             {ur ? 'کوئی نتیجہ نہیں ملا۔ کوئی اور شعبہ آزمائیں، یا ہنگامی صورت میں ' : 'No match. Try another department or word, or in an emergency call '}
             <a href="tel:1122" className="font-bold text-red-800 underline">
               {ur ? 'ریسکیو 1122' : 'Rescue 1122'}
@@ -95,7 +95,7 @@ export const ClinicianSearchPanel: React.FC<{
               <div className="space-y-1.5">
                 <div className="flex items-start justify-between gap-2">
                   <p className={`font-semibold text-stone-900 leading-snug${uf}`}>{ur ? d.name.ur : d.name.en}</p>
-                  <span className="shrink-0 rounded bg-stone-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-stone-700">
+                  <span className="shrink-0 rounded bg-stone-100 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-stone-700">
                     {ur ? 'نمونہ' : 'Sample'}
                   </span>
                 </div>
@@ -155,7 +155,7 @@ export const ClinicianSearchPanel: React.FC<{
             ? `مزید نمونہ اندراجات، ذیلی شعبے کے مطابق (${filtered.length})`
             : `More sample listings by subspecialty (${filtered.length}${q ? ` match “${q}”` : ''})`}
         </summary>
-        <p role="note" className={`rounded-lg border border-amber-200 bg-amber-50/80 px-4 py-2.5 text-sm text-amber-950${uf}`}>
+        <p role="note" className={`rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-950${uf}`}>
           {ur
             ? 'یہ نمونہ اندراجات ہیں، حقیقی ڈاکٹر نہیں۔ ہنگامی صورت میں ریسکیو 1122 پر کال کریں۔'
             : 'These are sample listings, not real doctors. In an emergency, call Rescue 1122.'}
@@ -189,7 +189,7 @@ export const ClinicianSearchPanel: React.FC<{
           </p>
         </div>
 
-        <p role="note" className={`rounded-lg border border-amber-200 bg-amber-50/80 px-4 py-2.5 text-xs sm:text-sm text-amber-950${uf}`}>
+        <p role="note" className={`rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs sm:text-sm text-amber-950${uf}`}>
           {ur
             ? 'یہ نمونہ اندراجات ہیں، حقیقی ڈاکٹر نہیں۔ PMDC تصدیق کے بعد اصل ڈاکٹرز ان کی جگہ لیں گے۔ ہنگامی صورت میں ریسکیو 1122 پر کال کریں۔'
             : 'These are sample listings, not real doctors. Verified doctors will replace them once their PMDC registration is checked. In an emergency, call Rescue 1122.'}
@@ -205,7 +205,7 @@ export const ClinicianSearchPanel: React.FC<{
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={ur ? 'ڈاکٹر، شعبہ یا خصوصیت…' : 'Doctor, department or specialty…'}
-              className={`w-full rounded-lg border border-stone-300 bg-white py-2.5 ps-9 pe-3 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-700${uf}`}
+              className={`w-full min-h-11 rounded-lg border border-stone-300 bg-white py-2.5 ps-9 pe-3 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-700${uf}`}
             />
           </label>
           {voice.supported && (
@@ -213,7 +213,7 @@ export const ClinicianSearchPanel: React.FC<{
               type="button"
               onClick={voice.listening ? voice.stop : voice.start}
               aria-pressed={voice.listening}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-stone-900 hover:bg-stone-50 transition-colors min-h-11"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-stone-900 hover:bg-[#FAF7F0] transition-colors min-h-11"
             >
               <Mic className="w-4 h-4" aria-hidden="true" />
               <span className={ur ? 'font-urdu' : ''}>{voice.listening ? (ur ? 'سن رہا ہے…' : 'Listening…') : ur ? 'بول کر تلاش' : 'Speak'}</span>
@@ -224,7 +224,7 @@ export const ClinicianSearchPanel: React.FC<{
             <select
               value={dept}
               onChange={(e) => setDept(e.target.value)}
-              className="w-full rounded-lg border border-stone-300 bg-white py-2.5 px-3 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+              className="w-full min-h-11 rounded-lg border border-stone-300 bg-white py-2.5 px-3 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-700"
             >
               <option value="all">{ur ? 'تمام 40 شعبے' : 'All 40 departments'}</option>
               {(mod?.EXTENDED_DEPARTMENT_KEYS ?? []).map((key) => (

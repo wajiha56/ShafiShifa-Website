@@ -16,7 +16,7 @@ export const SignOfTheBeeLink: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => {
         href={SIGN_OF_THE_BEE_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="group flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl border border-amber-700/30 bg-[#FFFDF7] p-5 sm:p-6 shadow-sm hover:border-amber-700/60 transition-colors"
+        className="group flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl border border-amber-700/30 bg-[#FAF7F0] p-5 sm:p-6 shadow-sm hover:border-amber-700/60 transition-colors"
       >
         <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" className="shrink-0">
           <polygon points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5" fill="#FAF3E3" stroke="#996515" strokeWidth="2" />

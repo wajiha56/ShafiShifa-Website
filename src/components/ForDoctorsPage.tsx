@@ -36,7 +36,7 @@ export const ForDoctorsPage: React.FC<{
         </p>
       </header>
 
-      <section className="rounded-2xl border border-amber-700/35 bg-[#FFFDF7] p-6 sm:p-7 space-y-4 shadow-sm" aria-labelledby="doctor-pass-title">
+      <section className="rounded-2xl border border-amber-700/35 bg-[#FAF7F0] p-6 sm:p-7 space-y-4 shadow-sm" aria-labelledby="doctor-pass-title">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-900">
           <Stethoscope className="w-4 h-4" aria-hidden="true" />
           <span>PMDC Clinician Pass</span>

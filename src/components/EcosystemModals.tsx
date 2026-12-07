@@ -437,7 +437,7 @@ export const PharmacyDispatchModal: React.FC<{
               ) : (
                 <p className="text-stone-600">{rxExtracted.notes || 'No legible medicine lines detected.'}</p>
               )}
-              <p className="text-[11px] text-amber-900">{rxExtracted.disclaimer}</p>
+              <p className="text-xs text-amber-900">{rxExtracted.disclaimer}</p>
             </div>
           )}
         </div>
@@ -852,8 +852,8 @@ export const DoctorRegistrationModal: React.FC<{
       </form>
 
       {/* Gateway to Honeybee Code Studio for secure institutional credentialing */}
-      <div className="mt-5 rounded-xl border border-amber-700/35 bg-[#FFFDF7] p-4 space-y-2">
-        <div className="text-[11px] font-courier uppercase tracking-wider text-amber-900 font-bold">
+      <div className="mt-5 rounded-xl border border-amber-700/35 bg-[#FAF7F0] p-4 space-y-2">
+        <div className="text-xs font-courier uppercase tracking-wider text-amber-900 font-bold">
           Gateway · Secure Institutional Credentialing
         </div>
         <p className="text-xs text-stone-700 leading-relaxed">
@@ -869,7 +869,7 @@ export const DoctorRegistrationModal: React.FC<{
             Continue on Honeybee Code Studio →
           </a>
         ) : (
-          <p className="text-[11px] text-stone-500 italic">
+          <p className="text-xs text-stone-500 italic">
             Portal link not configured yet (set VITE_HONEYBEE_ONBOARDING_URL).
           </p>
         )}

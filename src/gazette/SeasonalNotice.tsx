@@ -63,7 +63,7 @@ export const SeasonalNotice: React.FC<{ lang: 'en' | 'ur'; today?: Date }> = ({ 
                   setSpeaking(false);
                   setActive(s.id);
                 }}
-                className={`min-h-10 px-3 rounded-full border text-xs font-semibold transition-colors ${
+                className={`min-h-11 px-3 rounded-full border text-xs font-semibold transition-colors ${
                   active === s.id ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100'
                 }${uf}`}
               >

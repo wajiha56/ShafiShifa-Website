@@ -11,7 +11,7 @@ const FEATURES = [
 ];
 
 export const ShafiPharmForPharmacies: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => (
-  <div className="rounded-xl border border-amber-700/35 bg-[#FFFDF7] p-4 space-y-3">
+  <div className="rounded-xl border border-amber-700/35 bg-[#FAF7F0] p-4 space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="text-xs font-courier uppercase tracking-wider font-bold text-amber-900">Own a pharmacy? · ShafiPharm</div>
       {SHAFIPHARM_LIVE ? (

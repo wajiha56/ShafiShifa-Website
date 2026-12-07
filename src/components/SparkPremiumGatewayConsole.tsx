@@ -77,13 +77,14 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
   const [aiAskedQuery, setAiAskedQuery] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
 
+  const ur = lang === 'ur';
   const gateways = [
-    { id: 'shafipharm', num: '01', label: 'ShafiPharm Express', icon: Pill },
-    { id: 'allied', num: '02', label: 'Allied Health', icon: Activity },
-    { id: 'flow', num: '03', label: '6-Stage Flow', icon: GitBranch },
-    { id: 'nodes', num: '04', label: `${PILOT_ZONE_COUNT} City Nodes`, icon: MapPin },
-    { id: 'directory', num: '05', label: 'Specialist Roster', icon: Users },
-    { id: 'matchmaker', num: '06', label: 'AI Matchmaker', icon: Sparkles },
+    { id: 'shafipharm', num: '01', label: 'ShafiPharm Express', labelUr: 'شافی فارم ایکسپریس', icon: Pill },
+    { id: 'allied', num: '02', label: 'Allied Health', labelUr: 'الائیڈ ہیلتھ', icon: Activity },
+    { id: 'flow', num: '03', label: '6-Stage Flow', labelUr: 'علاج کے 6 مرحلے', icon: GitBranch },
+    { id: 'nodes', num: '04', label: `${PILOT_ZONE_COUNT} City Nodes`, labelUr: `${PILOT_ZONE_COUNT} شہری نوڈ`, icon: MapPin },
+    { id: 'directory', num: '05', label: 'Specialist Roster', labelUr: 'ماہرین کی فہرست', icon: Users },
+    { id: 'matchmaker', num: '06', label: 'AI Matchmaker', labelUr: 'اے آئی میچ میکر', icon: Sparkles },
   ];
 
   const matchedDepartments = ALL_DEPARTMENTS.filter((d) => {
@@ -146,8 +147,8 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
   return (
     <section id="gateways" className="max-w-[1280px] mx-auto px-4 sm:px-8 space-y-6">
       <div className="border-b border-stone-300 pb-4 space-y-1.5">
-        <div className="text-xs font-semibold uppercase tracking-widest text-amber-800">
-          Clinical Services &amp; Pharmacy
+        <div className={`text-xs font-semibold uppercase tracking-widest text-amber-800${ur ? ' font-urdu normal-case tracking-normal' : ''}`}>
+          {ur ? 'کلینیکل سروسز اور فارمیسی' : 'Clinical Services & Pharmacy'}
         </div>
         <h2 className="font-gazette text-2xl sm:text-4xl font-bold text-stone-900">
           {lang === 'ur' ? (
@@ -179,12 +180,12 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className={`text-[11px] font-courier font-bold ${active ? 'text-amber-300' : 'text-stone-600'}`}>
+                <span className={`text-xs font-courier font-bold ${active ? 'text-amber-300' : 'text-stone-600'}`}>
                   {gw.num}
                 </span>
                 <Icon className={`w-4 h-4 ${active ? 'text-amber-300' : 'text-emerald-800'}`} />
               </div>
-              <div className="font-semibold text-xs sm:text-sm truncate">{gw.label}</div>
+              <div className={`font-semibold text-xs sm:text-sm truncate${ur ? ' font-urdu' : ''}`}>{ur ? gw.labelUr : gw.label}</div>
             </button>
           );
         })}
@@ -196,22 +197,24 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-4">
               <div>
-                <h3 className="font-gazette text-xl font-bold text-stone-900">
-                  ShafiPharm Express — 50% Subsidized Clinical Hardware &amp; Medicines
+                <h3 className={`font-gazette text-xl font-bold text-stone-900${ur ? ' font-urdu' : ''}`}>
+                  {ur ? 'شافی فارم ایکسپریس: طبی آلات اور ادویات پر 50% رعایت' : 'ShafiPharm Express — 50% Subsidized Clinical Hardware & Medicines'}
                 </h3>
-                <p className="text-sm text-stone-600 mt-0.5">
-                  Free doorstep delivery of medicines: starting in Model Town with a partner pharmacy, then every Union Council of Gujranwala. Orders are placed on ShafiPharm.
+                <p className={`text-sm text-stone-600 mt-0.5${ur ? ' font-urdu' : ''}`}>
+                  {ur
+                    ? 'ادویات کی مفت گھر تک ترسیل: ماڈل ٹاؤن میں ایک پارٹنر فارمیسی سے شروع، پھر گوجرانوالہ کی ہر یونین کونسل۔ آرڈر شافی فارم پر ہوں گے۔'
+                    : 'Free doorstep delivery of medicines: starting in Model Town with a partner pharmacy, then every Union Council of Gujranwala. Orders are placed on ShafiPharm.'}
                 </p>
               </div>
               <button
                 onClick={onOpenPrescriptionModal}
-                className="px-4 py-2 rounded-lg bg-emerald-900 text-white font-semibold text-xs hover:bg-emerald-800 transition-colors whitespace-nowrap"
+                className={`px-4 py-2 rounded-lg bg-emerald-900 text-white font-semibold text-xs hover:bg-emerald-800 transition-colors whitespace-nowrap${ur ? ' font-urdu' : ''}`}
               >
-                Upload Prescription (OCR)
+                {ur ? 'نسخہ اپ لوڈ کریں' : 'Upload Prescription (OCR)'}
               </button>
             </div>
 
-            <p className="text-xs text-stone-600">
+            <p className={`text-xs text-stone-600${ur ? ' font-urdu' : ''}`}>
               {lang === 'ur' ? 'فارمیسی کے مالک ہیں؟ ' : 'Own a pharmacy? '}
               <a href="/for-doctors" data-route className="font-semibold text-emerald-800 underline">
                 {lang === 'ur' ? 'ڈاکٹرز اور کلینکس کا صفحہ' : 'See the page for doctors, clinics and pharmacies'}
@@ -233,28 +236,30 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                         height={480}
                         loading="lazy"
                         decoding="async"
-                        className="w-full aspect-square max-h-40 object-contain rounded-lg bg-[#FBF8F0]"
+                        className="w-full aspect-square max-h-40 object-contain rounded-lg bg-[#FAF7F0]"
                       />
                     )}
-                    <div className="text-xs font-medium text-emerald-800">{item.badge}</div>
+                    <div className={`text-xs font-medium text-emerald-800${ur ? ' font-urdu' : ''}`}>{ur ? item.badgeUr : item.badge}</div>
                     <ShafiPharmLink
                       productId={item.id}
-                      className="block font-semibold text-stone-900 text-base hover:text-emerald-900 hover:underline"
+                      className={`block font-semibold text-stone-900 text-base hover:text-emerald-900 hover:underline${ur ? ' font-urdu leading-loose' : ''}`}
                     >
-                      {item.nameEn}
+                      {ur ? item.nameUr : item.nameEn}
                     </ShafiPharmLink>
-                    <div className="font-urdu text-sm text-amber-900" dir="rtl">
-                      {item.nameUr}
-                    </div>
-                    <p className="text-xs text-stone-600 leading-relaxed">{item.description}</p>
+                    {!ur && (
+                      <div className="font-urdu text-sm text-amber-900" dir="rtl">
+                        {item.nameUr}
+                      </div>
+                    )}
+                    <p className={`text-xs text-stone-600 leading-relaxed${ur ? ' font-urdu' : ''}`}>{ur ? item.descriptionUr : item.description}</p>
                   </div>
                   <div className="flex items-center justify-between pt-3 border-t border-stone-200">
-                    <ShafiPharmLink productId={item.id} className="hover:underline" title="Buy on ShafiPharm">
-                      <span className="text-xs line-through text-stone-600 mr-2 tabular-nums">
-                        Rs. {item.originalPricePkr.toLocaleString()}
+                    <ShafiPharmLink productId={item.id} className="hover:underline" title={ur ? 'شافی فارم پر خریدیں' : 'Buy on ShafiPharm'}>
+                      <span className="text-xs line-through text-stone-600 me-2 tabular-nums">
+                        {ur ? 'روپے' : 'Rs.'} {item.originalPricePkr.toLocaleString()}
                       </span>
                       <span className="font-courier font-bold text-emerald-900 text-base tabular-nums">
-                        Rs. {item.subsidizedPricePkr.toLocaleString()}
+                        {ur ? 'روپے' : 'Rs.'} {item.subsidizedPricePkr.toLocaleString()}
                       </span>
                     </ShafiPharmLink>
                     <button
@@ -262,7 +267,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-900 text-white font-semibold text-xs hover:bg-stone-800 transition-colors"
                     >
                       <ShoppingCart className="w-3.5 h-3.5" />
-                      <span>Add</span>
+                      <span className={ur ? 'font-urdu' : undefined}>{ur ? 'شامل کریں' : 'Add'}</span>
                     </button>
                   </div>
                 </div>
@@ -325,7 +330,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                       {st.checkpoints.map((d) => (
                         <span
                           key={d}
-                          className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#C5A059] bg-white text-[11px] font-courier font-bold text-emerald-900 tabular-nums"
+                          className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#C5A059] bg-white text-xs font-courier font-bold text-emerald-900 tabular-nums"
                         >
                           D{d}
                         </span>
@@ -379,7 +384,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                 >
                   <div>
                     {dept.doctors[0].isSample ? (
-                      <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border border-amber-700/40 bg-amber-50 text-amber-900">Sample listing</span>
+                      <span className="inline-block text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border border-amber-700/40 bg-amber-50 text-amber-900">Sample listing</span>
                     ) : (
                       <div className="text-xs font-courier text-emerald-900 font-semibold">{dept.doctors[0].pmdcNumber}</div>
                     )}
@@ -543,7 +548,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                           : 'bg-[#FAF7F0] border-stone-300 text-stone-800'
                       }`}
                     >
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1">
+                      <div className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">
                         {turn.role === 'user' ? 'You' : 'Shafi Shifa Assistant'}
                       </div>
                       {turn.content}

@@ -16,6 +16,7 @@ import { LazyViewportSection } from './components/LazyViewportSection';
 import { ClinicianSearchPanel } from './components/ClinicianSearchPanel';
 import { LiveGujranwalaPage } from './roster/LiveGujranwalaPage';
 import { supabase } from './lib/supabase';
+import { samplesAllowed } from './lib/sampleRetirement';
 import type { ClinicalDepartment, DoctorProfile, PharmacyProduct } from './data/departments';
 import { useHoneybee } from './honeybee/useHoneybee';
 import { HoneybeeLaunchBanner } from './components/HoneybeeLaunchBanner';
@@ -489,7 +490,7 @@ export function App() {
                 </button>
                 <a
                   href="tel:1122"
-                  className="px-5 py-2.5 rounded-xl bg-red-700 text-white font-semibold text-sm hover:bg-red-800"
+                  className="px-5 py-2.5 rounded-xl bg-[#B91C1C] text-white font-semibold text-sm hover:bg-red-800"
                 >
                   {lang === 'ur' ? 'ریسکیو 1122' : 'Call Rescue 1122'}
                 </a>
@@ -521,7 +522,7 @@ export function App() {
             </div>
             {/* The Time-Press: the home page is printed as six editions, 1854 to today (src/eras/). */}
             {/* I. 1854 Colonial Broadsheet: hero, 10 dimensions of health, Gate of Gujranwala */}
-            <Edition id="1854" lang={lang} enabled={erasOn} first collapsible contents={{ en: 'Inside: the Gate of Gujranwala and the Patient Pass', ur: 'اندر: گیٹ آف گوجرانوالہ اور پیشنٹ پاس' }}>
+            <Edition id="1854" lang={lang} enabled={erasOn} first collapsible contents={{ en: 'Inside: the Gate of Gujranwala', ur: 'اندر: گیٹ آف گوجرانوالہ' }}>
               <GatewayTicket
                 lang={lang}
                 onSelectGateway={(gwId) => setActiveGateway(gwId)}
@@ -658,6 +659,7 @@ export function App() {
                 <RegistrationPassesSection
                   lang={lang}
                   parts={['info']}
+                  showSamples={samplesAllowed(honeybee.status.features.sampleProfiles, honeybee.profiles.length)}
                   onOpenCivilianPass={() => setShowCivilianModal(true)}
                   onOpenDoctorPass={() => setShowDoctorModal(true)}
                   onNavigate={navigate}
@@ -713,15 +715,28 @@ export function App() {
           title={lang === 'ur' ? 'بکنگ ابھی دستیاب نہیں' : 'Booking opens at the official launch'}
           onClose={() => setPrelaunchDoctor(null)}
         >
-          <div className="text-[11px] font-courier uppercase tracking-wider font-bold text-amber-900">
-            Honeybee Lock · {honeybee.status.mode.replace('-', ' ')}
-          </div>
-          <p className="text-sm text-stone-700 leading-relaxed">
-            {prelaunchDoctor.isSample
-              ? `${prelaunchDoctor.name} is a sample profile. Real doctors become bookable after credentialing on Honeybee Code Studio.`
-              : `${prelaunchDoctor.name} is credentialed. Booking switches on when Honeybee Code Studio signs the launch.`}
-          </p>
-          <p className="text-xs text-stone-500">For emergencies call Rescue 1122.</p>
+          {lang === 'ur' ? (
+            <>
+              <p className="font-urdu text-sm text-stone-700 leading-loose" dir="rtl">
+                {prelaunchDoctor.isSample
+                  ? `${prelaunchDoctor.name} ایک نمونہ پروفائل ہے۔ اصل ڈاکٹرز کی بکنگ ہنی بی کوڈ اسٹوڈیو پر تصدیق کے بعد کھلے گی۔`
+                  : `${prelaunchDoctor.name} کی تصدیق ہو چکی ہے۔ بکنگ باضابطہ آغاز پر کھلے گی۔`}
+              </p>
+              <p className="font-urdu text-xs text-stone-500" dir="rtl">ایمرجنسی میں ریسکیو 1122 پر کال کریں۔</p>
+            </>
+          ) : (
+            <>
+              <div className="text-[11px] font-courier uppercase tracking-wider font-bold text-amber-900">
+                Honeybee Lock · {honeybee.status.mode.replace('-', ' ')}
+              </div>
+              <p className="text-sm text-stone-700 leading-relaxed">
+                {prelaunchDoctor.isSample
+                  ? `${prelaunchDoctor.name} is a sample profile. Real doctors become bookable after credentialing on Honeybee Code Studio.`
+                  : `${prelaunchDoctor.name} is credentialed. Booking switches on when Honeybee Code Studio signs the launch.`}
+              </p>
+              <p className="text-xs text-stone-500">For emergencies call Rescue 1122.</p>
+            </>
+          )}
           <button
             type="button"
             onClick={() => setPrelaunchDoctor(null)}

@@ -101,7 +101,7 @@ export const HealthCalculators: React.FC<{ lang: 'en' | 'ur'; today?: Date }> = 
                 </button>
               </div>
             )}
-            <p className={`text-[11px] text-stone-600 leading-relaxed${uf}`}>
+            <p className={`text-xs text-stone-600 leading-relaxed${uf}`}>
               {ur
                 ? 'جنوبی ایشیائی لوگوں کے لیے حد: 23 سے زیادہ وزن، 25 سے موٹاپا۔ بچوں اور حاملہ خواتین کے لیے نہیں۔'
                 : 'Cut-offs for South Asian adults: overweight from 23, obesity from 25. Not for children or pregnancy.'}
@@ -125,7 +125,7 @@ export const HealthCalculators: React.FC<{ lang: 'en' | 'ur'; today?: Date }> = 
             <p aria-live="polite" className="min-h-6 font-courier text-xl font-bold text-stone-900 tabular-nums">
               {water && `${water[0]}–${water[1]} L`}
             </p>
-            <p className={`text-[11px] text-stone-600 leading-relaxed${uf}`}>
+            <p className={`text-xs text-stone-600 leading-relaxed${uf}`}>
               {ur
                 ? 'عام اندازہ؛ گرمی میں زیادہ۔ گردے یا دل کے مریض اپنے ڈاکٹر کی بتائی ہوئی حد پر چلیں۔'
                 : 'A general guide; more in the heat. Kidney or heart patients should follow their doctor’s fluid limit instead.'}
@@ -151,7 +151,7 @@ export const HealthCalculators: React.FC<{ lang: 'en' | 'ur'; today?: Date }> = 
                 </>
               )}
             </p>
-            <p className={`text-[11px] text-stone-600 leading-relaxed${uf}`}>
+            <p className={`text-xs text-stone-600 leading-relaxed${uf}`}>
               {ur
                 ? 'اندازہ ہے؛ الٹراساؤنڈ سے تصدیق ہوتی ہے۔ حمل میں باقاعدہ معائنہ کروائیں۔'
                 : 'An estimate; an ultrasound confirms it. Book regular antenatal check-ups.'}

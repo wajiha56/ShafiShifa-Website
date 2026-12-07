@@ -15,7 +15,27 @@ interface ZoneNode {
   verified: boolean;
 }
 
+const SEGMENT_UR: Record<string, string> = { East: 'مشرقی', West: 'مغربی', North: 'شمالی' };
+const TEHSIL_UR: Record<string, string> = {
+  'Gujranwala City': 'گوجرانوالہ شہر',
+  'Gujranwala Cantt': 'گوجرانوالہ کینٹ',
+  Aroop: 'اروپ',
+  Nandipur: 'نندی پور',
+  'Khiali Shahpur': 'خیالی شاہ پور',
+  'Qila Didar Singh': 'قلعہ دیدار سنگھ',
+  'Nowshera Virkan': 'نوشہرہ ورکاں',
+  Kamoke: 'کامونکی',
+  'Daska (Neighbor)': 'ڈسکہ (ہمسایہ)',
+  'Pasrur (Neighbor)': 'پسرور (ہمسایہ)',
+  'Sialkot (Neighbor)': 'سیالکوٹ (ہمسایہ)',
+  'Hafizabad (Neighbor)': 'حافظ آباد (ہمسایہ)',
+};
+const toUrDigits = (n: number | string) => String(n).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+
 export const RegionalPresenceNodesSection: React.FC<{ lang: 'en' | 'ur' }> = ({ lang }) => {
+  const ur = lang === 'ur';
+  const segName = (seg: string) => (ur ? SEGMENT_UR[seg] ?? seg : seg);
+  const tehsilName = (t: string) => (ur ? TEHSIL_UR[t] ?? t : t);
   const [segment, setSegment] = useState<'All' | 'East' | 'West' | 'North'>('All');
   const [selectedZone, setSelectedZone] = useState<ZoneNode>((zonesData as ZoneNode[])[0]);
 
@@ -57,7 +77,13 @@ export const RegionalPresenceNodesSection: React.FC<{ lang: 'en' | 'ur' }> = ({ 
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-emerald-800">
             <Compass className="w-4 h-4" />
-            <span>{PILOT_ZONE_COUNT} City Nodes · 166 Union Councils · Neighbor Corridors</span>
+            {ur ? (
+              <span className="font-urdu normal-case tracking-normal" dir="rtl">
+                {toUrDigits(PILOT_ZONE_COUNT)} شہری مراکز · ۱۶۶ یونین کونسلیں · ہمسایہ راہداریاں
+              </span>
+            ) : (
+              <span>{PILOT_ZONE_COUNT} City Nodes · 166 Union Councils · Neighbor Corridors</span>
+            )}
           </div>
           <h2 className="font-gazette text-2xl sm:text-4xl font-bold text-stone-900">
             {lang === 'ur' ? (
@@ -81,7 +107,15 @@ export const RegionalPresenceNodesSection: React.FC<{ lang: 'en' | 'ur' }> = ({ 
                   : 'text-stone-600 hover:text-stone-900'
               }`}
             >
-              {seg === 'All' ? `All ${PILOT_ZONE_COUNT} Nodes` : `${seg} Segment`}
+              {ur ? (
+                <span className="font-urdu" dir="rtl">
+                  {seg === 'All' ? `تمام ${toUrDigits(PILOT_ZONE_COUNT)} مراکز` : `${SEGMENT_UR[seg]} حصہ`}
+                </span>
+              ) : seg === 'All' ? (
+                `All ${PILOT_ZONE_COUNT} Nodes`
+              ) : (
+                `${seg} Segment`
+              )}
             </button>
           ))}
         </div>
@@ -92,8 +126,17 @@ export const RegionalPresenceNodesSection: React.FC<{ lang: 'en' | 'ur' }> = ({ 
         <div className="lg:col-span-8 space-y-4">
           <div className="rounded-2xl border border-stone-300 bg-white p-4 shadow-sm">
             <div className="flex items-center justify-between text-xs text-stone-500 mb-2">
-              <span className="font-semibold text-stone-800">Interactive Gujranwala Division Node Map</span>
-              <span className="font-courier">Click any pin to inspect Union Council</span>
+              {ur ? (
+                <>
+                  <span className="font-urdu font-semibold text-stone-800" dir="rtl">گوجرانوالہ کے مراکز کا نقشہ</span>
+                  <span className="font-urdu" dir="rtl">یونین کونسل دیکھنے کے لیے کسی نشان پر کلک کریں</span>
+                </>
+              ) : (
+                <>
+                  <span className="font-semibold text-stone-800">Interactive Gujranwala Division Node Map</span>
+                  <span className="font-courier">Click any pin to inspect Union Council</span>
+                </>
+              )}
             </div>
             <svg viewBox="0 0 600 320" className="w-full h-auto rounded-xl bg-[#FAF7F0] border border-stone-200">
               {/* Subtle Meridian Grid */}
@@ -126,10 +169,10 @@ export const RegionalPresenceNodesSection: React.FC<{ lang: 'en' | 'ur' }> = ({ 
                         x={x}
                         y={y - 13}
                         textAnchor="middle"
-                        className="text-[11px] font-bold"
+                        className="text-xs font-bold"
                         fill="#1C1917"
                       >
-                        {zone.nameEn}
+                        {ur ? zone.nameUr : zone.nameEn}
                       </text>
                     )}
                   </g>
@@ -146,10 +189,16 @@ export const RegionalPresenceNodesSection: React.FC<{ lang: 'en' | 'ur' }> = ({ 
                 className="group rounded-xl border border-stone-300 bg-white"
               >
                 <summary className="cursor-pointer list-none flex items-center justify-between gap-3 px-4 min-h-12 font-semibold text-sm text-stone-900">
-                  <span>{tehsil}</span>
+                  <span className={ur ? 'font-urdu' : undefined}>{tehsilName(tehsil)}</span>
                   <span className="inline-flex items-center gap-2 text-xs font-normal text-stone-500">
                     <span className="tabular-nums">
-                      {zones.length} {zones.length === 1 ? 'area' : 'areas'}
+                      {ur ? (
+                        <span className="font-urdu" dir="rtl">{toUrDigits(zones.length)} علاقے</span>
+                      ) : (
+                        <>
+                          {zones.length} {zones.length === 1 ? 'area' : 'areas'}
+                        </>
+                      )}
                     </span>
                     <span aria-hidden="true" className="transition-transform group-open:rotate-180">⌄</span>
                   </span>
@@ -168,14 +217,22 @@ export const RegionalPresenceNodesSection: React.FC<{ lang: 'en' | 'ur' }> = ({ 
                             : 'border-stone-200 bg-[#FAF7F0] hover:border-emerald-800/40'
                         }`}
                       >
-                        <div className="flex items-center justify-between text-[11px] font-courier text-stone-500 mb-0.5">
-                          <span>{zone.segment}</span>
+                        <div className="flex items-center justify-between text-xs font-courier text-stone-500 mb-0.5">
+                          <span className={ur ? 'font-urdu' : undefined}>{segName(zone.segment)}</span>
                           <span>{zone.id.replace('gw-uc-', 'UC-')}</span>
                         </div>
-                        <div className="font-semibold text-sm text-stone-900">{zone.nameEn}</div>
-                        <div className="font-urdu text-xs text-emerald-900" dir="rtl">
-                          {zone.nameUr}
-                        </div>
+                        {ur ? (
+                          <div className="font-urdu font-semibold text-sm text-stone-900" dir="rtl">
+                            {zone.nameUr}
+                          </div>
+                        ) : (
+                          <>
+                            <div className="font-semibold text-sm text-stone-900">{zone.nameEn}</div>
+                            <div className="font-urdu text-xs text-emerald-900" dir="rtl">
+                              {zone.nameUr}
+                            </div>
+                          </>
+                        )}
                       </button>
                     );
                   })}
@@ -187,25 +244,45 @@ export const RegionalPresenceNodesSection: React.FC<{ lang: 'en' | 'ur' }> = ({ 
 
         <div className="lg:col-span-4 rounded-2xl border border-stone-300 bg-white p-6 space-y-5 shadow-sm lg:sticky lg:top-16">
           <div className="flex items-center justify-between text-xs text-stone-500">
-            <span className="font-semibold text-emerald-800">Active Regional Node</span>
-            <span>{selectedZone.segment} Gujranwala</span>
+            {ur ? (
+              <>
+                <span className="font-urdu font-semibold text-emerald-800">منتخب علاقہ</span>
+                <span className="font-urdu">{segName(selectedZone.segment)} گوجرانوالہ</span>
+              </>
+            ) : (
+              <>
+                <span className="font-semibold text-emerald-800">Active Regional Node</span>
+                <span>{selectedZone.segment} Gujranwala</span>
+              </>
+            )}
           </div>
 
           <div>
-            <h3 className="font-gazette text-2xl font-bold text-stone-900">{selectedZone.nameEn}</h3>
-            <div className="font-urdu text-lg text-emerald-900" dir="rtl">
-              {selectedZone.nameUr}
-            </div>
-            <p className="text-xs text-stone-600 mt-1">Tehsil: {selectedZone.tehsil}</p>
+            {ur ? (
+              <>
+                <h3 className="font-urdu text-2xl font-bold text-stone-900" dir="rtl">{selectedZone.nameUr}</h3>
+                <p className="font-urdu text-xs text-stone-600 mt-1" dir="rtl">
+                  تحصیل: {tehsilName(selectedZone.tehsil)}
+                </p>
+              </>
+            ) : (
+              <>
+                <h3 className="font-gazette text-2xl font-bold text-stone-900">{selectedZone.nameEn}</h3>
+                <div className="font-urdu text-lg text-emerald-900" dir="rtl">
+                  {selectedZone.nameUr}
+                </div>
+                <p className="text-xs text-stone-600 mt-1">Tehsil: {selectedZone.tehsil}</p>
+              </>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-3 text-xs font-courier">
             <div className="p-3 rounded-xl bg-[#FAF7F0] border border-stone-200">
-              <div className="text-stone-500">Latitude</div>
+              <div className={ur ? 'font-urdu text-stone-500' : 'text-stone-500'}>{ur ? 'عرض البلد' : 'Latitude'}</div>
               <div className="text-stone-900 font-bold mt-0.5 tabular-nums">{selectedZone.lat.toFixed(4)}° N</div>
             </div>
             <div className="p-3 rounded-xl bg-[#FAF7F0] border border-stone-200">
-              <div className="text-stone-500">Longitude</div>
+              <div className={ur ? 'font-urdu text-stone-500' : 'text-stone-500'}>{ur ? 'طول البلد' : 'Longitude'}</div>
               <div className="text-stone-900 font-bold mt-0.5 tabular-nums">{selectedZone.lng.toFixed(4)}° E</div>
             </div>
           </div>
@@ -213,12 +290,18 @@ export const RegionalPresenceNodesSection: React.FC<{ lang: 'en' | 'ur' }> = ({ 
           <div className="p-4 rounded-xl bg-[#FAF7F0] border border-stone-200 space-y-1.5 text-xs text-stone-700">
             <div className="flex items-center gap-2 font-semibold text-stone-900">
               <MapPin className="w-4 h-4 text-emerald-800" />
-              <span>Dispatch &amp; Coverage</span>
+              {ur ? <span className="font-urdu">ترسیل اور رسائی</span> : <span>Dispatch &amp; Coverage</span>}
             </div>
-            <p>
-              Connected to ShafiPharm Express (free doorstep delivery, starting in Model Town) and Rescue 1122
-              emergency corridor.
-            </p>
+            {ur ? (
+              <p className="font-urdu leading-loose" dir="rtl">
+                شافی فارم ایکسپریس (گھر تک مفت ترسیل، ماڈل ٹاؤن سے آغاز) اور ریسکیو 1122 ایمرجنسی راہداری سے منسلک۔
+              </p>
+            ) : (
+              <p>
+                Connected to ShafiPharm Express (free doorstep delivery, starting in Model Town) and Rescue 1122
+                emergency corridor.
+              </p>
+            )}
           </div>
 
           <a
@@ -227,7 +310,7 @@ export const RegionalPresenceNodesSection: React.FC<{ lang: 'en' | 'ur' }> = ({ 
             rel="noreferrer"
             className="block text-center w-full py-2.5 rounded-lg border border-emerald-900 text-emerald-900 text-xs font-semibold hover:bg-emerald-900 hover:text-white transition-colors"
           >
-            Open UC Static Directory Page
+            {ur ? <span className="font-urdu">یونین کونسل ڈائریکٹری کا صفحہ کھولیں</span> : 'Open UC Static Directory Page'}
           </a>
         </div>
       </div>

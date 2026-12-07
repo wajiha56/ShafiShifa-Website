@@ -419,7 +419,7 @@ export const HoneycombHub: React.FC<{
                     </div>
                     <a
                       href="tel:1122"
-                      className="min-h-11 inline-flex items-center px-4 py-2 rounded-lg bg-red-700 text-white text-sm font-bold hover:bg-red-800"
+                      className="min-h-11 inline-flex items-center px-4 py-2 rounded-lg bg-[#B91C1C] text-white text-sm font-bold hover:bg-red-800"
                     >
                       {ur ? '1122 پر کال کریں' : 'Call 1122'}
                     </a>

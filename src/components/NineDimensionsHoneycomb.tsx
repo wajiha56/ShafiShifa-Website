@@ -169,7 +169,7 @@ export const NineDimensionsHoneycomb: React.FC<Props> = ({ lang, onExplore }) =>
           {dim.clinicalEn}
         </p>
         {legacy && (
-          <p className="text-[11px] text-stone-500">
+          <p className="text-xs text-stone-500">
             Formerly Pillar {String(legacy.id).padStart(2, '0')}: {legacy.titleEn}
           </p>
         )}
