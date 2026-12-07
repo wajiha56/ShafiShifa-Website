@@ -12,8 +12,8 @@
   --ink: #111111;
   --rule: #1a1a1a;
   --mast: 'UnifrakturMaguntia', 'Playfair Display', Georgia, serif;
-  --head: 'IM Fell English', 'Playfair Display', Georgia, serif;
-  --body: 'Old Standard TT', 'Newsreader', Georgia, serif;
+  --head: 'Playfair Display', Georgia, serif;
+  --body: 'Old Standard TT', Georgia, serif;
   --print-filter: grayscale(1) contrast(1.15);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0 0.05 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
   position: relative;
@@ -33,7 +33,7 @@
 .edition[data-edition='1893'] {
   --paper: #efe8d8;
   --ink: #1a1a1a;
-  --mast: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+  --mast: 'Playfair Display', Georgia, serif;
   --print-filter: grayscale(1) contrast(1.05);
 }
 
@@ -43,7 +43,7 @@
   --ink: #22201c;
   --mast: 'Playfair Display', Georgia, serif;
   --head: 'Playfair Display', Georgia, serif;
-  --body: 'Newsreader', Georgia, serif;
+  --body: 'Old Standard TT', Georgia, serif;
   --print-filter: grayscale(1) sepia(0.15);
 }
 
@@ -54,7 +54,7 @@
   --rule: #2b2118;
   --mast: 'Playfair Display', Georgia, serif;
   --head: 'Playfair Display', Georgia, serif;
-  --body: 'Newsreader', Georgia, serif;
+  --body: 'Old Standard TT', Georgia, serif;
   --print-filter: grayscale(1) sepia(0.35);
   background-image:
     radial-gradient(60% 40% at 0% 0%, rgba(150, 105, 50, 0.16), transparent 70%),
@@ -67,10 +67,15 @@
   --paper: #eceae4;
   --ink: #0a0a0a;
   --rule: #0a0a0a;
-  --mast: 'Oswald', 'Plus Jakarta Sans', sans-serif;
-  --head: 'Oswald', 'Plus Jakarta Sans', sans-serif;
-  --body: 'Newsreader', Georgia, serif;
+  --mast: 'Playfair Display', Georgia, serif;
+  --head: 'Playfair Display', Georgia, serif;
+  --body: 'Old Standard TT', Georgia, serif;
   --print-filter: grayscale(1) contrast(1.3) brightness(1.03);
+}
+.edition[data-edition='1975'] .edition-title,
+.edition[data-edition='1975'] .edition-headline {
+  font-weight: 800;
+  text-transform: uppercase;
 }
 
 /* VI. Today: the ink blooms into colour as this edition scrolls in (--bloom set by useEditionScroll) */
@@ -322,14 +327,14 @@
   padding: 0.15rem 0.6rem;
   background: var(--c-black);
   color: var(--c-paper);
-  font-family: 'Courier Prime', monospace;
+  font-family: 'Old Standard TT', Georgia, serif;
   font-size: 0.7rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 .comic-title {
   margin: 0;
-  font-family: 'Bangers', 'Oswald', sans-serif;
+  font-family: 'Bangers', 'Plus Jakarta Sans', sans-serif;
   font-size: clamp(2.4rem, 7vw, 4.5rem);
   letter-spacing: 0.04em;
   line-height: 1;
@@ -382,7 +387,7 @@
   padding-bottom: 0.5rem;
   border: 2px dashed rgba(27, 27, 27, 0.55);
   border-radius: 45% 45% 8% 8%;
-  font-family: 'Courier Prime', monospace;
+  font-family: 'Old Standard TT', Georgia, serif;
   font-size: 0.65rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -393,7 +398,7 @@
   top: 0.6rem;
   left: 0.6rem;
   transform: rotate(-8deg);
-  font-family: 'Bangers', 'Oswald', sans-serif;
+  font-family: 'Bangers', 'Plus Jakarta Sans', sans-serif;
   font-size: clamp(1.4rem, 3vw, 2rem);
   letter-spacing: 0.05em;
   color: var(--c-yellow);
@@ -410,7 +415,8 @@
   padding: 0.15rem 0.55rem;
   background: var(--c-black);
   color: var(--c-paper);
-  font-family: 'Oswald', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
   font-size: 0.95rem;
   letter-spacing: 0.06em;
 }
@@ -431,7 +437,7 @@
 .edition-dial {
   position: fixed;
   right: max(1rem, env(safe-area-inset-right));
-  bottom: max(1rem, env(safe-area-inset-bottom));
+  bottom: max(5rem, env(safe-area-inset-bottom));
   z-index: 45;
   display: flex;
   flex-direction: column;
@@ -442,7 +448,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   min-width: 5.5rem;
+  min-height: 44px;
   padding: 0.4rem 0.8rem 0.45rem;
   background: #111111;
   color: #f4efe3;
@@ -465,8 +473,10 @@
 }
 .edition-dial-list button {
   display: flex;
+  align-items: center;
   gap: 0.75rem;
   width: 100%;
+  min-height: 44px;
   padding: 0.4rem 0.5rem;
   text-align: start;
   font-family: 'Old Standard TT', Georgia, serif;
@@ -476,6 +486,7 @@
 .edition-dial-list button:hover,
 .edition-dial-list button[aria-current='true'] { background: #111111; color: #f4efe3; }
 .edition-dial-list button span:first-child { min-width: 3rem; font-weight: 700; }
+
 
 /* ---------- sidebar prints in ink while a vintage edition is on screen ---------- */
 [data-theme='gazette'][data-era] .ss-sidebar { transition: filter 400ms ease; }
@@ -536,7 +547,7 @@
 .echo-then p.font-urdu,
 .echo-now p.font-urdu { font-family: 'Noto Nastaliq Urdu', serif; font-style: normal; line-height: 2.1; font-size: 1.1rem; }
 .echo-kicker {
-  font-family: 'Courier Prime', monospace;
+  font-family: 'Old Standard TT', Georgia, serif;
   font-size: 0.7rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -600,7 +611,7 @@
 .roots-inner { max-width: 1180px; margin: 0 auto; }
 .roots-kicker {
   margin: 0 0 1rem;
-  font-family: 'Courier Prime', monospace;
+  font-family: 'Old Standard TT', Georgia, serif;
   font-size: 0.75rem;
   letter-spacing: 0.3em;
   text-transform: uppercase;
@@ -633,7 +644,7 @@
   padding-top: 1rem;
   border-top: 1px solid rgba(197, 160, 89, 0.45);
 }
-.roots-year { font-family: 'Courier Prime', monospace; font-size: 0.8rem; letter-spacing: 0.2em; color: #c5a059; }
+.roots-year { font-family: 'Old Standard TT', Georgia, serif; font-size: 0.8rem; letter-spacing: 0.2em; color: #c5a059; }
 .roots-value {
   font-family: 'Playfair Display', Georgia, serif;
   font-weight: 900;
@@ -650,7 +661,7 @@
 .roots-turn {
   margin: 3.5rem 0 0;
   max-width: 46rem;
-  font-family: 'Newsreader', Georgia, serif;
+  font-family: 'Old Standard TT', Georgia, serif;
   font-size: clamp(1.15rem, 2.2vw, 1.45rem);
   line-height: 1.55;
   color: #e7dcc4;
@@ -696,7 +707,7 @@
 .press-plate-ur { opacity: 0; animation: plate-fade 700ms ease forwards; }
 .press-plate-kicker {
   margin: 0 0 1.25rem;
-  font-family: 'Courier Prime', monospace;
+  font-family: 'Old Standard TT', Georgia, serif;
   font-size: 0.75rem;
   letter-spacing: 0.32em;
   text-transform: uppercase;
@@ -743,3 +754,66 @@
   .press-plate { display: none; }
   .echo-cta { transition: none; }
 }
+
+/* ---------- collapsed edition: a short card that opens on tap (design audit, 7 Dec 2026) ---------- */
+.edition-collapsed { padding-bottom: 0.5rem; }
+.edition-card {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  border-top: 3px double var(--rule, #1a1a1a);
+  border-bottom: 3px double var(--rule, #1a1a1a);
+  font-family: var(--body);
+  color: var(--ink);
+}
+@media (min-width: 640px) {
+  .edition-card { flex-direction: row; align-items: center; justify-content: space-between; padding: 1.5rem 2rem; }
+}
+.edition-card-kicker { margin: 0; font-size: 0.8rem; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.8; }
+.edition-card-title { margin: 0.2rem 0 0; font-family: var(--mast); font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 1.15; }
+.edition-card-title.font-urdu { font-family: 'Noto Nastaliq Urdu', serif; line-height: 1.9; }
+.edition-card-lead { margin: 0.35rem 0 0; font-family: var(--head); font-size: 1.05rem; line-height: 1.35; }
+.edition-card-lead.font-urdu, .edition-card-contents.font-urdu { font-family: 'Noto Nastaliq Urdu', serif; line-height: 2; }
+.edition-card-contents { margin: 0.35rem 0 0; font-size: 0.95rem; opacity: 0.85; }
+.edition-card-open {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0.6rem 1.2rem;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--body);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.edition-card-open:hover { background: transparent; color: var(--ink); }
+.edition-card-open:focus-visible { outline: 3px solid #C9A227; outline-offset: 3px; }
+
+/* "Back to care": shown while a vintage edition is on screen; clears the phone bottom bar and the desktop sidebar. */
+.back-to-care {
+  position: fixed;
+  z-index: 40;
+  inset-inline-start: 0.75rem;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  background: #0F3D2E;
+  color: #fff;
+  font: 600 0.875rem/1.2 'Plus Jakarta Sans', system-ui, sans-serif;
+  box-shadow: 0 10px 25px -8px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+.back-to-care.font-urdu { font-family: 'Noto Nastaliq Urdu', serif; line-height: 1.9; }
+.back-to-care:hover { filter: brightness(1.12); }
+.back-to-care:focus-visible { outline: 2px solid #C9A227; outline-offset: 2px; }
+@media (min-width: 1024px) { .back-to-care { bottom: 1.5rem; inset-inline-start: 15.5rem; } }
+@media (min-width: 1280px) { .back-to-care { inset-inline-start: 17.5rem; } }
+@media print { .back-to-care { display: none; } }

@@ -18,11 +18,11 @@
   --color-heritage-maroon: #9C2B1F;
   --color-heritage-teal: #0F6E6E;
 
-  --font-gazette: "Playfair Display", "Newsreader", Georgia, serif;
-  --font-news: "Newsreader", Georgia, serif;
+  --font-gazette: "Playfair Display", Georgia, serif;
+  --font-news: "Old Standard TT", Georgia, serif;
   --font-urdu: "Noto Nastaliq Urdu", "Nastaliq Fallback", serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-courier: "Courier Prime", ui-monospace, monospace;
+  --font-courier: "Old Standard TT", Georgia, serif;
 }
 
 @layer base {
@@ -111,11 +111,11 @@
 :lang(ur) body { text-rendering: optimizeLegibility; }
 
 .font-gazette {
-  font-family: 'Playfair Display', 'Newsreader', Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
 }
 
 .font-courier {
-  font-family: 'Courier Prime', ui-monospace, monospace;
+  font-family: 'Old Standard TT', Georgia, serif;
 }
 
 /* Broadsheet rules and vintage gold-bordered card */

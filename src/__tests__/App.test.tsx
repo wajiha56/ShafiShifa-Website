@@ -84,11 +84,13 @@ describe('App', () => {
     await renderReady();
     const heritage = document.getElementById('heritage')!;
     const departments = document.getElementById('departments')!;
-    expect(departments.closest('[hidden]')).toBeNull();
-    expect(heritage.closest('[hidden]')).toBeTruthy();
+    // Which page view hides a section (the vintage editions also start as closed cards, checked separately).
+    const viewHidden = (el: HTMLElement) => el.closest('[data-view]')!.hasAttribute('hidden');
+    expect(viewHidden(departments)).toBe(false);
+    expect(viewHidden(heritage)).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: /Heritage, Gazette and partners/ }));
-    expect(heritage.closest('[hidden]')).toBeNull();
-    expect(departments.closest('[hidden]')).toBeTruthy();
+    expect(viewHidden(heritage)).toBe(false);
+    expect(viewHidden(departments)).toBe(true);
     expect(localStorage.getItem('ss_view')).toBe('heritage');
     // the footer shows in both views
     expect(screen.getByRole('button', { name: /Medical Disclaimer/i })).toBeTruthy();

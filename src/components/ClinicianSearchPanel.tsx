@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { aliasMatchesDepartmentId, resolveClinicalAliases } from '../data/searchAliases';
 import { Mic, Search, Video } from 'lucide-react';
 import { loadDepartmentExtended, type DepartmentExtendedModule } from '../data/loadDepartmentExtended';
@@ -26,6 +26,18 @@ export const ClinicianSearchPanel: React.FC<{
   const [ownQuery, setQuery] = useState('');
   const query = embedded ? sharedQuery ?? '' : ownQuery;
   const [dept, setDept] = useState('all');
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (embedded) return;
+    const onHeroSearch = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail;
+      setQuery(typeof detail === 'string' ? detail : '');
+      inputRef.current?.focus();
+    };
+    window.addEventListener('ss:hero-search', onHeroSearch);
+    return () => window.removeEventListener('ss:hero-search', onHeroSearch);
+  }, [embedded]);
   const [showAll, setShowAll] = useState(false);
   // The registry loads on demand (src/data/loadDepartmentExtended.ts) so the first screen stays light.
   const [mod, setMod] = useState<DepartmentExtendedModule | null>(null);
@@ -83,7 +95,7 @@ export const ClinicianSearchPanel: React.FC<{
               <div className="space-y-1.5">
                 <div className="flex items-start justify-between gap-2">
                   <p className={`font-semibold text-stone-900 leading-snug${uf}`}>{ur ? d.name.ur : d.name.en}</p>
-                  <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-amber-900">
+                  <span className="shrink-0 rounded bg-stone-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-stone-700">
                     {ur ? 'نمونہ' : 'Sample'}
                   </span>
                 </div>
@@ -102,7 +114,7 @@ export const ClinicianSearchPanel: React.FC<{
                   </p>
                 )}
               </div>
-              <p className={`pt-2.5 border-t border-stone-100 text-[11px] text-red-800 leading-snug${uf}`}>
+              <p className={`rounded-lg border-s-2 border-amber-600 bg-amber-50 px-3 py-2 text-sm text-amber-900 leading-snug${uf}`}>
                 {ur ? d.emergencyRoutingNote.ur : d.emergencyRoutingNote.en}
               </p>
             </li>
@@ -188,6 +200,7 @@ export const ClinicianSearchPanel: React.FC<{
             <span className="sr-only">{ur ? 'تلاش' : 'Search'}</span>
             <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 text-[color:var(--text-muted)]" aria-hidden="true" />
             <input
+              ref={inputRef}
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}

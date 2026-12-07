@@ -54,9 +54,10 @@ export function revealSection(id: string, retry = true): boolean {
   const view = viewOf(el);
   const scroll = () =>
     document.getElementById(id)?.scrollIntoView({ behavior: smooth() ? 'smooth' : 'auto', block: 'start' });
-  if (view && el.closest('[hidden]')) {
-    window.dispatchEvent(new CustomEvent<PageView>(VIEW_EVENT, { detail: view }));
-    // Wait for React to unhide the view before measuring.
+  if (el.closest('[hidden]')) {
+    // Hidden by the other page view, or inside a collapsed edition card (which opened on ss:lazy-mount above).
+    if (view) window.dispatchEvent(new CustomEvent<PageView>(VIEW_EVENT, { detail: view }));
+    // Wait for React to unhide it before measuring.
     requestAnimationFrame(() => requestAnimationFrame(scroll));
   } else {
     scroll();
