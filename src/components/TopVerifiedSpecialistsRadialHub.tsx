@@ -353,7 +353,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
                 <h3 className={`font-gazette text-2xl font-bold text-stone-900${ur ? ' font-urdu' : ''}`}>
                   {ur ? activeDept.nameUr : activeDept.nameEn}
                   {activeDept.is24x7 && (
-                    <span className="ms-2 align-middle rounded-md bg-stone-900 px-1.5 py-0.5 text-[11px] font-extrabold text-amber-400">24/7</span>
+                    <span className="ms-2 align-middle rounded-md bg-stone-900 px-1.5 py-0.5 text-xs font-extrabold text-amber-400">24/7</span>
                   )}
                 </h3>
                 <div className={`text-xs text-stone-500${ur ? ' font-urdu' : ''}`}>{ur ? activeDept.medicalNameUr : activeDept.medicalNameEn}</div>

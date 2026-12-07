@@ -79,7 +79,7 @@ export const AdmitCard: React.FC<{ info: AdmitInfo }> = ({ info }) => {
     <section className="admit-card border-2 border-dashed border-stone-900 bg-[#FBF6E8] p-4 space-y-3 text-stone-900" aria-label="Admit card">
       <div className="flex items-start justify-between gap-4 border-b border-stone-300 pb-3">
         <div className="space-y-1 min-w-0">
-          <p className="text-[11px] font-courier uppercase tracking-widest text-stone-600">Admit one patient · {info.ref}</p>
+          <p className="text-xs font-courier uppercase tracking-widest text-stone-600">Admit one patient · {info.ref}</p>
           <p className="font-gazette text-xl font-bold truncate">{info.patientName}</p>
           <p className="text-sm font-semibold">
             {info.doctorName} · {info.department}
@@ -107,7 +107,7 @@ export const AdmitCard: React.FC<{ info: AdmitInfo }> = ({ info }) => {
               className="w-full h-full object-contain"
             />
           ) : (
-            <span className="text-[10px] font-courier text-stone-500 text-center px-1" role="img" aria-label={`QR code for booking ${info.ref}`}>
+            <span className="text-xs font-courier text-stone-500 text-center px-1" role="img" aria-label={`QR code for booking ${info.ref}`}>
               {info.ref}
             </span>
           )}
@@ -140,7 +140,7 @@ export const AdmitCard: React.FC<{ info: AdmitInfo }> = ({ info }) => {
           <Printer className="w-4 h-4" aria-hidden="true" /> Print
         </button>
       </div>
-      <p className="text-[11px] text-stone-600">Show this at reception. You choose who to send it to; nothing is sent automatically.</p>
+      <p className="text-xs text-stone-600">Show this at reception. You choose who to send it to; nothing is sent automatically.</p>
     </section>
   );
 };

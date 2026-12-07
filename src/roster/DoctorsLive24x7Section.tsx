@@ -65,7 +65,7 @@ function Slot({ seg, label, isNow, t, ur }: { seg: CoverSegment | null; label: s
   if (!seg || !seg.doctor) {
     return (
       <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2">
-        <p className={`text-[11px] font-bold uppercase tracking-wider text-red-800${uf}`}>{label}</p>
+        <p className={`text-xs font-bold uppercase tracking-wider text-red-800${uf}`}>{label}</p>
         <p className={`text-sm font-semibold text-red-800${uf}`}>{seg ? t.gap : t.gapAll}</p>
         {seg && <p className="text-xs font-semibold text-red-700">{isNow ? t.until(pkt(seg.endMs)) : t.from(pkt(seg.startMs))}</p>}
       </div>
@@ -74,7 +74,7 @@ function Slot({ seg, label, isNow, t, ur }: { seg: CoverSegment | null; label: s
   return (
     <div className="rounded-lg bg-[#FAF7F0] border border-stone-200 px-3 py-2 flex items-start justify-between gap-2">
       <div className="min-w-0">
-        <p className={`text-[11px] font-bold uppercase tracking-wider text-stone-500${uf}`}>{label}</p>
+        <p className={`text-xs font-bold uppercase tracking-wider text-stone-500${uf}`}>{label}</p>
         <p className="text-sm font-bold text-stone-900 truncate">{seg.doctor.full_name}</p>
         {seg.facility && (
           <p className="text-xs text-stone-600 truncate">
@@ -149,11 +149,11 @@ export function DoctorsLive24x7View({ lang, now, data, loading, error }: Doctors
                 {t.title}
               </h2>
               {notLive ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 border border-amber-300 px-2.5 py-1 text-[11px] font-bold tracking-wide text-amber-900">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 border border-amber-300 px-2.5 py-1 text-xs font-bold tracking-wide text-amber-900">
                   {lang === 'ur' ? 'جلد شروع' : 'STARTING SOON'}
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#B91C1C] px-2.5 py-1 text-[11px] font-extrabold tracking-widest text-white">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#B91C1C] px-2.5 py-1 text-xs font-extrabold tracking-widest text-white">
                   <span className="w-2 h-2 rounded-full bg-white animate-pulse motion-reduce:animate-none" aria-hidden="true" />
                   {t.live}
                 </span>

@@ -10,7 +10,7 @@ export const PHONE_PRIVACY_NOTE = {
 };
 
 export const PhonePrivacyNote: React.FC = () => (
-  <p data-testid="phone-privacy-note" className="-mt-2 text-[11px] leading-relaxed text-stone-600">
+  <p data-testid="phone-privacy-note" className="-mt-2 text-xs leading-relaxed text-stone-600">
     {PHONE_PRIVACY_NOTE.en}{' '}
     <span className="font-urdu" lang="ur" dir="rtl">{PHONE_PRIVACY_NOTE.ur}</span>
   </p>

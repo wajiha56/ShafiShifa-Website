@@ -79,7 +79,7 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
               {ur ? 'گوجرانوالہ کا دروازہ' : 'Gate of Gujranwala'}
             </h2>
           </div>
-          <div className={`text-[11px] font-courier uppercase tracking-wider text-amber-900 font-bold${ur ? ' font-urdu normal-case tracking-normal' : ''}`}>
+          <div className={`text-xs font-courier uppercase tracking-wider text-amber-900 font-bold${ur ? ' font-urdu normal-case tracking-normal' : ''}`}>
             {ur ? 'ترجیحی کیئر پاس · ' : 'Priority Care Pass · '}<span dir="ltr">SS-GRW-2026</span>
           </div>
         </div>
@@ -102,7 +102,7 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
                   <div className={`text-xs font-bold text-stone-900 group-hover:text-emerald-900 transition-colors truncate${ur ? ' font-urdu' : ''}`}>
                     {gw.label}
                   </div>
-                  <div className={`mt-0.5 text-[11px] text-stone-600 leading-snug truncate${ur ? ' font-urdu' : ''}`}>
+                  <div className={`mt-0.5 text-xs text-stone-600 leading-snug truncate${ur ? ' font-urdu' : ''}`}>
                     {gw.meta}
                   </div>
                 </div>

@@ -169,7 +169,7 @@ export const RegionalPresenceNodesSection: React.FC<{ lang: 'en' | 'ur' }> = ({ 
                         x={x}
                         y={y - 13}
                         textAnchor="middle"
-                        className="text-[11px] font-bold"
+                        className="text-xs font-bold"
                         fill="#1C1917"
                       >
                         {ur ? zone.nameUr : zone.nameEn}
@@ -217,7 +217,7 @@ export const RegionalPresenceNodesSection: React.FC<{ lang: 'en' | 'ur' }> = ({ 
                             : 'border-stone-200 bg-[#FAF7F0] hover:border-emerald-800/40'
                         }`}
                       >
-                        <div className="flex items-center justify-between text-[11px] font-courier text-stone-500 mb-0.5">
+                        <div className="flex items-center justify-between text-xs font-courier text-stone-500 mb-0.5">
                           <span className={ur ? 'font-urdu' : undefined}>{segName(zone.segment)}</span>
                           <span>{zone.id.replace('gw-uc-', 'UC-')}</span>
                         </div>

@@ -211,7 +211,7 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
                 className="flex flex-col justify-between h-full rounded-xl border border-stone-300 bg-white p-5 gap-3 shadow-xs"
               >
                 <div className="space-y-2">
-                  <div className={`text-[11px] font-semibold uppercase tracking-wider text-amber-800${ur ? ' font-urdu normal-case tracking-normal' : ''}`}>{ur ? p.tagUr : p.tag}</div>
+                  <div className={`text-xs font-semibold uppercase tracking-wider text-amber-800${ur ? ' font-urdu normal-case tracking-normal' : ''}`}>{ur ? p.tagUr : p.tag}</div>
                   <h4 className={`font-gazette font-bold text-stone-900 text-base leading-snug${ur ? ' font-urdu' : ''}`}>{ur ? p.titleUr : p.title}</h4>
                   <p className={`text-xs text-stone-600 leading-relaxed${ur ? ' font-urdu' : ''}`}>{ur ? p.detailUr : p.detail}</p>
                 </div>

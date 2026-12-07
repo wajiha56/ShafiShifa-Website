@@ -37,7 +37,7 @@ export const HoneybeeLaunchBanner: React.FC<{ status: HoneybeeStatus; lang: 'en'
               {status.certifiedCount > 0 ? ` · ${status.certifiedCount} مستند` : ''}
             </div>
           ) : (
-            <div className="text-[11px] font-courier uppercase tracking-wider font-bold text-amber-900">
+            <div className="text-xs font-courier uppercase tracking-wider font-bold text-amber-900">
               Honeybee Lock · {status.mode.replace('-', ' ')}
               {status.certifiedCount > 0 ? ` · ${status.certifiedCount} certified` : ''}
             </div>

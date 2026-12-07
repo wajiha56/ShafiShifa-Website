@@ -65,7 +65,7 @@ export const PageSwitch: React.FC<{ lang: 'en' | 'ur'; view: PageView; onChange:
               <Icon className="w-4 h-4 shrink-0 hidden sm:block opacity-90" aria-hidden="true" />
               <span className="min-w-0">
                 <span className={`block text-xs sm:text-base font-bold leading-snug${ur ? ' font-urdu' : ''}`}>{ur ? o.ur : o.en}</span>
-                <span className={`block text-[11px] sm:text-xs opacity-80${ur ? ' font-urdu' : ''}`}>{ur ? o.hintUr : o.hintEn}</span>
+                <span className={`block text-xs sm:text-xs opacity-80${ur ? ' font-urdu' : ''}`}>{ur ? o.hintUr : o.hintEn}</span>
               </span>
             </button>
           );
@@ -100,7 +100,7 @@ export const PhoneBottomBar: React.FC<{
               type="button"
               onClick={() => onGo(it.id)}
               aria-current={it.id === 'heritage' && view === 'heritage' ? 'page' : undefined}
-              className="w-full min-h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold active:scale-95 transition-transform"
+              className="w-full min-h-14 flex flex-col items-center justify-center gap-0.5 text-xs font-semibold active:scale-95 transition-transform"
             >
               <it.icon className="w-5 h-5" aria-hidden="true" />
               <span className={ur ? 'font-urdu leading-tight' : ''}>{ur ? it.ur : it.en}</span>
@@ -110,7 +110,7 @@ export const PhoneBottomBar: React.FC<{
         <li>
           <a
             href="tel:1122"
-            className="rescue-fab w-full min-h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold active:scale-95 transition-transform"
+            className="rescue-fab w-full min-h-14 flex flex-col items-center justify-center gap-0.5 text-xs font-bold active:scale-95 transition-transform"
             aria-label={ur ? 'ریسکیو 1122 پر کال کریں' : 'Call Rescue 1122'}
           >
             <PhoneCall className="w-5 h-5" aria-hidden="true" />

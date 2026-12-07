@@ -98,7 +98,7 @@ export const EmergencyBanner: React.FC<{
             <button
               type="button"
               onClick={launchNote.onOpen}
-              className="group inline-flex items-center min-h-11 text-[11px] font-semibold text-amber-100 whitespace-nowrap"
+              className="group inline-flex items-center min-h-11 text-xs font-semibold text-amber-100 whitespace-nowrap"
             >
               {/* The pill sits inside the button, so a 44px phone tap area doesn't stretch the outline past the strip. */}
               <span className="rounded-full border border-amber-200/60 px-2 py-0.5 group-hover:bg-red-800">{launchNote.label}</span>

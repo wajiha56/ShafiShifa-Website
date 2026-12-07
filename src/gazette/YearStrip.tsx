@@ -77,7 +77,7 @@ export const YearStrip: React.FC<{ lang: 'en' | 'ur'; current: EditionId }> = ({
                 className={`year-chip min-h-11 px-3 py-1 text-start border ${e.id === current ? 'is-on' : ''}`}
               >
                 <span className="block font-bold tabular-nums leading-none">{e.id === 'today' ? (ur ? 'آج' : 'Today') : e.year}</span>
-                <span className={`block text-[10px] uppercase tracking-wider opacity-75${ur ? ' font-urdu normal-case tracking-normal' : ''}`}>
+                <span className={`block text-xs uppercase tracking-wider opacity-75${ur ? ' font-urdu normal-case tracking-normal' : ''}`}>
                   {ur ? e.name.ur : e.name.en}
                 </span>
               </button>

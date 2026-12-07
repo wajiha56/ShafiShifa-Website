@@ -63,7 +63,7 @@ export const DoctorDetailSheet: React.FC<DoctorDetailSheetProps> = ({ card, onCl
               className="border-roster-rule h-14 w-14 shrink-0 rounded-2xl border object-cover" />
           )}
           <div className="min-w-0 flex-1 space-y-1.5">
-            <span className="bg-roster-elevated text-roster-secondary border-roster-rule rounded-full border px-2.5 py-0.5 text-[11px] font-semibold">
+            <span className="bg-roster-elevated text-roster-secondary border-roster-rule rounded-full border px-2.5 py-0.5 text-xs font-semibold">
               {specialtyLabel(card.specialty, lang)}
             </span>
             <h2 className="text-roster-primary text-xl font-bold">{card.doctor.full_name}</h2>
@@ -73,7 +73,7 @@ export const DoctorDetailSheet: React.FC<DoctorDetailSheetProps> = ({ card, onCl
               <div><ClinicalStatusBadge kind="verified" lang={lang} label={`PMDC ${card.doctor.pmdc_number}`} /></div>
             )}
             {card.is_reliever_covering && card.relieved_doctor_name && (
-              <p className="text-roster-muted text-[11px]">{t.covering(card.relieved_doctor_name)}</p>
+              <p className="text-roster-muted text-xs">{t.covering(card.relieved_doctor_name)}</p>
             )}
           </div>
           <button type="button" onClick={onClose}

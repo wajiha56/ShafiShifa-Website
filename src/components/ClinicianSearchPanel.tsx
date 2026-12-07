@@ -95,7 +95,7 @@ export const ClinicianSearchPanel: React.FC<{
               <div className="space-y-1.5">
                 <div className="flex items-start justify-between gap-2">
                   <p className={`font-semibold text-stone-900 leading-snug${uf}`}>{ur ? d.name.ur : d.name.en}</p>
-                  <span className="shrink-0 rounded bg-stone-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-stone-700">
+                  <span className="shrink-0 rounded bg-stone-100 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-stone-700">
                     {ur ? 'نمونہ' : 'Sample'}
                   </span>
                 </div>

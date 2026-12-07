@@ -180,7 +180,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className={`text-[11px] font-courier font-bold ${active ? 'text-amber-300' : 'text-stone-600'}`}>
+                <span className={`text-xs font-courier font-bold ${active ? 'text-amber-300' : 'text-stone-600'}`}>
                   {gw.num}
                 </span>
                 <Icon className={`w-4 h-4 ${active ? 'text-amber-300' : 'text-emerald-800'}`} />
@@ -330,7 +330,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                       {st.checkpoints.map((d) => (
                         <span
                           key={d}
-                          className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#C5A059] bg-white text-[11px] font-courier font-bold text-emerald-900 tabular-nums"
+                          className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#C5A059] bg-white text-xs font-courier font-bold text-emerald-900 tabular-nums"
                         >
                           D{d}
                         </span>
@@ -384,7 +384,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                 >
                   <div>
                     {dept.doctors[0].isSample ? (
-                      <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border border-amber-700/40 bg-amber-50 text-amber-900">Sample listing</span>
+                      <span className="inline-block text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border border-amber-700/40 bg-amber-50 text-amber-900">Sample listing</span>
                     ) : (
                       <div className="text-xs font-courier text-emerald-900 font-semibold">{dept.doctors[0].pmdcNumber}</div>
                     )}
@@ -548,7 +548,7 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                           : 'bg-[#FAF7F0] border-stone-300 text-stone-800'
                       }`}
                     >
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1">
+                      <div className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">
                         {turn.role === 'user' ? 'You' : 'Shafi Shifa Assistant'}
                       </div>
                       {turn.content}
