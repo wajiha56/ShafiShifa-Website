@@ -7,21 +7,32 @@
 :root,
 [data-theme='gazette'],
 [data-theme='broadsheet'] {
-  --bg-canvas: #F6F1E7;
+  /* Eight named brand colours, one job each (design audit, 7 Dec 2026). Rescue red is for emergencies only. */
+  --brand-green: #0F3D2E;
+  --brand-gold: #C9A227;
+  --brand-paper: #F5F0E6;
+  --brand-sepia: #E8DCC4;
+  --brand-ink: #2B2118;
+  --brand-rescue: #B91C1C;
+  --brand-caution: #B45309;
+  --brand-caution-bg: #FEF3C7;
+  --brand-link: #1D4ED8;
+
+  --bg-canvas: var(--brand-paper);
   --bg-surface: #FFFFFF;
   --bg-surface-alt: #FAF7F0;
   --bg-pill: #EFEADF;
-  --text-primary: #1C1917;
+  --text-primary: var(--brand-ink);
   --text-secondary: #57534E;
   --text-muted: #68615B; /* 5.1:1 on the palest surface (#EFEADF); was #78716C at 4.26:1, below AA */
-  --accent-primary: #14532D;
+  --accent-primary: var(--brand-green);
   --accent-primary-fg: #FFFFFF;
   --accent-primary-soft: rgba(20, 83, 45, 0.08);
-  --accent-gold: #C5A059;
+  --accent-gold: var(--brand-gold);
   --accent-gold-soft: rgba(197, 160, 89, 0.14);
   --border-hairline: #D6CEBE;
   --border-subtle: #E7E0D2;
-  --danger: #B91C1C;
+  --danger: var(--brand-rescue);
   --danger-fg: #FFFFFF;
   --whatsapp: #15803D;
   --shadow-card: 0 1px 3px rgba(28, 25, 23, 0.06);

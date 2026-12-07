@@ -20,7 +20,7 @@ import type { ClinicalDepartment, DoctorProfile, PharmacyProduct } from './data/
 import { useHoneybee } from './honeybee/useHoneybee';
 import { HoneybeeLaunchBanner } from './components/HoneybeeLaunchBanner';
 import { useTheme } from './theme/useTheme';
-import { Edition } from './eras/Edition';
+import { BackToCare, Edition } from './eras/Edition';
 import { EditionDial, useEditionScroll } from './eras/EditionDial';
 import { shouldShowPressPlate } from './eras/pressPlateSeen';
 import { SignOfTheBeeLink } from './components/SignOfTheBeeLink';
@@ -521,7 +521,7 @@ export function App() {
             </div>
             {/* The Time-Press: the home page is printed as six editions, 1854 to today (src/eras/). */}
             {/* I. 1854 Colonial Broadsheet: hero, 10 dimensions of health, Gate of Gujranwala */}
-            <Edition id="1854" lang={lang} enabled={erasOn} first>
+            <Edition id="1854" lang={lang} enabled={erasOn} first collapsible contents={{ en: 'Inside: the Gate of Gujranwala and the Patient Pass', ur: 'اندر: گیٹ آف گوجرانوالہ اور پیشنٹ پاس' }}>
               <GatewayTicket
                 lang={lang}
                 onSelectGateway={(gwId) => setActiveGateway(gwId)}
@@ -574,7 +574,7 @@ export function App() {
 
             {/* II. 1893 The Register: the one doctor directory (40 departments), then Gujranwala's areas */}
             <div data-view="care" hidden={!care}>
-              <Edition id="1893" lang={lang} enabled={erasOn}>
+              <Edition id="1893" lang={lang} enabled={erasOn} collapsible contents={{ en: 'Inside: all 40 departments and the city map', ur: 'اندر: تمام 40 شعبے اور شہر کا نقشہ' }}>
                 <LazyViewportSection minHeight={900} anchorId="departments">
                 <TopVerifiedSpecialistsRadialHub
                   lang={lang}
@@ -599,6 +599,7 @@ export function App() {
                 id="1934"
                 lang={lang}
                 enabled={erasOn}
+                collapsible contents={{ en: 'Inside: medical heritage and the Great Gama comic', ur: 'اندر: طبی ورثہ اور گاما پہلوان کی کامک' }}
                 supplement={
                   <LazyViewportSection minHeight={600} anchorId="gama-comic">
                     <GamaComic lang={lang} />
@@ -613,7 +614,7 @@ export function App() {
 
             {/* IV. 1947 The Independence Daily: services, ShafiPharm, Shafi Farm */}
             <div data-view="care" hidden={!care}>
-            <Edition id="1947" lang={lang} enabled={erasOn}>
+            <Edition id="1947" lang={lang} enabled={erasOn} collapsible contents={{ en: 'Inside: medical services, medicines and home-care kits', ur: 'اندر: طبی سروسز، ادویات اور گھریلو نگہداشت کٹس' }}>
               <div className="space-y-12 sm:space-y-16">
                 <LazyViewportSection minHeight={900} anchorId="gateways">
                   <SparkPremiumGatewayConsole
@@ -632,7 +633,7 @@ export function App() {
             </Edition>
 
             {/* V. 1975 The Tabloid, Health Supplement: quick health calculators */}
-            <Edition id="1975" lang={lang} enabled={erasOn}>
+            <Edition id="1975" lang={lang} enabled={erasOn} collapsible contents={{ en: 'Inside: quick health calculators', ur: 'اندر: صحت کے فوری کیلکولیٹر' }}>
               <LazyViewportSection minHeight={600} anchorId="calculators">
                 <HealthCalculators lang={lang} />
               </LazyViewportSection>
@@ -693,6 +694,7 @@ export function App() {
               </Suspense>
             </Edition>
             {erasOn && <EditionDial current={currentEdition} lang={lang} />}
+            {erasOn && <BackToCare lang={lang} />}
             {/* The press-plate intro plays the first time the Gazette view opens, never over the doctor search. */}
             {erasOn && !care && (
               <Suspense fallback={null}>

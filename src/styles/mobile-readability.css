@@ -1,0 +1,8 @@
+/* Phone readability floor (design audit, 7 Dec 2026): body text at least 14 px, nothing under 12 px,
+ * small Urdu at least 15 px. Only small text classes are raised, so headings keep their sizes.
+ * Photo captions keep their own size. */
+@media (max-width: 640px) {
+  main :is(.text-\[10px\], .text-\[11px\]):not(figcaption *) { font-size: 12px; }
+  main :is(p, li, span).text-xs:not(figcaption *) { font-size: 14px; line-height: 1.5; }
+  main .font-urdu:is(.text-\[10px\], .text-\[11px\], .text-xs, .text-sm) { font-size: 15px; line-height: 1.95; }
+}

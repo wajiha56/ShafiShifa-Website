@@ -120,7 +120,9 @@ export const EditionDial: React.FC<{ current: EditionId; lang: 'en' | 'ur' }> = 
         onClick={() => setOpen((o) => !o)}
         title={ur ? 'ایڈیشن بدلیں' : 'Jump to an edition'}
       >
-        <span className="edition-dial-label">{ur ? 'ایڈیشن' : 'Edition'} {edition.numeral}</span>
+        <span className={`edition-dial-label${ur ? ' font-urdu' : ''}`}>
+          {ur ? 'ایڈیشن' : 'Edition'} {edition.numeral}
+        </span>
         <span className="edition-dial-year tabular-nums">
           {current === 'today' ? (ur ? 'آج' : 'Today') : year}
         </span>

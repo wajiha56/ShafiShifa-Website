@@ -79,7 +79,7 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
               Regional Medical Heritage &amp; Clinical Directory
             </p>
 
-            <h1 className="font-gazette text-3xl sm:text-5xl font-bold text-stone-900 leading-[1.12] tracking-tight text-balance">
+            <h2 className="font-gazette text-3xl sm:text-5xl font-bold text-stone-900 leading-[1.12] tracking-tight text-balance">
               {lang === 'ur' ? (
                 <span className="font-urdu block text-stone-900" dir="rtl">
                   گوجرانوالہ ڈویژنل ہیلتھ کیئر کوریڈور اور طبی ورثہ
@@ -87,7 +87,7 @@ export const GatewayTicket: React.FC<HeroCorridorProps> = ({
               ) : (
                 'Gujranwala Divisional Healthcare Corridor & Medical Heritage'
               )}
-            </h1>
+            </h2>
 
             <p className="text-base text-stone-600 leading-relaxed max-w-2xl">
               {lang === 'ur'

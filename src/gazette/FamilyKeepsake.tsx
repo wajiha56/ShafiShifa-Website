@@ -25,7 +25,7 @@ export function drawKeepsake(
 
   ctx.fillStyle = '#1c1917';
   ctx.textAlign = 'center';
-  ctx.font = "bold 13px 'Courier Prime', monospace";
+  ctx.font = "bold 13px 'Old Standard TT', Georgia, serif";
   ctx.fillText('THE SHAFI SHIFA GAZETTE  ·  FAMILY KEEPSAKE', w / 2, 56);
   ctx.beginPath();
   ctx.moveTo(44, 68);
@@ -35,20 +35,20 @@ export function drawKeepsake(
   ctx.font = "30px 'UnifrakturMaguntia', 'Playfair Display', Georgia, serif";
   ctx.fillText('In Fond Memory', w / 2, 110);
 
-  ctx.font = "italic 18px 'Newsreader', Georgia, serif";
+  ctx.font = "italic 18px 'Old Standard TT', Georgia, serif";
   ctx.fillText(`${town}${year ? `  ·  ${year}` : ''}`, w / 2, 144);
 
   ctx.font = "bold 28px 'Playfair Display', Georgia, serif";
   ctx.fillText(name, w / 2, 192, w - 100);
 
-  ctx.font = "17px 'Newsreader', Georgia, serif";
+  ctx.font = "17px 'Old Standard TT', Georgia, serif";
   ctx.fillText('Remembered by the family, with love and gratitude.', w / 2, 232, w - 100);
 
   ctx.beginPath();
   ctx.moveTo(44, h - 58);
   ctx.lineTo(w - 44, h - 58);
   ctx.stroke();
-  ctx.font = "11px 'Courier Prime', monospace";
+  ctx.font = "11px 'Old Standard TT', Georgia, serif";
   ctx.fillStyle = '#57534e';
   ctx.fillText(`A KEEPSAKE MADE ON ${made.toUpperCase()}. NOT A HISTORICAL RECORD.`, w / 2, h - 38);
 }

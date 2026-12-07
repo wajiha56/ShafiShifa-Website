@@ -228,6 +228,32 @@
 }
 @keyframes ss-word { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: none; } }
 
+.ss-hero-search {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: 34rem;
+}
+.ss-hero-search-input {
+  flex: 1 1 14rem;
+  min-height: 48px;
+  padding: 0.65rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.96);
+  color: #1c1917;
+  font-size: 0.95rem;
+}
+.ss-hero-search-input:focus-visible {
+  outline: 3px solid var(--ss-gold);
+  outline-offset: 2px;
+}
+.ss-hero-search-btn {
+  min-height: 44px;
+  cursor: pointer;
+}
+
 .ss-chips {
   list-style: none;
   margin: 1.4rem 0 0;
@@ -293,8 +319,12 @@
   position: relative;
 }
 .ss-stage-3d {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  align-content: center;
+  min-height: 27rem;
   transform-style: preserve-3d;
   transform: rotateX(calc(8deg + var(--rx))) rotateY(calc(-14deg + var(--ry)));
   transition: transform 0.6s var(--ss-ease);
@@ -316,11 +346,11 @@
 @keyframes ss-spin { to { transform: translateZ(-60px) rotateX(70deg) rotateZ(360deg); } }
 
 .ss-float {
-  position: absolute;
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  width: 15.5rem;
+  width: 100%;
   padding: 0.9rem 1rem;
   border-radius: 18px;
   color: var(--ss-cream);
@@ -341,11 +371,7 @@
   0%, 100% { transform: translateZ(var(--z)) translateY(0); }
   50% { transform: translateZ(var(--z)) translateY(-10px); }
 }
-.ss-float-find { top: 0; left: 4%; }
-.ss-float-now { top: 21%; right: 0; }
-.ss-float-hub { top: 43%; left: 11%; width: 17rem; }
-.ss-float-pass { top: 65%; right: 2%; }
-.ss-float-pharm { bottom: 0; left: 0; }
+.ss-float-pharm { grid-column: 1 / -1; }
 .ss-float-ic {
   display: grid;
   place-items: center;
@@ -360,7 +386,8 @@
 .ss-float-ic svg { width: 1.35rem; height: 1.35rem; }
 .ss-float-txt { display: flex; flex-direction: column; min-width: 0; }
 .ss-float-txt strong { font-size: 0.95rem; line-height: 1.25; }
-.ss-float-txt small { font-size: 0.74rem; opacity: 0.75; }
+.ss-float-txt small { font-size: 0.8125rem; opacity: 0.82; }
+@media (max-width: 1279px) { .ss-mini-comb { display: none !important; } }
 .ss-mini-comb { margin-inline-start: auto; display: grid; grid-template-columns: repeat(3, 10px); gap: 3px; }
 .ss-mini-comb i { width: 10px; height: 11px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--ss-gold); opacity: 0.4; animation: ss-blink 2.4s ease-in-out infinite; }
 .ss-mini-comb i:nth-child(2n) { animation-delay: 0.4s; }
@@ -388,35 +415,34 @@
 .ss-scroll-cue span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--ss-gold); animation: ss-cue 1.8s ease-in-out infinite; }
 @keyframes ss-cue { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
 
-/* ---------- hero on phones: the 3D cards become a swipeable row */
+/* ---------- hero on phones: tidy 2-column grid under the CTAs */
 @media (max-width: 1023px) {
   .ss-hero { min-height: 0; border-radius: 22px; }
   .ss-hero-inner { padding: 2rem 1.15rem 3.6rem; gap: 1.4rem; }
-  .ss-stage { min-height: 0; perspective: 900px; margin: 0 -1.15rem; }
+  .ss-stage { min-height: 0; perspective: none; margin: 0; }
   .ss-stage-3d {
     position: relative;
-    display: flex;
-    gap: 0.8rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding: 0.6rem 1.15rem 1.4rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    min-height: 0;
+    padding: 0.5rem 0 0;
     transform: none !important;
     transform-style: flat;
-    scrollbar-width: none;
   }
-  .ss-stage-3d::-webkit-scrollbar { display: none; }
   .ss-stage-ring { display: none; }
   .ss-float {
     position: relative;
     inset: auto !important;
-    flex: 0 0 auto;
-    width: 13.5rem;
-    scroll-snap-align: start;
-    transform: perspective(700px) rotateY(-8deg);
+    width: 100%;
+    transform: none !important;
     animation: none;
+    /* icon above the words, so two cards fit side by side on a 360 px phone */
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
   }
-  .ss-hero[dir='rtl'] .ss-float { transform: perspective(700px) rotateY(8deg); }
-  .ss-float-hub { width: 14.5rem; }
+  .ss-float-pharm { grid-column: 1 / -1; }
   .ss-btn { flex: 1 1 auto; justify-content: center; }
   .ss-btn-red { flex-basis: 100%; }
   .ss-scroll-cue { display: none; }
@@ -689,7 +715,7 @@
   transform: translateY(-1px);
 }
 
-/* Phones: glass bottom bar floating above the page, and the edition dial lifted clear of it */
+/* Phones: glass bottom bar floating above the page; the edition dial is hidden */
 @media (max-width: 1023px) {
   [data-premium='on'] .ss-bottom-bar {
     background: color-mix(in srgb, var(--bg-surface-alt, #faf7f0) 82%, transparent);
@@ -697,17 +723,9 @@
     -webkit-backdrop-filter: blur(18px) saturate(1.4);
     box-shadow: 0 -10px 30px -12px rgba(28, 25, 23, 0.3);
   }
-  /* The edition badge used to dock into the old phone header, which the app top bar replaced, so it covered the
-     "Shafi Shifa" name. It now floats small at the bottom corner, just above the tab bar, and opens upwards. */
-  [data-premium='on'] .edition-dial {
-    top: auto;
-    bottom: calc(4.9rem + env(safe-area-inset-bottom));
-    left: auto;
-    right: 0.75rem;
-    align-items: flex-end;
-    flex-direction: column;
-  }
-  html[dir='rtl'][data-premium='on'] .edition-dial { right: auto; left: 0.75rem; align-items: flex-start; }
+  /* On phones it is hidden: with the editions folded into cards, the year strip and the cards themselves
+     do its job, and the floating badge kept covering Book and "Read this edition" buttons (design audit, 7 Dec 2026). */
+  [data-premium='on'] .edition-dial { display: none; }
   [data-premium='on'] .edition-dial-face { box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.6); border-radius: 10px; opacity: 0.94; }
 }
 

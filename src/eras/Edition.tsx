@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { editionAnchor, getEdition, type Edition as EditionData, type EditionId } from './eras';
 import { PHOTO_DIR, photosFor, type PeriodPhoto as PhotoData } from './periodPhotos';
 import { revealSection } from '../lib/pageView';
@@ -144,6 +144,11 @@ interface EditionProps {
   first?: boolean;
   /** Printed after the black-and-white sheet, outside the print filter (the colour comic). */
   supplement?: React.ReactNode;
+  /** Start as a short card (masthead, year, lead, what is inside) that opens on tap, so the page stays short.
+   * The sections stay mounted but hidden, so every anchor id still exists; a link to one opens the card. */
+  collapsible?: boolean;
+  /** One line on the collapsed card saying what the edition holds, e.g. "All 40 departments and the city map". */
+  contents?: { en: string; ur: string };
   children: React.ReactNode;
 }
 
@@ -151,7 +156,33 @@ interface EditionProps {
  * One edition of the Time-Press. Wraps existing sections; the print filter in eras.css turns them
  * into that era's black and white, so the sections themselves need no changes.
  */
-export const Edition: React.FC<EditionProps> = ({ id, lang, enabled, first, supplement, children }) => {
+export const Edition: React.FC<EditionProps> = ({ id, lang, enabled, first, supplement, collapsible = false, contents, children }) => {
+  const [open, setOpen] = useState(!collapsible);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // revealSection() (menu links, the edition dial, search) announces its target with ss:lazy-mount
+  // before it scrolls; open this card when the target is the edition or lives inside it.
+  useEffect(() => {
+    if (!collapsible || open) return;
+    const holds = (targetId: string) =>
+      targetId === editionAnchor(id) || Boolean(rootRef.current?.querySelector(`#${CSS.escape(targetId)}`));
+    const onReveal = (e: Event) => {
+      const targetId = (e as CustomEvent<string | undefined>).detail;
+      if (typeof targetId === 'string' && targetId && holds(targetId)) setOpen(true);
+    };
+    const fromHash = () => {
+      const hash = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+      if (hash && holds(hash)) setOpen(true);
+    };
+    fromHash();
+    window.addEventListener('ss:lazy-mount', onReveal);
+    window.addEventListener('hashchange', fromHash);
+    return () => {
+      window.removeEventListener('ss:lazy-mount', onReveal);
+      window.removeEventListener('hashchange', fromHash);
+    };
+  }, [collapsible, open, id]);
+
   if (!enabled) {
     return (
       <>
@@ -161,12 +192,16 @@ export const Edition: React.FC<EditionProps> = ({ id, lang, enabled, first, supp
     );
   }
   const edition = getEdition(id);
+  const ur = lang === 'ur';
+  const collapsed = collapsible && !open;
+  const t = (b: { en: string; ur: string }) => (ur ? b.ur : b.en);
   return (
     <div
+      ref={rootRef}
       id={editionAnchor(id)}
-      className={`edition${edition.modern ? ' edition-modern' : ''}`}
+      className={`edition${edition.modern ? ' edition-modern' : ''}${collapsed ? ' edition-collapsed' : ''}`}
       data-edition={id}
-      aria-label={`${lang === 'ur' ? 'ایڈیشن' : 'Edition'} ${edition.numeral}: ${lang === 'ur' ? edition.name.ur : edition.name.en}`}
+      aria-label={`${ur ? 'ایڈیشن' : 'Edition'} ${edition.numeral}: ${t(edition.name)}`}
       role="region"
     >
       {!first && <div className="edition-tear" aria-hidden="true" />}
@@ -175,11 +210,86 @@ export const Edition: React.FC<EditionProps> = ({ id, lang, enabled, first, supp
         <span className="edition-thread-node" data-year={edition.modern ? "2026" : String(edition.year)} />
       </div>
       <div className="edition-print">
-        <EditionMasthead edition={edition} lang={lang} first={first} />
-        <div className="edition-sections">{children}</div>
+        {collapsed ? (
+          <div className="edition-card" dir={ur ? 'rtl' : 'ltr'}>
+            <div className="min-w-0">
+              <p className="edition-card-kicker">
+                {ur ? 'ایڈیشن' : 'Edition'} {edition.numeral} · <span className="tabular-nums">{edition.year}</span>
+              </p>
+              <p className={`edition-card-title${ur ? ' font-urdu' : ''}`}>{t(edition.masthead)}</p>
+              <p className={`edition-card-lead${ur ? ' font-urdu' : ''}`}>{t(edition.lead.headline)}</p>
+              {contents && <p className={`edition-card-contents${ur ? ' font-urdu' : ''}`}>{t(contents)}</p>}
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-expanded={false}
+              aria-controls={`${editionAnchor(id)}-body`}
+              className={`edition-card-open${ur ? ' font-urdu' : ''}`}
+            >
+              {ur ? 'یہ ایڈیشن پڑھیں' : 'Read this edition'}
+            </button>
+          </div>
+        ) : (
+          <EditionMasthead edition={edition} lang={lang} first={first} />
+        )}
+        <div className="edition-sections" id={`${editionAnchor(id)}-body`} hidden={collapsed}>
+          {children}
+        </div>
       </div>
-      <EditionEcho edition={edition} lang={lang} />
-      {supplement && <div className="edition-supplement">{supplement}</div>}
+      <div hidden={collapsed}>
+        <EditionEcho edition={edition} lang={lang} />
+        {supplement && <div className="edition-supplement">{supplement}</div>}
+      </div>
     </div>
+  );
+};
+
+/** Floating "Back to care" button shown only while a vintage edition (1854–1975) is in view. */
+export const BackToCare: React.FC<{ lang: Lang }> = ({ lang }) => {
+  const [visible, setVisible] = useState(false);
+  const ur = lang === 'ur';
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-edition]:not([data-edition="today"])'));
+    if (nodes.length === 0) return;
+
+    const active = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) active.add(entry.target);
+          else active.delete(entry.target);
+        }
+        setVisible(active.size > 0);
+      },
+      { threshold: 0.05 },
+    );
+    nodes.forEach((n) => io.observe(n));
+    return () => io.disconnect();
+  }, []);
+
+  if (!visible) return null;
+
+  const handleClick = () => {
+    const target = document.getElementById('triage-search');
+    if (!target) return;
+    target.scrollIntoView({ behavior: 'smooth' });
+    const input = target.querySelector<HTMLInputElement>('input[type="search"], input[type="text"]');
+    if (input) window.setTimeout(() => input.focus(), 300);
+  };
+
+  return (
+    <button
+      type="button"
+      data-no-print
+      dir={ur ? 'rtl' : 'ltr'}
+      onClick={handleClick}
+      className={`back-to-care${ur ? ' font-urdu' : ''}`}
+    >
+      <span aria-hidden="true">↑</span>
+      <span>{ur ? 'علاج کی طرف واپس' : 'Back to care'}</span>
+    </button>
   );
 };

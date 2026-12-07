@@ -8,6 +8,8 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import './premium.css';
+// Phone text-size floor; rides in this chunk so the entry stylesheet stays under its 14 KB budget.
+import '../styles/mobile-readability.css';
 
 type Lang = 'en' | 'ur';
 
@@ -197,8 +199,8 @@ export const IntroSplash: React.FC<{ lang: Lang }> = ({ lang }) => {
 
 /* ------------------------------------------------------------------ 2. hero */
 const WORDS: Record<Lang, string[]> = {
-  en: ['PMDC-checked doctors', '40 departments, one search', 'care at your doorstep', 'in Urdu and English', 'trusted since 1854'],
-  ur: ['پی ایم ڈی سی سے جانچے گئے ڈاکٹر', '40 شعبے، ایک تلاش', 'گھر کی دہلیز پر علاج', 'اردو اور انگریزی میں', '1854 سے بھروسہ'],
+  en: ['PMDC check before listing', '40 departments, one search', 'care at your doorstep', 'in Urdu and English'],
+  ur: ['لسٹنگ سے پہلے پی ایم ڈی سی جانچ', '40 شعبے، ایک تلاش', 'گھر کی دہلیز پر علاج', 'اردو اور انگریزی میں'],
 };
 
 const WordRotator: React.FC<{ lang: Lang }> = ({ lang }) => {
@@ -231,14 +233,22 @@ interface StageCard {
 const STAGE: StageCard[] = [
   { key: 'find', href: '#triage-search', icon: 'steth', en: ['Find a doctor', '40 departments'], ur: ['ڈاکٹر تلاش کریں', '40 شعبے'], depth: 90, tone: 'emerald' },
   { key: 'now', href: '/live-gujranwala', route: true, icon: 'pulse', en: ['Who is sitting now', 'Duty roster by area'], ur: ['ابھی کون بیٹھا ہے', 'علاقہ وار ڈیوٹی'], depth: 40, tone: 'rose' },
-  { key: 'hub', href: '/honeycomb', route: true, icon: 'hex', en: ['Honeycomb Hub', 'AI triage · 36 nodes'], ur: ['ہنی کومب حب', 'اے آئی ٹرائیج · 36 نوڈ'], depth: 130, tone: 'gold' },
-  { key: 'pass', href: '#passes', icon: 'pass', en: ['Patient Pass', 'Your health card'], ur: ['پیشنٹ پاس', 'آپ کا صحت کارڈ'], depth: 60, tone: 'navy' },
-  { key: 'pharm', href: '#gateways', icon: 'pill', en: ['ShafiPharm', 'Medicines & services'], ur: ['شافی فارم', 'ادویات اور سروسز'], depth: 20, tone: 'teal' },
+  { key: 'hub', href: '/honeycomb', route: true, icon: 'hex', en: ['Honeycomb Hub', 'AI triage · 36 nodes'], ur: ['ہنی کومب حب', 'اے آئی ٹرائیج · 36 نوڈ'], depth: 130, tone: 'emerald' },
+  { key: 'pass', href: '#passes', icon: 'pass', en: ['Patient Pass', 'Your health card'], ur: ['پیشنٹ پاس', 'آپ کا صحت کارڈ'], depth: 60, tone: 'emerald' },
+  { key: 'pharm', href: '#gateways', icon: 'pill', en: ['ShafiPharm', 'Medicines & services'], ur: ['شافی فارم', 'ادویات اور سروسز'], depth: 20, tone: 'emerald' },
 ];
 
 export const PremiumHero: React.FC<{ lang: Lang }> = ({ lang }) => {
   const ur = lang === 'ur';
   const stageRef = useTilt<HTMLDivElement>(12);
+  const [heroQuery, setHeroQuery] = useState('');
+
+  const handleHeroSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    window.dispatchEvent(new CustomEvent('ss:hero-search', { detail: heroQuery }));
+    document.getElementById('triage-search')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <section id="ss-hero" className="ss-hero" dir={ur ? 'rtl' : 'ltr'} aria-labelledby="ss-hero-title" data-no-print>
       <div className="ss-hero-bg" aria-hidden="true">
@@ -250,33 +260,46 @@ export const PremiumHero: React.FC<{ lang: Lang }> = ({ lang }) => {
         <div className="ss-hero-copy">
           <p className="ss-eyebrow ss-in-1">
             <span className="ss-dot" aria-hidden="true" />
-            {ur ? <span className="font-urdu">گوجرانوالہ ڈویژن · 1854 سے خدمت</span> : 'Gujranwala Division · Serving since 1854'}
+            {ur ? <span className="font-urdu">گوجرانوالہ ڈویژن · ڈاکٹر، فارمیسی اور علاج</span> : 'Gujranwala Division · Doctors, pharmacy and care'}
           </p>
-          {/* Not an h1: GatewayTicket keeps the page's single h1. */}
-          <p id="ss-hero-title" className="ss-hero-title">
+          {/* The page's single h1 (GatewayTicket's title is an h2). */}
+          <h1 id="ss-hero-title" className="ss-hero-title">
             <span className="ss-title-en ss-in-2">Shafi Shifa</span>
             <span className="ss-title-ur ss-in-3" lang="ur" dir="rtl">
               شافی شفا
             </span>
-          </p>
+          </h1>
           <p className="ss-hero-line ss-in-4">
             <span className={ur ? 'font-urdu' : undefined}>{ur ? 'گوجرانوالہ کا علاج، ایک جگہ:' : 'Gujranwala’s care in one place:'}</span>{' '}
             <WordRotator lang={lang} />
           </p>
+          <form className="ss-hero-search ss-in-4" onSubmit={handleHeroSearch} role="search">
+            <label htmlFor="ss-hero-search-input" className="sr-only">
+              {ur ? 'ڈاکٹر یا شعبہ تلاش کریں' : 'Search doctors or departments'}
+            </label>
+            <input
+              id="ss-hero-search-input"
+              type="search"
+              value={heroQuery}
+              onChange={(e) => setHeroQuery(e.target.value)}
+              placeholder={ur ? 'ڈاکٹر، شعبہ یا خصوصیت…' : 'Doctor, department or specialty…'}
+              className={`ss-hero-search-input${ur ? ' font-urdu' : ''}`}
+            />
+            <button type="submit" className="ss-btn ss-btn-gold ss-hero-search-btn">
+              <span className={ur ? 'font-urdu' : undefined}>{ur ? 'تلاش' : 'Search'}</span>
+            </button>
+          </form>
           <ul className="ss-chips ss-in-5" aria-label={ur ? 'خلاصہ' : 'At a glance'}>
             <li>{ur ? <span className="font-urdu">40 شعبے</span> : '40 departments'}</li>
             <li>{ur ? <span className="font-urdu">36 شہری نوڈ</span> : '36 city nodes'}</li>
-            <li>{ur ? <span className="font-urdu">پی ایم ڈی سی جانچ</span> : 'PMDC-checked'}</li>
+            <li>{ur ? <span className="font-urdu">لسٹنگ سے پہلے پی ایم ڈی سی جانچ</span> : 'PMDC check before listing'}</li>
             <li>{ur ? <span className="font-urdu">اردو · English</span> : 'English · اردو'}</li>
           </ul>
           <div className="ss-hero-ctas ss-in-6">
-            <a href="#triage-search" className="ss-btn ss-btn-gold">
+            {/* Search is the gold button now, so "Find a doctor" steps back to glass. */}
+            <a href="#triage-search" className="ss-btn ss-btn-glass">
               <PIcon name="steth" className="ss-btn-ic" />
               <span className={ur ? 'font-urdu' : undefined}>{ur ? 'ڈاکٹر تلاش کریں' : 'Find a doctor'}</span>
-            </a>
-            <a href="/honeycomb" data-route="" className="ss-btn ss-btn-glass">
-              <PIcon name="hex" className="ss-btn-ic" />
-              <span className={ur ? 'font-urdu' : undefined}>{ur ? 'ہنی کومب حب' : 'Honeycomb Hub'}</span>
             </a>
             <a href="tel:1122" className="ss-btn ss-btn-red">
               <PIcon name="phone" className="ss-btn-ic" />

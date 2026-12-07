@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Globe } from 'lucide-react';
 import { ShafiShifaCrest } from '../components/ShafiShifaCrest';
 import { ThemeToggle } from '../components/ThemeToggle';
@@ -29,6 +29,35 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
   showBackButton,
   belowBanner = true,
 }) => {
+  const [hiddenOnScroll, setHiddenOnScroll] = useState(false);
+  const lastY = useRef(0);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    lastY.current = window.scrollY;
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = 0;
+        if (window.innerWidth >= 1024) {
+          setHiddenOnScroll(false);
+          return;
+        }
+        const y = window.scrollY;
+        const delta = y - lastY.current;
+        if (delta > 8) setHiddenOnScroll(true);
+        else if (delta < 0) setHiddenOnScroll(false);
+        lastY.current = y;
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, []);
+
   if (!shouldShowAppShell(route)) return null;
   const displayBackButton = showBackButton ?? normalizeRoute(route) !== '/';
 
@@ -50,7 +79,9 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
       data-testid="app-top-bar"
       className={`sticky z-40 ${
         belowBanner ? 'top-[var(--banner-h,2rem)]' : 'top-0'
-      } w-full overflow-x-clip border-b border-[var(--border-hairline)] bg-[color-mix(in_srgb,var(--bg-surface-alt)_96%,transparent)] text-[var(--text-primary)] shadow-[var(--shadow-card)] backdrop-blur-md transition-colors duration-200`}
+      } w-full overflow-x-clip border-b border-[var(--border-hairline)] bg-[color-mix(in_srgb,var(--bg-surface-alt)_96%,transparent)] text-[var(--text-primary)] shadow-[var(--shadow-card)] backdrop-blur-md transition-transform duration-200 motion-reduce:transition-none ${
+        hiddenOnScroll ? '-translate-y-full' : ''
+      }`}
     >
       <div className="max-w-[1440px] mx-auto px-2 min-[380px]:px-3 sm:px-6 h-14 flex items-center justify-between gap-1.5 min-[380px]:gap-2">
         <div className="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 min-w-0">

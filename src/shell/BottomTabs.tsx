@@ -43,7 +43,7 @@ const PRIMARY_TABS: readonly TabDef[] = [
   { id: 'honeycomb', path: '/honeycomb', en: 'Honeycomb', ur: 'ہنی کومب', Icon: Hexagon },
 ] as const;
 
-export const BottomTabs: React.FC<BottomTabsProps> = ({ route, onNavigate }) => {
+export const BottomTabs: React.FC<BottomTabsProps> = ({ route, lang, onNavigate }) => {
   const [moreOpen, setMoreOpen] = useState(false);
 
   if (!shouldShowAppShell(route)) return null;
@@ -76,7 +76,7 @@ export const BottomTabs: React.FC<BottomTabsProps> = ({ route, onNavigate }) => 
                   setMoreOpen(false);
                   onNavigate(path);
                 }}
-                className={`relative min-h-[60px] w-full px-0.5 py-1.5 flex flex-col items-center justify-center gap-0.5 transition-colors ${
+                className={`relative h-[60px] w-full px-0.5 py-1.5 flex flex-col items-center justify-center gap-1 transition-colors ${
                   isActive
                     ? 'text-[var(--accent-primary)] font-semibold'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -89,16 +89,19 @@ export const BottomTabs: React.FC<BottomTabsProps> = ({ route, onNavigate }) => 
                   />
                 )}
                 <Icon className="w-[18px] h-[18px] shrink-0" aria-hidden={true} />
-                <span className="text-[10px] leading-tight tracking-tight truncate max-w-full">
-                  {en}
-                </span>
-                <span
-                  className="font-urdu text-[10px] leading-tight truncate max-w-full"
-                  lang="ur"
-                  dir="rtl"
-                >
-                  {ur}
-                </span>
+                {lang === 'ur' ? (
+                  <span
+                    className="font-urdu text-[11px] leading-tight truncate max-w-full"
+                    lang="ur"
+                    dir="rtl"
+                  >
+                    {ur}
+                  </span>
+                ) : (
+                  <span className="text-[11px] leading-tight tracking-tight truncate max-w-full">
+                    {en}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -109,7 +112,7 @@ export const BottomTabs: React.FC<BottomTabsProps> = ({ route, onNavigate }) => 
             aria-expanded={moreOpen}
             aria-haspopup="dialog"
             onClick={() => setMoreOpen(true)}
-            className={`relative min-h-[60px] w-full px-0.5 py-1.5 flex flex-col items-center justify-center gap-0.5 transition-colors ${
+            className={`relative h-[60px] w-full px-0.5 py-1.5 flex flex-col items-center justify-center gap-1 transition-colors ${
               activeTab === 'more' || moreOpen
                 ? 'text-[var(--accent-primary)] font-semibold'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -122,16 +125,19 @@ export const BottomTabs: React.FC<BottomTabsProps> = ({ route, onNavigate }) => 
               />
             )}
             <MoreHorizontal className="w-[18px] h-[18px] shrink-0" aria-hidden={true} />
-            <span className="text-[10px] leading-tight tracking-tight truncate max-w-full">
-              More
-            </span>
-            <span
-              className="font-urdu text-[10px] leading-tight truncate max-w-full"
-              lang="ur"
-              dir="rtl"
-            >
-              مزید
-            </span>
+            {lang === 'ur' ? (
+              <span
+                className="font-urdu text-[11px] leading-tight truncate max-w-full"
+                lang="ur"
+                dir="rtl"
+              >
+                مزید
+              </span>
+            ) : (
+              <span className="text-[11px] leading-tight tracking-tight truncate max-w-full">
+                More
+              </span>
+            )}
           </button>
         </div>
       </nav>

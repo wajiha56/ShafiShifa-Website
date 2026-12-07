@@ -122,12 +122,7 @@ describe('AppTopBar', () => {
 });
 
 describe('BottomTabs', () => {
-  it('renders all 5 tabs in English and Urdu with mobile-only lg:hidden nav and English aria-label', () => {
-    render(<BottomTabs route="/" lang="en" onNavigate={vi.fn()} />);
-
-    const nav = screen.getByRole('navigation', { name: 'Primary app navigation' });
-    expect(nav.className).toContain('lg:hidden');
-
+  it('renders all 5 tabs in the active language only, with a mobile-only lg:hidden nav and English aria-label', () => {
     const expectedPairs: [string, string][] = [
       ['Home', 'ہوم'],
       ['Live doctors', 'لائیو ڈاکٹر'],
@@ -136,8 +131,19 @@ describe('BottomTabs', () => {
       ['More', 'مزید'],
     ];
 
+    const { unmount } = render(<BottomTabs route="/" lang="en" onNavigate={vi.fn()} />);
+    let nav = screen.getByRole('navigation', { name: 'Primary app navigation' });
+    expect(nav.className).toContain('lg:hidden');
     for (const [en, ur] of expectedPairs) {
       expect(within(nav).getByText(en)).toBeTruthy();
+      expect(within(nav).queryByText(ur)).toBeNull();
+    }
+    unmount();
+
+    render(<BottomTabs route="/" lang="ur" onNavigate={vi.fn()} />);
+    nav = screen.getByRole('navigation', { name: 'Primary app navigation' });
+    for (const [en, ur] of expectedPairs) {
+      expect(within(nav).queryByText(en)).toBeNull();
       const urEl = within(nav).getByText(ur);
       expect(urEl.getAttribute('lang')).toBe('ur');
       expect(urEl.getAttribute('dir')).toBe('rtl');
