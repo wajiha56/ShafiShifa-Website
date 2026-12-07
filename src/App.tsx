@@ -713,15 +713,28 @@ export function App() {
           title={lang === 'ur' ? 'بکنگ ابھی دستیاب نہیں' : 'Booking opens at the official launch'}
           onClose={() => setPrelaunchDoctor(null)}
         >
-          <div className="text-[11px] font-courier uppercase tracking-wider font-bold text-amber-900">
-            Honeybee Lock · {honeybee.status.mode.replace('-', ' ')}
-          </div>
-          <p className="text-sm text-stone-700 leading-relaxed">
-            {prelaunchDoctor.isSample
-              ? `${prelaunchDoctor.name} is a sample profile. Real doctors become bookable after credentialing on Honeybee Code Studio.`
-              : `${prelaunchDoctor.name} is credentialed. Booking switches on when Honeybee Code Studio signs the launch.`}
-          </p>
-          <p className="text-xs text-stone-500">For emergencies call Rescue 1122.</p>
+          {lang === 'ur' ? (
+            <>
+              <p className="font-urdu text-sm text-stone-700 leading-loose" dir="rtl">
+                {prelaunchDoctor.isSample
+                  ? `${prelaunchDoctor.name} ایک نمونہ پروفائل ہے۔ اصل ڈاکٹرز کی بکنگ ہنی بی کوڈ اسٹوڈیو پر تصدیق کے بعد کھلے گی۔`
+                  : `${prelaunchDoctor.name} کی تصدیق ہو چکی ہے۔ بکنگ باضابطہ آغاز پر کھلے گی۔`}
+              </p>
+              <p className="font-urdu text-xs text-stone-500" dir="rtl">ایمرجنسی میں ریسکیو 1122 پر کال کریں۔</p>
+            </>
+          ) : (
+            <>
+              <div className="text-[11px] font-courier uppercase tracking-wider font-bold text-amber-900">
+                Honeybee Lock · {honeybee.status.mode.replace('-', ' ')}
+              </div>
+              <p className="text-sm text-stone-700 leading-relaxed">
+                {prelaunchDoctor.isSample
+                  ? `${prelaunchDoctor.name} is a sample profile. Real doctors become bookable after credentialing on Honeybee Code Studio.`
+                  : `${prelaunchDoctor.name} is credentialed. Booking switches on when Honeybee Code Studio signs the launch.`}
+              </p>
+              <p className="text-xs text-stone-500">For emergencies call Rescue 1122.</p>
+            </>
+          )}
           <button
             type="button"
             onClick={() => setPrelaunchDoctor(null)}

@@ -3,6 +3,8 @@ import { Lock, ShieldCheck, Sparkles } from 'lucide-react';
 import type { HoneybeeStatus } from '../honeybee/protocol';
 import { honeybeeOnboardingUrl } from '../config';
 
+const MODE_UR = { locked: 'بند', 'soft-launch': 'ابتدائی آغاز', live: 'جاری' } as const;
+
 const COPY = {
   locked: {
     en: 'Pre-launch edition. Doctor profiles land here only after secure credentialing on Honeybee Code Studio. Doctors shown below are samples.',
@@ -29,10 +31,17 @@ export const HoneybeeLaunchBanner: React.FC<{ status: HoneybeeStatus; lang: 'en'
       <div className="flex items-start gap-3 min-w-0 flex-1">
         <Icon className="w-5 h-5 text-amber-800 shrink-0 mt-0.5" aria-hidden="true" />
         <div className="min-w-0 space-y-1">
-          <div className="text-[11px] font-courier uppercase tracking-wider font-bold text-amber-900">
-            Honeybee Lock · {status.mode.replace('-', ' ')}
-            {status.certifiedCount > 0 ? ` · ${status.certifiedCount} certified` : ''}
-          </div>
+          {lang === 'ur' ? (
+            <div className="font-urdu text-xs font-bold text-amber-900" dir="rtl">
+              ہنی بی لاک · {MODE_UR[status.mode]}
+              {status.certifiedCount > 0 ? ` · ${status.certifiedCount} مستند` : ''}
+            </div>
+          ) : (
+            <div className="text-[11px] font-courier uppercase tracking-wider font-bold text-amber-900">
+              Honeybee Lock · {status.mode.replace('-', ' ')}
+              {status.certifiedCount > 0 ? ` · ${status.certifiedCount} certified` : ''}
+            </div>
+          )}
           <p className={`text-stone-700 ${lang === 'ur' ? 'font-urdu text-sm' : 'text-xs leading-relaxed'}`} dir={lang === 'ur' ? 'rtl' : 'ltr'}>
             {COPY[status.mode][lang]}
           </p>

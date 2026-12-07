@@ -103,7 +103,7 @@ function DepartmentCard({ specialty: key, relay, lang, t }: { specialty: string;
         <SpecialtyIcon specialty={key} className="w-11 h-11 rounded-lg shrink-0 object-cover" />
         <div className="min-w-0">
           <p className={`font-bold text-stone-900 leading-tight${ur ? ' font-urdu' : ''}`}>{specialtyLabel(key, lang)}</p>
-          <p className="text-xs text-stone-500">{medicalLabel(key, 'en')}</p>
+          <p className="text-xs text-stone-500">{medicalLabel(key, lang)}</p>
         </div>
       </div>
       {relay && relay.segments.length === 1 && !relay.now.doctor ? (

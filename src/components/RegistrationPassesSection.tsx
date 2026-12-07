@@ -17,21 +17,33 @@ const PRECAUTIONS = [
     title: 'Dengue Vector Alert',
     tag: 'High Priority · Monsoon & Post-Rain',
     detail: 'Eliminate standing water in coolers and rooftops. Seek CBC platelet screening for persistent fever over 48 hours.',
+    titleUr: 'ڈینگی مچھر الرٹ',
+    tagUr: 'اہم · برسات اور بارش کے بعد',
+    detailUr: 'کولروں اور چھتوں پر کھڑا پانی ختم کریں۔ 48 گھنٹے سے زیادہ بخار رہے تو سی بی سی (پلیٹ لیٹس) ٹیسٹ کروائیں۔',
   },
   {
     title: 'Smog & AQI Respiratory Shield',
     tag: 'AQI 280+ Advisory',
     detail: 'Use N95 masks outdoors along GT Road & Industrial Estate; keep pediatric inhalers and nebulizers stocked.',
+    titleUr: 'اسموگ اور سانس کی حفاظت',
+    tagUr: 'اے کیو آئی 280 سے زیادہ',
+    detailUr: 'جی ٹی روڈ اور انڈسٹریل اسٹیٹ کے قریب باہر N95 ماسک پہنیں؛ بچوں کے انہیلر اور نیبولائزر گھر میں رکھیں۔',
   },
   {
     title: 'XDR Typhoid & Safe Water',
     tag: 'Public Health Bulletin',
     detail: 'Boil drinking water and avoid unverified street ice. Consult PMDC physicians before starting antibiotics.',
+    titleUr: 'ٹائیفائیڈ (ایکس ڈی آر) اور صاف پانی',
+    tagUr: 'عوامی صحت بلیٹن',
+    detailUr: 'پینے کا پانی ابال کر پئیں اور بازاری برف سے بچیں۔ اینٹی بایوٹک شروع کرنے سے پہلے پی ایم ڈی سی رجسٹرڈ ڈاکٹر سے مشورہ کریں۔',
   },
   {
     title: 'Summer Heatwave Protocol',
     tag: 'Preventive Care',
     detail: 'Maintain ORS hydration for elderly and outdoor workers between 11 AM and 4 PM.',
+    titleUr: 'گرمی کی لہر سے بچاؤ',
+    tagUr: 'احتیاطی نگہداشت',
+    detailUr: 'صبح 11 سے شام 4 بجے کے درمیان بزرگوں اور باہر کام کرنے والوں کو او آر ایس پلاتے رہیں۔',
   },
 ];
 
@@ -40,16 +52,22 @@ const ENDORSEMENTS = [
     name: 'Prof. Dr. Tariq Mahmood (Retd. DHQ)',
     role: 'Senior Medical Advisor',
     quote: 'Shafi Shifa enforces PMDC accountability and eliminates quackery referrals across Gujranwala Union Councils.',
+    roleUr: 'سینئر میڈیکل ایڈوائزر',
+    quoteUr: 'شافی شفا پی ایم ڈی سی کی جواب دہی یقینی بناتا ہے اور گوجرانوالہ کی یونین کونسلوں میں عطائیوں کے حوالے ختم کرتا ہے۔',
   },
   {
     name: 'Dr. Ayesha Siddiqa Cheema',
     role: 'Consultant Obstetrics & Gynecology',
     quote: '24/7 female specialist visibility ensures safe maternal triage for families in Satellite Town and rural tehsils.',
+    roleUr: 'کنسلٹنٹ گائناکالوجی و زچگی',
+    quoteUr: 'چوبیس گھنٹے لیڈی اسپیشلسٹ کی دستیابی سیٹلائٹ ٹاؤن اور دیہی تحصیلوں کی ماؤں کو بروقت محفوظ رہنمائی دیتی ہے۔',
   },
   {
     name: 'Dr. Waqas Ashfaq Mughal',
     role: 'Lead Architect · Honeybee Code Studio',
     quote: 'Built with strict linguistic dignity in Nastaliq Urdu and English for every citizen of Gujranwala Division.',
+    roleUr: 'لیڈ آرکیٹیکٹ · ہنی بی کوڈ اسٹوڈیو',
+    quoteUr: 'گوجرانوالہ ڈویژن کے ہر شہری کے لیے نستعلیق اردو اور انگریزی میں پورے وقار کے ساتھ بنایا گیا۔',
   },
 ];
 
@@ -62,6 +80,7 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
   doctorCard = 'pass',
 }) => {
   const show = (p: 'passes' | 'info' | 'footer') => parts.includes(p);
+  const ur = lang === 'ur';
   return (
     <>
       {/* Registration Passes */}
@@ -72,22 +91,23 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-800">
                 <UserPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Civilian Health Pass</span>
+                <span className={ur ? 'font-urdu normal-case tracking-normal' : undefined}>{ur ? 'شہری ہیلتھ پاس' : 'Civilian Health Pass'}</span>
               </div>
-              <h3 className="font-gazette text-2xl font-bold text-stone-900 text-balance">
+              <h3 className={`font-gazette text-2xl font-bold text-stone-900 text-balance${ur ? ' font-urdu' : ''}`}>
                 {lang === 'ur' ? 'شہری ہیلتھ پاس رجسٹریشن' : 'Civilian Patient Pass'}
               </h3>
-              <p className="text-sm text-stone-600 leading-relaxed">
-                Fast-track OPD registration, digital health wallet, family member access, and
-                ShafiPharm 50% hardware subsidies across Gujranwala.
+              <p className={`text-sm text-stone-600 leading-relaxed${ur ? ' font-urdu' : ''}`}>
+                {ur
+                  ? 'او پی ڈی میں جلد رجسٹریشن، ڈیجیٹل ہیلتھ والٹ، گھر والوں کی رسائی، اور پورے گوجرانوالہ میں شافی فارم سے طبی آلات پر 50% رعایت۔'
+                  : 'Fast-track OPD registration, digital health wallet, family member access, and ShafiPharm 50% hardware subsidies across Gujranwala.'}
               </p>
             </div>
             <div>
               <button
                 onClick={onOpenCivilianPass}
-                className="px-5 py-2.5 rounded-lg bg-emerald-900 text-white font-semibold text-sm hover:bg-emerald-800 transition-colors shadow-xs"
+                className={`px-5 py-2.5 rounded-lg bg-emerald-900 text-white font-semibold text-sm hover:bg-emerald-800 transition-colors shadow-xs${ur ? ' font-urdu' : ''}`}
               >
-                Issue Civilian Pass
+                {ur ? 'شہری پاس بنوائیں' : 'Issue Civilian Pass'}
               </button>
             </div>
           </div>
@@ -96,23 +116,32 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-900">
                 <Stethoscope className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>PMDC Clinician Pass · Join through Honeybee Code Studio</span>
+                <span className={ur ? 'font-urdu normal-case tracking-normal' : undefined}>
+                  {ur ? 'پی ایم ڈی سی ڈاکٹر پاس · ہنی بی کوڈ اسٹوڈیو کے ذریعے شامل ہوں' : 'PMDC Clinician Pass · Join through Honeybee Code Studio'}
+                </span>
               </div>
-              <h3 className="font-gazette text-2xl font-bold text-stone-900 text-balance">
+              <h3 className={`font-gazette text-2xl font-bold text-stone-900 text-balance${ur ? ' font-urdu' : ''}`}>
                 {lang === 'ur' ? 'ڈاکٹر پاس / شافی ٹیم میں شامل ہوں' : 'Doctor Pass / Join Shafi Team'}
               </h3>
-              <p className="text-sm text-stone-600 leading-relaxed">
-                Submit your PMDC license for manual verification, join one of 40 clinical departments,
-                and apply promo code <strong className="text-amber-900 font-courier">SHAFI50</strong> for 50% onboarding subsidy.
-              </p>
+              {ur ? (
+                <p className="font-urdu text-sm text-stone-600 leading-loose">
+                  اپنا پی ایم ڈی سی لائسنس جانچ کے لیے جمع کرائیں، 40 طبی شعبوں میں سے ایک میں شامل ہوں، اور 50% رعایت کے لیے پرومو کوڈ{' '}
+                  <strong className="text-amber-900 font-courier" dir="ltr">SHAFI50</strong> استعمال کریں۔
+                </p>
+              ) : (
+                <p className="text-sm text-stone-600 leading-relaxed">
+                  Submit your PMDC license for manual verification, join one of 40 clinical departments,
+                  and apply promo code <strong className="text-amber-900 font-courier">SHAFI50</strong> for 50% onboarding subsidy.
+                </p>
+              )}
             </div>
             <div>
               {doctorCard === 'pass' ? (
                 <button
                   onClick={onOpenDoctorPass}
-                  className="px-5 py-2.5 rounded-lg bg-amber-800 text-white font-semibold text-sm hover:bg-amber-900 transition-colors shadow-xs"
+                  className={`px-5 py-2.5 rounded-lg bg-amber-800 text-white font-semibold text-sm hover:bg-amber-900 transition-colors shadow-xs${ur ? ' font-urdu' : ''}`}
                 >
-                  Apply as PMDC Doctor
+                  {ur ? 'پی ایم ڈی سی ڈاکٹر کے طور پر درخواست دیں' : 'Apply as PMDC Doctor'}
                 </button>
               ) : (
                 <button
@@ -135,9 +164,9 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
           <div className="flex items-center justify-between gap-3 pb-3 border-b border-stone-200">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-amber-800">
               <Award className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Peer Medical Endorsements</span>
+              <span className={ur ? 'font-urdu normal-case tracking-normal' : undefined}>{ur ? 'ڈاکٹروں کی آراء' : 'Peer Medical Endorsements'}</span>
             </div>
-            <span className="text-xs font-courier text-stone-500">Gujranwala Division</span>
+            <span className={`text-xs font-courier text-stone-500${ur ? ' font-urdu' : ''}`}>{ur ? 'گوجرانوالہ ڈویژن' : 'Gujranwala Division'}</span>
           </div>
           <div className="grid gap-5 md:grid-cols-3 items-stretch">
             {ENDORSEMENTS.map((end) => (
@@ -147,11 +176,11 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
               >
                 <div className="space-y-3">
                   <Quote className="w-5 h-5 text-amber-700/60" aria-hidden="true" />
-                  <p className="text-sm text-stone-700 leading-relaxed">“{end.quote}”</p>
+                  <p className={`text-sm text-stone-700 leading-relaxed${ur ? ' font-urdu' : ''}`}>“{ur ? end.quoteUr : end.quote}”</p>
                 </div>
                 <div className="pt-3 border-t border-stone-200">
                   <div className="font-semibold text-sm text-stone-900">{end.name}</div>
-                  <div className="text-xs text-emerald-800">{end.role}</div>
+                  <div className={`text-xs text-emerald-800${ur ? ' font-urdu' : ''}`}>{ur ? end.roleUr : end.role}</div>
                 </div>
               </div>
             ))}
@@ -163,9 +192,9 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
           <div className="flex items-center justify-between gap-3 pb-3 border-b border-stone-200">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-red-800">
               <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Gujranwala Epidemiological Gazette</span>
+              <span className={ur ? 'font-urdu normal-case tracking-normal' : undefined}>{ur ? 'گوجرانوالہ وبائی امراض گزٹ' : 'Gujranwala Epidemiological Gazette'}</span>
             </div>
-            <span className="text-xs font-courier text-stone-500">Public Health Advisory</span>
+            <span className={`text-xs font-courier text-stone-500${ur ? ' font-urdu' : ''}`}>{ur ? 'عوامی صحت کی ہدایات' : 'Public Health Advisory'}</span>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 items-stretch">
             {PRECAUTIONS.map((p) => (
@@ -174,9 +203,9 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
                 className="flex flex-col justify-between h-full rounded-xl border border-stone-300 bg-white p-5 gap-3 shadow-xs"
               >
                 <div className="space-y-2">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-800">{p.tag}</div>
-                  <h4 className="font-gazette font-bold text-stone-900 text-base leading-snug">{p.title}</h4>
-                  <p className="text-xs text-stone-600 leading-relaxed">{p.detail}</p>
+                  <div className={`text-[11px] font-semibold uppercase tracking-wider text-amber-800${ur ? ' font-urdu normal-case tracking-normal' : ''}`}>{ur ? p.tagUr : p.tag}</div>
+                  <h4 className={`font-gazette font-bold text-stone-900 text-base leading-snug${ur ? ' font-urdu' : ''}`}>{ur ? p.titleUr : p.title}</h4>
+                  <p className={`text-xs text-stone-600 leading-relaxed${ur ? ' font-urdu' : ''}`}>{ur ? p.detailUr : p.detail}</p>
                 </div>
               </div>
             ))}
@@ -192,27 +221,31 @@ export const RegistrationPassesSection: React.FC<PassesProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-emerald-900 font-semibold text-sm">
               <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Shafi Shifa Medical Gazette · PMDC &amp; Punjab Healthcare Commission Aligned</span>
+              <span className={ur ? 'font-urdu' : undefined}>
+                {ur
+                  ? 'شافی شفا میڈیکل گزٹ · پی ایم ڈی سی اور پنجاب ہیلتھ کیئر کمیشن کے مطابق'
+                  : 'Shafi Shifa Medical Gazette · PMDC & Punjab Healthcare Commission Aligned'}
+              </span>
             </div>
-            <p className="text-xs text-stone-600">
-              Powered by Honeybee Code Studio · Gujranwala Division, Punjab, Pakistan
+            <p className={`text-xs text-stone-600${ur ? ' font-urdu' : ''}`}>
+              {ur ? 'تیار کردہ: ہنی بی کوڈ اسٹوڈیو · گوجرانوالہ ڈویژن، پنجاب، پاکستان' : 'Powered by Honeybee Code Studio · Gujranwala Division, Punjab, Pakistan'}
             </p>
           </div>
-          <nav aria-label="Legal and support" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-stone-700">
+          <nav aria-label="Legal and support" className={`flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-stone-700${ur ? ' font-urdu' : ''}`}>
             <button onClick={() => onNavigate('/medical-disclaimer')} className="py-1 hover:text-emerald-900 hover:underline underline-offset-4 transition-colors">
-              Medical Disclaimer
+              {ur ? 'طبی اعلانِ لاتعلقی' : 'Medical Disclaimer'}
             </button>
             <button onClick={() => onNavigate('/privacy-policy')} className="py-1 hover:text-emerald-900 hover:underline underline-offset-4 transition-colors">
-              Privacy Policy
+              {ur ? 'رازداری کی پالیسی' : 'Privacy Policy'}
             </button>
             <button onClick={() => onNavigate('/terms')} className="py-1 hover:text-emerald-900 hover:underline underline-offset-4 transition-colors">
-              Terms
+              {ur ? 'شرائط' : 'Terms'}
             </button>
             <button onClick={() => onNavigate('/contact')} className="py-1 hover:text-emerald-900 hover:underline underline-offset-4 transition-colors">
-              Contact
+              {ur ? 'رابطہ' : 'Contact'}
             </button>
             <button onClick={() => onNavigate('/delete-account')} className="py-1 hover:text-red-800 hover:underline underline-offset-4 transition-colors">
-              Delete Account
+              {ur ? 'اکاؤنٹ حذف کریں' : 'Delete Account'}
             </button>
           </nav>
         </div>
