@@ -18,3 +18,19 @@ Is your clinic open today? Tap the button before 9:00 AM to show it as open on S
 
 السلام علیکم۔ کیا آج آپ کا کلینک کھلا ہے؟ شافی شفا پر کھلا دکھانے کے لیے صبح 9:00 بجے سے پہلے بٹن دبائیں۔ یہ پیغامات روکنے کے لیے STOP لکھیں۔
 ```
+
+## Provider decision
+
+Put its name in `WHATSAPP_DECISION_TEMPLATE`. The admin's note is never sent.
+
+- **Name:** `shafi_shifa_provider_decision`
+- **Category:** Utility
+- **Language:** English
+- **Sample values:** `{{1}}` = approved, `{{2}}` = منظور ہو گئی ہے
+- **Button:** none
+
+```text
+Shafi Shifa: the decision on your provider application is: {{1}}. Reply STOP to stop messages.
+
+شافی شفا: آپ کی درخواست {{2}}۔ پیغامات روکنے کے لیے STOP لکھیں۔
+```

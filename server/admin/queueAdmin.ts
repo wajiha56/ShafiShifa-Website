@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import express, { type NextFunction, type Request, type Response } from 'express';
+import { decisionParams, publicDocRef, publishProvider, type PublishDeps, type PublishResult } from '../providers/publishProvider.ts';
 import { normalizePakistanPhone } from '../../src/roster/createGujranwalaWebhook.ts';
 
 /**
@@ -105,8 +106,8 @@ function parseCheckedAtDate(raw: unknown, now: Date): string | null {
   return raw > todayPkt ? null : noon.toISOString();
 }
 
-/** PMDC "123-P", "123 p" and "123P" are the same licence. */
-const licenceKey = (raw: unknown) => (typeof raw === 'string' ? raw.toUpperCase().replace(/[\s-]+/g, '') : '');
+/** PMDC "123-P", "123 p" and "123P" are the same licence. Same rule as the licence_key column. */
+const licenceKey = (raw: unknown) => (typeof raw === 'string' ? raw.toUpperCase().replace(/[^A-Z0-9]/g, '') : '');
 
 // ------------------------------------------------------------------ messages
 const ORDER_TEXT: Record<OrderStatus, { en: string; ur: string } | null> = {
@@ -157,6 +158,10 @@ export interface QueueStores {
   listProviders?: (limit: number) => Promise<Row[]>;
   getProvider?: (id: string) => Promise<Row | null>;
   updateProviderReview?: (id: string, expectedStatus: ProviderStatus, patch: Row) => Promise<boolean>;
+  /** Without this an approval is only recorded, and nothing is published. */
+  publish?: PublishDeps;
+  /** Sends WHATSAPP_DECISION_TEMPLATE. Left out when the template name is empty. */
+  sendDecision?: (to: string, bodyParams: string[]) => Promise<{ sent: boolean; reason?: string }>;
   sendWhatsApp: (to: string, text: string) => Promise<{ sent: boolean; reason?: string }>;
 }
 
@@ -345,6 +350,15 @@ export function createQueueAdminRouter(params: {
             checkedRegister: typeof p.checked_register === 'string' ? p.checked_register : null,
             checkedAt: typeof p.checked_at === 'string' ? p.checked_at : null,
             coldChainAvailable: p.cold_chain_available === true,
+            publishState: typeof p.publish_state === 'string' ? p.publish_state : 'not_sent',
+            honeybeeTrackingId: typeof p.honeybee_tracking_id === 'string' ? p.honeybee_tracking_id : null,
+            publishError: typeof p.publish_error === 'string' ? p.publish_error : null,
+            canPublish:
+              status === 'Approved' &&
+              p.source === 'whatsapp' &&
+              !!p.consent_public_at &&
+              (category === 'Doctor' || !!publicDocRef(p)) &&
+              (p.publish_state === 'failed' || (p.publish_state ?? 'not_sent') === 'not_sent'),
             duplicateLicence: (licences.get(licenceKey(p.license_or_council_id)) ?? 0) > 1,
             nextStatuses: PROVIDER_NEXT[status].filter((s) => s !== 'Approved' || !NON_PUBLIC_WEB_CATEGORIES.has(category ?? '')),
           };
@@ -426,15 +440,73 @@ export function createQueueAdminRouter(params: {
         patch.review_note = rawNote;
       }
 
+      // A rejected lab or pharmacy must never stay public, so its document goes first.
+      const publishDeps = stores().publish;
+      const listed = fromStatus === 'Approved' ? publicDocRef(row) : null;
+      const unlist = async () => {
+        if (listed && publishDeps) await publishDeps.deletePublicDoc(listed.collection, listed.docId);
+      };
+      try {
+        await unlist();
+      } catch (err) {
+        console.error('[Shafi Shifa] public document not removed', err);
+        return res.status(502).json({ error: 'The public listing could not be removed, so nothing was changed. Try again.' });
+      }
+
       const updated = await updateProviderReview(id, fromStatus, patch);
       if (!updated) {
         return res.status(409).json({ error: 'Status changed by another admin. Reload and try again.' });
       }
 
-      return res.json({ ok: true, id, status: toStatus });
+      let publish: PublishResult | null = null;
+      if (toStatus === 'Approved' && publishDeps) {
+        publish = await publishProvider({ ...row, ...patch, id }, publishDeps);
+      } else if (fromStatus === 'Approved') {
+        // Again: a Retry may have listed it between the first removal and the decision.
+        const gone = await unlist().then(() => true, () => false);
+        const trackingId = typeof row.honeybee_tracking_id === 'string' ? row.honeybee_tracking_id : null;
+        if (!gone) {
+          publish = { state: 'failed', trackingId, message: `Check that ${listed!.collection}/${listed!.docId} is gone in Firestore.` };
+        } else if (trackingId || row.publish_state === 'sent_to_honeybee') {
+          publish = { state: 'sent_to_honeybee', trackingId, message: `Also revoke in the Honeybee review console (${trackingId ?? 'no tracking id'}).` };
+        }
+      }
+
+      let decision: { sent: boolean; reason?: string } | null = null;
+      const to = whatsappRecipient(row.contact_whatsapp);
+      const words = decisionParams(toStatus);
+      const sendDecision = stores().sendDecision;
+      if (sendDecision && row.source === 'whatsapp' && to && words) {
+        decision = await sendDecision(to, words).catch(() => ({ sent: false, reason: 'send_failed' }));
+      }
+
+      return res.json({ ok: true, id, status: toStatus, publish, whatsapp: decision });
     } catch (err) {
+      if ((err as { code?: unknown })?.code === '23505') {
+        return res.status(409).json({ error: 'Another approved application already has this licence.' });
+      }
       console.error('[Shafi Shifa] admin provider review failed', err);
       return res.status(500).json({ error: 'Could not update provider application.' });
+    }
+  });
+
+  /** Retry, after a failed publish or for a row approved before publishing was switched on. */
+  router.post('/providers/:id/publish', async (req, res) => {
+    const { getProvider, publish } = stores();
+    if (!getProvider || !publish) return res.status(503).json({ error: 'Publishing is not connected yet.' });
+    const id = String(req.params.id ?? '');
+    if (!ID.test(id)) return res.status(400).json({ error: 'Bad provider id.' });
+    try {
+      const row = await getProvider(id);
+      if (!row) return res.status(404).json({ error: 'Provider application not found.' });
+      if (row.verification_status !== 'Approved') return res.status(409).json({ error: 'Only an approved application can be published.' });
+      if (row.publish_state === 'listed' || row.publish_state === 'sent_to_honeybee') {
+        return res.status(409).json({ error: 'This application is already published or sent.' });
+      }
+      return res.json({ ok: true, id, publish: await publishProvider({ ...row, id }, publish) });
+    } catch (err) {
+      console.error('[Shafi Shifa] admin provider publish failed', err);
+      return res.status(500).json({ error: 'Could not publish this application.' });
     }
   });
 

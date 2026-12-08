@@ -1,3 +1,4 @@
+import { publicDocRef } from '../providers/publishProvider.ts';
 import express, { type Request, type RequestHandler, type Response, Router } from 'express';
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -50,7 +51,8 @@ import { maskIdentifier } from '../site/accountDeletion.ts';
  *
  * Supabase tables touched when SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY are configured:
  *   - home_shifa_bookings (patient_phone)
- *   - hbcs_onboarding_queue (contact_whatsapp)
+ *   - hbcs_onboarding_queue (contact_whatsapp); the public lab or pharmacy document of each row is removed first,
+ *     and a doctor's Honeybee tracking id is returned so the admin can revoke the signed profile there
  *   - roster_authorized_senders (phone_normalized)
  *   - whatsapp_onboarding_sessions (phone_normalized)
  *   - patients (external table if present; missing-table errors are ignored safely)
@@ -135,6 +137,8 @@ export interface AccountDeletionSummary {
   firestoreAnonymised: number;
   supabaseDeleted: number;
   supabaseSkipped: boolean;
+  /** Revoke these in the Honeybee review console. */
+  honeybeeTrackingIds?: string[];
 }
 
 export interface AccountDeletionAuthAdapter {
@@ -169,7 +173,7 @@ export interface AccountDeletionSupabaseAdapter {
     email: string | null;
     phoneVariants: string[];
     normalizedPkPhone: string | null;
-  }): Promise<{ deleted: number; skipped: boolean }>;
+  }): Promise<{ deleted: number; skipped: boolean; honeybeeTrackingIds?: string[] }>;
 }
 
 export interface AccountDeletionAdminDeps {
@@ -387,7 +391,11 @@ export function createFirestoreDeletionAdapter(): AccountDeletionFirestoreAdapte
 }
 
 /** Production Supabase adapter following server/admin/mountQueues.ts (readRosterEnv + service-role key). */
-export function createSupabaseDeletionAdapter(clientOverride?: SupabaseClient | null): AccountDeletionSupabaseAdapter {
+export function createSupabaseDeletionAdapter(
+  clientOverride?: SupabaseClient | null,
+  deletePublicDoc: (collection: string, docId: string) => Promise<unknown> = (collection, docId) =>
+    firestoreDb.collection(collection).doc(docId).delete()
+): AccountDeletionSupabaseAdapter {
   const resolveClient = (): SupabaseClient | null => {
     if (clientOverride !== undefined) return clientOverride;
     const env = readRosterEnv();
@@ -403,6 +411,7 @@ export function createSupabaseDeletionAdapter(clientOverride?: SupabaseClient | 
       }
 
       let deleted = 0;
+      let honeybeeTrackingIds: string[] = [];
 
       if (phoneVariants.length > 0) {
         const homeRes = await sb
@@ -414,6 +423,18 @@ export function createSupabaseDeletionAdapter(clientOverride?: SupabaseClient | 
           throw new Error(`Supabase home_shifa_bookings delete failed: ${homeRes.error.message}`);
         }
         deleted += (homeRes.data ?? []).length;
+
+        const applications = await sb.from('hbcs_onboarding_queue').select('*').in('contact_whatsapp', phoneVariants);
+        if (applications.error && !isMissingRelationOrColumnError(applications.error)) {
+          throw new Error(`Supabase hbcs_onboarding_queue read failed: ${applications.error.message}`);
+        }
+        for (const row of applications.data ?? []) {
+          const listing = publicDocRef(row);
+          if (listing) await deletePublicDoc(listing.collection, listing.docId);
+        }
+        honeybeeTrackingIds = (applications.data ?? []).map((r) => r.honeybee_tracking_id).filter((t) => typeof t === 'string' && t);
+        // Logged too: after the rows are gone this is the only other record of what to revoke.
+        if (honeybeeTrackingIds.length > 0) console.warn(`[Account Deletion Admin] revoke at Honeybee: ${honeybeeTrackingIds.join(', ')}`);
 
         const onbRes = await sb
           .from('hbcs_onboarding_queue')
@@ -462,7 +483,7 @@ export function createSupabaseDeletionAdapter(clientOverride?: SupabaseClient | 
         deleted += (res.data ?? []).length;
       }
 
-      return { deleted, skipped: false };
+      return { deleted, skipped: false, ...(honeybeeTrackingIds.length > 0 ? { honeybeeTrackingIds } : {}) };
     },
   };
 }
@@ -576,6 +597,7 @@ export function createAccountDeletionAdminRouter(params: {
         firestoreAnonymised: fsResult.anonymised,
         supabaseDeleted: sbResult.deleted,
         supabaseSkipped: sbResult.skipped,
+        ...(sbResult.honeybeeTrackingIds ? { honeybeeTrackingIds: sbResult.honeybeeTrackingIds } : {}),
       };
 
       await deps.firestore.markRequestDone(id, {

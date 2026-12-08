@@ -2,6 +2,7 @@ import type { Express } from 'express';
 import { createClient } from '@supabase/supabase-js';
 import { readRosterEnv } from '../roster/rosterWebhook.ts';
 import { sendMetaWhatsAppAlert } from '../metaWhatsAppNotification.ts';
+import { sendTemplate } from '../whatsapp/cloudApi.ts';
 import { createQueueAdminRouter, type ProviderStatus, type QueueStores } from './queueAdmin.ts';
 
 type Row = Record<string, unknown>;
@@ -21,6 +22,8 @@ export function mountQueues(app: Express) {
       : null;
 
   const firestore = async () => (await import('../firestoreAdmin.ts')).firestoreDb;
+
+  const decisionTemplate = (process.env.WHATSAPP_DECISION_TEMPLATE || '').trim();
 
   const stores: QueueStores = {
     async listOrders(limit) {
@@ -88,9 +91,35 @@ export function mountQueues(app: Express) {
         .eq('id', id)
         .eq('verification_status', expectedStatus)
         .select('id');
-      if (error) throw new Error(error.message);
+      if (error) throw Object.assign(new Error(error.message), { code: error.code });
       return Array.isArray(data) && data.length > 0;
     },
+    publish: {
+      async savePublish(id, patch) {
+        if (!supabase) throw new Error('Supabase is not configured');
+        const { data, error } = await supabase
+          .from('hbcs_onboarding_queue')
+          .update(patch)
+          .eq('id', id)
+          .eq('verification_status', 'Approved')
+          .select('id');
+        if (error) throw new Error(error.message);
+        return (data ?? []).length > 0;
+      },
+      async putPublicDoc(collection, docId, doc) {
+        await (await firestore()).collection(collection).doc(docId).set(doc);
+      },
+      async deletePublicDoc(collection, docId) {
+        await (await firestore()).collection(collection).doc(docId).delete();
+      },
+    },
+    // We start this message, so cloudApi.ts checks the STOP list first.
+    sendDecision: decisionTemplate
+      ? async (to, bodyParams) => {
+          const r = await sendTemplate({ phone: to }, decisionTemplate, 'en', bodyParams);
+          return r.ok === false ? { sent: false, reason: r.reason } : { sent: true };
+        }
+      : undefined,
     sendWhatsApp: (to, text) => sendMetaWhatsAppAlert({ to, text }),
   };
 

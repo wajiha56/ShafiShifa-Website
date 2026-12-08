@@ -61,6 +61,10 @@ interface AdminProvider {
   checkedAt: string | null;
   coldChainAvailable: boolean;
   duplicateLicence: boolean;
+  publishState?: string;
+  honeybeeTrackingId?: string | null;
+  publishError?: string | null;
+  canPublish?: boolean;
   nextStatuses: string[];
 }
 
@@ -143,6 +147,13 @@ function providerDetails(p: AdminProvider): Array<[string, string]> {
       return [f.label.en, text];
     });
 }
+
+const PUBLISH_LABELS: Record<string, string> = {
+  not_sent: "Not published",
+  sent_to_honeybee: "Sent to Honeybee",
+  listed: "In the public directory",
+  failed: "Publishing failed",
+};
 
 const EMPTY_DRAFT = { checkedRegister: "", checkedAt: "", note: "" };
 
@@ -295,7 +306,7 @@ export const QueuesAdminPanel: React.FC<{ onBack?: () => void }> = ({ onBack }) 
     setError(null);
     setNotice(null);
     try {
-      await requestJson(`/api/admin/queues/providers/${encodeURIComponent(provider.id)}/review`, {
+      const result = await requestJson(`/api/admin/queues/providers/${encodeURIComponent(provider.id)}/review`, {
         method: "POST",
         body: JSON.stringify({
           action,
@@ -307,7 +318,24 @@ export const QueuesAdminPanel: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       });
       setReviewDrafts(({ [provider.id]: _done, ...rest }) => rest);
       await loadQueue("providers", statusFilter);
-      setNotice("Saved. Nothing was sent or published.");
+      setNotice(
+        ["Saved.", result.publish?.message, result.whatsapp && formatWhatsAppDeliveryNote(result.whatsapp)].filter(Boolean).join(" ")
+      );
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handlePublish(provider: AdminProvider) {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await requestJson(`/api/admin/queues/providers/${encodeURIComponent(provider.id)}/publish`, { method: "POST" });
+      await loadQueue("providers", statusFilter);
+      setNotice(result.publish?.message ?? "Done.");
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -590,7 +618,7 @@ export const QueuesAdminPanel: React.FC<{ onBack?: () => void }> = ({ onBack }) 
         ) : (
           <section aria-label="Provider applications">
             <p className="ssl-admin-summary">
-              Approve only records your licence check. Nothing is sent to the provider and nothing is published yet.
+              Approve records your licence check, then sends a doctor to Honeybee or adds a lab or pharmacy to the public directory.
             </p>
             {loaded && providers.length === 0 && (
               <p className="ssl-admin-summary">No provider applications found.</p>
@@ -633,6 +661,18 @@ export const QueuesAdminPanel: React.FC<{ onBack?: () => void }> = ({ onBack }) 
                       <div>
                         Licence checked by Shafi Shifa on {provider.checkedAt.slice(0, 10)} ({provider.checkedRegister})
                       </div>
+                    )}
+                    {provider.status === "Approved" && (
+                      <div>
+                        {PUBLISH_LABELS[provider.publishState ?? "not_sent"]}
+                        {provider.publishError && `: ${provider.publishError}`}
+                      </div>
+                    )}
+                    {provider.honeybeeTrackingId && <div>Honeybee tracking id: {provider.honeybeeTrackingId}</div>}
+                    {provider.canPublish && (
+                      <button type="button" className="ssl-lang" style={buttonStyle} disabled={busy} onClick={() => handlePublish(provider)}>
+                        {provider.publishState === "failed" ? "Retry / دوبارہ کوشش کریں" : "Publish / شائع کریں"}
+                      </button>
                     )}
                     {provider.reviewNote && <div>Review note: {provider.reviewNote}</div>}
 
