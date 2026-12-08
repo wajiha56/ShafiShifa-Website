@@ -1,3 +1,4 @@
+import { resolveWhatsAppCredentials } from '../whatsapp/cloudApi.ts';
 import crypto from 'node:crypto';
 import type { Express, Request, Response } from 'express';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
@@ -410,9 +411,7 @@ export function mountHoneycomb(app: Express, ctx: ServerContext) {
   app.post('/api/cron/830am-checkin', async (req, res) => {
     if (!verifyCronSecret(req, res)) return;
     const sb = getServerSupabase();
-    const token = process.env.WHATSAPP_ACCESS_TOKEN || process.env.META_ACCESS_TOKEN;
-    const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID || process.env.META_PHONE_NUMBER_ID;
-    const graphVer = process.env.WHATSAPP_GRAPH_API_VERSION || process.env.META_GRAPH_API_VERSION || 'v21.0';
+    const { accessToken: token, phoneNumberId: phoneId, graphApiVersion: graphVer } = resolveWhatsAppCredentials();
 
     if (!sb || !token || !phoneId) {
       return res.status(503).json({ error: 'Supabase or Meta WhatsApp credentials are not configured.' });

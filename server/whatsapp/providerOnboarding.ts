@@ -1,6 +1,6 @@
 /**
- * Shafi Shifa (شافی شفا) · WhatsApp JOIN / STOP keywords for providers (WA-1). Pure logic: stores and
- * the WhatsApp sender are injected. Never stores message text (rule R11).
+ * Shafi Shifa (شافی شفا) · WhatsApp JOIN / STOP keywords for providers (WA-1 & SS-1).
+ * Pure logic: stores and the WhatsApp sender are injected. Never stores message text (rule R11).
  */
 import { normalizePakistanPhone } from '../../src/roster/createGujranwalaWebhook.ts';
 import type { ProviderCategory } from '../../src/shared/providerOnboardingFields.ts';
@@ -40,6 +40,18 @@ const PK_PHONE_RE = /^92[0-9]{10}$/;
 export const FOREIGN_NUMBER_REPLY =
   'Shafi Shifa is for Gujranwala District providers with a Pakistani WhatsApp number.\n\n' +
   'شافی شفا صرف گوجرانوالہ ضلع کے ان فراہم کنندگان کے لیے ہے جن کا پاکستانی واٹس ایپ نمبر ہو۔';
+
+export const HIDDEN_NUMBER_CONTACT_REQUEST_BODY =
+  'To join Shafi Shifa, tap the button to share your WhatsApp number. We use it only to reply to you.\n\n' +
+  'شافی شفا میں شامل ہونے کے لیے اپنا واٹس ایپ نمبر شیئر کرنے کے لیے بٹن دبائیں۔ ہم اسے صرف آپ کو جواب دینے کے لیے استعمال کرتے ہیں۔';
+
+export const HIDDEN_NUMBER_ROSTER_REPLY =
+  'Clinic roster commands need your phone number. Tap the button to share it, then send the command again.\n\n' +
+  'کلینک روسٹر کمانڈز کے لیے فون نمبر ضروری ہے۔ بٹن دبا کر اپنا نمبر شیئر کریں، پھر کمانڈ دوبارہ بھیجیں۔';
+
+export const NUMBER_SHARED_DESK_NOTE =
+  'Clinic desk? Send your roster command again now.\n' +
+  'کلینک ڈیسک؟ اب اپنی روسٹر کمانڈ دوبارہ بھیجیں۔';
 
 const KEYWORD_MAP: Readonly<Record<string, OnboardingIntent>> = {
   // English join keywords
@@ -83,7 +95,7 @@ export function parseOnboardingKeyword(text: string): OnboardingIntent | null {
   return KEYWORD_MAP[normalized] ?? null;
 }
 
-function buildBareJoinReply(): string {
+export function buildBareJoinReply(): string {
   return [
     'Shafi Shifa · Provider sign-up',
     'Send one of these messages to join:',
@@ -101,7 +113,7 @@ function buildBareJoinReply(): string {
   ].join('\n');
 }
 
-function buildStopReply(): string {
+export function buildStopReply(): string {
   return [
     'You will get no more messages from Shafi Shifa. Send JOIN any time to start again.',
     '',

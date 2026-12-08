@@ -28,6 +28,78 @@ export function extractTextMessages(body: unknown): IncomingText[] {
   return out;
 }
 
+export interface HiddenNumberText {
+  id: string;
+  bsuid: string;
+  body: string;
+}
+
+/** Inbound text messages from WhatsApp username users where `from` is omitted and `from_user_id` (BSUID) is present. */
+export function extractHiddenNumberTexts(body: unknown): HiddenNumberText[] {
+  const out: HiddenNumberText[] = [];
+  const entries = (body as { entry?: unknown[] })?.entry ?? [];
+  for (const entry of entries as { changes?: { value?: { messages?: unknown[] } }[] }[]) {
+    for (const change of entry.changes ?? []) {
+      for (const m of (change.value?.messages ?? []) as {
+        id?: string;
+        from?: string;
+        from_user_id?: string;
+        type?: string;
+        text?: { body?: string };
+      }[]) {
+        if (m.type === "text" && !m.from && typeof m.from_user_id === "string" && m.from_user_id.trim() && m.text?.body) {
+          out.push({
+            id: m.id ?? "",
+            bsuid: m.from_user_id.trim(),
+            body: m.text.body,
+          });
+        }
+      }
+    }
+  }
+  return out;
+}
+
+export interface SharedContactMessage {
+  id: string;
+  bsuid: string;
+  phone: string;
+}
+
+/** Inbound shared contacts where contacts[0].origin === "contact_request" only. */
+export function extractSharedContacts(body: unknown): SharedContactMessage[] {
+  const out: SharedContactMessage[] = [];
+  const entries = (body as { entry?: unknown[] })?.entry ?? [];
+  for (const entry of entries as { changes?: { value?: { messages?: unknown[] } }[] }[]) {
+    for (const change of entry.changes ?? []) {
+      for (const m of (change.value?.messages ?? []) as {
+        id?: string;
+        from?: string;
+        from_user_id?: string;
+        type?: string;
+        contacts?: Array<{
+          origin?: string;
+          phones?: Array<{ phone?: string; wa_id?: string }>;
+        }>;
+      }[]) {
+        if (m.type !== "contacts") continue;
+        const firstContact = Array.isArray(m.contacts) ? m.contacts[0] : undefined;
+        if (!firstContact || firstContact.origin !== "contact_request") continue;
+        const firstPhone = Array.isArray(firstContact.phones) ? firstContact.phones[0] : undefined;
+        const rawPhone = (firstPhone?.wa_id || firstPhone?.phone || "").trim();
+        if (!rawPhone) continue;
+        const bsuid = typeof m.from_user_id === "string" ? m.from_user_id.trim() : "";
+        out.push({
+          id: m.id ?? "",
+          bsuid,
+          phone: rawPhone,
+        });
+      }
+    }
+  }
+  return out;
+}
+
 export interface IncomingButtonReply {
   id: string;
   from: string;
@@ -121,7 +193,7 @@ export function createWhatsAppRosterRouter(params: {
           messageText: msg.body,
           receivedAt: new Date(),
         });
-        console.log(`[Shafi Shifa Roster] ${result.status} from ${msg.from}: ${msg.body}`);
+        console.log(`[Shafi Shifa Roster] ${result.status}`);
         const shouldReply =
           params.sendWhatsAppReply &&
           (result.status !== "unauthorized" || params.replyToUnauthorized);
