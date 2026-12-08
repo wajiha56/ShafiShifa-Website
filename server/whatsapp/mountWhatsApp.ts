@@ -10,6 +10,7 @@ import { sendMetaWhatsAppAlert } from '../metaWhatsAppNotification.ts';
 import {
   extractHiddenNumberTexts,
   extractSharedContacts,
+  extractTemplateButtonReplies,
   extractTextMessages,
 } from '../../src/roster/whatsappRosterRoute.ts';
 import {
@@ -18,12 +19,13 @@ import {
 } from '../../src/roster/createGujranwalaWebhook.ts';
 import {
   buildBareJoinReply,
-  buildStopReply,
   handleOnboardingText,
   HIDDEN_NUMBER_CONTACT_REQUEST_BODY,
   HIDDEN_NUMBER_ROSTER_REPLY,
   NUMBER_SHARED_DESK_NOTE,
   parseOnboardingKeyword,
+  startAndReplyText,
+  stopAndReplyText,
 } from './providerOnboarding.ts';
 import { MIN_ONBOARDING_SECRET_LENGTH } from './joinToken.ts';
 import {
@@ -37,6 +39,13 @@ import {
   filterUnseenWebhookPayload,
   type SeenMessageStore,
 } from './seenMessages.ts';
+
+import { handlePatientNavigatorPayload } from './patientNavigatorRuntime.ts';
+import type { PatientNavigatorDeps } from './patientNavigator.ts';
+import { getDefaultOptOutStore } from './optOuts.ts';
+import { handleCheckinButtonTap, type CheckinButtonDeps } from './checkinButton.ts';
+import { getCountryPack, isFeatureOn } from '../../src/shared/country/index.ts';
+import { isNodeInPilot } from '../../src/data/honeycombNodes.ts';
 
 const PK_PHONE_RE = /^92[0-9]{10}$/;
 
@@ -52,10 +61,17 @@ export interface WhatsAppWebhookDeps {
   seenStore?: SeenMessageStore;
   sendTextFn?: (recipient: Recipient, body: string) => Promise<unknown>;
   sendContactRequestFn?: (recipient: Recipient, body: string) => Promise<unknown>;
+  now?: () => Date;
+  patientMenu?: Partial<PatientNavigatorDeps>;
+  checkinStore?: Pick<CheckinButtonDeps, 'getClinic' | 'markEmerald'>;
 }
+
+/** Everything this webhook sends answers a message the person has just sent. */
+const AS_REPLY = { messageKind: 'direct_reply' } as const;
 
 /** Sign-up works only with a valid link secret and Supabase; without them do not ask anyone for a number. */
 function isOnboardingOn(): boolean {
+  if (!isFeatureOn(getCountryPack(process.env.COUNTRY_PACK), 'providerOnboarding')) return false;
   return (process.env.ONBOARDING_LINK_SECRET || '').length >= MIN_ONBOARDING_SECRET_LENGTH && !!getServerSupabase();
 }
 
@@ -69,8 +85,8 @@ async function handleHiddenNumberAndContacts(
   body: unknown,
   deps: WhatsAppWebhookDeps
 ): Promise<void> {
-  const sendTo = deps.sendTextFn ?? ((r: Recipient, text: string) => sendText(r, text));
-  const requestContact = deps.sendContactRequestFn ?? ((r: Recipient, text: string) => sendContactRequest(r, text));
+  const sendTo = deps.sendTextFn ?? ((r: Recipient, text: string) => sendText(r, text, AS_REPLY));
+  const requestContact = deps.sendContactRequestFn ?? ((r: Recipient, text: string) => sendContactRequest(r, text, AS_REPLY));
   const attempt = async (what: string, send: () => Promise<unknown>) => {
     try {
       const res = (await send()) as { ok?: boolean; reason?: string } | undefined;
@@ -88,9 +104,14 @@ async function handleHiddenNumberAndContacts(
     }
     const intent = parseOnboardingKeyword(m.body);
     if (intent?.kind === 'stop') {
-      await attempt('stop reply', () => sendTo(to, buildStopReply()));
-    } else if (intent?.kind === 'join' && isOnboardingOn()) {
-      await attempt('join number request', () => requestContact(to, HIDDEN_NUMBER_CONTACT_REQUEST_BODY));
+      await attempt('stop reply', async () => sendTo(to, await stopAndReplyText(getDefaultOptOutStore(), [to])));
+    } else if (intent) {
+      await attempt('start or join reply', async () => {
+        const startReply = await startAndReplyText(getDefaultOptOutStore(), [to]);
+        return intent.kind === 'join' && isOnboardingOn()
+          ? requestContact(to, HIDDEN_NUMBER_CONTACT_REQUEST_BODY)
+          : sendTo(to, startReply);
+      });
     }
   }
 
@@ -106,10 +127,56 @@ async function handleHiddenNumberAndContacts(
   }
 }
 
+function supabaseCheckinStore(): Pick<CheckinButtonDeps, 'getClinic' | 'markEmerald'> | null {
+  const sb = getServerSupabase();
+  if (!sb) return null;
+  return {
+    async getClinic(id) {
+      const { data } = await sb
+        .from('top6_directory')
+        .select('id, name, node_id, contact_whatsapp')
+        .eq('id', id)
+        .eq('is_verified', true)
+        .maybeSingle();
+      return data && isNodeInPilot(Number(data.node_id)) ? data : null;
+    },
+    async markEmerald(id, confirmedAtIso) {
+      const { data, error } = await sb
+        .from('top6_directory')
+        .update({ live_status_color: 'Emerald', last_confirmed_at: confirmedAtIso })
+        .eq('id', id)
+        .select('id');
+      if (error || !data?.length) throw new Error(error?.message || 'no row updated');
+    },
+  };
+}
+
+/** Taps on the 8:30 AM check-in template button. */
+async function handleCheckinTaps(ctx: ServerContext, body: unknown, deps: WhatsAppWebhookDeps): Promise<void> {
+  const taps = extractTemplateButtonReplies(body);
+  const store = taps.length > 0 ? deps.checkinStore ?? supabaseCheckinStore() : null;
+  if (!store) return;
+  for (const tap of taps) {
+    try {
+      await handleCheckinButtonTap(tap, { ...store, now: deps.now ?? (() => new Date()), reply: replyToPhone(ctx, deps) });
+    } catch (err: any) {
+      console.error('[WhatsApp check-in] tap failed:', err?.message || err);
+    }
+  }
+}
+
+function replyToPhone(ctx: ServerContext, deps: WhatsAppWebhookDeps) {
+  return async (to: string, text: string): Promise<void> => {
+    if (ctx.rosterServices) await ctx.rosterServices.reply(to, text);
+    else if (deps.sendTextFn) await deps.sendTextFn({ phone: to }, text);
+    else await sendMetaWhatsAppAlert({ to, text, kind: 'direct_reply' });
+  };
+}
+
 /**
- * Provider JOIN / STOP keywords (WA-1). Skips roster commands (the roster handled them), and does
- * nothing when Supabase or a valid ONBOARDING_LINK_SECRET is missing. Returns true when every text
- * message in the payload was handled here.
+ * JOIN / START / STOP keywords. Skips roster commands (the roster handled them). STOP and START work
+ * even while sign-up is off. One failed message does not stop the others, so a STOP is never skipped.
+ * Returns true when every text message in the payload was handled here.
  */
 async function handleOnboardingPayload(
   ctx: ServerContext,
@@ -117,38 +184,28 @@ async function handleOnboardingPayload(
   deps: WhatsAppWebhookDeps
 ): Promise<boolean> {
   const secret = process.env.ONBOARDING_LINK_SECRET || '';
-  if (secret.length < MIN_ONBOARDING_SECRET_LENGTH) return false;
   const messages = extractTextMessages(body).filter(
     (m) => !isRosterCommand(m.body)
   );
   if (messages.length === 0) return false;
-  const sb = getServerSupabase();
-  if (!sb) return false;
-
-  const sessions = new SupabaseOnboardingSessions(sb);
-  const reply = ctx.rosterServices
-    ? (to: string, text: string) => ctx.rosterServices!.reply(to, text)
-    : deps.sendTextFn
-      ? async (to: string, text: string) => {
-          await deps.sendTextFn!({ phone: to }, text);
-        }
-      : async (to: string, text: string) => {
-          await sendMetaWhatsAppAlert({ to, text });
-        };
+  const sb = isOnboardingOn() ? getServerSupabase() : null;
+  const sessions = sb ? new SupabaseOnboardingSessions(sb) : null;
 
   let all = true;
   for (const m of messages) {
-    const handled = await handleOnboardingText(
-      { from: m.from, body: m.body },
-      {
-        now: () => new Date(),
+    try {
+      const handled = await handleOnboardingText(m, {
+        now: deps.now ?? (() => new Date()),
         secret,
         joinBaseUrl: joinBaseUrl(),
         sessions,
-        reply,
-      }
-    );
-    if (!handled) all = false;
+        optOuts: getDefaultOptOutStore(),
+        reply: replyToPhone(ctx, deps),
+      });
+      if (!handled) all = false;
+    } catch (err: any) {
+      console.error('[WhatsApp onboarding] message failed:', err?.message || err);
+    }
   }
   return all;
 }
@@ -156,7 +213,7 @@ async function handleOnboardingPayload(
 /**
  * Meta WhatsApp webhook: GET verification, POST messages. Deduplicates message IDs once,
  * routes roster commands and heartbeat button taps to the live roster first (tryHandleRosterPayload),
- * then hidden-number / shared-contact flows, then provider JOIN / STOP keywords
+ * then 8:30 check-in taps and hidden-number / shared-contact flows, then JOIN / START / STOP keywords
  * (handleOnboardingText). Nothing else is stored (rule R11).
  * Needs req.rawBody (kept by createApp) for the X-Hub-Signature-256 check.
  */
@@ -224,11 +281,15 @@ export function mountWhatsApp(
         !!rosterServices && (await tryHandleRosterPayload(rosterServices, filteredBody));
 
       // Runs even when the roster took every normal text: one payload can hold both kinds.
+      await handleCheckinTaps(ctx, filteredBody, deps);
       await handleHiddenNumberAndContacts(ctx, filteredBody, deps);
-      if (rosterHandledAll) return;
 
-      // Provider sign-up keywords (JOIN LAB, STOP, ...) answer with a one-time link to /join.
-      if (await handleOnboardingPayload(ctx, filteredBody, deps)) return;
+      // JOIN / START / STOP (JOIN LAB answers with a one-time link to /join).
+      const keywordsHandledAll = !rosterHandledAll && (await handleOnboardingPayload(ctx, filteredBody, deps));
+
+      // Patients: emergency words, then the menu. Off unless WHATSAPP_PATIENT_MENU=true.
+      await handlePatientNavigatorPayload(ctx, filteredBody, deps.patientMenu);
+      if (rosterHandledAll || keywordsHandledAll) return;
 
       await processWhatsAppIncomingMessage(
         firestoreDb,

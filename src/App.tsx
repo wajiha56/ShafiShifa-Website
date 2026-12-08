@@ -5,7 +5,7 @@ import { TopPrayerBanner } from './components/TopPrayerBanner';
 import { ReadingLine, PageSwitch } from './components/PageChrome';
 import { AppTopBar } from './shell/AppTopBar';
 import { BottomTabs } from './shell/BottomTabs';
-import { normalizeRoute, shouldShowAppShell } from './shell/shellRoutes';
+import { normalizeRoute, shouldShowAppShell, isJoinRoute } from './shell/shellRoutes';
 import { ForDoctorsPage } from './components/ForDoctorsPage';
 import { Sheet } from './components/Sheet';
 import { readSavedView, saveView, revealSection, VIEW_EVENT, type PageView } from './lib/pageView';
@@ -56,6 +56,8 @@ const CivilianRegistrationModal = lazyNamed(() => import('./components/Ecosystem
 const DoctorRegistrationModal = lazyNamed(() => import('./components/EcosystemModals'), 'DoctorRegistrationModal');
 const MyHealthDashboardModal = lazyNamed(() => import('./components/EcosystemModals'), 'MyHealthDashboardModal');
 const RosterRoutes = lazyNamed(() => import('./roster/RosterRoutes'), 'RosterRoutes');
+// Provider sign-up form, opened only from a one-time WhatsApp link (WA-2).
+const JoinPage = lazyNamed(() => import('./join/JoinPage'), 'JoinPage');
 const HoneycombHub = lazyNamed(() => import('./honeycomb/HoneycombHub'), 'HoneycombHub');
 // Premium 3D layer (6 Dec 2026): big hero, five doors, intro splash and scroll reveal, in one chunk with its CSS.
 // Nothing below it was removed; the doors only link to the sections that were already here.
@@ -298,6 +300,14 @@ export function App() {
   const showAppShell = shouldShowAppShell(route);
   const toggleLang = () => setLang((l) => (l === 'en' ? 'ur' : 'en'));
 
+  if (isJoinRoute(route)) {
+    return (
+      <Suspense fallback={null}>
+        <JoinPage initialLang={lang} />
+      </Suspense>
+    );
+  }
+
   // Live Gujranwala roster (/live-gujranwala, /live-gujranwala/departments, /tv, /admin/roster):
   // standalone pages outside the Gazette sidebar. TV and admin stay free of the app shell.
   if (isRosterRoute(route)) {
@@ -506,7 +516,12 @@ export function App() {
             {/* First screen: find a doctor, and who is sitting where right now. Plain clinical styling,
                 outside the editions, in both views. Everything below loads as it scrolls near. */}
             <div className="space-y-6 pt-5 pb-8" data-testid="triage-first">
-              <ClinicianSearchPanel lang={lang} sectionId="triage-search" />
+              <ClinicianSearchPanel
+                lang={lang}
+                sectionId="triage-search"
+                certifiedProfiles={honeybee.profiles}
+                showSamples={honeybee.status.features.sampleProfiles}
+              />
               {supabase && (
                 <section className="max-w-[1280px] mx-auto px-4 sm:px-8" aria-label={lang === 'ur' ? 'ابھی کون بیٹھا ہے' : 'Who is sitting now'}>
                   <LiveGujranwalaPage supabase={supabase} compactInitialCount={6} initialLang={lang} />
@@ -624,6 +639,8 @@ export function App() {
                     onAddToCart={handleAddToCart}
                     onOpenPrescriptionModal={() => setShowCartModal(true)}
                     onBookDoctor={requestBooking}
+                    certifiedProfiles={honeybee.profiles}
+                    showSamples={honeybee.status.features.sampleProfiles}
                   />
                 </LazyViewportSection>
                 <LazyViewportSection minHeight={900} anchorId="shafi-farm">

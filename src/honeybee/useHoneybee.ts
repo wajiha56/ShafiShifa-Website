@@ -5,6 +5,8 @@ import type { DoctorProfile } from '../data/departments';
 export interface CertifiedProfile extends DoctorProfile {
   departmentSlug: string;
   pmdcVerifiedAt: string;
+  licenceCheckedAt: string | null;
+  licenceCheckedRegister: string | null;
   photoUrl?: string;
   honeybeeCertified: true;
 }
@@ -48,10 +50,10 @@ export function useHoneybee() {
                 qualifications: c.qualifications,
                 hospital: c.hospital,
                 zone: c.zone,
-                feePkr: c.feePkr,
+                feePkr: c.feePkr || null, // old certificates used 0 for "not given"
                 timings: c.timings,
                 onCall247: false,
-                experienceYears: c.experienceYears,
+                experienceYears: c.experienceYears || null,
                 empathyScore: 0,
                 precisionScore: 0,
                 quoteEn: '',
@@ -59,6 +61,8 @@ export function useHoneybee() {
                 isSample: false,
                 departmentSlug: c.departmentSlug,
                 pmdcVerifiedAt: c.pmdcVerifiedAt,
+                licenceCheckedAt: c.licenceCheckedAt ?? null,
+                licenceCheckedRegister: c.licenceCheckedRegister ?? null,
                 photoUrl: c.photoUrl,
                 honeybeeCertified: true,
               })

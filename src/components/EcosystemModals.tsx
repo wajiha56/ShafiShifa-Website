@@ -29,6 +29,8 @@ export const DoctorBookingModal: React.FC<{
   const [loading, setLoading] = useState(false);
   const [admit, setAdmit] = useState<AdmitInfo | null>(null);
   const todayIso = new Date().toISOString().slice(0, 10);
+  // No hours on the profile: say so, rather than let a time be guessed.
+  const visitTime = doctor.timings || 'Ask the clinic for the time';
   const confirmed = (ref: string) => {
     setErrorMsg(null);
     setStatusMsg(`Priority Pass Confirmed! Ref: ${ref}`);
@@ -38,7 +40,7 @@ export const DoctorBookingModal: React.FC<{
       doctorName: doctor.name,
       department: department.nameEn,
       date: appointmentDate,
-      time: doctor.timings,
+      time: visitTime,
       place: doctor.isSample || /^sample/i.test(doctor.hospital) ? undefined : doctor.hospital,
       patientPhone,
     });
@@ -66,9 +68,9 @@ export const DoctorBookingModal: React.FC<{
           doctorId: doctor.id,
           doctorName: doctor.name,
           specialty: department.nameEn,
-          consultationFee: doctor.feePkr,
+          ...(doctor.feePkr ? { consultationFee: doctor.feePkr } : {}),
           appointmentDate,
-          appointmentTime: doctor.timings,
+          appointmentTime: visitTime,
           patientName: patientName.trim(),
           patientPhone: patientPhone.trim(),
           notes: notes.trim(),
@@ -100,9 +102,9 @@ export const DoctorBookingModal: React.FC<{
             {department.nameEn} · {doctor.pmdcNumber}
           </div>
           <div className="text-stone-700">{doctor.hospital}</div>
-          <div className="text-amber-900 font-semibold tabular-nums">
-            Fee: PKR {doctor.feePkr.toLocaleString()}
-          </div>
+          {doctor.feePkr ? (
+            <div className="text-amber-900 font-semibold tabular-nums">Fee: PKR {doctor.feePkr.toLocaleString()}</div>
+          ) : null}
         </div>
 
         <div className="space-y-1">

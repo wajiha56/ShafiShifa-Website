@@ -9,8 +9,8 @@ const COPY = {
     ur: 'پری لانچ ایڈیشن۔ ڈاکٹرز کے پروفائل صرف ہنی بی کوڈ اسٹوڈیو پر محفوظ تصدیق کے بعد یہاں شائع ہوں گے۔ نیچے دکھائے گئے ڈاکٹرز نمونہ ہیں۔',
   },
   'soft-launch': {
-    en: 'Soft launch. Profiles marked "Honeybee Verified" are credentialed; sample profiles remain labelled.',
-    ur: 'سافٹ لانچ۔ "ہنی بی تصدیق شدہ" پروفائل مستند ہیں؛ نمونہ پروفائل واضح طور پر نشان زدہ ہیں۔',
+    en: 'Soft launch. Each real doctor passed a licence check; sample profiles are labelled Sample.',
+    ur: 'سافٹ لانچ۔ ہر اصل ڈاکٹر کا لائسنس چیک ہو چکا ہے؛ نمونہ پروفائل پر Sample لکھا ہے۔',
   },
   live: {
     en: 'Official launch. Every bookable doctor has been credentialed by Honeybee Code Studio.',

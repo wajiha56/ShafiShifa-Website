@@ -226,6 +226,8 @@ export function registerHoneybeeRoutes(app: Express, store: LiveStore = memoryHo
         pmdcVerifiedAt: c.pmdcVerifiedAt,
         expiresAt: c.expiresAt,
         ...c.profile,
+        licenceCheckedAt: c.licenceCheckedAt ?? null,
+        licenceCheckedRegister: c.licenceCheckedRegister ?? null,
         photoUrl: c.profile.photoConsent ? c.profile.photoUrl : undefined,
       })),
     });

@@ -19,11 +19,17 @@ export function normalizeRoute(route: string): string {
   return (route || '/').split(/[?#]/)[0].replace(/\/+$/, '') || '/';
 }
 
-/** AppTopBar and BottomTabs stay hidden on TV display mode and all /admin/* screens. */
+/** The provider sign-up form: a standalone page with no app bar, tabs or Gazette layout. */
+export function isJoinRoute(route: string): boolean {
+  return normalizeRoute(route) === '/join';
+}
+
+/** AppTopBar and BottomTabs stay hidden on TV display mode, /join, and all /admin/* screens. */
 export function shouldShowAppShell(route: string): boolean {
   const path = normalizeRoute(route);
   if (path === '/tv' || path.startsWith('/tv/')) return false;
   if (path === '/admin' || path.startsWith('/admin/')) return false;
+  if (isJoinRoute(path)) return false;
   return true;
 }
 

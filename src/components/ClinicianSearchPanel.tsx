@@ -7,6 +7,11 @@ import { EmergencyCircuitBreaker } from '../roster/TriageSafetyGuards';
 import { useClinicalVoiceSearch } from '../hooks/useClinicalVoiceSearch';
 import { medicalLabel, specialtyLabel } from '../roster/specialtyLabels';
 import { SpecialtyIcon } from '../roster/specialtyIcons';
+import { SHAFI_40_DEPARTMENTS } from '../data/shafiDepartments';
+import { inDepartment, samplesAllowed } from '../honeybee/sampleRetirement';
+import { searchDirectory } from '../lib/pageView';
+
+const NONE: ReadonlyArray<{ departmentSlug: string }> = [];
 
 /**
  * Search across the 40-department sample registry (80 records). Every card says plainly that it is a sample,
@@ -20,7 +25,15 @@ export const ClinicianSearchPanel: React.FC<{
   query?: string;
   /** id of the standalone section (the embedded one is always #clinician-search). */
   sectionId?: string;
-}> = ({ lang, embedded = false, query: sharedQuery, sectionId = 'clinician-search' }) => {
+  /** Samples leave a department at its first certified doctor, and everywhere at 10. */
+  certifiedProfiles?: ReadonlyArray<{ departmentSlug: string }>;
+  showSamples?: boolean;
+}> = ({ lang, embedded = false, query: sharedQuery, sectionId = 'clinician-search', certifiedProfiles = NONE, showSamples = true }) => {
+  const samplesOn = samplesAllowed(certifiedProfiles, showSamples);
+  const coveredKeys = useMemo(
+    () => new Set(SHAFI_40_DEPARTMENTS.filter((d) => certifiedProfiles.some((c) => inDepartment(d, c))).map((d) => d.key)),
+    [certifiedProfiles],
+  );
   const ur = lang === 'ur';
   const uf = ur ? ' font-urdu' : '';
   const [ownQuery, setQuery] = useState('');
@@ -58,6 +71,7 @@ export const ClinicianSearchPanel: React.FC<{
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (mod?.EXTENDED_CLINICIANS ?? []).filter((d) => {
+      if (!samplesOn || coveredKeys.has(departmentKeyFor(d.departmentId))) return false;
       if (dept !== 'all' && departmentKeyFor(d.departmentId) !== dept) return false;
       if (!q) return true;
       const key = departmentKeyFor(d.departmentId);
@@ -67,12 +81,24 @@ export const ClinicianSearchPanel: React.FC<{
         ) || aliasMatchesDepartmentId(q, d.departmentId)
       );
     });
-  }, [query, dept, mod]);
+  }, [query, dept, mod, samplesOn, coveredKeys]);
 
   // Avoid an 80-card mobile scroll trap: show 6 cards until the user searches, filters, or taps "Show all".
   const isFiltered = query.trim().length > 0 || dept !== 'all';
   const visible = isFiltered || showAll ? filtered : filtered.slice(0, 6);
   const hiddenCount = filtered.length - visible.length;
+
+  // Real doctors are in the directory; this search passes the words (or the chosen department) on to it.
+  const directoryQuery = query.trim() || (dept !== 'all' ? medicalLabel(dept, 'en') : '');
+  const toDirectory = (
+    <button
+      type="button"
+      onClick={() => searchDirectory(directoryQuery)}
+      className={`min-h-11 px-4 py-2 rounded-lg bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800${uf}`}
+    >
+      {ur ? 'ڈاکٹرز کی فہرست میں دیکھیں' : 'See doctors in the directory'}
+    </button>
+  );
 
   const results = (
     <>
@@ -184,15 +210,21 @@ export const ClinicianSearchPanel: React.FC<{
               {ur ? 'شعبہ، علامت یا ڈاکٹر تلاش کریں' : 'Find a department or doctor'}
             </h3>
           </div>
-          <p className="text-xs font-medium text-stone-600 tabular-nums shrink-0" aria-live="polite">
-            {ur ? `${filtered.length} نمونہ اندراجات` : `${filtered.length} sample listings`}
-          </p>
+          {samplesOn && (
+            <p className="text-xs font-medium text-stone-600 tabular-nums shrink-0" aria-live="polite">
+              {ur ? `${filtered.length} نمونہ اندراجات` : `${filtered.length} sample listings`}
+            </p>
+          )}
         </div>
 
         <p role="note" className={`rounded-lg border border-amber-200 bg-amber-50/80 px-4 py-2.5 text-xs sm:text-sm text-amber-950${uf}`}>
-          {ur
-            ? 'یہ نمونہ اندراجات ہیں، حقیقی ڈاکٹر نہیں۔ PMDC تصدیق کے بعد اصل ڈاکٹرز ان کی جگہ لیں گے۔ ہنگامی صورت میں ریسکیو 1122 پر کال کریں۔'
-            : 'These are sample listings, not real doctors. Verified doctors will replace them once their PMDC registration is checked. In an emergency, call Rescue 1122.'}
+          {!samplesOn
+            ? ur
+              ? 'ہنگامی صورت میں ریسکیو 1122 پر کال کریں۔'
+              : 'In an emergency, call Rescue 1122.'
+            : ur
+            ? 'یہ نمونہ اندراجات ہیں، حقیقی ڈاکٹر نہیں۔ لائسنس چیک ہونے کے بعد اصل ڈاکٹرز ان کی جگہ لیں گے۔ ہنگامی صورت میں ریسکیو 1122 پر کال کریں۔'
+            : 'These are sample listings, not real doctors. Real doctors replace them once their licence is checked. In an emergency, call Rescue 1122.'}
         </p>
 
         <div className="flex flex-col sm:flex-row gap-2.5 rounded-xl border border-stone-200 bg-[#FAF7F0] p-2.5">
@@ -245,7 +277,8 @@ export const ClinicianSearchPanel: React.FC<{
           }}
         />
 
-        {results}
+        {certifiedProfiles.length > 0 && toDirectory}
+        {samplesOn ? results : certifiedProfiles.length === 0 && toDirectory}
       </div>
     </ClinicalZone>
   );

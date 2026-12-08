@@ -17,6 +17,9 @@ import { sampleDoctorImage } from '../data/productImages';
 import type { CertifiedProfile } from '../honeybee/useHoneybee';
 import { Sheet } from './Sheet';
 import { ClinicianSearchPanel } from './ClinicianSearchPanel';
+import { LicenceCheckedBadge } from './LicenceCheckedBadge';
+import { NoProviderYet } from './NoProviderYet';
+import { inDepartment, samplesAllowed, visibleSamples } from '../honeybee/sampleRetirement';
 
 interface HubProps {
   lang: 'en' | 'ur';
@@ -31,30 +34,35 @@ interface HubProps {
   showExtendedSamples?: boolean;
 }
 
-/** Badge text that never calls a sample doctor "verified". */
+/** Corner label of a card. Certified doctors get LicenceCheckedBadge instead. */
 function profileBadge(doc: DoctorProfile): string {
-  if ((doc as Partial<CertifiedProfile>).honeybeeCertified) return 'Honeybee Verified';
+  if (!doc.isSample) return '';
   return doc.onCall247 ? '24/7 On-Call · Sample' : 'Sample';
 }
+
+const LicenceLine: React.FC<{ doc: DoctorProfile; lang: 'en' | 'ur' }> = ({ doc, lang }) => {
+  const c = doc as Partial<CertifiedProfile>;
+  return c.honeybeeCertified ? <LicenceCheckedBadge lang={lang} checkedAt={c.licenceCheckedAt} register={c.licenceCheckedRegister} /> : null;
+};
+
+/** Joins the parts a doctor actually gave. */
+const dots = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(' · ');
 
 export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
   lang,
   onBookDoctor,
   certifiedProfiles = [],
-  showSamples = true,
+  showSamples: samplesSwitch = true,
   banner,
   showExtendedSamples = false,
 }) => {
-  // Certified doctors are placed first in their department; samples follow (or are hidden).
+  const showSamples = samplesAllowed(certifiedProfiles, samplesSwitch);
+  // Samples fill a department only until its first certified doctor.
   const ALL_DEPARTMENTS = useMemo<ClinicalDepartment[]>(
     () =>
       STATIC_DEPARTMENTS.map((dept) => {
-        // Old certificates may carry a slug from the previous department list.
-        const certified = certifiedProfiles.filter(
-          (p) => p.departmentSlug === dept.slug || dept.legacySlugs.includes(p.departmentSlug)
-        );
-        const samples = showSamples ? dept.doctors : [];
-        return { ...dept, doctors: [...certified, ...samples] };
+        const certified = certifiedProfiles.filter((p) => inDepartment(dept, p));
+        return { ...dept, doctors: [...certified, ...visibleSamples(dept, certifiedProfiles, showSamples)] };
       }),
     [certifiedProfiles, showSamples]
   );
@@ -120,7 +128,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
     // Certified profiles take the featured slots first; samples fill the rest (when allowed).
     const picks: { doctor: DoctorProfile; dept: ClinicalDepartment }[] = [];
     for (const p of certifiedProfiles) {
-      const dept = ALL_DEPARTMENTS.find((d) => d.slug === p.departmentSlug || d.legacySlugs.includes(p.departmentSlug));
+      const dept = ALL_DEPARTMENTS.find((d) => inDepartment(d, p));
       if (dept && picks.length < 3) picks.push({ doctor: p, dept });
     }
     const fallback: [number, number][] = [[0, 0], [4, 1], [20, 1]];
@@ -144,22 +152,22 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
           <h2 className="font-gazette text-2xl sm:text-4xl font-bold text-stone-900 text-balance">
             {lang === 'ur' ? (
               <span className="font-urdu text-stone-900" dir="rtl">
-                {showSamples ? 'شافی شفا میں شامل ہونے والے ڈاکٹرز' : 'شافی شفا کے تجویز کردہ مستند اور تصدیق شدہ ڈاکٹرز'}
+                {showSamples ? 'شافی شفا میں شامل ہونے والے ڈاکٹرز' : 'شافی شفا کے ڈاکٹرز، جن کا لائسنس چیک ہو چکا ہے'}
               </span>
             ) : showSamples ? (
               'Doctors joining Shafi Shifa'
             ) : (
-              'Shafi Shifa Recommended Trusted and Verified Doctors'
+              'Doctors on Shafi Shifa, licence checked'
             )}
           </h2>
           <p className="text-sm text-stone-600 max-w-2xl">
             {showSamples
               ? lang === 'ur'
-                ? '20 میڈیسن اور 20 سرجری شعبے۔ نیچے کے کارڈ نمونے ہیں؛ ہر ڈاکٹر PMDC تصدیق کے بعد ہی شامل ہوگا۔'
-                : '20 Medicine & Allied and 20 Surgery & Allied departments. The cards below are samples; each doctor joins only after a PMDC check.'
+                ? '20 میڈیسن اور 20 سرجری شعبے۔ جن کارڈز پر Sample لکھا ہے وہ نمونے ہیں؛ ہر ڈاکٹر PMDC رجسٹریشن چیک ہونے کے بعد ہی شامل ہوگا۔'
+                : '20 Medicine & Allied and 20 Surgery & Allied departments. Cards marked Sample are not real doctors; each doctor joins only after a PMDC check.'
               : lang === 'ur'
-                ? 'گوجرانوالہ کے مستند سرکاری و نجی ہسپتالوں سے وابستہ تصدیق شدہ ماہرین سے براہِ راست اپائنٹمنٹ بک کریں۔'
-                : 'Consult verified specialists affiliated with Gujranwala hospitals across 20 Medicine & Allied and 20 Surgery & Allied departments.'}
+                ? 'گوجرانوالہ کے ڈاکٹرز، 20 میڈیسن اور 20 سرجری شعبوں میں۔ ہر ڈاکٹر کا لائسنس شامل ہونے سے پہلے چیک ہوتا ہے۔'
+                : 'Gujranwala doctors across 20 Medicine & Allied and 20 Surgery & Allied departments. Each licence is checked before a doctor is listed.'}
           </p>
         </div>
 
@@ -203,6 +211,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
       {banner}
 
       {/* Featured Recommended Doctors Strip */}
+      {featuredRecommended.length > 0 && (
       <div className="grid gap-5 md:grid-cols-3">
         {featuredRecommended.map(({ doctor, dept }) => (
           <div
@@ -221,21 +230,24 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
                 <h3 className="font-gazette text-lg font-bold text-stone-900">{doctor.name}</h3>
               </div>
               <p className="text-xs font-medium text-emerald-800">
-                {dept.nameEn} · {doctor.qualifications}
+                {dots(dept.nameEn, doctor.qualifications)}
               </p>
+              <LicenceLine doc={doctor} lang={lang} />
               <div className="text-xs text-stone-600 flex items-center gap-1.5">
                 <Building2 className="w-3.5 h-3.5 text-amber-800 shrink-0" />
                 <span>{doctor.hospital}</span>
               </div>
-              <div className="text-xs text-stone-500 flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 shrink-0" />
-                <span>{doctor.timings}</span>
-              </div>
+              {doctor.timings && (
+                <div className="text-xs text-stone-500 flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 shrink-0" />
+                  <span>{doctor.timings}</span>
+                </div>
+              )}
             </div>
 
             <div className="pt-3 border-t border-stone-200 flex items-center justify-between gap-3">
               <span className="font-courier font-bold text-sm text-stone-900 tabular-nums">
-                PKR {doctor.feePkr.toLocaleString()}
+                {doctor.feePkr ? `PKR ${doctor.feePkr.toLocaleString()}` : null}
               </span>
               <div className="flex items-center gap-2">
                 <button
@@ -255,6 +267,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
           </div>
         ))}
       </div>
+      )}
 
       {/* One directory, two steps: 1. specialty (group, search, department), 2. area */}
       <div className="rounded-xl border border-stone-300 bg-[#FAF7F0] p-4 space-y-4" data-testid="directory-filters">
@@ -353,10 +366,16 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rosterDoctors.length === 0 && (
             <p role="status" className="sm:col-span-2 lg:col-span-3 rounded-lg border border-stone-200 bg-[#FAF7F0] px-4 py-6 text-center text-sm text-stone-700">
+              {activeDept.doctors.length === 0 ? (
+                <NoProviderYet lang={lang} />
+              ) : (
+              <>
               {lang === 'ur' ? 'اس علاقے میں اس شعبے کا کوئی ڈاکٹر ابھی درج نہیں۔ ' : 'No doctor listed in this area for this department yet. '}
               <button type="button" onClick={() => setArea('all')} className="font-semibold text-emerald-800 underline">
                 {lang === 'ur' ? 'تمام علاقے دیکھیں' : 'Show all areas'}
               </button>
+              </>
+              )}
             </p>
           )}
           {rosterDoctors.map((doc) => (
@@ -375,17 +394,18 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
                   )}
                   <div className="font-semibold text-base text-stone-900">{doc.name}</div>
                 </div>
-                <div className="text-xs text-stone-600">{doc.qualifications} · {doc.experienceYears} yrs exp</div>
+                <div className="text-xs text-stone-600">{dots(doc.qualifications, doc.experienceYears ? `${doc.experienceYears} yrs exp` : null)}</div>
+                <LicenceLine doc={doc} lang={lang} />
                 <div className="text-xs text-stone-600 flex items-center gap-1.5">
                   <Building2 className="w-3.5 h-3.5 text-amber-800 shrink-0" />
                   <span className="truncate">{doc.hospital}</span>
                 </div>
-                <div className="text-xs text-stone-500">{doc.zone} · {doc.timings}</div>
+                <div className="text-xs text-stone-500">{dots(doc.zone, doc.timings)}</div>
               </div>
 
               <div className="pt-2.5 border-t border-stone-200 flex items-center justify-between">
                 <span className="font-courier font-bold text-sm text-stone-900 tabular-nums">
-                  Rs. {doc.feePkr.toLocaleString()}
+                  {doc.feePkr ? `Rs. ${doc.feePkr.toLocaleString()}` : null}
                 </span>
                 <div className="flex items-center gap-2">
                   <button
@@ -407,8 +427,8 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
         </div>
       </div>
 
-      {showExtendedSamples && (
-        <ClinicianSearchPanel lang={lang} embedded query={searchQuery} />
+      {showExtendedSamples && showSamples && (
+        <ClinicianSearchPanel lang={lang} embedded query={searchQuery} certifiedProfiles={certifiedProfiles} />
       )}
 
       {/* Doctor dossier: the shared Sheet slides up on phones and is portalled clear of the era filters */}
@@ -419,23 +439,29 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
             {spotlightDoctor.doctor.isSample ? ' · Sample' : ''}
             {spotlightDoctor.doctor.onCall247 ? ' · 24/7 On-Call' : ''}
             <span className="block font-sans font-normal text-stone-600 mt-1">
-              {spotlightDoctor.doctor.qualifications} · {spotlightDoctor.dept.nameEn}
+              {dots(spotlightDoctor.doctor.qualifications, spotlightDoctor.dept.nameEn)}
             </span>
           </div>
+          <LicenceLine doc={spotlightDoctor.doctor} lang={lang} />
             <div className="grid grid-cols-2 gap-3 text-xs">
             <div className="p-3 rounded-xl bg-[#FAF7F0] border border-stone-200">
               <div className="text-stone-500">Hospital Chamber</div>
               <div className="text-stone-900 font-semibold mt-0.5">{spotlightDoctor.doctor.hospital}</div>
             </div>
-            <div className="p-3 rounded-xl bg-[#FAF7F0] border border-stone-200">
-              <div className="text-stone-500">Consultation Fee &amp; Hours</div>
-              <div className="text-emerald-900 font-bold mt-0.5 tabular-nums">
-                PKR {spotlightDoctor.doctor.feePkr.toLocaleString()}
+            {(spotlightDoctor.doctor.feePkr || spotlightDoctor.doctor.timings) && (
+              <div className="p-3 rounded-xl bg-[#FAF7F0] border border-stone-200">
+                <div className="text-stone-500">
+                  {[spotlightDoctor.doctor.feePkr && 'Consultation Fee', spotlightDoctor.doctor.timings && 'Hours'].filter(Boolean).join(' & ')}
+                </div>
+                {spotlightDoctor.doctor.feePkr ? (
+                  <div className="text-emerald-900 font-bold mt-0.5 tabular-nums">PKR {spotlightDoctor.doctor.feePkr.toLocaleString()}</div>
+                ) : null}
+                <div className="text-stone-600 mt-0.5">{spotlightDoctor.doctor.timings}</div>
               </div>
-              <div className="text-stone-600 mt-0.5">{spotlightDoctor.doctor.timings}</div>
-            </div>
+            )}
           </div>
 
+          {spotlightDoctor.doctor.quoteEn && (
           <div className="border-y border-stone-200 py-4 space-y-2">
             <p className="text-sm italic text-stone-700 font-gazette">
               “{spotlightDoctor.doctor.quoteEn}”
@@ -444,6 +470,7 @@ export const TopVerifiedSpecialistsRadialHub: React.FC<HubProps> = ({
               {spotlightDoctor.doctor.quoteUr}
             </p>
           </div>
+          )}
 
           <button
             onClick={() => {

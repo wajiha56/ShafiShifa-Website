@@ -10,7 +10,7 @@ import { SupabaseRosterDirectory } from "./SupabaseRosterDirectory";
 import { SupabaseHeartbeatAdapter } from "./SupabaseHeartbeatAdapter";
 import { handleHeartbeatButton, type HeartbeatButton, type HeartbeatStoreAdapter } from "./rosterHeartbeat";
 import { sendWhatsAppButtons } from "./sendWhatsAppButtons";
-import { graphVersion } from "../whatsapp/cloudApi";
+import { graphVersion, type OutgoingMessageKind } from "../whatsapp/cloudApi";
 import { maskPhone } from "../admin/queueAdmin";
 
 export { isRosterCommand };
@@ -39,12 +39,15 @@ export function createRosterServices(params: {
   graphApiVersion?: string;
 }) {
   const directory = new SupabaseRosterDirectory(params.supabaseAdmin);
+  const store = new SupabaseRosterOverrideStore(params.supabaseAdmin);
   const handleCommand = createRosterWebhookHandler({
-    store: new SupabaseRosterOverrideStore(params.supabaseAdmin),
+    store,
     loadConfig: () => directory.load(),
   });
-  const reply = (toPhone: string, body: string) =>
+  /** Answers a message the person has just sent; pass "proactive" for a message we start. */
+  const reply = (toPhone: string, body: string, messageKind: OutgoingMessageKind = "direct_reply") =>
     sendWhatsAppCloudReply({
+      messageKind,
       toPhone,
       body,
       accessToken: params.accessToken,
@@ -61,7 +64,7 @@ export function createRosterServices(params: {
       phoneNumberId: params.phoneNumberId,
       graphApiVersion: params.graphApiVersion,
     });
-  return { directory, handleCommand, reply, heartbeat, sendButtons };
+  return { directory, store, handleCommand, reply, heartbeat, sendButtons };
 }
 
 /** The parts of the roster services that tryHandleRosterPayload uses (lets tests pass fakes). */

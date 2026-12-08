@@ -109,6 +109,14 @@ export function toPublicProviderResponse(record: Row & { id: string }) {
     licenseNumber: f.licenseNumber,
     homeVisitAvailable: f.homeVisitAvailable,
     availableAtMyPlace: f.availableAtMyPlace,
+    // Labs and pharmacies that joined on WhatsApp (server/providers/publishProvider.ts).
+    address: realText(record.address),
+    areaName: realText(record.areaName),
+    testsOffered: realText(record.testsOffered),
+    homeSampleCollection: realBool(record.homeSampleCollection),
+    homeDelivery: realBool(record.homeDelivery),
+    licenceCheckedAt: realText(record.licenceCheckedAt),
+    licenceCheckedRegister: realText(record.licenceCheckedRegister),
     isDemo: record.isDemo === true,
   };
 }

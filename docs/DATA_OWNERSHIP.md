@@ -15,6 +15,9 @@ pointer to it, but never a copy that could drift.
 | Doctor's account, CNIC, documents, payment, registration status | Firestore | `doctors/{id}` (private) and `doctor_private/{id}` |
 | "An admin approved this doctor" and the approval date | Firestore | `doctors/{id}.verificationStatus`, mirrored to `doctors_public.verifiedAt` |
 | Doctor's public profile card (name, specialty, area) | Firestore | `doctors_public` (mirror written by `POST /api/admin/verify-provider`) |
+| A provider's WhatsApp application, the licence check and the decision | Supabase | `hbcs_onboarding_queue` (never public) |
+| Signed doctor profile after approval | Honeybee Code Studio | sent over the bridge, comes back as a signed certificate in `honeybee_documents` |
+| Public lab or pharmacy that joined on WhatsApp | Firestore | `labs_public/wa-{queue id}`, `pharmacies_public/wa-{queue id}`; removed on reject or account deletion |
 | Bookings, consultations, prescriptions, orders | Firestore | `appointments`, `consultations`, `prescriptions`, `orders` |
 | Referrals and feedback | Firestore | `referrals`, `feedback` |
 | Patients and users | Firestore | `patients`, `users` |
@@ -25,6 +28,9 @@ pointer to it, but never a copy that could drift.
 | "Sitting now", delays, relief | Supabase | `roster_overrides` (set by WhatsApp desk commands) |
 | Which WhatsApp numbers may update the roster | Supabase | `roster_authorized_senders` (never public) |
 | "Was the doctor there?" reports | Supabase | `doorstep_truth_reports`, `community_health_points` (never public) |
+
+The roster owns timings. A new doctor's shifts are still added by hand in roster admin, because a free-text
+timing cannot be turned into a shift safely.
 
 ## The link between the two
 

@@ -1,9 +1,10 @@
 /**
- * Shafi Shifa (شافی شفا) · WhatsApp JOIN / STOP keywords for providers (WA-1 & SS-1).
+ * Shafi Shifa (شافی شفا) · WhatsApp JOIN / START / STOP keywords (WA-1, SS-1, SS-3). STOP and START work for anyone, also while sign-up is off.
  * Pure logic: stores and the WhatsApp sender are injected. Never stores message text (rule R11).
  */
 import { normalizePakistanPhone } from '../../src/roster/createGujranwalaWebhook.ts';
 import type { ProviderCategory } from '../../src/shared/providerOnboardingFields.ts';
+import type { OptOutRecipient, OptOutStore } from './optOuts.ts';
 import { JOIN_TOKEN_TTL_HOURS, mintJoinToken, readJoinToken } from './joinToken.ts';
 
 export type { ProviderCategory };
@@ -11,6 +12,7 @@ export { mintJoinToken, readJoinToken };
 
 export type OnboardingIntent =
   | { kind: 'join'; category: ProviderCategory | null }
+  | { kind: 'start' }
   | { kind: 'stop' };
 
 export interface SessionRow {
@@ -31,7 +33,8 @@ export interface OnboardingDeps {
   sessions: {
     get(phone: string): Promise<SessionRow | null>;
     upsert(row: SessionRow): Promise<void>;
-  };
+  } | null; // null = sign-up is off
+  optOuts: OptOutStore | null;
   reply(toPhone: string, body: string): Promise<void>;
 }
 
@@ -70,6 +73,8 @@ const KEYWORD_MAP: Readonly<Record<string, OnboardingIntent>> = {
   'شامل فارمیسی': { kind: 'join', category: 'Pharmacy_HBCS' },
   'شامل میڈیکل اسٹور': { kind: 'join', category: 'Pharmacy_HBCS' },
   'شامل آلات': { kind: 'join', category: 'Device_Dealer' },
+
+  'start': { kind: 'start' },
 
   // Stop keywords (bare "بند" is intentionally excluded — roster keyword)
   'stop': { kind: 'stop' },
@@ -121,6 +126,30 @@ export function buildStopReply(): string {
   ].join('\n');
 }
 
+export const STOP_NOT_SAVED_REPLY =
+  'We could not save your STOP just now. Please send STOP again in a few minutes.\n\n' +
+  'آپ کا STOP ابھی محفوظ نہیں ہو سکا۔ براہِ کرم چند منٹ بعد دوبارہ STOP بھیجیں۔';
+
+const START_REPLY =
+  'You can get messages from Shafi Shifa again. Send STOP any time to stop.\n\n' +
+  'اب آپ کو شافی شفا کے پیغامات دوبارہ آ سکتے ہیں۔ روکنے کے لیے کسی بھی وقت STOP بھیجیں۔';
+
+const START_NOT_SAVED_REPLY =
+  'We could not switch your messages on just now. Please send START again in a few minutes.\n\n' +
+  'آپ کے پیغامات ابھی دوبارہ شروع نہیں ہو سکے۔ براہِ کرم چند منٹ بعد دوبارہ START بھیجیں۔';
+
+/** Puts every id we know for this person (phone, BSUID) on the STOP list, and returns the honest reply. */
+export async function stopAndReplyText(store: OptOutStore | null, ids: OptOutRecipient[]): Promise<string> {
+  const saved = store ? await Promise.all(ids.map((id) => store.optOut(id))) : [];
+  return saved.length > 0 && saved.every((r) => r.ok) ? buildStopReply() : STOP_NOT_SAVED_REPLY;
+}
+
+/** Takes every id off the STOP list, and returns the reply to START. */
+export async function startAndReplyText(store: OptOutStore | null, ids: OptOutRecipient[]): Promise<string> {
+  const saved = store ? await Promise.all(ids.map((id) => store.optIn(id))) : [];
+  return saved.length > 0 && saved.every((r) => r.ok) ? START_REPLY : START_NOT_SAVED_REPLY;
+}
+
 function buildCategoryJoinReply(
   category: ProviderCategory,
   link: string,
@@ -141,7 +170,7 @@ function buildCategoryJoinReply(
 }
 
 export async function handleOnboardingText(
-  msg: { from: string; body: string },
+  msg: { from: string; body: string; bsuid?: string },
   deps: OnboardingDeps
 ): Promise<boolean> {
   const intent = parseOnboardingKeyword(msg.body);
@@ -150,26 +179,38 @@ export async function handleOnboardingText(
   }
 
   const normalizedPhone = normalizePakistanPhone(msg.from);
-  if (!PK_PHONE_RE.test(normalizedPhone)) {
-    await deps.reply(msg.from, FOREIGN_NUMBER_REPLY);
+  const now = deps.now();
+  const nowIso = now.toISOString();
+  const ids: OptOutRecipient[] = [{ phone: normalizedPhone }, ...(msg.bsuid ? [{ bsuid: msg.bsuid }] : [])];
+
+  if (intent.kind === 'stop') {
+    const replyText = await stopAndReplyText(deps.optOuts, ids);
+    try {
+      const existing = await deps.sessions?.get(normalizedPhone);
+      if (existing) {
+        await deps.sessions!.upsert({
+          ...existing,
+          link_nonce_hash: null,
+          link_expires_at: null,
+          opted_out_at: nowIso,
+          updated_at: nowIso,
+        });
+      }
+    } catch (err: any) {
+      console.error('[WhatsApp onboarding] STOP: sign-up link not cancelled:', err?.message || err);
+    }
+    await deps.reply(normalizedPhone, replyText);
     return true;
   }
 
-  const now = deps.now();
-  const nowIso = now.toISOString();
+  const startReply = await startAndReplyText(deps.optOuts, ids);
+  if (intent.kind === 'start' || !deps.sessions) {
+    await deps.reply(normalizedPhone, startReply);
+    return true;
+  }
 
-  if (intent.kind === 'stop') {
-    const existing = await deps.sessions.get(normalizedPhone);
-    if (existing) {
-      await deps.sessions.upsert({
-        ...existing,
-        link_nonce_hash: null,
-        link_expires_at: null,
-        opted_out_at: nowIso,
-        updated_at: nowIso,
-      });
-    }
-    await deps.reply(normalizedPhone, buildStopReply());
+  if (!PK_PHONE_RE.test(normalizedPhone)) {
+    await deps.reply(msg.from, FOREIGN_NUMBER_REPLY);
     return true;
   }
 

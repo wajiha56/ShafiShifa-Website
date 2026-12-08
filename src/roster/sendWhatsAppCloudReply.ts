@@ -1,4 +1,4 @@
-import { resolveWhatsAppCredentials, sendText } from "../../server/whatsapp/cloudApi";
+import { resolveWhatsAppCredentials, sendText, type OutgoingMessageKind } from "../../server/whatsapp/cloudApi";
 
 /** Server only (imported by server/roster/rosterWebhook.ts). Throws when the message was not accepted. */
 export async function sendWhatsAppCloudReply(params: {
@@ -7,6 +7,8 @@ export async function sendWhatsAppCloudReply(params: {
   phoneNumberId?: string;
   accessToken?: string;
   graphApiVersion?: string;
+  /** Default "proactive": the STOP list is checked. */
+  messageKind?: OutgoingMessageKind;
 }): Promise<void> {
   const env = resolveWhatsAppCredentials();
   const phoneNumberId = params.phoneNumberId ?? env.phoneNumberId;
@@ -18,6 +20,7 @@ export async function sendWhatsAppCloudReply(params: {
     phoneNumberId,
     accessToken,
     graphApiVersion: params.graphApiVersion,
+    messageKind: params.messageKind,
   });
   if (res.ok === false) throw new Error(`WhatsApp Cloud API send failed (${res.reason})`);
 }

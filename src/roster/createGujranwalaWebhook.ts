@@ -1,3 +1,4 @@
+import { normalizePakistanPhone } from "../shared/country/PK";
 import { getKarachiClockParts, ShiftRule } from "./evaluateHourlyRoster";
 import { parseClinicWhatsAppCommand } from "./parseClinicWhatsAppCommand";
 import { normalizeClinicCommand } from "./normalizeClinicCommand";
@@ -10,13 +11,7 @@ export interface AuthorizedSenderRule {
   allowedDoctorIds?: string[];
 }
 
-export function normalizePakistanPhone(raw: string): string {
-  const digits = raw.replace(/[^\d]/g, "");
-  if (digits.startsWith("0092")) return digits.slice(2);
-  if (digits.startsWith("92")) return digits;
-  if (digits.startsWith("0") && digits.length === 11) return `92${digits.slice(1)}`;
-  return digits;
-}
+export { normalizePakistanPhone };
 
 export type WebhookOutcome = {
   /** "applied" | "rejected" | "unauthorized" — the HTTP reply to Meta is always 200. */

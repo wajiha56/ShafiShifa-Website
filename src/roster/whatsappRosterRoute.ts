@@ -8,6 +8,8 @@ interface IncomingText {
   id: string;
   from: string;
   body: string;
+  /** WhatsApp user id, when Meta sends it beside the phone. */
+  bsuid?: string;
 }
 
 /** Pull every inbound text message out of a Meta webhook payload. */
@@ -17,10 +19,11 @@ export function extractTextMessages(body: unknown): IncomingText[] {
   for (const entry of entries as { changes?: { value?: { messages?: unknown[] } }[] }[]) {
     for (const change of entry.changes ?? []) {
       for (const m of (change.value?.messages ?? []) as {
-        id?: string; from?: string; type?: string; text?: { body?: string };
+        id?: string; from?: string; from_user_id?: string; type?: string; text?: { body?: string };
       }[]) {
         if (m.type === "text" && m.from && m.text?.body) {
-          out.push({ id: m.id ?? "", from: m.from, body: m.text.body });
+          const bsuid = typeof m.from_user_id === "string" ? m.from_user_id.trim() : "";
+          out.push({ id: m.id ?? "", from: m.from, body: m.text.body, ...(bsuid ? { bsuid } : {}) });
         }
       }
     }
@@ -118,6 +121,33 @@ export function extractButtonReplies(body: unknown): IncomingButtonReply[] {
         const buttonId = m.interactive?.button_reply?.id;
         if (m.type === "interactive" && m.interactive?.type === "button_reply" && m.from && buttonId) {
           out.push({ id: m.id ?? "", from: m.from, buttonId });
+        }
+      }
+    }
+  }
+  return out;
+}
+
+export interface IncomingTemplateButtonReply {
+  id: string;
+  from: string;
+  payload: string;
+  text: string;
+  timestamp?: string;
+}
+
+/** Taps on approved template quick-reply buttons (type "button" with button.payload). */
+export function extractTemplateButtonReplies(body: unknown): IncomingTemplateButtonReply[] {
+  const out: IncomingTemplateButtonReply[] = [];
+  const entries = (body as { entry?: unknown[] })?.entry ?? [];
+  for (const entry of entries as { changes?: { value?: { messages?: unknown[] } }[] }[]) {
+    for (const change of entry.changes ?? []) {
+      for (const m of (change.value?.messages ?? []) as {
+        id?: string; from?: string; type?: string; timestamp?: string;
+        button?: { payload?: string; text?: string };
+      }[]) {
+        if (m.type === "button" && m.from && m.button?.payload) {
+          out.push({ id: m.id ?? "", from: m.from, payload: m.button.payload, text: m.button.text ?? "", timestamp: m.timestamp });
         }
       }
     }
