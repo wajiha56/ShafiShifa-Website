@@ -5,6 +5,7 @@ import { mountRosterIfConfigured } from './roster/mountRoster.ts';
 import type { ServerContext } from './serverContext.ts';
 import { mountProvenance } from './security/mountProvenance.ts';
 import { mountWhatsApp } from './whatsapp/mountWhatsApp.ts';
+import { mountJoinApi } from './whatsapp/mountJoinApi.ts';
 import { mountSiteFiles } from './site/mountSiteFiles.ts';
 import { mountEngagement } from './engagement/mountEngagement.ts';
 import { mountProviderOnboarding } from './directory/mountProviderOnboarding.ts';
@@ -40,6 +41,7 @@ export function buildApp() {
   // Stays off (with a log line) until SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set.
   ctx.rosterServices = mountRosterIfConfigured(app);
   mountWhatsApp(app, ctx);
+  mountJoinApi(app, ctx);
   mountSiteFiles(app, ctx);
   mountEngagement(app, ctx);
   mountProviderOnboarding(app, ctx);

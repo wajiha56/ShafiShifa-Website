@@ -18,28 +18,14 @@ export function verifyMetaSignature(rawBody: Buffer | undefined, signatureHeader
   return crypto.timingSafeEqual(sigBuf, expBuf);
 }
 
+/**
+ * Messages that are not roster commands or provider JOIN / STOP keywords. Rule R11 (owner, 7 Dec 2026):
+ * message bodies are never stored and a number is kept only to reply, so this stores and sends nothing.
+ * Kept under the same name and signature so existing imports compile.
+ */
 export async function processWhatsAppIncomingMessage(
-  firestoreDb: Firestore,
-  body: Record<string, any>
+  _firestoreDb: Firestore,
+  _body: Record<string, any>
 ): Promise<void> {
-  const entry = body?.entry?.[0];
-  const changes = entry?.changes?.[0];
-  const messages = changes?.value?.messages;
-
-  if (!Array.isArray(messages) || messages.length === 0) {
-    return;
-  }
-
-  const msg = messages[0];
-  const from = typeof msg?.from === 'string' ? msg.from : 'unknown';
-  const text = typeof msg?.text?.body === 'string' ? msg.text.body.slice(0, 500) : '';
-
-  await firestoreDb.collection('whatsapp_sessions').doc(from).set(
-    {
-      phone: from,
-      lastMessage: text,
-      updatedAt: new Date().toISOString(),
-    },
-    { merge: true }
-  );
+  return;
 }

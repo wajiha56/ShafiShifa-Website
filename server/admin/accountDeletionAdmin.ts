@@ -35,6 +35,7 @@ import { maskIdentifier } from '../site/accountDeletion.ts';
  *   3. Deleted by phone fallback (when request identifier is a phone number):
  *      - patients (phone, whatsappPhone)
  *      - doctor_triage_inquiries (patientPhone)
+ *      - whatsapp_sessions (doc id = phone, old WhatsApp bot sessions)
  *   4. Anonymised by userId == uid query (personal identifiers stripped; non-PII totals/counts kept):
  *      - orders
  *      - prescriptions
@@ -51,6 +52,7 @@ import { maskIdentifier } from '../site/accountDeletion.ts';
  *   - home_shifa_bookings (patient_phone)
  *   - hbcs_onboarding_queue (contact_whatsapp)
  *   - roster_authorized_senders (phone_normalized)
+ *   - whatsapp_onboarding_sessions (phone_normalized)
  *   - patients (external table if present; missing-table errors are ignored safely)
  */
 
@@ -343,6 +345,17 @@ export function createFirestoreDeletionAdapter(): AccountDeletionFirestoreAdapte
         deleted += await deleteQueryDocs('patients', 'phone', phone, seenDeleted);
         deleted += await deleteQueryDocs('patients', 'whatsappPhone', phone, seenDeleted);
         deleted += await deleteQueryDocs('doctor_triage_inquiries', 'patientPhone', phone, seenDeleted);
+
+        // Old WhatsApp bot sessions (doc id = the number Meta sent, e.g. 923001234567). Rule R11.
+        const waRef = firestoreDb.collection('whatsapp_sessions').doc(phone);
+        if (!seenDeleted.has(waRef.path)) {
+          const waSnap = await waRef.get();
+          if (waSnap.exists) {
+            seenDeleted.add(waRef.path);
+            await waRef.delete();
+            deleted += 1;
+          }
+        }
       }
 
       return { deleted, anonymised };
@@ -422,6 +435,16 @@ export function createSupabaseDeletionAdapter(clientOverride?: SupabaseClient | 
           throw new Error(`Supabase roster_authorized_senders delete failed: ${senderRes.error.message}`);
         }
         deleted += (senderRes.data ?? []).length;
+
+        const waSessionRes = await sb
+          .from('whatsapp_onboarding_sessions')
+          .delete()
+          .eq('phone_normalized', normalizedPkPhone)
+          .select('phone_normalized');
+        if (waSessionRes.error && !isMissingRelationOrColumnError(waSessionRes.error)) {
+          throw new Error(`Supabase whatsapp_onboarding_sessions delete failed: ${waSessionRes.error.message}`);
+        }
+        deleted += (waSessionRes.data ?? []).length;
       }
 
       // External `patients` table (if present on this Supabase instance): best-effort delete by phone/email/uid.
