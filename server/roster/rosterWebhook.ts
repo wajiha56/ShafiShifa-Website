@@ -10,6 +10,8 @@ import { SupabaseRosterDirectory } from "./SupabaseRosterDirectory";
 import { SupabaseHeartbeatAdapter } from "./SupabaseHeartbeatAdapter";
 import { handleHeartbeatButton, type HeartbeatButton, type HeartbeatStoreAdapter } from "./rosterHeartbeat";
 import { sendWhatsAppButtons } from "./sendWhatsAppButtons";
+import { graphVersion } from "../whatsapp/cloudApi";
+import { maskPhone } from "../admin/queueAdmin";
 
 export { isRosterCommand };
 
@@ -23,7 +25,7 @@ export function readRosterEnv(env: NodeJS.ProcessEnv = process.env) {
     appSecret: pick("META_APP_SECRET", "WHATSAPP_APP_SECRET"),
     accessToken: pick("META_ACCESS_TOKEN", "WHATSAPP_TOKEN", "WHATSAPP_ACCESS_TOKEN"),
     phoneNumberId: pick("META_PHONE_NUMBER_ID", "PHONE_NUMBER_ID", "WHATSAPP_PHONE_NUMBER_ID"),
-    graphApiVersion: pick("WHATSAPP_GRAPH_API_VERSION") || "v21.0",
+    graphApiVersion: graphVersion(env),
     adminSecret: pick("ROSTER_ADMIN_SECRET"),
     cronSecret: pick("ROSTER_CRON_SECRET"),
     doorstepSalt: pick("DOORSTEP_HASH_SALT", "ROSTER_CRON_SECRET"),
@@ -99,7 +101,7 @@ export async function tryHandleRosterMessage(
 ): Promise<boolean> {
   if (!isRosterCommand(msg.text)) return false;
   const result = await services.handleCommand({ fromPhone: msg.from, messageText: msg.text });
-  console.log(`[Shafi Shifa Roster] ${result.status} from ${msg.from}`);
+  console.log(`[Shafi Shifa Roster] ${result.status} from ${maskPhone(msg.from)}`);
   if (result.status !== "unauthorized") await services.reply(msg.from, result.replyText);
   return true;
 }
