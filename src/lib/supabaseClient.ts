@@ -249,7 +249,7 @@ export async function submitHbcsOnboarding(
     verification_status: String(row.verification_status || 'Pending_HBCS_Audit'),
   });
 
-  // Server first; a direct Supabase insert only when the server cannot be reached.
+  // Server only (WA-1): the database no longer accepts sign-ups from the browser, so there is no fallback.
   // Never a made-up confirmation ID: a provider must only see one for a saved row.
   try {
     const res = await fetch('/api/onboarding', {
@@ -269,14 +269,5 @@ export async function submitHbcsOnboarding(
     if (err instanceof Error && !(err instanceof TypeError)) throw err; // refused by the server: do not retry
   }
 
-  if (supabaseClient) {
-    const { data, error } = await supabaseClient
-      .from('hbcs_onboarding_queue')
-      .insert(payload)
-      .select('id, created_at, verification_status')
-      .single();
-    if (!error && data) return result(data);
-  }
-
-  throw new Error('Sign-up was not saved.');
+  throw new Error('Sign-up was not saved. Please check your connection and try again.');
 }
