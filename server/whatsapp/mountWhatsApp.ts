@@ -40,6 +40,8 @@ import {
   type SeenMessageStore,
 } from './seenMessages.ts';
 
+import { handlePatientNavigatorPayload } from './patientNavigatorRuntime.ts';
+import type { PatientNavigatorDeps } from './patientNavigator.ts';
 import { getDefaultOptOutStore } from './optOuts.ts';
 import { handleCheckinButtonTap, type CheckinButtonDeps } from './checkinButton.ts';
 import { isNodeInPilot } from '../../src/data/honeycombNodes.ts';
@@ -59,6 +61,7 @@ export interface WhatsAppWebhookDeps {
   sendTextFn?: (recipient: Recipient, body: string) => Promise<unknown>;
   sendContactRequestFn?: (recipient: Recipient, body: string) => Promise<unknown>;
   now?: () => Date;
+  patientMenu?: Partial<PatientNavigatorDeps>;
   checkinStore?: Pick<CheckinButtonDeps, 'getClinic' | 'markEmerald'>;
 }
 
@@ -278,10 +281,13 @@ export function mountWhatsApp(
       // Runs even when the roster took every normal text: one payload can hold both kinds.
       await handleCheckinTaps(ctx, filteredBody, deps);
       await handleHiddenNumberAndContacts(ctx, filteredBody, deps);
-      if (rosterHandledAll) return;
 
-      // Provider sign-up keywords (JOIN LAB, STOP, ...) answer with a one-time link to /join.
-      if (await handleOnboardingPayload(ctx, filteredBody, deps)) return;
+      // JOIN / START / STOP (JOIN LAB answers with a one-time link to /join).
+      const keywordsHandledAll = !rosterHandledAll && (await handleOnboardingPayload(ctx, filteredBody, deps));
+
+      // Patients: emergency words, then the menu. Off unless WHATSAPP_PATIENT_MENU=true.
+      await handlePatientNavigatorPayload(ctx, filteredBody, deps.patientMenu);
+      if (rosterHandledAll || keywordsHandledAll) return;
 
       await processWhatsAppIncomingMessage(
         firestoreDb,

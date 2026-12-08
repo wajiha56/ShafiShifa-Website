@@ -39,8 +39,9 @@ export function createRosterServices(params: {
   graphApiVersion?: string;
 }) {
   const directory = new SupabaseRosterDirectory(params.supabaseAdmin);
+  const store = new SupabaseRosterOverrideStore(params.supabaseAdmin);
   const handleCommand = createRosterWebhookHandler({
-    store: new SupabaseRosterOverrideStore(params.supabaseAdmin),
+    store,
     loadConfig: () => directory.load(),
   });
   /** Answers a message the person has just sent; pass "proactive" for a message we start. */
@@ -63,7 +64,7 @@ export function createRosterServices(params: {
       phoneNumberId: params.phoneNumberId,
       graphApiVersion: params.graphApiVersion,
     });
-  return { directory, handleCommand, reply, heartbeat, sendButtons };
+  return { directory, store, handleCommand, reply, heartbeat, sendButtons };
 }
 
 /** The parts of the roster services that tryHandleRosterPayload uses (lets tests pass fakes). */
