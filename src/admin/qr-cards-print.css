@@ -1,0 +1,226 @@
+/* Screen layout for /admin/qr-cards */
+.ssqr-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid #d6d3d1;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.ssqr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1c1917;
+}
+
+.ssqr-field select {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #a8a29e;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1c1917;
+  font-size: 14px;
+}
+
+.ssqr-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  color: #1c1917;
+  cursor: pointer;
+}
+
+.ssqr-notice {
+  margin: 16px 0;
+  padding: 16px;
+  border: 2px solid #000000;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #000000;
+  font-weight: 600;
+}
+
+.ssqr-sheets {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+  margin: 20px 0 40px;
+}
+
+/* A4 sheet: 210mm x 297mm, holding 4 A6 cards (105mm x 148.5mm) */
+.ssqr-sheet {
+  width: 210mm;
+  height: 297mm;
+  overflow: hidden;
+  background: #ffffff;
+  color: #000000;
+  display: grid;
+  grid-template-columns: repeat(2, 105mm);
+  grid-template-rows: repeat(2, 148.5mm);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+  box-sizing: border-box;
+}
+
+.ssqr-card {
+  width: 105mm;
+  height: 148.5mm;
+  padding: 8mm;
+  box-sizing: border-box;
+  border: 0.35mm dashed #555555;
+  background: #ffffff;
+  color: #000000;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ssqr-card-brand {
+  width: 100%;
+  border-bottom: 0.4mm solid #000000;
+  padding-bottom: 3mm;
+}
+
+.ssqr-brand-en {
+  font-size: 16pt;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.ssqr-brand-ur {
+  font-size: 18pt;
+  font-weight: 700;
+  line-height: 1.5;
+  margin-top: 1mm;
+}
+
+.ssqr-card-area {
+  margin: 2mm 0;
+}
+
+.ssqr-area-en {
+  font-size: 12pt;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.ssqr-area-ur {
+  font-size: 13pt;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.ssqr-area-tehsil {
+  font-size: 8.5pt;
+  margin-top: 1mm;
+}
+
+/* 48mm with the white quiet zone in the picture: the code itself is about 37mm */
+.ssqr-qr-wrap {
+  padding: 2mm;
+  background: #ffffff;
+  border: 0.35mm solid #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ssqr-qr-img {
+  width: 48mm;
+  height: 48mm;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.ssqr-card-type {
+  font-size: 10pt;
+  font-weight: 700;
+  margin-top: 2mm;
+}
+
+.ssqr-card-desc {
+  font-size: 8.5pt;
+  line-height: 1.35;
+  margin: 1mm 0;
+}
+
+.ssqr-card-desc-ur {
+  font-size: 9.5pt;
+  line-height: 1.55;
+  margin: 1mm 0;
+}
+
+.ssqr-card-footer {
+  width: 100%;
+  border-top: 0.4mm solid #000000;
+  padding-top: 2.5mm;
+  font-size: 9.5pt;
+  font-weight: 800;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .ssl-root,
+  .ssl-wrap {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    background: #ffffff !important;
+  }
+
+  .ssqr-sheets {
+    margin: 0;
+    gap: 0;
+  }
+
+  .ssqr-sheet {
+    box-shadow: none;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .ssqr-sheet:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .ssqr-card {
+    border: 0.35mm dashed #000000;
+  }
+}

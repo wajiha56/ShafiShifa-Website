@@ -44,6 +44,7 @@ import { handlePatientNavigatorPayload } from './patientNavigatorRuntime.ts';
 import type { PatientNavigatorDeps } from './patientNavigator.ts';
 import { getDefaultOptOutStore } from './optOuts.ts';
 import { handleCheckinButtonTap, type CheckinButtonDeps } from './checkinButton.ts';
+import { getCountryPack, isFeatureOn } from '../../src/shared/country/index.ts';
 import { isNodeInPilot } from '../../src/data/honeycombNodes.ts';
 
 const PK_PHONE_RE = /^92[0-9]{10}$/;
@@ -70,6 +71,7 @@ const AS_REPLY = { messageKind: 'direct_reply' } as const;
 
 /** Sign-up works only with a valid link secret and Supabase; without them do not ask anyone for a number. */
 function isOnboardingOn(): boolean {
+  if (!isFeatureOn(getCountryPack(process.env.COUNTRY_PACK), 'providerOnboarding')) return false;
   return (process.env.ONBOARDING_LINK_SECRET || '').length >= MIN_ONBOARDING_SECRET_LENGTH && !!getServerSupabase();
 }
 

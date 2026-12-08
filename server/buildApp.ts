@@ -18,6 +18,9 @@ import { mountAiTriage } from './ai/mountAiTriage.ts';
 import { mountHoneycomb } from './honeycomb/mountHoneycomb.ts';
 import { mountDemoApiV1 } from './demo/mountDemoApiV1.ts';
 import { mountDoctorSummary } from './directory/mountDoctorSummary.ts';
+import { mountFhir } from './fhir/mountFhir.ts';
+import { loadFhirSource } from './fhir/loadFhirSource.ts';
+import { getCountryPack } from '../src/shared/country/index.ts';
 import { mountQueues } from './admin/mountQueues.ts';
 
 /**
@@ -25,6 +28,7 @@ import { mountQueues } from './admin/mountQueues.ts';
  * (Express matches the first route that fits, so order matters). Add the SPA last (server/static/mountSpa.ts).
  */
 export function buildApp() {
+  getCountryPack(process.env.COUNTRY_PACK); // a wrong code stops the server here, not on a patient's message
   const shell = createApp();
   const { app } = shell;
   const ctx: ServerContext = {
@@ -54,6 +58,12 @@ export function buildApp() {
   mountHoneycomb(app, ctx);
   // Admin queues for ShafiPharm orders and Home Shifa bookings (/admin/queues page).
   mountQueues(app);
+  // Read-only provider directory for other health systems. Off unless FHIR_DIRECTORY_ENABLED=true.
+  mountFhir(app, {
+    enabled: process.env.FHIR_DIRECTORY_ENABLED === 'true',
+    loadSource: () => loadFhirSource(ctx),
+    rateLimiter: ctx.apiLimiter,
+  });
   // Real /api/v1 routes go before the demo block, which 404s every /api/v1 path while demo is off.
   mountDoctorSummary(app);
   mountDemoApiV1(app, ctx);

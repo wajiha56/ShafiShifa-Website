@@ -11,6 +11,9 @@ import type { RosterLang } from './specialtyLabels';
 
 export { ROSTER_PATHS, isRosterRoute } from './rosterPaths';
 
+// Loaded only on its own page: its print rules (A4, no margins) must not change how other pages print.
+const QrCardsAdminPage = React.lazy(() => import('../admin/QrCardsAdminPage').then((m) => ({ default: m.QrCardsAdminPage })));
+
 const NAV = [
   { href: '/live-gujranwala', en: 'Roster now', ur: 'ابھی' },
   { href: '/live-gujranwala/departments', en: '40 departments', ur: 'شعبے' },
@@ -58,6 +61,13 @@ export function RosterRoutes({ route, lang, onBack }: { route: string; lang: Ros
 
   if (path === '/admin/roster') return <RosterAdminPanel onBack={onBack} />;
   if (path === '/admin/queues') return <QueuesAdminPanel onBack={onBack} />;
+  if (path === '/admin/qr-cards') {
+    return (
+      <React.Suspense fallback={null}>
+        <QrCardsAdminPage onBack={onBack} />
+      </React.Suspense>
+    );
+  }
   if (!supabase) return <NotConfigured onBack={onBack} />;
   if (path === '/tv') return <TvChannelPage supabase={supabase} onBack={onBack} />;
 

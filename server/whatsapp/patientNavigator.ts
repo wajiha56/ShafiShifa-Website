@@ -10,6 +10,7 @@ import {
   type NightCoverStateInput,
   type ShiftRule,
 } from '../../src/roster/evaluateHourlyRoster.ts';
+import { getCountryPack, isFeatureOn } from '../../src/shared/country/index.ts';
 import { isRosterCommand } from '../../src/roster/createGujranwalaWebhook.ts';
 import { parseOnboardingKeyword } from './providerOnboarding.ts';
 import {
@@ -128,7 +129,7 @@ const MENU_TRIGGER_WORDS = new Set<string>([
 ]);
 
 export function isPatientNavigatorEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return (env.WHATSAPP_PATIENT_MENU || '').trim().toLowerCase() === 'true';
+  return (env.WHATSAPP_PATIENT_MENU || '').trim().toLowerCase() === 'true' && isFeatureOn(getCountryPack(env.COUNTRY_PACK), 'patientMenu');
 }
 
 export function isPatientMenuActive(config: PatientNavigatorConfig): boolean {
