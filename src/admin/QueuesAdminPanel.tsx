@@ -1,6 +1,9 @@
 import React, { useState } from "react";
+import { getHoneycombNode } from "../data/honeycombNodes";
+import { departmentBySlug } from "../data/shafiDepartments";
+import { isProviderCategory, PROVIDER_FIELD_SPECS } from "../shared/providerOnboardingFields";
 
-type Tab = "orders" | "home-shifa";
+type Tab = "orders" | "home-shifa" | "providers";
 
 interface OrderItem {
   id?: string;
@@ -36,6 +39,30 @@ interface AdminBooking {
   nextStatuses: string[];
 }
 
+interface AdminProvider {
+  id: string;
+  category: string | null;
+  status: string;
+  createdAt: string | null;
+  nodeId: number | null;
+  entityName: string | null;
+  licenceId: string | null;
+  contactWhatsapp: string | null;
+  source: string | null;
+  phoneVerifiedAt: string | null;
+  consentPublicAt: string | null;
+  consentTextVersion: string | null;
+  details: Record<string, unknown>;
+  reviewNote: string | null;
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+  checkedRegister: string | null;
+  checkedAt: string | null;
+  coldChainAvailable: boolean;
+  duplicateLicence: boolean;
+  nextStatuses: string[];
+}
+
 const ORDER_STATUS_OPTIONS = [
   { value: "pending", label: "Pending / زیر التوا" },
   { value: "confirmed", label: "Confirmed / کنفرم" },
@@ -51,6 +78,13 @@ const BOOKING_STATUS_OPTIONS = [
   { value: "Cancelled", label: "Cancelled / منسوخ" },
 ] as const;
 
+const PROVIDER_STATUS_OPTIONS = [
+  { value: "Pending_HBCS_Audit", label: "Pending audit / آڈٹ کا انتظار" },
+  { value: "Needs_Info", label: "Needs info / مزید معلومات درکار" },
+  { value: "Approved", label: "Approved / منظور" },
+  { value: "Rejected", label: "Rejected / مسترد" },
+] as const;
+
 const STATUS_LABELS: Record<string, string> = {
   pending: "Pending / زیر التوا",
   confirmed: "Confirmed / کنفرم",
@@ -61,6 +95,10 @@ const STATUS_LABELS: Record<string, string> = {
   Confirmed: "Confirmed / کنفرم",
   Visited: "Visited / وزٹ مکمل",
   Cancelled: "Cancelled / منسوخ",
+  Pending_HBCS_Audit: "Pending audit / آڈٹ کا انتظار",
+  Needs_Info: "Needs info / مزید معلومات درکار",
+  Approved: "Approved / منظور",
+  Rejected: "Rejected / مسترد",
 };
 
 const NEXT_ACTION_LABELS: Record<string, string> = {
@@ -72,6 +110,40 @@ const NEXT_ACTION_LABELS: Record<string, string> = {
   Visited: "Mark visited / وزٹ مکمل درج کریں",
   Cancelled: "Cancel / منسوخ کریں",
 };
+
+const CATEGORY_REGISTER: Record<string, string> = {
+  Doctor: "PMDC",
+  Lab: "PHC",
+  Pharmacy_HBCS: "Punjab drug sale licence",
+  Device_Dealer: "DRAP",
+};
+
+const CATEGORY_LABELS: Record<string, string> = {
+  Doctor: "Doctor / ڈاکٹر",
+  Lab: "Lab / لیبارٹری",
+  Pharmacy_HBCS: "Pharmacy / فارمیسی",
+  Device_Dealer: "Medical device dealer / طبی آلات ڈیلر",
+  Gateway_UC: "Union council gateway (website form)",
+  Allied_Health: "Allied health (website form)",
+};
+
+/** Every form field with its plain label, including the ones left blank. Website rows have no form details. */
+function providerDetails(p: AdminProvider): Array<[string, string]> {
+  if (p.source !== "whatsapp" || !isProviderCategory(p.category)) {
+    return p.category === "Pharmacy_HBCS" ? [["Cold chain (fridge) for medicines", p.coldChainAvailable ? "Yes" : "No"]] : [];
+  }
+  return PROVIDER_FIELD_SPECS[p.category]
+    .filter((f) => f.type !== "node" && f.type !== "consent")
+    .map((f) => {
+      const v = p.details[f.key];
+      const dept = f.type === "department" ? departmentBySlug(String(v ?? "")) : undefined;
+      const text =
+        v === null || v === undefined || v === "" ? "Not provided" : v === true ? "Yes" : v === false ? "No" : dept ? `${dept.nameEn} (${dept.medicalNameEn})` : String(v);
+      return [f.label.en, text];
+    });
+}
+
+const EMPTY_DRAFT = { checkedRegister: "", checkedAt: "", note: "" };
 
 const isCancelStatus = (status: string) =>
   status === "cancelled" || status === "Cancelled";
@@ -96,6 +168,10 @@ export const QueuesAdminPanel: React.FC<{ onBack?: () => void }> = ({ onBack }) 
   const [statusFilter, setStatusFilter] = useState("");
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [bookings, setBookings] = useState<AdminBooking[]>([]);
+  const [providers, setProviders] = useState<AdminProvider[]>([]);
+  const [reviewDrafts, setReviewDrafts] = useState<
+    Record<string, { checkedRegister: string; checkedAt: string; note: string }>
+  >({});
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -130,9 +206,12 @@ export const QueuesAdminPanel: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       if (targetTab === "orders") {
         const data = await requestJson(`/api/admin/queues/orders${query}`);
         setOrders(Array.isArray(data.orders) ? data.orders : []);
-      } else {
+      } else if (targetTab === "home-shifa") {
         const data = await requestJson(`/api/admin/queues/home-shifa${query}`);
         setBookings(Array.isArray(data.bookings) ? data.bookings : []);
+      } else {
+        const data = await requestJson(`/api/admin/queues/providers${query}`);
+        setProviders(Array.isArray(data.providers) ? data.providers : []);
       }
       setLoaded(true);
     } catch (err) {
@@ -204,8 +283,48 @@ export const QueuesAdminPanel: React.FC<{ onBack?: () => void }> = ({ onBack }) 
     }
   }
 
+  const getDraft = (p: AdminProvider) => reviewDrafts[p.id] ?? EMPTY_DRAFT;
+  const updateDraft = (id: string, patch: Partial<typeof EMPTY_DRAFT>) =>
+    setReviewDrafts((prev) => ({ ...prev, [id]: { ...(prev[id] ?? EMPTY_DRAFT), ...patch } }));
+
+  async function handleProviderReview(provider: AdminProvider, action: "approve" | "needs_info" | "reject") {
+    const draft = getDraft(provider);
+    const key = `provider-reject:${provider.id}`;
+    if (action === "reject" && confirmCancelKey !== key) {
+      setConfirmCancelKey(key);
+      return;
+    }
+    setConfirmCancelKey(null);
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await requestJson(`/api/admin/queues/providers/${encodeURIComponent(provider.id)}/review`, {
+        method: "POST",
+        body: JSON.stringify({
+          action,
+          seenStatus: provider.status,
+          checkedRegister: action === "approve" ? draft.checkedRegister : undefined,
+          checkedAt: action === "approve" ? draft.checkedAt : undefined,
+          note: draft.note || undefined,
+        }),
+      });
+      setReviewDrafts(({ [provider.id]: _done, ...rest }) => rest);
+      await loadQueue("providers", statusFilter);
+      setNotice("Saved. Nothing was sent or published.");
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const filterOptions =
-    tab === "orders" ? ORDER_STATUS_OPTIONS : BOOKING_STATUS_OPTIONS;
+    tab === "orders"
+      ? ORDER_STATUS_OPTIONS
+      : tab === "home-shifa"
+        ? BOOKING_STATUS_OPTIONS
+        : PROVIDER_STATUS_OPTIONS;
 
   return (
     <div className="ssl-root">
@@ -292,6 +411,19 @@ export const QueuesAdminPanel: React.FC<{ onBack?: () => void }> = ({ onBack }) 
             onClick={() => handleTabChange("home-shifa")}
           >
             Home Shifa / ہوم شفا
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "providers"}
+            className="ssl-lang"
+            style={{
+              ...buttonStyle,
+              fontWeight: tab === "providers" ? 700 : 400,
+            }}
+            onClick={() => handleTabChange("providers")}
+          >
+            Providers / فراہم کنندگان
           </button>
         </div>
 
@@ -390,7 +522,7 @@ export const QueuesAdminPanel: React.FC<{ onBack?: () => void }> = ({ onBack }) 
               ))}
             </div>
           </section>
-        ) : (
+        ) : tab === "home-shifa" ? (
           <section aria-label="Home Shifa bookings">
             {loaded && bookings.length === 0 && (
               <p className="ssl-admin-summary">No bookings found.</p>
@@ -457,6 +589,150 @@ export const QueuesAdminPanel: React.FC<{ onBack?: () => void }> = ({ onBack }) 
                   )}
                 </article>
               ))}
+            </div>
+          </section>
+        ) : (
+          <section aria-label="Provider applications">
+            <p className="ssl-admin-summary">
+              Approve only records your licence check. Nothing is sent to the provider and nothing is published yet.
+            </p>
+            {loaded && providers.length === 0 && (
+              <p className="ssl-admin-summary">No provider applications found.</p>
+            )}
+            <div className="ssl-admin-grid">
+              {providers.map((provider) => {
+                const draft = getDraft(provider);
+                const details = providerDetails(provider);
+                const canApprove = provider.nextStatuses.includes("Approved");
+                const canNeedsInfo = provider.nextStatuses.includes("Needs_Info");
+                const canReject = provider.nextStatuses.includes("Rejected");
+
+                return (
+                  <article key={provider.id} className="ssl-area">
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        flexWrap: "wrap",
+                        gap: "8px",
+                      }}
+                    >
+                      <strong>{provider.entityName ?? "Not provided"}</strong>
+                      <span>{STATUS_LABELS[provider.status] ?? provider.status}</span>
+                    </div>
+
+                    {provider.duplicateLicence && (
+                      <div role="alert" className="ssl-admin-msg ssl-admin-msg--err">
+                        Warning: another application has the same licence number ({provider.licenceId}).
+                      </div>
+                    )}
+
+                    <div>Category: {CATEGORY_LABELS[provider.category ?? ""] ?? "Not provided"}</div>
+                    <div>Licence: {provider.licenceId ?? "Not provided"}</div>
+                    <div>Area: {provider.nodeId == null ? "Not provided" : `${getHoneycombNode(provider.nodeId).area_en} (node ${provider.nodeId})`}</div>
+                    <div>WhatsApp: {provider.contactWhatsapp ?? "Not provided"}</div>
+                    <div>Source: {provider.source ?? "Not provided"}</div>
+                    <div>Submitted: {provider.createdAt ?? "Not provided"}</div>
+                    {provider.status === "Approved" && provider.checkedRegister && provider.checkedAt && (
+                      <div>
+                        Licence checked by Shafi Shifa on {provider.checkedAt.slice(0, 10)} ({provider.checkedRegister})
+                      </div>
+                    )}
+                    {provider.reviewNote && <div>Review note: {provider.reviewNote}</div>}
+
+                    {details.map(([label, value]) => (
+                      <div key={label}>
+                        <strong>{label}:</strong> {value}
+                      </div>
+                    ))}
+
+                    {provider.nextStatuses.length > 0 && (
+                      <div style={{ marginTop: "12px", display: "grid", gap: "8px" }}>
+                        {canApprove && (
+                          <>
+                            <label className="ssl-select">
+                              Official register
+                              <select
+                                value={draft.checkedRegister}
+                                onChange={(e) =>
+                                  updateDraft(provider.id, { checkedRegister: e.target.value })
+                                }
+                                style={{ minHeight: "44px" }}
+                              >
+                                <option value="">Select register</option>
+                                <option value={CATEGORY_REGISTER[provider.category ?? ""]}>
+                                  {CATEGORY_REGISTER[provider.category ?? ""]}
+                                </option>
+                              </select>
+                            </label>
+                            <label className="ssl-select">
+                              Licence checked date
+                              <input
+                                type="date"
+                                value={draft.checkedAt}
+                                onChange={(e) =>
+                                  updateDraft(provider.id, { checkedAt: e.target.value })
+                                }
+                                style={{ minHeight: "44px" }}
+                              />
+                            </label>
+                          </>
+                        )}
+
+                        <label className="ssl-select">
+                          Review note (3–500 chars for Needs info / Reject)
+                          <textarea
+                            rows={2}
+                            maxLength={500}
+                            value={draft.note}
+                            onChange={(e) =>
+                              updateDraft(provider.id, { note: e.target.value })
+                            }
+                          />
+                        </label>
+
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                          {canApprove && (
+                            <button
+                              type="button"
+                              className="ssl-lang"
+                              style={buttonStyle}
+                              disabled={busy || !draft.checkedRegister || !draft.checkedAt}
+                              onClick={() => handleProviderReview(provider, "approve")}
+                            >
+                              Approve / منظور کریں
+                            </button>
+                          )}
+                          {canNeedsInfo && (
+                            <button
+                              type="button"
+                              className="ssl-lang"
+                              style={buttonStyle}
+                              disabled={busy}
+                              onClick={() => handleProviderReview(provider, "needs_info")}
+                            >
+                              Needs info / مزید معلومات
+                            </button>
+                          )}
+                          {canReject && (
+                            <button
+                              type="button"
+                              className="ssl-lang"
+                              style={buttonStyle}
+                              disabled={busy}
+                              onClick={() => handleProviderReview(provider, "reject")}
+                            >
+                              {confirmCancelKey === `provider-reject:${provider.id}`
+                                ? "Tap again: reject is final / مستقل مسترد کرنے کے لیے دوبارہ دبائیں"
+                                : "Reject / مسترد کریں"}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
             </div>
           </section>
         )}

@@ -2,14 +2,15 @@ import type { Express } from 'express';
 import { createClient } from '@supabase/supabase-js';
 import { readRosterEnv } from '../roster/rosterWebhook.ts';
 import { sendMetaWhatsAppAlert } from '../metaWhatsAppNotification.ts';
-import { createQueueAdminRouter, type QueueStores } from './queueAdmin.ts';
+import { createQueueAdminRouter, type ProviderStatus, type QueueStores } from './queueAdmin.ts';
 
 type Row = Record<string, unknown>;
 
 const byNewest = (a: Row, b: Row, key: string) => String(b[key] ?? '').localeCompare(String(a[key] ?? ''));
 
 /**
- * /api/admin/queues — ShafiPharm orders (Firestore) and Home Shifa bookings (Supabase).
+ * /api/admin/queues — ShafiPharm orders (Firestore), Home Shifa bookings (Supabase),
+ * and HBCS provider onboarding applications (Supabase).
  * Same admin token as /api/admin/roster (ROSTER_ADMIN_SECRET). Admin page: /admin/queues.
  */
 export function mountQueues(app: Express) {
@@ -58,6 +59,37 @@ export function mountQueues(app: Express) {
       if (!supabase) throw new Error('Supabase is not configured');
       const { error } = await supabase.from('home_shifa_bookings').update(patch).eq('id', id);
       if (error) throw new Error(error.message);
+    },
+    async listProviders(limit) {
+      if (!supabase) throw new Error('Supabase is not configured');
+      const { data, error } = await supabase
+        .from('hbcs_onboarding_queue')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(limit);
+      if (error) throw new Error(error.message);
+      return (data ?? []) as Row[];
+    },
+    async getProvider(id) {
+      if (!supabase) throw new Error('Supabase is not configured');
+      const { data, error } = await supabase
+        .from('hbcs_onboarding_queue')
+        .select('*')
+        .eq('id', id)
+        .limit(1);
+      if (error) throw new Error(error.message);
+      return ((data ?? [])[0] as Row | undefined) ?? null;
+    },
+    async updateProviderReview(id: string, expectedStatus: ProviderStatus, patch: Row) {
+      if (!supabase) throw new Error('Supabase is not configured');
+      const { data, error } = await supabase
+        .from('hbcs_onboarding_queue')
+        .update(patch)
+        .eq('id', id)
+        .eq('verification_status', expectedStatus)
+        .select('id');
+      if (error) throw new Error(error.message);
+      return Array.isArray(data) && data.length > 0;
     },
     sendWhatsApp: (to, text) => sendMetaWhatsAppAlert({ to, text }),
   };

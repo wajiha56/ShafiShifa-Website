@@ -164,14 +164,14 @@ export function createApp(): AppShell {
 
   const imageRouteLimiter = express.json({ limit: '6mb' });
 
-  // 5. Server request logging (API and error responses only; ignore Vite internal module requests)
+  // 5. Server request logging, path only: queries can hold secrets such as the /join link token (API and error responses only; ignore Vite internal module requests)
   app.use((req, res, next) => {
     const isApi = req.originalUrl.startsWith('/api');
     const start = Date.now();
     res.on('finish', () => {
       if (isApi || res.statusCode >= 400) {
         const duration = Date.now() - start;
-        console.log(`[HTTP] ${req.method} ${req.originalUrl} - Status: ${res.statusCode} - Duration: ${duration}ms`);
+        console.log(`[HTTP] ${req.method} ${req.originalUrl.split('?')[0]} - Status: ${res.statusCode} - Duration: ${duration}ms`);
       }
     });
     next();
