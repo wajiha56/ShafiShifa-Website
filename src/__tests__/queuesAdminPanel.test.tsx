@@ -246,7 +246,7 @@ describe("QueuesAdminPanel", () => {
     });
 
     expect(
-      await screen.findByText("Saved. WhatsApp not sent (no_valid_phone).")
+      await screen.findByText("Saved. Not sent: no valid Pakistani mobile number.")
     ).toBeTruthy();
   });
 

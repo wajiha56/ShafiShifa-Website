@@ -54,6 +54,7 @@ import { maskIdentifier } from '../site/accountDeletion.ts';
  *   - roster_authorized_senders (phone_normalized)
  *   - whatsapp_onboarding_sessions (phone_normalized)
  *   - patients (external table if present; missing-table errors are ignored safely)
+ *   - whatsapp_opt_outs is KEPT on purpose: it holds only a salted hash, so a deleted person who sent STOP is never messaged again.
  */
 
 export const FIRESTORE_DELETE_BY_DOC_ID = [

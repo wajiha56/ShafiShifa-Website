@@ -10,7 +10,7 @@ import { SupabaseRosterDirectory } from "./SupabaseRosterDirectory";
 import { SupabaseHeartbeatAdapter } from "./SupabaseHeartbeatAdapter";
 import { handleHeartbeatButton, type HeartbeatButton, type HeartbeatStoreAdapter } from "./rosterHeartbeat";
 import { sendWhatsAppButtons } from "./sendWhatsAppButtons";
-import { graphVersion } from "../whatsapp/cloudApi";
+import { graphVersion, type OutgoingMessageKind } from "../whatsapp/cloudApi";
 import { maskPhone } from "../admin/queueAdmin";
 
 export { isRosterCommand };
@@ -43,8 +43,10 @@ export function createRosterServices(params: {
     store: new SupabaseRosterOverrideStore(params.supabaseAdmin),
     loadConfig: () => directory.load(),
   });
-  const reply = (toPhone: string, body: string) =>
+  /** Answers a message the person has just sent; pass "proactive" for a message we start. */
+  const reply = (toPhone: string, body: string, messageKind: OutgoingMessageKind = "direct_reply") =>
     sendWhatsAppCloudReply({
+      messageKind,
       toPhone,
       body,
       accessToken: params.accessToken,

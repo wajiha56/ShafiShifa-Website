@@ -174,7 +174,7 @@ export function mountJoinApi(
       overrides?.replyWhatsApp !== undefined
         ? overrides.replyWhatsApp
         : ctx.rosterServices
-          ? (toPhone: string, body: string) => ctx.rosterServices!.reply(toPhone, body)
+          ? (toPhone: string, body: string) => ctx.rosterServices!.reply(toPhone, body, 'proactive')
           : async (toPhone: string, body: string) => {
               await sendMetaWhatsAppAlert({ to: toPhone, text: body });
             };

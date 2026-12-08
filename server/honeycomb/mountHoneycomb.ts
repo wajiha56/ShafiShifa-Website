@@ -1,4 +1,5 @@
 import { resolveWhatsAppCredentials } from '../whatsapp/cloudApi.ts';
+import { run830amCheckin, run9amDowngradeSupabase } from './checkinCron.ts';
 import crypto from 'node:crypto';
 import type { Express, Request, Response } from 'express';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
@@ -392,15 +393,10 @@ export function mountHoneycomb(app: Express, ctx: ServerContext) {
       return res.status(503).json({ error: 'Supabase service credentials not configured.' });
     }
     try {
-      const { data, error } = await sb
-        .from('top6_directory')
-        .update({ live_status_color: 'Slate Gray' })
-        .neq('live_status_color', 'Crimson')
-        .select('id');
-      if (error) return res.status(500).json({ error: 'Failed to execute 9:00 AM auto-downgrade.' });
+      const { updatedCount } = await run9amDowngradeSupabase(sb);
       return res.json({
         message: '9:00 AM Auto-Downgrade executed',
-        updated_count: (data ?? []).length,
+        updated_count: updatedCount,
       });
     } catch {
       return res.status(500).json({ error: 'Failed to execute 9:00 AM auto-downgrade.' });
@@ -411,7 +407,12 @@ export function mountHoneycomb(app: Express, ctx: ServerContext) {
   app.post('/api/cron/830am-checkin', async (req, res) => {
     if (!verifyCronSecret(req, res)) return;
     const sb = getServerSupabase();
-    const { accessToken: token, phoneNumberId: phoneId, graphApiVersion: graphVer } = resolveWhatsAppCredentials();
+    const templateName = (process.env.WHATSAPP_CHECKIN_TEMPLATE || '').trim();
+    const { accessToken: token, phoneNumberId: phoneId } = resolveWhatsAppCredentials();
+
+    if (!templateName) {
+      return res.status(503).json({ error: 'WHATSAPP_CHECKIN_TEMPLATE is not set. Nothing was sent.' });
+    }
 
     if (!sb || !token || !phoneId) {
       return res.status(503).json({ error: 'Supabase or Meta WhatsApp credentials are not configured.' });
@@ -425,55 +426,7 @@ export function mountHoneycomb(app: Express, ctx: ServerContext) {
         .not('contact_whatsapp', 'is', null);
       if (error) return res.status(500).json({ error: 'Failed to read verified clinics.' });
 
-      const clinics = data ?? [];
-      let sentCount = 0;
-      const errors: Array<{ id: string; status: number }> = [];
-
-      for (const clinic of clinics) {
-        const phone = String(clinic.contact_whatsapp || '').trim();
-        if (!phone) continue;
-        const resp = await fetch(`https://graph.facebook.com/${graphVer}/${phoneId}/messages`, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            messaging_product: 'whatsapp',
-            recipient_type: 'individual',
-            to: phone,
-            type: 'interactive',
-            interactive: {
-              type: 'button',
-              header: { type: 'text', text: 'Shafi Shifa • Daily 8:30 AM Check-In' },
-              body: {
-                text: `Assalam-o-Alaikum *${clinic.name}* (Node ${clinic.node_id}),\n\nTap below before *9:00 AM* to keep your live OPD status *EMERALD GREEN* for online patient tokens today.`,
-              },
-              footer: { text: 'Honeybee Code Studio • Gujranwala Network' },
-              action: {
-                buttons: [
-                  {
-                    type: 'reply',
-                    reply: {
-                      id: `CONFIRM_EMERALD_${clinic.id}`,
-                      title: 'Confirm Emerald Status',
-                    },
-                  },
-                ],
-              },
-            },
-          }),
-        });
-        if (resp.ok) sentCount += 1;
-        else errors.push({ id: String(clinic.id), status: resp.status });
-      }
-
-      return res.json({
-        status: '8:30 AM Check-In Broadcast Complete',
-        total_verified_clinics: clinics.length,
-        messages_sent: sentCount,
-        errors,
-      });
+      return res.json(await run830amCheckin({ clinics: data ?? [], templateName }));
     } catch {
       return res.status(500).json({ error: 'Failed to send 8:30 AM check-in messages.' });
     }

@@ -1,3 +1,4 @@
+import { createInMemoryOptOutStore } from '../../server/whatsapp/optOuts.ts';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import express from 'express';
@@ -227,6 +228,7 @@ describe('handleOnboardingText', () => {
         now: () => t0,
         secret: TEST_SECRET,
         joinBaseUrl: 'https://shafishifa.com/join',
+        optOuts: createInMemoryOptOutStore(),
         sessions,
         reply: async (to, body) => {
           replies.push({ to, body });
@@ -259,6 +261,7 @@ describe('handleOnboardingText', () => {
         now: () => t0,
         secret: TEST_SECRET,
         joinBaseUrl: 'https://shafishifa.com/join',
+        optOuts: createInMemoryOptOutStore(),
         sessions,
         reply,
       }
@@ -271,6 +274,7 @@ describe('handleOnboardingText', () => {
         now: () => t1,
         secret: TEST_SECRET,
         joinBaseUrl: 'https://shafishifa.com/join',
+        optOuts: createInMemoryOptOutStore(),
         sessions,
         reply,
       }
@@ -287,6 +291,7 @@ describe('handleOnboardingText', () => {
       now: () => t0,
       secret: TEST_SECRET,
       joinBaseUrl: 'https://shafishifa.com/join',
+      optOuts: createInMemoryOptOutStore(),
       sessions,
       reply: async (to: string, body: string) => {
         replies.push({ to, body });
@@ -321,6 +326,7 @@ describe('handleOnboardingText', () => {
         now: () => t0,
         secret: TEST_SECRET,
         joinBaseUrl: 'https://shafishifa.com/join',
+        optOuts: createInMemoryOptOutStore(),
         sessions,
         reply: async (to, body) => {
           replies.push({ to, body });
@@ -346,6 +352,7 @@ describe('handleOnboardingText', () => {
         now: () => t0,
         secret: TEST_SECRET,
         joinBaseUrl: 'https://shafishifa.com/join',
+        optOuts: createInMemoryOptOutStore(),
         sessions,
         reply,
       }

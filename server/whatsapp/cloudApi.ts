@@ -1,3 +1,17 @@
+/**
+ * Shafi Shifa (شافی شفا) · The one sender for Meta's WhatsApp Cloud API (SS-1), with the one STOP check (SS-3).
+ * A message is "proactive" unless the caller says otherwise: it is not sent when the person is on
+ * whatsapp_opt_outs ("opted_out") or when that list cannot be read ("opt_out_check_failed").
+ */
+import { getDefaultOptOutStore, type OptOutStore } from './optOuts.ts';
+
+/**
+ * proactive: we start it. direct_reply: answers a message the person has just sent (the STOP
+ * confirmation too). team_alert: to our own META_ADMIN_WHATSAPP_TO number, so a new booking alert
+ * is not lost when the STOP list is down.
+ */
+export type OutgoingMessageKind = 'proactive' | 'direct_reply' | 'team_alert';
+
 export type Recipient = { phone: string } | { bsuid: string };
 
 export type CloudApiSendResult =
@@ -26,6 +40,10 @@ export interface CloudApiOptions {
   graphApiVersion?: string;
   fetchImpl?: typeof fetch;
   env?: Record<string, string | undefined>;
+  /** Default "proactive". */
+  messageKind?: OutgoingMessageKind;
+  /** For tests; default is the Supabase list. */
+  optOutStore?: OptOutStore | null;
 }
 
 const DEFAULT_GRAPH_VERSION = 'v25.0';
@@ -98,7 +116,19 @@ function formatRecipientFields(
   return null;
 }
 
+async function stopListBlock(recipient: Recipient, options: CloudApiOptions): Promise<string | null> {
+  if ((options.messageKind ?? 'proactive') !== 'proactive') return null;
+  const store = options.optOutStore !== undefined ? options.optOutStore : getDefaultOptOutStore(options.env);
+  const status = store ? await store.isOptedOut(recipient).catch(() => null) : null;
+  if (!status || status.ok === false) {
+    console.error('[WhatsApp Cloud API] not sent: the STOP list could not be read (check RATE_LIMIT_HASH_SALT and whatsapp_opt_outs).');
+    return 'opt_out_check_failed';
+  }
+  return status.optedOut ? 'opted_out' : null;
+}
+
 async function postGraphMessage(
+  recipient: Recipient,
   payload: Record<string, unknown>,
   options: CloudApiOptions = {}
 ): Promise<CloudApiSendResult> {
@@ -115,6 +145,9 @@ async function postGraphMessage(
   if (!creds.accessToken || !creds.phoneNumberId) {
     return { ok: false, reason: 'whatsapp_not_configured' };
   }
+
+  const blocked = await stopListBlock(recipient, options);
+  if (blocked) return { ok: false, reason: blocked };
 
   const doFetch = options.fetchImpl ?? fetch;
   const endpoint = `https://graph.facebook.com/${creds.graphApiVersion}/${creds.phoneNumberId}/messages`;
@@ -207,6 +240,7 @@ export async function sendText(
   }
 
   return postGraphMessage(
+    recipient,
     {
       messaging_product: 'whatsapp',
       recipient_type: 'individual',
@@ -235,6 +269,7 @@ export async function sendButtons(
   }
 
   return postGraphMessage(
+    recipient,
     {
       messaging_product: 'whatsapp',
       recipient_type: 'individual',
@@ -298,6 +333,7 @@ export async function sendList(
   }
 
   return postGraphMessage(
+    recipient,
     {
       messaging_product: 'whatsapp',
       recipient_type: 'individual',
@@ -348,6 +384,7 @@ export async function sendTemplate(
   });
 
   return postGraphMessage(
+    recipient,
     {
       messaging_product: 'whatsapp',
       recipient_type: 'individual',
@@ -373,6 +410,7 @@ export async function sendContactRequest(
   }
 
   return postGraphMessage(
+    recipient,
     {
       messaging_product: 'whatsapp',
       recipient_type: 'individual',

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { getHoneycombNode } from "../data/honeycombNodes";
 import { departmentBySlug } from "../data/shafiDepartments";
 import { isProviderCategory, PROVIDER_FIELD_SPECS } from "../shared/providerOnboardingFields";
+import { formatWhatsAppDeliveryNote } from "./whatsappDeliveryNote";
 
 type Tab = "orders" | "home-shifa" | "providers";
 
@@ -270,12 +271,7 @@ export const QueuesAdminPanel: React.FC<{ onBack?: () => void }> = ({ onBack }) 
       }
       setLoaded(true);
 
-      if (result.whatsapp?.sent) {
-        setNotice("Saved. WhatsApp sent.");
-      } else {
-        const reason = result.whatsapp?.reason ?? "unavailable";
-        setNotice(`Saved. WhatsApp not sent (${reason}).`);
-      }
+      setNotice(`Saved. ${formatWhatsAppDeliveryNote(result.whatsapp ?? { sent: false })}`);
     } catch (err) {
       setError((err as Error).message);
     } finally {

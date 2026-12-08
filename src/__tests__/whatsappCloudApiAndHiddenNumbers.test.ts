@@ -1,4 +1,9 @@
 import crypto from 'node:crypto';
+import { createInMemoryOptOutStore, setDefaultOptOutStore } from '../../server/whatsapp/optOuts.ts';
+
+beforeEach(() => setDefaultOptOutStore(createInMemoryOptOutStore()));
+afterEach(() => setDefaultOptOutStore(undefined));
+
 import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
