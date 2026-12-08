@@ -20,6 +20,10 @@ import {
   type ClinicalDepartment,
   type DoctorProfile,
 } from '../data/departments';
+import type { CertifiedProfile } from '../honeybee/useHoneybee';
+import { inDepartment, visibleSamples } from '../honeybee/sampleRetirement';
+import { LicenceCheckedBadge } from './LicenceCheckedBadge';
+import { NoProviderYet } from './NoProviderYet';
 import { pharmImage } from '../data/productImages';
 import { getAuthUser } from '../lib/firebase';
 import { ShafiPharmLink } from './ShafiPharmLink';
@@ -32,6 +36,8 @@ interface ConsoleProps {
   onAddToCart: (product: PharmacyProduct) => void;
   onOpenPrescriptionModal: () => void;
   onBookDoctor: (doc: DoctorProfile, dept: ClinicalDepartment) => void;
+  certifiedProfiles?: CertifiedProfile[];
+  showSamples?: boolean;
 }
 
 /** @deprecated legacy 5-stage journey, kept for reference (owner rule: never discard). Use SIX_STAGES. */
@@ -67,7 +73,12 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
   onAddToCart,
   onOpenPrescriptionModal,
   onBookDoctor,
+  certifiedProfiles = [],
+  showSamples = true,
 }) => {
+  /** The certified doctor of a department, else its sample while samples are still shown, else nobody. */
+  const doctorFor = (dept: ClinicalDepartment): DoctorProfile | undefined =>
+    certifiedProfiles.find((p) => inDepartment(dept, p)) ?? visibleSamples(dept, certifiedProfiles, showSamples)[0];
   const [matchGender, setMatchGender] = useState<'female' | 'male' | 'child'>('female');
   const [matchRegion, setMatchRegion] = useState('Chest & Heart');
   const [matchMode, setMatchMode] = useState<'medicine' | 'surgery'>('medicine');
@@ -372,29 +383,43 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
               </a>
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {ALL_DEPARTMENTS.slice(0, 6).map((dept) => (
-                <div
-                  key={dept.id}
-                  className="p-4 rounded-xl border border-stone-200 bg-[#FAF7F0] flex flex-col justify-between gap-3"
-                >
-                  <div>
-                    {dept.doctors[0].isSample ? (
-                      <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border border-amber-700/40 bg-amber-50 text-amber-900">Sample listing</span>
-                    ) : (
-                      <div className="text-xs font-courier text-emerald-900 font-semibold">{dept.doctors[0].pmdcNumber}</div>
-                    )}
-                    <div className="font-semibold text-stone-900 text-sm mt-0.5">{dept.doctors[0].name}</div>
-                    <div className="text-xs text-stone-700">{dept.nameEn}</div>
-                    <div className="text-xs text-stone-500 mt-1">{dept.doctors[0].hospital}</div>
-                  </div>
-                  <button
-                    onClick={() => onBookDoctor(dept.doctors[0], dept)}
-                    className="w-full py-2 rounded-lg bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800 transition-colors"
+              {ALL_DEPARTMENTS.slice(0, 6).map((dept) => {
+                const doc = doctorFor(dept);
+                const cert = doc as Partial<CertifiedProfile> | undefined;
+                return (
+                  <div
+                    key={dept.id}
+                    className="p-4 rounded-xl border border-stone-200 bg-[#FAF7F0] flex flex-col justify-between gap-3"
                   >
-                    Book Pass (Rs. {dept.doctors[0].feePkr})
-                  </button>
-                </div>
-              ))}
+                    {!doc ? (
+                      <div>
+                        <div className="font-semibold text-stone-900 text-sm">{dept.nameEn}</div>
+                        <p className="text-xs text-stone-700 mt-1"><NoProviderYet lang={lang} /></p>
+                      </div>
+                    ) : (
+                      <>
+                        <div>
+                          {doc.isSample ? (
+                            <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border border-amber-700/40 bg-amber-50 text-amber-900">Sample listing</span>
+                          ) : (
+                            <div className="text-xs font-courier text-emerald-900 font-semibold">{doc.pmdcNumber}</div>
+                          )}
+                          <div className="font-semibold text-stone-900 text-sm mt-0.5">{doc.name}</div>
+                          <div className="text-xs text-stone-700">{dept.nameEn}</div>
+                          <div className="text-xs text-stone-500 mt-1">{doc.hospital}</div>
+                          <LicenceCheckedBadge lang={lang} checkedAt={cert?.licenceCheckedAt} register={cert?.licenceCheckedRegister} />
+                        </div>
+                        <button
+                          onClick={() => onBookDoctor(doc, dept)}
+                          className="w-full py-2 rounded-lg bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800 transition-colors"
+                        >
+                          {doc.feePkr ? `Book Pass (Rs. ${doc.feePkr})` : 'Book Pass'}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
@@ -477,12 +502,16 @@ export const SparkPremiumGatewayConsole: React.FC<ConsoleProps> = ({
                   <div className="font-urdu text-xs text-amber-900" dir="rtl">
                     {dept.nameUr}
                   </div>
-                  <button
-                    onClick={() => onBookDoctor(dept.doctors[0], dept)}
-                    className="mt-2 w-full py-2 rounded-lg bg-emerald-900 text-white font-semibold text-xs hover:bg-emerald-800"
-                  >
-                    Book {dept.doctors[0].name}
-                  </button>
+                  {doctorFor(dept) ? (
+                    <button
+                      onClick={() => onBookDoctor(doctorFor(dept)!, dept)}
+                      className="mt-2 w-full py-2 rounded-lg bg-emerald-900 text-white font-semibold text-xs hover:bg-emerald-800"
+                    >
+                      Book {doctorFor(dept)!.name}
+                    </button>
+                  ) : (
+                    <p className="text-xs text-stone-700"><NoProviderYet lang={lang} /></p>
+                  )}
                 </div>
               ))}
             </div>

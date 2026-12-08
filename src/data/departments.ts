@@ -10,10 +10,11 @@ export interface DoctorProfile {
   qualifications: string;
   hospital: string;
   zone: string;
-  feePkr: number;
+  /** null = the doctor gave no fee: show nothing, never "free". */
+  feePkr: number | null;
   timings: string;
   onCall247: boolean;
-  experienceYears: number;
+  experienceYears: number | null;
   empathyScore: number;
   precisionScore: number;
   quoteEn: string;
@@ -44,7 +45,7 @@ export interface ClinicalDepartment {
 
 /**
  * Sample doctors carry no real hospital and no PMDC number, so they can't be read as live listings
- * (owner decision 2026-12-02). Verified Honeybee profiles replace them.
+ * (owner decision 2026-12-02). Certified Honeybee profiles replace them (src/honeybee/sampleRetirement.ts).
  */
 const GUJRANWALA_HOSPITALS = ['Sample listing · Gujranwala'];
 

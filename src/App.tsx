@@ -516,7 +516,12 @@ export function App() {
             {/* First screen: find a doctor, and who is sitting where right now. Plain clinical styling,
                 outside the editions, in both views. Everything below loads as it scrolls near. */}
             <div className="space-y-6 pt-5 pb-8" data-testid="triage-first">
-              <ClinicianSearchPanel lang={lang} sectionId="triage-search" />
+              <ClinicianSearchPanel
+                lang={lang}
+                sectionId="triage-search"
+                certifiedProfiles={honeybee.profiles}
+                showSamples={honeybee.status.features.sampleProfiles}
+              />
               {supabase && (
                 <section className="max-w-[1280px] mx-auto px-4 sm:px-8" aria-label={lang === 'ur' ? 'ابھی کون بیٹھا ہے' : 'Who is sitting now'}>
                   <LiveGujranwalaPage supabase={supabase} compactInitialCount={6} initialLang={lang} />
@@ -634,6 +639,8 @@ export function App() {
                     onAddToCart={handleAddToCart}
                     onOpenPrescriptionModal={() => setShowCartModal(true)}
                     onBookDoctor={requestBooking}
+                    certifiedProfiles={honeybee.profiles}
+                    showSamples={honeybee.status.features.sampleProfiles}
                   />
                 </LazyViewportSection>
                 <LazyViewportSection minHeight={900} anchorId="shafi-farm">

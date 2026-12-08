@@ -394,8 +394,10 @@ export function mountPatientRecords(app: Express, ctx: ServerContext) {
 
       const cleanDoctorId = doctorId ? String(doctorId).trim().slice(0, 100) : 'general-doctor';
       const cleanTime = appointmentTime ? String(appointmentTime).trim().slice(0, 50) : 'Morning';
-      const cleanFee = Math.min(Math.max(Number(consultationFee) || 0, 0), 50000);
       const cleanMode = mode ? String(mode).trim().slice(0, 50) : 'telehealth';
+      const givenFee = Math.min(Math.max(Number(consultationFee) || 0, 0), 50000);
+      // A clinic visit with no fee on the profile is "fee not known", never a free pass.
+      const cleanFee = givenFee === 0 && cleanMode === 'opd_priority' ? null : givenFee;
 
       // Prevent duplicate active booking by the same patient for the same doctor and date
       const dupSnap = await firestoreDb

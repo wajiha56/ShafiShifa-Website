@@ -49,13 +49,16 @@ export interface ProfileCertificate {
     qualifications: string;
     hospital: string;
     zone: string;
-    feePkr: number;
+    feePkr: number | null;
     timings: string;
-    experienceYears: number;
+    experienceYears: number | null;
     photoUrl?: string;      // only with photo consent
     photoConsent: boolean;
   };
   pmdcVerifiedAt: string;
+  /** Both set only when Shafi Shifa checked the licence on the official register. */
+  licenceCheckedAt?: string;
+  licenceCheckedRegister?: string;
   issuedAt: string;
   expiresAt: string;
   signature?: HoneybeeSignature;
