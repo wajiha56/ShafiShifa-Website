@@ -290,6 +290,12 @@ export const PremiumHero: React.FC<{ lang: Lang }> = ({ lang }) => {
             </button>
           </form>
           <ul className="ss-chips ss-in-5" aria-label={ur ? 'خلاصہ' : 'At a glance'}>
+            <li className="ss-chip-pilot">
+              <a href="#cities">
+                <span className="ss-live-hex" aria-hidden="true" />
+                {ur ? <span className="font-urdu">گوجرانوالہ میں کھلا ہے · باقی شہر جلد، ان شاء اللہ</span> : 'Open in Gujranwala · more cities coming soon, inshallah'}
+              </a>
+            </li>
             <li>{ur ? <span className="font-urdu">40 شعبے</span> : '40 departments'}</li>
             <li>{ur ? <span className="font-urdu">36 شہری نوڈ</span> : '36 city nodes'}</li>
             <li>{ur ? <span className="font-urdu">لسٹنگ سے پہلے پی ایم ڈی سی جانچ</span> : 'PMDC check before listing'}</li>

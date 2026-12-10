@@ -79,6 +79,9 @@ describe('Prompt A: Shafi Shifa brand spelling & Gujranwala pilot boundary', () 
       'src/honeycomb/NodeSelector.tsx',
       'supabase/migrations/20261206_honeycomb_hub.sql',
       'supabase/migrations/20261208_honeycomb_coming_later.sql',
+      // The district rollout comb lists Wazirabad as its own district, marked "coming soon" (not open).
+      'src/data/cityRollout.ts',
+      'src/components/CityRolloutSection.tsx',
     ]);
     const pattern = /wazirabad|وزیر ?آباد/i;
     const offenders: string[] = [];

@@ -39,6 +39,7 @@ function lazyNamed<M, K extends keyof M>(load: () => Promise<M>, name: K) {
 const TopVerifiedSpecialistsRadialHub = lazyNamed(() => import('./components/TopVerifiedSpecialistsRadialHub'), 'TopVerifiedSpecialistsRadialHub');
 const SparkPremiumGatewayConsole = lazyNamed(() => import('./components/SparkPremiumGatewayConsole'), 'SparkPremiumGatewayConsole');
 const RegionalPresenceNodesSection = lazyNamed(() => import('./components/RegionalPresenceNodesSection'), 'RegionalPresenceNodesSection');
+const CityRolloutSection = lazyNamed(() => import('./components/CityRolloutSection'), 'CityRolloutSection');
 const RegistrationPassesSection = lazyNamed(() => import('./components/RegistrationPassesSection'), 'RegistrationPassesSection');
 const ShafiFarmShowcase = lazyNamed(() => import('./components/ShafiFarmShowcase'), 'ShafiFarmShowcase');
 const HealthCalculators = lazyNamed(() => import('./gazette/HealthCalculators'), 'HealthCalculators');
@@ -534,6 +535,11 @@ export function App() {
                 <SeasonalNotice lang={lang} />
               </LazyViewportSection>
             </div>
+            {/* Where we are open: a honeycomb of Punjab's districts. Gujranwala (the pilot) is open; every other
+                district is "coming soon, inshallah". Shown in both page views. */}
+            <LazyViewportSection minHeight={640} anchorId="cities">
+              <CityRolloutSection lang={lang} />
+            </LazyViewportSection>
             {/* The Time-Press: the home page is printed as six editions, 1854 to today (src/eras/). */}
             {/* I. 1854 Colonial Broadsheet: hero, 10 dimensions of health, Gate of Gujranwala */}
             <Edition id="1854" lang={lang} enabled={erasOn} first collapsible contents={{ en: 'Inside: the Gate of Gujranwala and the Patient Pass', ur: 'اندر: گیٹ آف گوجرانوالہ اور پیشنٹ پاس' }}>
