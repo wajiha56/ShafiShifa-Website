@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { HexConsole } from './hex/HexConsole';
+import { UnionCouncilPanel } from './UnionCouncilPanel';
+import { UcPakistanCard } from './UcPakistanCard';
 import {
   ALL_DISTRICTS,
   PROVINCES,
@@ -54,6 +56,8 @@ export const CityRolloutSection: React.FC<{ lang: Lang }> = ({ lang }) => {
           )}
         </p>
       </header>
+
+      <UcPakistanCard lang={lang} />
 
       <div className="hc-layout">
         <HexConsole
@@ -172,6 +176,8 @@ export const CityRolloutSection: React.FC<{ lang: Lang }> = ({ lang }) => {
           )}
         </div>
       </div>
+
+      <UnionCouncilPanel district={selected} lang={lang} />
     </section>
   );
 };

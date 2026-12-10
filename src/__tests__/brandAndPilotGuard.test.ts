@@ -82,6 +82,8 @@ describe('Prompt A: Shafi Shifa brand spelling & Gujranwala pilot boundary', () 
       // The district rollout comb lists Wazirabad as its own district, marked "coming soon" (not open).
       'src/data/cityRollout.ts',
       'src/components/CityRolloutSection.tsx',
+      // The Punjab Gazette union-council list names every district, Wazirabad included, as its own district.
+      'public/data/punjab-union-councils.json',
     ]);
     const pattern = /wazirabad|وزیر ?آباد/i;
     const offenders: string[] = [];
