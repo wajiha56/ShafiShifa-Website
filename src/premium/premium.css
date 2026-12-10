@@ -784,3 +784,53 @@
   .ss-rv { opacity: 1 !important; transform: none !important; }
   .ss-stage-3d { transform: rotateX(8deg) rotateY(-14deg); }
 }
+
+/* ================================================================== honeycomb theme, part 1 (10 Dec 2026)
+ * A faint comb across the whole page, hexagon bullets on the hero chips, a comb watermark on each door,
+ * and the gold "open in Gujranwala" chip. Part 2 (consoles and the district comb) is src/styles/honeycomb.css. */
+body {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zm0 32L0 82V66l28 16 28-16v16L28 98z' fill='none' stroke='%23c9a227' stroke-opacity='.09' stroke-width='1'/%3E%3C/svg%3E");
+}
+[data-theme='neon'] body {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zm0 32L0 82V66l28 16 28-16v16L28 98z' fill='none' stroke='%23d4af37' stroke-opacity='.07' stroke-width='1'/%3E%3C/svg%3E"),
+    radial-gradient(1200px 600px at 50% -10%, rgba(191, 90, 242, 0.12), transparent 60%),
+    radial-gradient(900px 500px at 100% 100%, rgba(0, 240, 255, 0.07), transparent 60%);
+}
+.ss-chips li { display: inline-flex; align-items: center; gap: 0.45rem; }
+.ss-chips li::before {
+  content: '';
+  flex: none;
+  width: 0.55rem;
+  height: 0.62rem;
+  background: var(--ss-gold);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.ss-chips li.ss-chip-pilot { padding: 0; background: rgba(212, 175, 55, 0.16); border-color: rgba(212, 175, 55, 0.55); }
+.ss-chips li.ss-chip-pilot::before { display: none; }
+.ss-chip-pilot a { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.42rem 0.8rem; color: var(--ss-gold-soft); text-decoration: none; }
+.ss-chip-pilot a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ss-chip-pilot .ss-live-hex {
+  width: 0.62rem;
+  height: 0.7rem;
+  background: #34d399;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.ss-door::after {
+  content: '';
+  position: absolute;
+  inset-block-end: -0.5rem;
+  inset-inline-end: -0.5rem;
+  width: 7rem;
+  height: 7rem;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cpath d='M14 33L0 25V8l14-8 14 8v17L14 33zm0 16L0 41v-8l14 8 14-8v8L14 49z' fill='none' stroke='%23c9a227' stroke-opacity='.35'/%3E%3C/svg%3E");
+  mask-image: radial-gradient(circle at 100% 100%, #000 10%, transparent 70%);
+  -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 10%, transparent 70%);
+}
+[dir='rtl'] .ss-door::after {
+  mask-image: radial-gradient(circle at 0 100%, #000 10%, transparent 70%);
+  -webkit-mask-image: radial-gradient(circle at 0 100%, #000 10%, transparent 70%);
+}
